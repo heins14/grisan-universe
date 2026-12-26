@@ -2,7 +2,7 @@
 
 - Gerakan, batas arena, tabrakan diri, dan pertumbuhan disatukan dalam resolver core murni `resolveSnakeStep`; status moved/wall/self/invalid.
 - Arah diagonal/nol/malformed ditolak. Aturan ekor yang bergerak vs pertumbuhan diuji secara terintegrasi.
-- CI pertama menemukan dua masalah pada assertion/fixture tes lama/baru, bukan runtime game; keduanya diperbaiki dan menunggu CI ulang.
+- CI pertama menemukan dua masalah assertion/fixture tes; keduanya diperbaiki. CI ulang #51956152332 SUCCESS: 293/293 game tests, 4/4 Content Pack tests, validation, TypeScript, Production build lulus.
 - Belum merge/deploy; tidak ada perubahan game lain, Supabase, database, Auth/RLS, dependency, katalog, atau allowlist.
 - Detail: [laporan Batch #116](docs/BATCH_116_SERPENTINE_MOVEMENT_COLLISION_2026-12-26.md).
 
