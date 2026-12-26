@@ -178,6 +178,9 @@ Deno.serve(async (req: Request) => {
         if (error.message?.includes("already_in_room")) {
           return reply({ error: "Keluar dari room sebelumnya sebelum membuat room baru." }, 409);
         }
+        if (error.message?.includes("active_solo_attempt")) {
+          return reply({ error: "Selesaikan atau keluar dari balapan Solo yang masih aktif sebelum membuat room." }, 409);
+        }
         return reply({ error: "Room belum dapat dibuat. Coba lagi." }, 500);
       }
       if (!roomId) continue;
@@ -206,6 +209,7 @@ Deno.serve(async (req: Request) => {
     const result = String(joined);
     if (result === "full") return reply({ error: "Room sudah penuh." }, 409);
     if (result === "already_in_room") return reply({ error: "Keluar dari room sebelumnya terlebih dahulu." }, 409);
+    if (result === "active_solo_attempt") return reply({ error: "Selesaikan atau keluar dari balapan Solo yang masih aktif sebelum bergabung ke room." }, 409);
     if (result === "closed" || result === "not_found") return reply({ error: "Room sudah tidak menerima pemain." }, 409);
     return reply({ room: await getRoom(admin, room.id) });
   }

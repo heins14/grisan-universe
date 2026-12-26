@@ -318,3 +318,13 @@ Pengembangan terbaru: [Batch #106 — audit konsistensi finish/fail/leave room](
 - Tidak ada Supabase deployment, schema/migration/RPC/Auth/RLS, data, atau dependency baru. Game ini lokal-only dan tidak masuk Poin Universe/Hall of Fame.
 - E2E visual/browser pada perangkat nyata belum dilakukan; CI dan build bukan pengganti uji manual. Tidak diklaim lulus.
 - Detail: [laporan Batch #108](docs/TANTANGAN_INGATAN_2026-12-26.md).
+
+
+## Batch #123 — Pemulihan lifecycle Grisan Circuit (27 Desember 2026)
+- PR [#119](https://github.com/heins14/grisan-universe/pull/119) menutup celah reload/lost-response Solo, menyelaraskan pemeriksaan attempt Solo dengan create/join room, dan memperbaiki reconnect room setelah katalog game dinonaktifkan.
+- Solo start memakai RPC idempotent dengan advisory lock per pemain; attempt aktif dipulihkan melalui snapshot publik tanpa kunci jawaban. Join/create room menolak attempt Solo aktif; join/leave memakai urutan lock room → pemain.
+- UI menjelaskan bahwa progres soal/BOOST dipulihkan tetapi scene 3D dekoratif dimulai ulang dari checkpoint ronde.
+- CI PR commit `5aa056928bb9fbb57cc06f586b659394e843e6a7`: 312/312 game/regression tests, Content Pack 4/4, validasi, TypeScript, Production build, dan Supabase Functions CI lulus.
+- Database Migration CI [#52025373479](https://github.com/heins14/grisan-universe/actions/runs/52025373479) SUCCESS: reset seluruh migration dari database kosong dan transaksi SQL integrasi (Solo idempotency, room preflight, room start retry, exactly-once point ledger, dan leave cleanup) lulus.
+- Belum ada perubahan/deploy Supabase Production, Edge Function, atau Vercel. Tidak ada Preview deployment. E2E browser dua akun/perangkat, WebGL lintas perangkat, dan load test 15 pemain tetap pending.
+- Detail: [laporan Batch #123](docs/BATCH_123_CIRCUIT_LIFECYCLE_RECOVERY_2026-12-27.md).

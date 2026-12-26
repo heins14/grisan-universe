@@ -44,6 +44,12 @@ jobs:
       - name: Apply every migration from a clean database
         run: supabase db reset --local
 
+      - name: Verify Circuit lifecycle transactions
+        run: |
+          set -euo pipefail
+          eval "$(supabase status -o env)"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f scripts/circuit-lifecycle.integration.sql
+
       - name: Stop and discard local stack
         if: always()
         run: supabase stop --no-backup

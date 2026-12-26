@@ -2521,3 +2521,14 @@ Arah alternatif paling ringan bila kelak diminta: tambahkan konteks room/match o
 - Tidak ada Supabase deployment, schema/migration/RPC/Auth/RLS, data, atau dependency baru. Game ini lokal-only dan tidak masuk Poin Universe/Hall of Fame.
 - E2E visual/browser pada perangkat nyata belum dilakukan; CI dan build bukan pengganti uji manual. Tidak diklaim lulus.
 - Detail: [laporan Batch #108](TANTANGAN_INGATAN_2026-12-26.md).
+
+
+## Batch #123 — Pemulihan lifecycle Solo dan room Grisan Circuit (27 Desember 2026)
+- PR [#119](https://github.com/heins14/grisan-universe/pull/119) menambahkan pemulihan attempt Solo aktif dari aksi start, termasuk retry setelah respons start hilang atau reload halaman. Attempt baru dibuat melalui `start_racing_practice_attempt` dengan advisory lock per pemain dan retry idempotent; recovery hanya mengembalikan pertanyaan publik.
+- RPC create room (kedua overload) dan join room menolak host/pemain dengan Solo practice aktif. Join dan leave menyamakan urutan lock room → advisory pemain; start room tetap memvalidasi seluruh roster.
+- `start_room` hanya memerlukan game aktif ketika membuat sesi baru dari status `waiting`. Reconnect ke sesi `starting/racing` tetap berdasarkan membership dan attempt tersimpan walau flag katalog berubah.
+- UI memulihkan soal, ronde, jumlah benar, dan BOOST; visual lintasan dekoratif dimulai ulang dan hal itu dijelaskan kepada pemain.
+- CI PR commit `5aa056928bb9fbb57cc06f586b659394e843e6a7`: 312/312 game/regression tests, Content Pack 4/4, Content Pack validation, TypeScript, dan Production build lulus. Supabase Functions CI #52025089366 SUCCESS.
+- Database Migration CI [#52025373479](https://github.com/heins14/grisan-universe/actions/runs/52025373479) SUCCESS: seluruh migration berhasil diterapkan dari database kosong; transaksi SQL integrasi Solo idempotency, join/create guard, room-start retry, completion/ledger exactly-once, serta leave cleanup lulus.
+- Tidak ada deploy Production Supabase, Edge Function, atau Vercel; tidak ada Preview deploy. E2E browser nyata dua akun/perangkat, WebGL lintas perangkat, dan load test 15 pemain masih pending.
+- Detail dan keputusan checkpoint: [laporan Batch #123](BATCH_123_CIRCUIT_LIFECYCLE_RECOVERY_2026-12-27.md).

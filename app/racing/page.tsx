@@ -34,6 +34,7 @@ export default function RacingPage() {
   const [feedback, setFeedback] = useState("");
   const [pendingQuestion, setPendingQuestion] = useState<Question | null>(null);
   const [finished, setFinished] = useState(false);
+  const [recoveredSession, setRecoveredSession] = useState(false);
   const [finishRun, setFinishRun] = useState(false);
   const [escaped, setEscaped] = useState(false);
   const [points, setPoints] = useState<number | null>(null);
@@ -120,13 +121,17 @@ export default function RacingPage() {
       }
       setAttemptId(data.attemptId);
       setQuestion(data.question as Question);
+      if (Number.isInteger(Number(data.grade)) && [3, 4, 5, 6].includes(Number(data.grade))) setGrade(Number(data.grade));
+      setRecoveredSession(data.resumed === true);
       if (officialRoomRace) {
         const position = Number(data.gridPosition || 1);
         setGridPosition(position);
         setLane((position - 1) % 3);
         setRemotePlayers([]);
       }
-      setRaceProgress(0);
+      // Question rounds are the durable checkpoints; the decorative 3D scene
+      // restarts visually while the saved quiz/boost progress is restored.
+      setRaceProgress(Math.max(0, (Number(data.question.round || 1) - 1) * 20));
       setCorrect(Number(data.correctCount || 0));
       setBoost(Number(data.boost || 0));
       setBoostMs(0);
@@ -436,6 +441,7 @@ export default function RacingPage() {
           <span className="eyebrow">🏁 GRISAN CIRCUIT · {raceMode ? "BALAPAN ROOM" : roomId ? "BALAPAN ROOM" : "MATH RACE"}</span>
           <h1>GRISAN <span>CIRCUIT</span></h1>
           <p>{raceMode ? "Balapan bersama teman! Semua pemain memulai dari countdown yang sama." : roomId ? "Balapan bersama teman! Posisi awal diacak oleh server." : "Balapan, hindari rintangan, kumpulkan koin, dan jawab soal untuk mengisi BOOST!"}</p>
+          {recoveredSession ? <p className="race-instruction" role="status">Sesi sebelumnya dipulihkan dari soal terakhir yang tersimpan. Tampilan lintasan dimulai ulang, tetapi progres soal dan BOOST tetap dilanjutkan.</p> : null}
         </div>
         <div className="buto-scene-touch"
           onTouchStart={event => {
