@@ -79,6 +79,35 @@ Deno.serve(async (req: Request) => {
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(runId)) {
       return reply({ error: "Identitas petualangan tidak valid." }, 400);
     }
+    const { data: activeGame, error: activeGameError } = await admin
+      .from("universe_games").select("slug").eq("slug", "misi-pulau").eq("is_active", true).maybeSingle();
+    if (activeGameError) return reply({ error: "Status Misi Pulau belum dapat diperiksa." }, 503);
+    if (!activeGame) {
+      const { data: checkpoint, error: checkpointError } = await admin
+        .from("misi_pulau_progress").select("match_id")
+        .eq("player_id", userData.user.id).eq("match_id", runId).maybeSingle();
+      if (checkpointError) return reply({ error: "Status petualangan sebelumnya belum dapat diperiksa." }, 503);
+      let canResume = Boolean(checkpoint);
+      if (!canResume) {
+        const { data: room, error: roomError } = await admin.from("racing_rooms")
+          .select("id").eq("game_slug", "misi-pulau").eq("active_match_id", runId)
+          .in("status", ["starting", "finished"]).maybeSingle();
+        if (roomError) return reply({ error: "Status room Misi Pulau belum dapat diperiksa." }, 503);
+        if (room) {
+          const { data: membership, error: membershipError } = await admin.from("racing_room_players")
+            .select("player_id").eq("room_id", room.id).eq("player_id", userData.user.id).maybeSingle();
+          if (membershipError) return reply({ error: "Keanggotaan room belum dapat diperiksa." }, 503);
+          canResume = Boolean(membership);
+        }
+      }
+      if (!canResume) {
+        return reply({
+          mode: "unavailable",
+          notice: "Misi Pulau sedang tidak tersedia untuk petualangan baru. Sesi yang sudah berjalan masih dapat dilanjutkan.",
+        });
+      }
+    }
+
     const { data: assignment, error: assignmentError } = await admin
       .from("universe_game_question_assignments")
       .select("package_id")
