@@ -43,6 +43,10 @@ Gerbang CI yang wajib diulang setelah commit Batch #114:
 - TypeScript check dan Production build lulus.
 - Tes baru mencakup helper spawn apel, kondisi papan penuh/input invalid, kamera resize, dan syntax inline ES module.
 
+## Arsip kode
+- Kode dan tes tersimpan pada commit branch Draft PR #113; laporan batch #113/#114, README, dan PROJECT_MASTER ikut diperbarui.
+- Workflow Code Archive yang ada membuat artifact untuk commit main atau dispatch manual. Karena batch ini belum di-merge dan tidak ada deploy, artifact resmi main untuk revisi ini belum dibuat; snapshot akan dibuat otomatis setelah merge sukses ke main.
+
 ## Verifikasi visual yang masih pending
 - Resize dari desktop ke portrait saat ular sudah bergerak.
 - Periksa kepala ular tetap menjadi titik fokus dan papan tidak keluar dari framing.
