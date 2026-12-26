@@ -1,3 +1,11 @@
+## Batch #119 — Serpentine Restart Camera Focus (27 Desember 2026)
+
+- Audit menemukan tombol Main Lagi mengembalikan ular ke tengah arena tetapi kamera masih tertinggal pada posisi kepala ular di permainan sebelumnya.
+- Menyatukan pemusatan kamera ke helper `focusCamera()`; helper dipakai saat resize dan setiap awal/restart permainan.
+- Menambah regression test untuk memastikan kamera di-reset setelah ular dibuat ulang, sebelum gameplay berjalan.
+- Status: implementasi pada branch `fix/serpentine-restart-camera-119`; menunggu CI. Tidak ada Preview/Production deployment.
+- Detail: [laporan Batch #119](docs/BATCH_119_SERPENTINE_RESTART_CAMERA_2026-12-27.md).
+
 ## Batch #118 — Serpentine Full-Board Finish State (26 Desember 2026)
 
 - Audit menemukan alur jawaban dapat mengaktifkan kembali flag `running` setelah `placeApple()` mendeteksi papan penuh dan memanggil `finish(true)`.
