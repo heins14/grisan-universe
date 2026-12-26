@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, mkdtemp, writeFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { execFileSync } from "node:child_process";
 import { createQuestion, createInitialSnake, isOppositeDirection, nextHeadPosition, isInsideGrid, hitsSnake, applySnakeStep, isCorrectAnswer, getBestScore, GRID_SIZE } from "../public/games/serpentine-3d-core.mjs";
 
 test("question bank has valid arithmetic and three distinct choices", () => {
@@ -136,4 +139,18 @@ test("Serpentine keeps the same local-only question, score, and control flow", a
  assert.ok(html.includes("pointerdown"));
  assert.ok(html.includes("localStorage"));
  assert.doesNotMatch(html,/supabase|fetch\(|XMLHttpRequest|GrisanUniverseResult/);
+});
+
+test("Serpentine inline ES module passes Node syntax validation", async () => {
+ const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
+ const match=html.match(/<script type="module">([\\s\\S]*?)<\\/script>/);
+ assert.ok(match,"inline ES module must exist");
+ const directory=await mkdtemp(join(tmpdir(),"serpentine-syntax-"));
+ const file=join(directory,"serpentine-inline.mjs");
+ try {
+  await writeFile(file,match[1],"utf8");
+  execFileSync(process.execPath,["--check",file],{stdio:"pipe"});
+ } finally {
+  await rm(directory,{recursive:true,force:true});
+ }
 });
