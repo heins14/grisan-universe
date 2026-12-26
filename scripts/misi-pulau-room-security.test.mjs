@@ -56,13 +56,15 @@ test("Misi Pulau room finish remains host-only and idempotent",()=>{
 });
 
 
-test("Misi Pulau finished roster reconciles from authenticated room presence",()=>{
+test("Misi Pulau finished roster reconciles from durable result records",()=>{
  const client=read("../app/games/misi-pulau/client.tsx");
  const presence=read("../supabase/migrations/20261224011039_add_room_presence_tracking_policy.sql");
  assert.ok(client.includes('channel.on("presence",{event:"sync"}'));
- assert.ok(client.includes("getFinishedRoomPlayerIds(presence,currentRoom.players.map(p=>p.playerId))"));
- assert.ok(client.includes('channelRef.current?.track({playerId,finished:true})'));
- assert.ok(client.includes('channel.track({playerId:userId,finished:runRef.current?.status==="won"})'));
+ assert.ok(client.includes("setOnlineIds(Object.keys(presence))"));
+ assert.ok(!client.includes("getFinishedRoomPlayerIds"));
+ assert.ok(lobby.includes('from("misi_pulau_records")'));
+ assert.ok(lobby.includes('eq("run_id", room.active_match_id)'));
+ assert.ok(client.includes("currentRoom.finishedPlayerIds"));
  assert.ok(presence.includes("realtime.messages.extension = 'presence'"));
  assert.ok(presence.includes("rp.player_id = (SELECT auth.uid())"));
 });
@@ -74,5 +76,5 @@ test("temporary room-close failure keeps victory screen usable and offers one ma
  assert.ok(client.includes("setFinishRoomError(data?.error||error?.message||\"Room belum dapat ditutup. Coba lagi.\")"));
  assert.ok(client.includes("onClick={()=>void finishRoom()}>COBA TUTUP ROOM LAGI</button>"));
  assert.ok(!client.includes("setError(data?.error||error?.message||\"Status room belum dapat ditutup.\")"));
- assert.ok(client.includes("setRoom(current=>current?{...current,status:\"finished\"}:current)"));
+ assert.ok(client.includes("roomRef.current=next;return next;"));
 });
