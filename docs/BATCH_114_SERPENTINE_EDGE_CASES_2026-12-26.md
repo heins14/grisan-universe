@@ -1,7 +1,7 @@
 # Batch #114 — Serpentine Gameplay Edge-Case Hardening
 
 Tanggal: 26 Desember 2026  
-Status: implementasi lanjutan pada branch Batch #113; menunggu CI ulang; belum merge dan belum deploy.
+Status: implementasi lanjutan pada branch Batch #113; CI ulang sukses; belum merge dan belum deploy.
 
 ## Alasan batch
 Review lanjutan atas implementasi Batch #113 menemukan dua bagian yang sebaiknya dibuat lebih deterministik dan mudah diverifikasi:
@@ -35,6 +35,13 @@ Gerbang CI yang wajib diulang setelah commit Batch #114:
 2. Content Pack tests dan validation.
 3. TypeScript check.
 4. Production build.
+
+## Hasil CI Batch #114
+- Run #51954987809 SUCCESS pada HEAD kode Batch #114.
+- Game/regression tests: 289/289 lulus.
+- Content Pack tests: 4/4 lulus; Content Pack validation lulus.
+- TypeScript check dan Production build lulus.
+- Tes baru mencakup helper spawn apel, kondisi papan penuh/input invalid, kamera resize, dan syntax inline ES module.
 
 ## Verifikasi visual yang masih pending
 - Resize dari desktop ke portrait saat ular sudah bergerak.
