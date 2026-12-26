@@ -1,4 +1,4 @@
-export const GRID_SIZE = 17;
+export const GRID_SIZE = 21;
 export const START_LENGTH = 3;
 
 const QUESTION_FACTS = [
