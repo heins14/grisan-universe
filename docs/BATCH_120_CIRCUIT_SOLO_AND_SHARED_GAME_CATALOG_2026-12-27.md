@@ -1,7 +1,7 @@
 # Batch #120 — Grisan Circuit Solo + Shared Universe Catalogue
 
 Tanggal: 27 Desember 2026  
-Status: PR #116; PR CI #52020954591 SUCCESS (304/304 game/regression tests, 4/4 Content Pack tests, validation, TypeScript, Production build); Database Migration CI #52020954628 SUCCESS (seluruh migration berhasil pada database lokal kosong). Merge dan Production masih menunggu.
+Status: PR [#116](https://github.com/heins14/grisan-universe/pull/116) merged ke `main` pada commit `54c628d0736da38f425c9b4c279806b551e2fde5`. PR CI #52020954591 dan Main CI #52021264945 SUCCESS (304/304 game/regression tests, 4/4 Content Pack tests, validation, TypeScript, Production build). PR Migration CI #52020954628 dan Main Migration CI #52021264948 SUCCESS (semua migration lolos clean reset). Migration Production sudah diterapkan; probe rollback untuk kedua trigger lulus tanpa meninggalkan data uji. Vercel Production deployment READY. Code Archive #52021264936 SUCCESS.
 
 ## Temuan terkonfirmasi
 
