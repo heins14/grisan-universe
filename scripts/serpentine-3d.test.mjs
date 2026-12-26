@@ -79,18 +79,60 @@ test("Serpentine 3D uses recognizable snake character parts and a clear floating
  assert.doesNotMatch(html,/supabase|fetch\(|XMLHttpRequest|GrisanUniverseResult/);
 });
 
-test("Serpentine winter course has strong snake-to-snow contrast and 3D alpine scenery", async () => {
+
+test("Serpentine 3D has a wider playable arena with matching board and grid dimensions", async () => {
  const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
- assert.match(html,/color:0xff7a24/);
- assert.match(html,/color:0xf05228/);
- assert.match(html,/new THREE\.PlaneGeometry\(36,36\)/);
- assert.match(html,/color:0xeaf6ff/);
- assert.match(html,/new THREE\.ConeGeometry\(h\*\.75,h\*1\.8,7\)/);
- assert.match(html,/snowCap/);
- assert.match(html,/mountainMat/);
- assert.match(html,/const driftPositions=\[\[-14,-3\],\[-13,5\]/);
- assert.doesNotMatch(html,/drift\.position\.set\(\(Math\.random\(\)-\.5\)\*30/);
- assert.match(html,/GridHelper\(GRID_SIZE,GRID_SIZE,0x17476d,0x6b9fbe\)/);
- assert.match(html,/arena salju 3D/);
- assert.doesNotMatch(html,/Jelajahi taman 3D/);
+ assert.equal(GRID_SIZE,21);
+ assert.match(html,/PlaneGeometry\\(GRID_SIZE\\+\\.35,GRID_SIZE\\+\\.35\\)/);
+ assert.match(html,/GridHelper\\(GRID_SIZE,GRID_SIZE/);
+ assert.match(html,/const edge=half\\+\\.22/);
+ assert.match(html,/camera\\.position\\.set\\(0,19,22\\)/);
+ assert.match(html,/new THREE\\.PlaneGeometry\\(48,48\\)/);
+});
+
+test("Serpentine supports garden as default and snow as an optional scene theme", async () => {
+ const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
+ assert.match(html,/theme="garden"/);
+ assert.match(html,/data-theme="garden"/);
+ assert.match(html,/data-theme="snow"/);
+ assert.match(html,/function applyTheme\\(next\\)/);
+ assert.match(html,/function buildEnvironment\\(kind=theme\\)/);
+ assert.match(html,/if\\(winter\\)/);
+ assert.match(html,/addTree\\(environmentGroup,x,z,"garden"/);
+ assert.match(html,/addTree\\(environmentGroup,x,z,"snow"/);
+ assert.match(html,/aria-pressed/);
+ assert.match(html,/Taman Ceria/);
+ assert.match(html,/Dunia Salju/);
+});
+
+test("Serpentine decorative scenery stays outside the playable grid", async () => {
+ const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
+ assert.match(html,/const decor=\\[\\[-14,-14\\]/);
+ assert.match(html,/rad=11\\.8/);
+ assert.match(html,/Math\\.cos\\(i\\*2\\.4\\)\\*\\(12\\.1/);
+ assert.doesNotMatch(html,/Math\\.random\\(\\)-\\.5\\)\\*GRID_SIZE/);
+});
+
+test("Serpentine disposes replaced 3D resources and reports renderer initialization failure", async () => {
+ const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
+ assert.match(html,/function disposeObject3D\\(root\\)/);
+ assert.match(html,/disposeObject3D\\(environmentGroup\\)/);
+ assert.match(html,/disposeObject3D\\(apple\\)/);
+ assert.match(html,/disposeObject3D\\(m\\)/);
+ assert.match(html,/Tampilan 3D tidak dapat dimuat/);
+ assert.match(html,/WebGLRenderer/);
+});
+
+test("Serpentine keeps the same local-only question, score, and control flow", async () => {
+ const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
+ assert.match(html,/showQuiz\\(\\)/);
+ assert.match(html,/isCorrectAnswer\\(q,choice\\)/);
+ assert.match(html,/score\\+=10/);
+ assert.match(html,/growNext=true/);
+ assert.match(html,/function togglePause/);
+ assert.match(html,/function startGame/);
+ assert.match(html,/ArrowUp/);
+ assert.match(html,/pointerdown/);
+ assert.match(html,/localStorage/);
+ assert.doesNotMatch(html,/supabase|fetch\\(|XMLHttpRequest|GrisanUniverseResult/);
 });
