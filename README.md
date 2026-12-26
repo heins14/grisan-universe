@@ -1,11 +1,11 @@
-## Batch #115 — Serpentine Camera Follow Consistency (26 Desember 2026)
+## Batch #116 — Serpentine Movement & Collision Resolution (26 Desember 2026)
 
-- Audit menemukan offset kamera berbeda antara resize/inisialisasi dan gerakan pertama; target follow disamakan agar tidak terjadi loncatan framing.
-- Regression test baru memastikan offset kamera konsisten.
-- CI run #51955700858 SUCCESS: 290/290 game/regression tests, 4/4 Content Pack tests, validation, TypeScript check, dan Production build lulus.
-- Belum merge/deploy; tidak ada perubahan Supabase, game lain, katalog/allowlist, maupun dependency.
-- Uji visual WebGL desktop/HP masih pending.
-- Detail: [laporan Batch #115](docs/BATCH_115_SERPENTINE_CAMERA_FOLLOW_2026-12-26.md).
+- Perhitungan gerakan, batas arena, tabrakan diri, dan pertumbuhan disatukan dalam resolver core murni `resolveSnakeStep`.
+- Status gerak eksplisit: moved/wall/self/invalid; arah diagonal, nol, dan malformed ditolak.
+- Aturan ekor: boleh masuk ke petak ekor yang bergerak saat tidak tumbuh; diblokir saat tumbuh.
+- Regression tests terintegrasi ditambah; CI commit Batch #116 menunggu hasil ulang.
+- Belum merge/deploy; tidak ada perubahan game lain, Supabase, database, Auth/RLS, dependency, katalog, atau allowlist.
+- Detail: [laporan Batch #116](docs/BATCH_116_SERPENTINE_MOVEMENT_COLLISION_2026-12-26.md).
 
 ## Batch #113 — Serpentine Garden + Snow Scene Rebuild (26 Desember 2026)
 
