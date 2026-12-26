@@ -50,6 +50,23 @@ export function isCorrectAnswer(question, choice) {
   return Boolean(question && Number.isFinite(question.answer) && Number(choice) === question.answer);
 }
 
+
+export function getAvailableAppleCells(snake, size = GRID_SIZE, margin = 1) {
+  if (!Number.isInteger(size) || size < 1 || !Number.isInteger(margin) || margin < 0 || margin * 2 >= size) return [];
+  const occupied = new Set(
+    (Array.isArray(snake) ? snake : [])
+      .filter((position) => position && Number.isInteger(position.x) && Number.isInteger(position.z))
+      .map((position) => `${position.x},${position.z}`),
+  );
+  const cells = [];
+  for (let x = margin; x < size - margin; x++) {
+    for (let z = margin; z < size - margin; z++) {
+      if (!occupied.has(`${x},${z}`)) cells.push({ x, z });
+    }
+  }
+  return cells;
+}
+
 export function getBestScore(storageValue) {
   const score = Number(storageValue);
   return Number.isFinite(score) && score > 0 ? Math.floor(score) : 0;
