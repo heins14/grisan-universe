@@ -4,7 +4,7 @@ import { readFile, mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
-import { createQuestion, createInitialSnake, isOppositeDirection, nextHeadPosition, isInsideGrid, hitsSnake, applySnakeStep, isCorrectAnswer, getBestScore, GRID_SIZE } from "../public/games/serpentine-3d-core.mjs";
+import { createQuestion, createInitialSnake, isOppositeDirection, nextHeadPosition, isInsideGrid, hitsSnake, applySnakeStep, isCorrectAnswer, getBestScore, getAvailableAppleCells, GRID_SIZE } from "../public/games/serpentine-3d-core.mjs";
 
 test("question bank has valid arithmetic and three distinct choices", () => {
   for (let i = 0; i < 24; i++) {
@@ -153,4 +153,34 @@ test("Serpentine inline ES module passes Node syntax validation", async () => {
  } finally {
   await rm(directory,{recursive:true,force:true});
  }
+});
+
+test("apple spawn candidates never overlap the snake and stay inside the playable margin", () => {
+ const snake=createInitialSnake();
+ const cells=getAvailableAppleCells(snake);
+ assert.equal(cells.length,(GRID_SIZE-2)*(GRID_SIZE-2)-snake.length);
+ const occupied=new Set(snake.map(({x,z})=>`${x},${z}`));
+ for(const cell of cells){
+  assert.ok(cell.x>=1&&cell.x<GRID_SIZE-1);
+  assert.ok(cell.z>=1&&cell.z<GRID_SIZE-1);
+  assert.ok(!occupied.has(`${cell.x},${cell.z}`));
+ }
+});
+
+test("apple spawn handles a full board, invalid dimensions, and malformed snake input", () => {
+ const full=[];
+ for(let x=1;x<GRID_SIZE-1;x++)for(let z=1;z<GRID_SIZE-1;z++)full.push({x,z});
+ assert.deepEqual(getAvailableAppleCells(full),[]);
+ assert.deepEqual(getAvailableAppleCells([],0),[]);
+ assert.deepEqual(getAvailableAppleCells([],21,-1),[]);
+ assert.equal(getAvailableAppleCells(null).length,(GRID_SIZE-2)*(GRID_SIZE-2));
+ assert.equal(getAvailableAppleCells([{x:1.5,z:2},{x:2,z:2}],21).length,(GRID_SIZE-2)*(GRID_SIZE-2)-1);
+});
+
+test("resize recenters camera on the active snake head in both viewport modes", async () => {
+ const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
+ assert.ok(html.includes("const focus=world(snake[0]||{x:half,z:half})"));
+ assert.ok(html.includes("camera.position.x=focus.x"));
+ assert.ok(html.includes("camera.lookAt(focus.x,0,focus.z)"));
+ assert.ok(html.includes("cameraFollowDistance=innerWidth<700?18:13"));
 });
