@@ -111,6 +111,6 @@ test("a retried Solo start is serialized and returns the existing active attempt
 test("the UI restores the saved question checkpoint and discloses the visual track reset", () => {
   const page = readFileSync(new URL("../app/racing/page.tsx", import.meta.url), "utf8");
   assert.match(page, /setRecoveredSession\(data\.resumed === true\)/);
-  assert.match(page, /data\.question\.round - 1\) \* 20/);
+  assert.ok(page.includes("setRaceProgress(Math.max(0, (Number(data.question.round || 1) - 1) * 20))"));
   assert.match(page, /Tampilan lintasan dimulai ulang, tetapi progres soal dan BOOST tetap dilanjutkan/);
 });
