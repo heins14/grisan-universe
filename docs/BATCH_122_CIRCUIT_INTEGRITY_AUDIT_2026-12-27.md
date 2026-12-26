@@ -117,6 +117,8 @@ Pemeriksaan SELECT/read-only pada Production menunjukkan:
 5. Audit definisi garis finish dan fallback WebGL secara terpisah; ukur Realtime sebelum mengubah frekuensi broadcast.
 6. Setelah kode stabil, lanjutkan audit Misi Pulau, HTML Hub Games, Lounge/room umum, admin/profil, dan leaderboard. Uji browser dua akun/perangkat tetap dicatat pending jika belum tersedia, bukan alasan menghentikan audit kode.
 
+- PR [#118](https://github.com/heins14/grisan-universe/pull/118) merged pada commit `b39f7d18de214ca659674a4d275a4a2ec9bbe01a`. Karena diff hanya dokumentasi, workflow Mini Universe CI dilewati oleh `paths-ignore`; tidak ada klaim tes kode baru. Code Archive [#52023562939](https://github.com/heins14/grisan-universe/actions/runs/52023562939) SUCCESS; artifact `17942040137`, 832.280 byte, SHA-256 `6c3e8585b00a352e0f15025cba3c9a24ba9fbd1c119aee8193a1ddf94ae02896`, retensi sampai 26 Maret 2027. Tidak ada deploy Vercel/Edge Function.
+
 ## Status rilis dan arsip
 
 - Branch audit: `audit/circuit-integrity-batch-122`.
