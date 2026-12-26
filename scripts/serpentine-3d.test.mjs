@@ -184,3 +184,10 @@ test("resize recenters camera on the active snake head in both viewport modes", 
  assert.ok(html.includes("camera.lookAt(focus.x,0,focus.z)"));
  assert.ok(html.includes("cameraFollowDistance=innerWidth<700?18:13"));
 });
+
+test("camera keeps the same rear follow offset after movement and viewport resize", async () => {
+ const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
+ assert.ok(html.includes("camera.position.z=focus.z+cameraFollowDistance+9"));
+ assert.ok(html.includes("world(next).z+cameraFollowDistance+9-camera.position.z"));
+ assert.ok(html.includes("camera.lookAt(world(next).x,0,world(next).z)"));
+});
