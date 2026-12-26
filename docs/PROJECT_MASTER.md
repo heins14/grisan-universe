@@ -4,7 +4,7 @@
 - Akar masalah: header Authorization yang tidak ada digabung ke pemeriksaan konfigurasi server dan salah diklasifikasikan sebagai 500.
 - Validasi dipisah: konfigurasi server hilang tetap 500; Authorization hilang menjadi 401; token invalid tetap 401 dari Auth.
 - Regression tests mengunci ketiga kondisi. Query ranking, data, RLS, dan alur permainan tidak berubah.
-- Status: branch `fix/leaderboard-missing-auth-batch-121`; PR, CI, Production, dan Code Archive menunggu gerbang batch.
+- Status: PR [#117](https://github.com/heins14/grisan-universe/pull/117) merged pada commit `ca873b1`; PR CI #52022258114/#52022258059 dan Main CI [#52022371597](https://github.com/heins14/grisan-universe/actions/runs/52022371597)/[#52022371522](https://github.com/heins14/grisan-universe/actions/runs/52022371522) SUCCESS. Supabase Edge Function `leaderboard` Production aktif v15. Vercel Production `dpl_3FsUUu8wqysxScvdGXieCHCaqN1u` READY dengan alias `https://mini-universe.vercel.app`; smoke check homepage dan `/leaderboard` HTTP 200, tanpa Preview deployment. Code Archive [#52022371500](https://github.com/heins14/grisan-universe/actions/runs/52022371500) SUCCESS; artifact `17941082311`, 827.041 byte, SHA-256 `d5c42f8ac71198c27ccc788fbdc0996a297b9ab5eefd59fdd0699e7366531b5c`. Commit dokumentasi ini akan memicu arsip otomatis berikutnya.
 - Laporan: [Batch #121](BATCH_121_LEADERBOARD_MISSING_AUTH_2026-12-27.md).
 
 ## Batch #120 — Grisan Circuit Solo + Katalog Universe Bersama (27 Desember 2026)
