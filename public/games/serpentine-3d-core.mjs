@@ -47,7 +47,7 @@ export function applySnakeStep(snake, nextHead, grow = false) {
 }
 
 export function resolveSnakeStep(snake, direction, grow = false, size = GRID_SIZE) {
-  if (!Array.isArray(snake) || snake.length === 0 || !snake[0]) {
+  if (!Array.isArray(snake) || snake.length === 0 || !snake[0] || !direction || !Number.isInteger(direction.x) || !Number.isInteger(direction.z) || Math.abs(direction.x) + Math.abs(direction.z) !== 1) {
     return { status: "invalid", nextHead: null, snake: [] };
   }
   const nextHead = nextHeadPosition(snake[0], direction);
