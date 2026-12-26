@@ -38,3 +38,14 @@ begin
   return new;
 end;
 $function$;
+
+-- Reassert both existing table-specific triggers after replacing their shared function.
+drop trigger if exists racing_attempts_assign_season on public.racing_attempts;
+create trigger racing_attempts_assign_season
+before insert on public.racing_attempts
+for each row execute function public.assign_active_universe_season();
+
+drop trigger if exists player_point_events_assign_season on public.player_point_events;
+create trigger player_point_events_assign_season
+before insert on public.player_point_events
+for each row execute function public.assign_active_universe_season();
