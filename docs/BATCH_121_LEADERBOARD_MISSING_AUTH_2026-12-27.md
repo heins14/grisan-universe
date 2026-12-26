@@ -28,4 +28,10 @@ Perbaikan ini tidak mengubah hasil ranking untuk pengguna yang sudah login. Peng
 
 ## Status
 
-Dibuat pada branch `fix/leaderboard-missing-auth-batch-121`. Status CI, PR, Production, dan Code Archive akan dilengkapi setelah gerbang batch selesai.
+Dibuat pada branch `fix/leaderboard-missing-auth-batch-121`; PR [#117](https://github.com/heins14/grisan-universe/pull/117) merged ke `main` pada commit `ca873b1e193c28a2c036882f7fa31efac4a55f40`.
+
+- PR CI: Mini Universe CI #52022258114 SUCCESS; Supabase Functions CI #52022258059 SUCCESS setelah perbaikan type narrowing yang ditemukan pada pemeriksaan pertama.
+- Main CI: [#52022371597](https://github.com/heins14/grisan-universe/actions/runs/52022371597) SUCCESS; [Supabase Functions CI #52022371522](https://github.com/heins14/grisan-universe/actions/runs/52022371522) SUCCESS.
+- Supabase Production Edge Function `leaderboard` aktif v15, `verify_jwt=true`; source terpasang diverifikasi memuat pemisahan status 401/500.
+- Vercel Production deployment `dpl_3FsUUu8wqysxScvdGXieCHCaqN1u` READY pada commit yang sama; alias `https://mini-universe.vercel.app` terpasang. Smoke check HTTP halaman utama dan `/leaderboard` keduanya 200. Tidak ada Preview deployment untuk commit ini.
+- Code Archive merge commit [#52022371500](https://github.com/heins14/grisan-universe/actions/runs/52022371500) SUCCESS; artifact `17941082311`, ukuran 827.041 byte, SHA-256 `d5c42f8ac71198c27ccc788fbdc0996a297b9ab5eefd59fdd0699e7366531b5c`, retensi sampai 26 Maret 2027. Pembaruan dokumentasi ini juga memicu Code Archive baru pada commit main berikutnya.
