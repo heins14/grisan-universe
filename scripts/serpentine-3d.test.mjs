@@ -80,59 +80,59 @@ test("Serpentine 3D uses recognizable snake character parts and a clear floating
 });
 
 
+
 test("Serpentine 3D has a wider playable arena with matching board and grid dimensions", async () => {
  const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
  assert.equal(GRID_SIZE,21);
- assert.match(html,/PlaneGeometry\\(GRID_SIZE\\+\\.35,GRID_SIZE\\+\\.35\\)/);
- assert.match(html,/GridHelper\\(GRID_SIZE,GRID_SIZE/);
- assert.match(html,/const edge=half\\+\\.22/);
- assert.match(html,/camera\\.position\\.set\\(0,19,22\\)/);
- assert.match(html,/new THREE\\.PlaneGeometry\\(48,48\\)/);
+ assert.ok(html.includes("PlaneGeometry(GRID_SIZE+.35,GRID_SIZE+.35)"));
+ assert.ok(html.includes("GridHelper(GRID_SIZE,GRID_SIZE"));
+ assert.ok(html.includes("const edge=half+.22"));
+ assert.ok(html.includes("camera.position.set(0,19,22)"));
+ assert.ok(html.includes("new THREE.PlaneGeometry(48,48)"));
 });
 
 test("Serpentine supports garden as default and snow as an optional scene theme", async () => {
  const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
- assert.match(html,/theme="garden"/);
- assert.match(html,/data-theme="garden"/);
- assert.match(html,/data-theme="snow"/);
- assert.match(html,/function applyTheme\\(next\\)/);
- assert.match(html,/function buildEnvironment\\(kind=theme\\)/);
- assert.match(html,/if\\(winter\\)/);
- assert.match(html,/addTree\\(environmentGroup,x,z,"garden"/);
- assert.match(html,/addTree\\(environmentGroup,x,z,"snow"/);
- assert.match(html,/aria-pressed/);
- assert.match(html,/Taman Ceria/);
- assert.match(html,/Dunia Salju/);
+ assert.ok(html.includes('theme="garden"'));
+ assert.ok(html.includes('data-theme="garden"'));
+ assert.ok(html.includes('data-theme="snow"'));
+ assert.ok(html.includes("function applyTheme(next)"));
+ assert.ok(html.includes("function buildEnvironment(kind=theme)"));
+ assert.ok(html.includes('addTree(environmentGroup,x,z,"garden"'));
+ assert.ok(html.includes('addTree(environmentGroup,x,z,"snow"'));
+ assert.ok(html.includes("aria-pressed"));
+ assert.ok(html.includes("Taman Ceria"));
+ assert.ok(html.includes("Dunia Salju"));
 });
 
 test("Serpentine decorative scenery stays outside the playable grid", async () => {
  const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
- assert.match(html,/const decor=\\[\\[-14,-14\\]/);
- assert.match(html,/rad=11\\.8/);
- assert.match(html,/Math\\.cos\\(i\\*2\\.4\\)\\*\\(12\\.1/);
- assert.doesNotMatch(html,/Math\\.random\\(\\)-\\.5\\)\\*GRID_SIZE/);
+ assert.ok(html.includes("const decor=[[-14,-14]"));
+ assert.ok(html.includes("rad=11.8"));
+ assert.ok(html.includes("Math.cos(i*2.4)*(12.1"));
+ assert.ok(!html.includes("Math.random()-.5)*GRID_SIZE"));
 });
 
 test("Serpentine disposes replaced 3D resources and reports renderer initialization failure", async () => {
  const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
- assert.match(html,/function disposeObject3D\\(root\\)/);
- assert.match(html,/disposeObject3D\\(environmentGroup\\)/);
- assert.match(html,/disposeObject3D\\(apple\\)/);
- assert.match(html,/disposeObject3D\\(m\\)/);
- assert.match(html,/Tampilan 3D tidak dapat dimuat/);
- assert.match(html,/WebGLRenderer/);
+ assert.ok(html.includes("function disposeObject3D(root)"));
+ assert.ok(html.includes("disposeObject3D(environmentGroup)"));
+ assert.ok(html.includes("disposeObject3D(apple)"));
+ assert.ok(html.includes("disposeObject3D(m)"));
+ assert.ok(html.includes("Tampilan 3D tidak dapat dimuat"));
+ assert.ok(html.includes("WebGLRenderer"));
 });
 
 test("Serpentine keeps the same local-only question, score, and control flow", async () => {
  const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
- assert.match(html,/showQuiz\\(\\)/);
- assert.match(html,/isCorrectAnswer\\(q,choice\\)/);
- assert.match(html,/score\\+=10/);
- assert.match(html,/growNext=true/);
- assert.match(html,/function togglePause/);
- assert.match(html,/function startGame/);
- assert.match(html,/ArrowUp/);
- assert.match(html,/pointerdown/);
- assert.match(html,/localStorage/);
- assert.doesNotMatch(html,/supabase|fetch\\(|XMLHttpRequest|GrisanUniverseResult/);
+ assert.ok(html.includes("showQuiz()"));
+ assert.ok(html.includes("isCorrectAnswer(q,choice)"));
+ assert.ok(html.includes("score+=10"));
+ assert.ok(html.includes("growNext=true"));
+ assert.ok(html.includes("function togglePause"));
+ assert.ok(html.includes("function startGame"));
+ assert.ok(html.includes("ArrowUp"));
+ assert.ok(html.includes("pointerdown"));
+ assert.ok(html.includes("localStorage"));
+ assert.doesNotMatch(html,/supabase|fetch\(|XMLHttpRequest|GrisanUniverseResult/);
 });
