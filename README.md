@@ -325,6 +325,9 @@ Pengembangan terbaru: [Batch #106 — audit konsistensi finish/fail/leave room](
 - Solo start memakai RPC idempotent dengan advisory lock per pemain; attempt aktif dipulihkan melalui snapshot publik tanpa kunci jawaban. Join/create room menolak attempt Solo aktif; join/leave memakai urutan lock room → pemain.
 - UI menjelaskan bahwa progres soal/BOOST dipulihkan tetapi scene 3D dekoratif dimulai ulang dari checkpoint ronde.
 - CI PR commit `5aa056928bb9fbb57cc06f586b659394e843e6a7`: 312/312 game/regression tests, Content Pack 4/4, validasi, TypeScript, Production build, dan Supabase Functions CI lulus.
-- Database Migration CI [#52025373479](https://github.com/heins14/grisan-universe/actions/runs/52025373479) SUCCESS: reset seluruh migration dari database kosong dan transaksi SQL integrasi (Solo idempotency, room preflight, room start retry, exactly-once point ledger, dan leave cleanup) lulus.
+- Database Migration CI [#52026016578](https://github.com/heins14/grisan-universe/actions/runs/52026016578) SUCCESS setelah migration filename diselaraskan ke versi remote; transaksi SQL integrasi lulus. Main CI [#52026115939](https://github.com/heins14/grisan-universe/actions/runs/52026115939) SUCCESS: 312/312 game/regression tests, Content Pack 4/4, TypeScript, validasi, dan Production build.
+- Supabase Production: migration versi `20261226233627` diterapkan; `racing-game` v27 dan `racing-lobby` v18 aktif. Hak RPC tetap service-role-only.
+- Vercel Production deployment `dpl_3JYqSgP2WdBpcHU5qdaUXhYJHBvf` READY pada commit `a000d9863d1085fef8ad6994c6b6759a2264b824`; alias `https://mini-universe.vercel.app`. HTTP smoke checks `/`, `/racing`, `/lounge`, `/games`, `/login` semuanya 200; runtime error scan 15 menit pascadeploy nihil.
+- Tidak ada Preview deploy. E2E browser dua akun/perangkat, WebGL lintas perangkat, dan load test 15 pemain masih pending.
 - Belum ada perubahan/deploy Supabase Production, Edge Function, atau Vercel. Tidak ada Preview deployment. E2E browser dua akun/perangkat, WebGL lintas perangkat, dan load test 15 pemain tetap pending.
 - Detail: [laporan Batch #123](docs/BATCH_123_CIRCUIT_LIFECYCLE_RECOVERY_2026-12-27.md).
