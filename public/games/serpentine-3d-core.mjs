@@ -1,4 +1,4 @@
-export const GRID_SIZE = 17;
+export const GRID_SIZE = 21;
 export const START_LENGTH = 3;
 
 const QUESTION_FACTS = [
@@ -26,6 +26,16 @@ export function isOppositeDirection(current, next) {
   return Boolean(current && next && current.x + next.x === 0 && current.z + next.z === 0);
 }
 
+
+export function getNextQueuedDirection(current, queued, next) {
+  const isCardinal = (direction) => direction && Number.isInteger(direction.x) && Number.isInteger(direction.z) && Math.abs(direction.x) + Math.abs(direction.z) === 1;
+  const active = queued || current;
+  if (!isCardinal(next)) return active;
+  if (queued && current && (queued.x !== current.x || queued.z !== current.z)) return queued;
+  if (isOppositeDirection(current, next)) return active;
+  return next;
+}
+
 export function nextHeadPosition(head, direction) {
   if (!head || !direction || !Number.isFinite(head.x) || !Number.isFinite(head.z)) return null;
   return { x: head.x + direction.x, z: head.z + direction.z };
@@ -46,8 +56,35 @@ export function applySnakeStep(snake, nextHead, grow = false) {
   return [nextHead, ...snake.slice(0, grow ? undefined : -1)];
 }
 
+export function resolveSnakeStep(snake, direction, grow = false, size = GRID_SIZE) {
+  if (!Array.isArray(snake) || snake.length === 0 || !snake[0] || !direction || !Number.isInteger(direction.x) || !Number.isInteger(direction.z) || Math.abs(direction.x) + Math.abs(direction.z) !== 1) {
+    return { status: "invalid", nextHead: null, snake: [] };
+  }
+  const nextHead = nextHeadPosition(snake[0], direction);
+  if (!isInsideGrid(nextHead, size)) return { status: "wall", nextHead, snake };
+  if (hitsSnake(nextHead, snake, grow)) return { status: "self", nextHead, snake };
+  return { status: "moved", nextHead, snake: applySnakeStep(snake, nextHead, grow) };
+}
+
 export function isCorrectAnswer(question, choice) {
   return Boolean(question && Number.isFinite(question.answer) && Number(choice) === question.answer);
+}
+
+
+export function getAvailableAppleCells(snake, size = GRID_SIZE, margin = 1) {
+  if (!Number.isInteger(size) || size < 1 || !Number.isInteger(margin) || margin < 0 || margin * 2 >= size) return [];
+  const occupied = new Set(
+    (Array.isArray(snake) ? snake : [])
+      .filter((position) => position && Number.isInteger(position.x) && Number.isInteger(position.z))
+      .map((position) => `${position.x},${position.z}`),
+  );
+  const cells = [];
+  for (let x = margin; x < size - margin; x++) {
+    for (let z = margin; z < size - margin; z++) {
+      if (!occupied.has(`${x},${z}`)) cells.push({ x, z });
+    }
+  }
+  return cells;
 }
 
 export function getBestScore(storageValue) {

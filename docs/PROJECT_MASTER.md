@@ -1,4 +1,29 @@
-- Code Archive snapshot `51939221073` SUCCESS; artifact `17907754056`, size 808,146 bytes, SHA-256 `9baa2216930466ee2a483f7f4129a57e25fb38f7d6cfdd388da882711e1bb1b2`, expires 26 March 2027. [Run arsip](https://github.com/heins14/grisan-universe/actions/runs/51939221073).
+## Batch #117 — Serpentine Direction Input Buffer (26 Desember 2026)
+
+- Ditemukan edge case: beberapa input belok dalam satu tick bisa mengganti antrean dan memicu belokan balik tak disengaja.
+- Ditambahkan getNextQueuedDirection untuk mengizinkan satu perubahan arah per tick; input invalid dan reversal diabaikan.
+- Regression tests menutup antrean cepat, reversal, input valid, dan malformed.
+- Status: branch feature / PR #113, CI #51960167932 SUCCESS: 295/295 tests, 4/4 Content Pack tests, validation, TypeScript, Production build; belum merge/deploy. Uji visual browser masih pending.
+- Laporan: docs/BATCH_117_SERPENTINE_DIRECTION_BUFFER_2026-12-26.md.
+
+## Batch #116 — Serpentine Movement & Collision Resolution (26 Desember 2026)
+
+- Gerakan, batas arena, tabrakan diri, dan pertumbuhan disatukan dalam resolver core murni `resolveSnakeStep`; status moved/wall/self/invalid.
+- Arah diagonal/nol/malformed ditolak. Aturan ekor yang bergerak vs pertumbuhan diuji secara terintegrasi.
+- CI pertama menemukan dua masalah assertion/fixture tes; keduanya diperbaiki. CI ulang #51956152332 SUCCESS: 293/293 game tests, 4/4 Content Pack tests, validation, TypeScript, Production build lulus.
+- Belum merge/deploy; tidak ada perubahan game lain, Supabase, database, Auth/RLS, dependency, katalog, atau allowlist.
+- Detail: [laporan Batch #116](docs/BATCH_116_SERPENTINE_MOVEMENT_COLLISION_2026-12-26.md).
+
+## Batch #113 — Serpentine Garden + Snow Scene Rebuild (26 Desember 2026)
+
+- Dikembangkan pada branch `feat/serpentine-garden-winter-batch-113`; Draft PR [#113](https://github.com/heins14/grisan-universe/pull/113), belum merge dan **belum ada deploy Production/Preview**.
+- Audit kode menemukan scene Three.js/WebGL nyata, tetapi komposisi live terlalu putih/kosong, grid 17×17, dekorasi salju terkunci, dan bunga acak berada di area permainan.
+- Perubahan: arena 21×21, Taman Ceria sebagai tema default, Dunia Salju sebagai pilihan kedua, dekorasi perimeter, kamera responsif, pengelolaan resource Three.js, serta fallback bila renderer gagal.
+- Alur kuis, soal, skor 10 poin, pertumbuhan, collision, pause/restart, keyboard/joystick, localStorage, dan local-only dipertahankan.
+- PR CI #51947762493 SUCCESS: 286/286 game/regression tests, 4/4 Content Pack tests, Content Pack validation, TypeScript check, dan Production build lulus.
+- Uji visual browser desktop/HP tetap pending. Batch ini tidak mengubah Supabase, database, Auth/RLS, dependency, katalog, allowlist, atau game lain.
+- Detail desain, audit, cakupan tes, dan batas verifikasi: [laporan Batch #113](docs/BATCH_113_SERPENTINE_GARDEN_SNOW_2026-12-26.md).
+
 ## Hasil CI, rilis Production & Code Archive Batch #112
 
 - PR [#112](https://github.com/heins14/grisan-universe/pull/112) merged; merge commit `2d1d007f591f3dfe0dcb46b7c93523d981aa155f`.

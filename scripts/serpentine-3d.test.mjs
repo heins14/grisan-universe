@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import { createQuestion, createInitialSnake, isOppositeDirection, nextHeadPosition, isInsideGrid, hitsSnake, applySnakeStep, isCorrectAnswer, getBestScore, GRID_SIZE } from "../public/games/serpentine-3d-core.mjs";
+import { readFile, mkdtemp, writeFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { execFileSync } from "node:child_process";
+import { createQuestion, createInitialSnake, isOppositeDirection, nextHeadPosition, isInsideGrid, hitsSnake, applySnakeStep, isCorrectAnswer, getBestScore, getAvailableAppleCells, resolveSnakeStep, getNextQueuedDirection, GRID_SIZE } from "../public/games/serpentine-3d-core.mjs";
 
 test("question bank has valid arithmetic and three distinct choices", () => {
   for (let i = 0; i < 24; i++) {
@@ -61,7 +64,7 @@ test("3D game is registered, touch accessible, local-only and has no backend cal
   assert.match(html, /pointerdown/);
   assert.match(html, /ArrowUp/);
   assert.match(html, /localStorage/);
-  assert.match(html, /hitsSnake\(next,snake,growNext\)/);
+  assert.match(html, /resolveSnakeStep\(snake,direction,growNext\)/);
   assert.doesNotMatch(html, /supabase|fetch\(|XMLHttpRequest|GrisanUniverseResult/);
 });
 
@@ -79,18 +82,159 @@ test("Serpentine 3D uses recognizable snake character parts and a clear floating
  assert.doesNotMatch(html,/supabase|fetch\(|XMLHttpRequest|GrisanUniverseResult/);
 });
 
-test("Serpentine winter course has strong snake-to-snow contrast and 3D alpine scenery", async () => {
+
+
+test("Serpentine 3D has a wider playable arena with matching board and grid dimensions", async () => {
  const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
- assert.match(html,/color:0xff7a24/);
- assert.match(html,/color:0xf05228/);
- assert.match(html,/new THREE\.PlaneGeometry\(36,36\)/);
- assert.match(html,/color:0xeaf6ff/);
- assert.match(html,/new THREE\.ConeGeometry\(h\*\.75,h\*1\.8,7\)/);
- assert.match(html,/snowCap/);
- assert.match(html,/mountainMat/);
- assert.match(html,/const driftPositions=\[\[-14,-3\],\[-13,5\]/);
- assert.doesNotMatch(html,/drift\.position\.set\(\(Math\.random\(\)-\.5\)\*30/);
- assert.match(html,/GridHelper\(GRID_SIZE,GRID_SIZE,0x17476d,0x6b9fbe\)/);
- assert.match(html,/arena salju 3D/);
- assert.doesNotMatch(html,/Jelajahi taman 3D/);
+ assert.equal(GRID_SIZE,21);
+ assert.ok(html.includes("PlaneGeometry(GRID_SIZE+.35,GRID_SIZE+.35)"));
+ assert.ok(html.includes("GridHelper(GRID_SIZE,GRID_SIZE"));
+ assert.ok(html.includes("edge=half+.22"));
+ assert.ok(html.includes("camera.position.set(0,19,22)") || html.includes("camera.position.set(0,innerWidth<700?24:19,cameraFollowDistance+9)"));
+ assert.ok(html.includes("cameraFollowDistance=innerWidth<700?18:13"));
+ assert.ok(html.includes("new THREE.PlaneGeometry(48,48)"));
+});
+
+test("Serpentine supports garden as default and snow as an optional scene theme", async () => {
+ const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
+ assert.ok(html.includes('theme="garden"'));
+ assert.ok(html.includes('data-theme="garden"'));
+ assert.ok(html.includes('data-theme="snow"'));
+ assert.ok(html.includes("function applyTheme(next)"));
+ assert.ok(html.includes("function buildEnvironment(kind=theme)"));
+ assert.ok(html.includes('addTree(environmentGroup,x,z,"garden"'));
+ assert.ok(html.includes('addTree(environmentGroup,x,z,"snow"'));
+ assert.ok(html.includes("aria-pressed"));
+ assert.ok(html.includes("Taman Ceria"));
+ assert.ok(html.includes("Dunia Salju"));
+});
+
+test("Serpentine decorative scenery stays outside the playable grid", async () => {
+ const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
+ assert.ok(html.includes("const decor=[[-14,-14]"));
+ assert.ok(html.includes("rad=11.8"));
+ assert.ok(html.includes("Math.cos(i*2.4)*(12.1"));
+ assert.ok(!html.includes("Math.random()-.5)*GRID_SIZE"));
+});
+
+test("Serpentine disposes replaced 3D resources and reports renderer initialization failure", async () => {
+ const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
+ assert.ok(html.includes("function disposeObject3D(root)"));
+ assert.ok(html.includes("disposeObject3D(environmentGroup)"));
+ assert.ok(html.includes("disposeObject3D(apple)"));
+ assert.ok(html.includes("disposeObject3D(m)"));
+ assert.ok(html.includes("Tampilan 3D tidak dapat dimuat"));
+ assert.ok(html.includes("WebGLRenderer"));
+});
+
+test("Serpentine keeps the same local-only question, score, and control flow", async () => {
+ const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
+ assert.ok(html.includes("showQuiz()"));
+ assert.ok(html.includes("isCorrectAnswer(q,choice)"));
+ assert.ok(html.includes("score+=10"));
+ assert.ok(html.includes("growNext=true"));
+ assert.ok(html.includes("function togglePause"));
+ assert.ok(html.includes("function startGame"));
+ assert.ok(html.includes("ArrowUp"));
+ assert.ok(html.includes("pointerdown"));
+ assert.ok(html.includes("localStorage"));
+ assert.doesNotMatch(html,/supabase|fetch\(|XMLHttpRequest|GrisanUniverseResult/);
+});
+
+test("Serpentine inline ES module passes Node syntax validation", async () => {
+ const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
+ const match=html.match(/<script type="module">([\s\S]*?)<\/script>/);
+ assert.ok(match,"inline ES module must exist");
+ const directory=await mkdtemp(join(tmpdir(),"serpentine-syntax-"));
+ const file=join(directory,"serpentine-inline.mjs");
+ try {
+  await writeFile(file,match[1],"utf8");
+  execFileSync(process.execPath,["--check",file],{stdio:"pipe"});
+ } finally {
+  await rm(directory,{recursive:true,force:true});
+ }
+});
+
+test("apple spawn candidates never overlap the snake and stay inside the playable margin", () => {
+ const snake=createInitialSnake();
+ const cells=getAvailableAppleCells(snake);
+ assert.equal(cells.length,(GRID_SIZE-2)*(GRID_SIZE-2)-snake.length);
+ const occupied=new Set(snake.map(({x,z})=>`${x},${z}`));
+ for(const cell of cells){
+  assert.ok(cell.x>=1&&cell.x<GRID_SIZE-1);
+  assert.ok(cell.z>=1&&cell.z<GRID_SIZE-1);
+  assert.ok(!occupied.has(`${cell.x},${cell.z}`));
+ }
+});
+
+test("apple spawn handles a full board, invalid dimensions, and malformed snake input", () => {
+ const full=[];
+ for(let x=1;x<GRID_SIZE-1;x++)for(let z=1;z<GRID_SIZE-1;z++)full.push({x,z});
+ assert.deepEqual(getAvailableAppleCells(full),[]);
+ assert.deepEqual(getAvailableAppleCells([],0),[]);
+ assert.deepEqual(getAvailableAppleCells([],21,-1),[]);
+ assert.equal(getAvailableAppleCells(null).length,(GRID_SIZE-2)*(GRID_SIZE-2));
+ assert.equal(getAvailableAppleCells([{x:1.5,z:2},{x:2,z:2}],21).length,(GRID_SIZE-2)*(GRID_SIZE-2)-1);
+});
+
+test("resize recenters camera on the active snake head in both viewport modes", async () => {
+ const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
+ assert.ok(html.includes("const focus=world(snake[0]||{x:half,z:half})"));
+ assert.ok(html.includes("camera.position.x=focus.x"));
+ assert.ok(html.includes("camera.lookAt(focus.x,0,focus.z)"));
+ assert.ok(html.includes("cameraFollowDistance=innerWidth<700?18:13"));
+});
+
+test("camera keeps the same rear follow offset after movement and viewport resize", async () => {
+ const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
+ assert.ok(html.includes("camera.position.z=focus.z+cameraFollowDistance+9"));
+ assert.ok(html.includes("world(next).z+cameraFollowDistance+9-camera.position.z"));
+ assert.ok(html.includes("camera.lookAt(world(next).x,0,world(next).z)"));
+});
+
+test("integrated snake step distinguishes safe movement, wall collision, and self collision", () => {
+ const snake=[{x:5,z:5},{x:4,z:5},{x:3,z:5}];
+ const moved=resolveSnakeStep(snake,{x:0,z:1});
+ assert.equal(moved.status,"moved");
+ assert.deepEqual(moved.snake,[{x:5,z:6},{x:5,z:5},{x:4,z:5}]);
+ assert.equal(resolveSnakeStep([{x:5,z:0}],{x:0,z:-1}).status,"wall");
+ assert.equal(resolveSnakeStep(snake,{x:1,z:0}).status,"moved");
+ const loop=[{x:5,z:5},{x:5,z:6},{x:4,z:6},{x:4,z:5}];
+ assert.equal(resolveSnakeStep(loop,{x:0,z:1}).status,"self");
+});
+
+test("integrated snake step allows entering a vacating tail cell but blocks it while growing", () => {
+ const snake=[{x:2,z:2},{x:2,z:3},{x:1,z:3},{x:1,z:2}];
+ const direction={x:-1,z:0};
+ const normal=resolveSnakeStep(snake,direction,false);
+ assert.equal(normal.status,"moved");
+ assert.deepEqual(normal.snake[0],{x:1,z:2});
+ assert.equal(normal.snake.length,snake.length);
+ const growing=resolveSnakeStep(snake,direction,true);
+ assert.equal(growing.status,"self");
+ assert.equal(growing.snake,snake);
+});
+
+test("integrated snake step safely rejects empty or malformed movement state", () => {
+ assert.equal(resolveSnakeStep([], {x:1,z:0}).status,"invalid");
+ assert.equal(resolveSnakeStep([{x:1,z:1}], null).status,"invalid");
+ assert.equal(resolveSnakeStep([{x:1,z:1}], {x:1,z:1}).status,"invalid");
+ assert.equal(resolveSnakeStep([{x:1,z:1}], {x:1,z:0}, false, 0).status,"wall");
+});
+
+
+test("direction input buffers at most one turn per movement tick", () => {
+ const right={x:1,z:0}, up={x:0,z:-1}, left={x:-1,z:0}, down={x:0,z:1};
+ assert.deepEqual(getNextQueuedDirection(right,right,up),up);
+ assert.deepEqual(getNextQueuedDirection(right,up,left),up);
+ assert.deepEqual(getNextQueuedDirection(right,up,down),up);
+ assert.deepEqual(getNextQueuedDirection(right,right,left),right);
+ assert.deepEqual(getNextQueuedDirection(up,up,left),left);
+});
+
+test("direction input buffer ignores malformed directions without corrupting queued state", () => {
+ const right={x:1,z:0}, up={x:0,z:-1};
+ assert.deepEqual(getNextQueuedDirection(right,right,{x:1,z:1}),right);
+ assert.deepEqual(getNextQueuedDirection(right,up,null),up);
+ assert.deepEqual(getNextQueuedDirection(right,right,{x:0,z:0}),right);
 });
