@@ -147,7 +147,6 @@ Deno.serve(async(req:Request)=>{
    .select("id,grade,game_slug,status,expires_at,host_player_id,started_at").eq("id",roomId).maybeSingle();
   if(roomError||!room)return reply({error:"Room tidak ditemukan."},404);
   if(room.game_slug!=="grisan-circuit")return reply({error:"Room ini bukan room Grisan Circuit."},409);
-  const inactive=await requireActiveCircuit(admin);if(inactive)return inactive;
   const {data:ownMembership,error:ownMemberError}=await admin.from("racing_room_players").select("player_id").eq("room_id",roomId).eq("player_id",userData.user.id).maybeSingle();
   if(ownMemberError||!ownMembership)return reply({error:"Kamu bukan anggota room ini."},403);
   if(room.status==="starting"||room.status==="racing"){
@@ -158,6 +157,9 @@ Deno.serve(async(req:Request)=>{
    if(refreshed.error||!refreshed.data)return reply({error:"Status room belum dapat dipulihkan."},503);
    room=refreshed.data;
    if(room.status==="finished")return reply({attemptFinished:true});
+  }
+  if(room.status==="waiting"){
+   const inactive=await requireActiveCircuit(admin);if(inactive)return inactive;
   }
   if(room.status==="waiting"&&room.host_player_id!==userData.user.id)return reply({error:"Hanya host yang dapat memulai balapan."},403);
   if(room.status!=="waiting"&&room.status!=="starting"&&room.status!=="racing")return reply({error:"Room belum siap dimulai."},409);
@@ -190,28 +192,31 @@ Deno.serve(async(req:Request)=>{
  if(body.action==="start"){
   const grade=Number(body.grade);if(![3,4,5,6].includes(grade))return reply({error:"Pilih kelas 3, 4, 5, atau 6."},400);
   if(typeof body.roomId==="string"&&body.roomId)return reply({error:"Mulai balapan room melalui Lounge."},410);
-  const inactive=await requireActiveCircuit(admin);if(inactive)return inactive;
   const attemptType="practice";
   try { await expireStaleAttempts(admin,{playerIds:[userData.user.id]}); }
   catch { return reply({error:"Percobaan lama belum dapat ditutup. Coba lagi."},503); }
   const {data:activeAttempt,error:activeError}=await admin.from("racing_attempts")
-   .select("id").eq("player_id",userData.user.id).eq("status","active").limit(1).maybeSingle();
+   .select("id,player_id,room_id,attempt_type,current_round,correct_count,boost,question,status")
+   .eq("player_id",userData.user.id).eq("status","active").limit(1).maybeSingle();
   if(activeError)return reply({error:"Status balapan sebelumnya belum dapat diperiksa."},500);
-  if(activeAttempt)return reply({error:"Masih ada balapan aktif. Selesaikan dahulu sebelum memulai yang baru."},409);
+  if(activeAttempt){
+   if(activeAttempt.room_id||activeAttempt.attempt_type!=="practice")return reply({error:"Kamu masih memiliki balapan room yang aktif. Kembali ke room untuk melanjutkannya."},409);
+   const recovery=buildAttemptRecovery(activeAttempt);
+   if(!recovery)return reply({error:"Data balapan aktif tidak dapat dipulihkan. Hubungi pengelola."},409);
+   return reply({attemptId:activeAttempt.id,grade:Number((activeAttempt.question as StoredQuestion)?.grade||grade),attemptType,roomId:null,...recovery,resumed:true});
+  }
+  const inactive=await requireActiveCircuit(admin);if(inactive)return inactive;
   const questionPack=await loadCircuitQuestionPack(admin);
   if(!questionPack)return reply({error:"Bank soal balapan belum tersedia. Hubungi pengelola."},503);
   let question:StoredQuestion;try { question=createAttemptQuestion(questionPack,grade); }
   catch { return reply({error:"Bank soal balapan belum valid. Pengelola perlu memeriksa minimal lima soal."},503); }
-  const now=new Date().toISOString();
-  const attemptRow:Record<string,unknown>={player_id:userData.user.id,question,current_round:1,correct_count:0,boost:0,question_started_at:now,attempt_type:attemptType};
-  const {data:attempt,error}=await admin.from("racing_attempts")
-   .insert(attemptRow)
-   .select("id").single();
-  if(error||!attempt){
-   if(error?.code==="23505")return reply({error:"Balapan sebelumnya masih tercatat. Muat ulang atau selesaikan sesi aktif."},409);
-   return reply({error:"Belum dapat memulai petualangan. Coba lagi."},500);
-  }
-  return reply({attemptId:attempt.id,grade,attemptType,roomId:null,question:publicQuestion(question,1)});
+  const {data:created,error:createError}=await admin.rpc("start_racing_practice_attempt",{
+   p_player_id:userData.user.id,p_grade:grade,p_question:question,
+  });
+  if(createError||!created?.attempt)return reply({error:createError?.message?.includes("player_already_in_room")?"Kamu masih berada di room. Selesaikan atau keluar dari room sebelum bermain Solo.":createError?.message?.includes("player_has_active_attempt")?"Kamu masih memiliki balapan aktif. Kembali ke room untuk melanjutkannya.":"Belum dapat memulai petualangan. Coba lagi."},409);
+  const recovery=buildAttemptRecovery(created.attempt);
+  if(!recovery)return reply({error:"Data balapan baru tidak dapat dipulihkan. Hubungi pengelola."},500);
+  return reply({attemptId:created.attempt.id,grade,attemptType,roomId:null,...recovery,resumed:created.created===false});
  }
  if(body.action==="fail"){
   const attemptId=typeof body.attemptId==="string"?body.attemptId:"";
