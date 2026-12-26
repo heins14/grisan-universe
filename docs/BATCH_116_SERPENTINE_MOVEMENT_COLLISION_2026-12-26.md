@@ -1,7 +1,7 @@
 # Batch #116 — Serpentine Movement & Collision Resolution
 
 Tanggal: 26 Desember 2026  
-Status: implementasi pada branch Batch #113; perbaikan assertion tes dilakukan setelah CI pertama; menunggu CI ulang; belum merge dan belum deploy.
+Status: implementasi pada branch Batch #113; CI ulang sukses; belum merge dan belum deploy.
 
 ## Alasan batch
 Gerakan ular sebelumnya menggabungkan perhitungan posisi berikutnya, pemeriksaan batas arena, pemeriksaan tabrakan diri, dan pembaruan tubuh langsung di fungsi Three.js. Unit test telah menguji helper secara terpisah, tetapi belum ada satu fungsi core yang menguji keputusan gerakan sebagai satu transisi utuh.
@@ -19,11 +19,11 @@ Gerakan ular sebelumnya menggabungkan perhitungan posisi berikutnya, pemeriksaan
 - Tidak mengubah game lain, Supabase, database, Auth/RLS, dependency, katalog, maupun allowlist.
 - Tidak ada deploy Production/Preview.
 
-## Pengujian
+## Pengujian dan hasil CI
 - Batch ini menambah 3 test case terintegrasi pada suite Serpentine.
 - CI pertama #51956033770 menemukan dua masalah pada test: satu assertion lama masih memeriksa wiring sebelum refactor, dan satu fixture arah aman ternyata menunjuk ke segmen tubuh. Keduanya diperbaiki; ini bukan kegagalan runtime game.
-- CI wajib lulus ulang: seluruh game/regression tests, Content Pack tests/validation, TypeScript check, Production build, dan syntax check inline module.
-- Hasil CI Batch #115 tidak dipakai sebagai bukti untuk kode Batch #116.
+- CI ulang #51956152332 SUCCESS: 293/293 game/regression tests, 4/4 Content Pack tests, Content Pack validation, TypeScript check, dan Production build lulus.
+- Syntax check inline module tetap menjadi bagian suite.
 
 ## Arsip dan rilis
 - Perubahan tersimpan pada branch feature dan Draft PR #113.
