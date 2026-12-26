@@ -1,7 +1,7 @@
 # Batch #113 — Serpentine Garden + Snow Scene Rebuild
 
 Tanggal: 26 Desember 2026  
-Status: implementasi pada branch; belum merge dan belum deploy.
+Status: implementasi pada branch; PR CI sukses; belum merge dan belum deploy.
 
 ## Tujuan dan batas
 Mengembalikan Taman Ceria sebagai tema default Serpentine 3D, mempertahankan Dunia Salju sebagai tema alternatif, memperlebar arena, dan memperbaiki komposisi scene Three.js. Tidak mengubah tujuan edukatif, alur kuis, gerakan ular, pertumbuhan, skor local-only, maupun kontrol.
@@ -47,7 +47,7 @@ Gerbang CI PR yang diharapkan:
 3. TypeScript check.
 4. Production build.
 
-## Rencana verifikasi visual (belum diklaim lulus)
+## Hasil pengujian CI PR\n- PR #113 CI run #51947762493 SUCCESS.\n- Game/regression tests: 286/286 lulus, termasuk syntax check untuk inline ES module Serpentine.\n- Content Pack tests: 4/4 lulus; Content Pack validation lulus.\n- TypeScript check dan Production build lulus.\n- CI memeriksa source dan build, bukan tampilan WebGL di browser.\n\n## Rencana verifikasi visual (belum diklaim lulus)
 - Desktop 16:9: papan memenuhi area tanpa memotong perimeter; ular, apel, pagar, dan dekorasi terbaca.
 - Layar sempit/HP: arena tetap proporsional, HUD dan joystick tidak menutupi jalur penting.
 - Tema taman dan salju: pergantian sebelum mulai membangun ulang dekorasi tanpa mengubah aturan.
