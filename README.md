@@ -1,14 +1,13 @@
 ## Batch #113 — Serpentine Garden + Snow Scene Rebuild (26 Desember 2026)
 
-- Sedang dikembangkan pada branch `feat/serpentine-garden-winter-batch-113`; belum merge dan **belum ada deploy Production/Preview**.
-- Audit kode mengonfirmasi scene Three.js/WebGL nyata, tetapi komposisi arena live terlalu putih/kosong, grid 17×17, dekorasi salju terkunci, dan bunga acak berada di area permainan.
-- Perubahan: arena 21×21, Taman Ceria sebagai tema default, Dunia Salju sebagai pilihan kedua, dekorasi perimeter, board/grid/pagar konsisten, lifecycle resource Three.js lebih tertib, serta fallback bila renderer gagal.
+- Dikembangkan pada branch `feat/serpentine-garden-winter-batch-113`; Draft PR [#113](https://github.com/heins14/grisan-universe/pull/113), belum merge dan **belum ada deploy Production/Preview**.
+- Audit kode menemukan scene Three.js/WebGL nyata, tetapi komposisi live terlalu putih/kosong, grid 17×17, dekorasi salju terkunci, dan bunga acak berada di area permainan.
+- Perubahan: arena 21×21, Taman Ceria sebagai tema default, Dunia Salju sebagai pilihan kedua, dekorasi perimeter, kamera responsif, pengelolaan resource Three.js, serta fallback bila renderer gagal.
 - Alur kuis, soal, skor 10 poin, pertumbuhan, collision, pause/restart, keyboard/joystick, localStorage, dan local-only dipertahankan.
-- Regression tests baru mencakup dimensi arena, tema, batas dekorasi, cleanup resource, fallback renderer, dan kontrak gameplay. Hasil CI belum tersedia; jangan menganggap tes lulus sebelum workflow melaporkannya.
+- PR CI #51947762493 SUCCESS: 286/286 game/regression tests, 4/4 Content Pack tests, Content Pack validation, TypeScript check, dan Production build lulus.
 - Uji visual browser desktop/HP tetap pending. Batch ini tidak mengubah Supabase, database, Auth/RLS, dependency, katalog, allowlist, atau game lain.
 - Detail desain, audit, cakupan tes, dan batas verifikasi: [laporan Batch #113](docs/BATCH_113_SERPENTINE_GARDEN_SNOW_2026-12-26.md).
 
-- Code Archive snapshot `51939221073` SUCCESS; artifact `17907754056`, size 808,146 bytes, SHA-256 `9baa2216930466ee2a483f7f4129a57e25fb38f7d6cfdd388da882711e1bb1b2`, expires 26 March 2027. [Run arsip](https://github.com/heins14/grisan-universe/actions/runs/51939221073).
 ## Hasil CI, rilis Production & Code Archive Batch #112
 
 - PR [#112](https://github.com/heins14/grisan-universe/pull/112) merged; merge commit `2d1d007f591f3dfe0dcb46b7c93523d981aa155f`.
