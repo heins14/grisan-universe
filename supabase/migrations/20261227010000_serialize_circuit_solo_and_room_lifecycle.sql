@@ -17,14 +17,16 @@ declare
   created_attempt public.racing_attempts%rowtype;
   started_at timestamptz := now();
 begin
-  if p_grade not in (3, 4, 5, 6) then raise exception 'invalid_grade'; end if;
+  if p_grade is null or p_grade not in (3, 4, 5, 6) then raise exception 'invalid_grade'; end if;
   if jsonb_typeof(p_question) is distinct from 'object'
     or p_question ->> 'prompt' is null
     or p_question ->> 'answer' is null
     or jsonb_typeof(p_question -> 'choices') is distinct from 'array'
-    or jsonb_array_length(p_question -> 'choices') <> 4
     or p_question ->> 'hint' is null
     or coalesce(p_question ->> 'grade', '') <> p_grade::text then
+    raise exception 'invalid_practice_question';
+  end if;
+  if jsonb_array_length(p_question -> 'choices') <> 4 then
     raise exception 'invalid_practice_question';
   end if;
 
