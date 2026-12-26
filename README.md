@@ -1,10 +1,10 @@
 ## Batch #115 — Serpentine Camera Follow Consistency (26 Desember 2026)
 
-- Audit menemukan offset kamera berbeda antara resize/inisialisasi dan gerakan pertama; berpotensi membuat kamera bergeser mendadak.
-- Target follow setelah bergerak disamakan dengan framing awal dan resize; regression test ditambahkan.
-- CI commit Batch #115 menunggu hasil ulang. Hasil CI Batch #114 tidak dipakai sebagai bukti commit baru.
+- Audit menemukan offset kamera berbeda antara resize/inisialisasi dan gerakan pertama; target follow disamakan agar tidak terjadi loncatan framing.
+- Regression test baru memastikan offset kamera konsisten.
+- CI run #51955700858 SUCCESS: 290/290 game/regression tests, 4/4 Content Pack tests, validation, TypeScript check, dan Production build lulus.
 - Belum merge/deploy; tidak ada perubahan Supabase, game lain, katalog/allowlist, maupun dependency.
-- Uji visual browser masih pending.
+- Uji visual WebGL desktop/HP masih pending.
 - Detail: [laporan Batch #115](docs/BATCH_115_SERPENTINE_CAMERA_FOLLOW_2026-12-26.md).
 
 ## Batch #113 — Serpentine Garden + Snow Scene Rebuild (26 Desember 2026)
