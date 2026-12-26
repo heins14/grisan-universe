@@ -2529,6 +2529,6 @@ Arah alternatif paling ringan bila kelak diminta: tambahkan konteks room/match o
 - `start_room` hanya memerlukan game aktif ketika membuat sesi baru dari status `waiting`. Reconnect ke sesi `starting/racing` tetap berdasarkan membership dan attempt tersimpan walau flag katalog berubah.
 - UI memulihkan soal, ronde, jumlah benar, dan BOOST; visual lintasan dekoratif dimulai ulang dan hal itu dijelaskan kepada pemain.
 - CI PR commit `5aa056928bb9fbb57cc06f586b659394e843e6a7`: 312/312 game/regression tests, Content Pack 4/4, Content Pack validation, TypeScript, dan Production build lulus. Supabase Functions CI #52025089366 SUCCESS.
-- Database Migration CI #52025089351 sedang menjalankan reset penuh database disposable dan transaksi SQL integrasi untuk Solo idempotency, join/create guard, room-start retry, completion/ledger exactly-once, serta leave cleanup. Hasil akhir menunggu job selesai.
+- Database Migration CI [#52025373479](https://github.com/heins14/grisan-universe/actions/runs/52025373479) SUCCESS: seluruh migration berhasil diterapkan dari database kosong; transaksi SQL integrasi Solo idempotency, join/create guard, room-start retry, completion/ledger exactly-once, serta leave cleanup lulus.
 - Tidak ada deploy Production Supabase, Edge Function, atau Vercel; tidak ada Preview deploy. E2E browser nyata dua akun/perangkat, WebGL lintas perangkat, dan load test 15 pemain masih pending.
 - Detail dan keputusan checkpoint: [laporan Batch #123](BATCH_123_CIRCUIT_LIFECYCLE_RECOVERY_2026-12-27.md).
