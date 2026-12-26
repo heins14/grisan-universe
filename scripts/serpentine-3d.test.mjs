@@ -143,7 +143,7 @@ test("Serpentine keeps the same local-only question, score, and control flow", a
 
 test("Serpentine inline ES module passes Node syntax validation", async () => {
  const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
- const match=html.match(/<script type="module">([\\s\\S]*?)<\\/script>/);
+ const match=html.match(/<script type="module">([\s\S]*?)<\/script>/);
  assert.ok(match,"inline ES module must exist");
  const directory=await mkdtemp(join(tmpdir(),"serpentine-syntax-"));
  const file=join(directory,"serpentine-inline.mjs");
