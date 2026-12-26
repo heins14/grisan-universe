@@ -1,3 +1,11 @@
+## Batch #117 — Serpentine Direction Input Buffer (26 Desember 2026)
+
+- Ditemukan edge case: beberapa input belok dalam satu tick bisa mengganti antrean dan memicu belokan balik tak disengaja.
+- Ditambahkan getNextQueuedDirection untuk mengizinkan satu perubahan arah per tick; input invalid dan reversal diabaikan.
+- Regression tests menutup antrean cepat, reversal, input valid, dan malformed.
+- Status: branch feature / PR #113, menunggu CI; belum merge/deploy. Uji visual browser masih pending.
+- Laporan: docs/BATCH_117_SERPENTINE_DIRECTION_BUFFER_2026-12-26.md.
+
 ## Batch #116 — Serpentine Movement & Collision Resolution (26 Desember 2026)
 
 - Gerakan, batas arena, tabrakan diri, dan pertumbuhan disatukan dalam resolver core murni `resolveSnakeStep`; status moved/wall/self/invalid.
