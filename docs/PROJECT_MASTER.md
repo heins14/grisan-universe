@@ -7,6 +7,7 @@
 - CI 307 game/regression tests dan 4 Content Pack tests bukan E2E/transaction integration; reload, lost start response, reconnect setelah deactivation, browser WebGL, dan 15-player load masih perlu tes khusus.
 - Audit seluruh Universe belum selesai. Misi Pulau, HTML games, Lounge/room umum, admin/profil, katalog, dan leaderboard masih menjadi cakupan audit berikutnya.
 - Tidak ada deploy Vercel/Edge Function dalam batch audit. Branch `audit/circuit-integrity-batch-122`.
+- Status arsip: PR [#118](https://github.com/heins14/grisan-universe/pull/118) merged (`b39f7d1`). Tidak ada runtime code, jadi CI runtime dilewati oleh `paths-ignore` dan tidak diklaim sebagai tes baru. Code Archive [#52023562939](https://github.com/heins14/grisan-universe/actions/runs/52023562939) SUCCESS; artifact `17942040137` (832.280 byte; SHA-256 `6c3e8585b00a352e0f15025cba3c9a24ba9fbd1c119aee8193a1ddf94ae02896`). Tidak ada deploy Production.
 - Laporan lengkap: [Batch #122](BATCH_122_CIRCUIT_INTEGRITY_AUDIT_2026-12-27.md).
 
 ## Batch #121 — Perbaikan HTTP 500 Leaderboard Tanpa Sesi (27 Desember 2026)
