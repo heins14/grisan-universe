@@ -8,7 +8,7 @@ declare
   room_host uuid := gen_random_uuid();
   room_guest uuid := gen_random_uuid();
   solo_attempt_id uuid;
-  room_id uuid;
+  test_room_id uuid;
   first_start jsonb;
   retry_start jsonb;
   room_question jsonb := jsonb_build_object(
@@ -48,18 +48,18 @@ begin
   -- First Solo start creates exactly one attempt; a retry returns that same attempt.
   first_start := public.start_racing_practice_attempt(solo_player, 3, solo_question);
   retry_start := public.start_racing_practice_attempt(solo_player, 3, solo_question);
-  if first_start ->> 'created' <> 'true' then
+  if first_start ->> 'created' is distinct from 'true' then
     raise exception 'integration_failed: first Solo start did not create an attempt';
   end if;
-  if retry_start ->> 'created' <> 'false'
+  if retry_start ->> 'created' is distinct from 'false'
     or retry_start #>> '{attempt,id}' <> first_start #>> '{attempt,id}' then
     raise exception 'integration_failed: Solo retry did not return the original attempt';
   end if;
   solo_attempt_id := (first_start #>> '{attempt,id}')::uuid;
 
   -- A player with active Solo practice cannot join or host a room.
-  room_id := public.create_racing_room('ABC234', room_host, 3, 'grisan-circuit');
-  join_result := public.join_racing_room(room_id, solo_player);
+  test_room_id := public.create_racing_room('ABC234', room_host, 3, 'grisan-circuit');
+  join_result := public.join_racing_room(test_room_id, solo_player);
   if join_result <> 'active_solo_attempt' then
     raise exception 'integration_failed: active Solo player joined a room (%).', join_result;
   end if;
@@ -72,19 +72,19 @@ begin
     if error_message <> 'active_solo_attempt' then raise; end if;
   end;
 
-  join_result := public.join_racing_room(room_id, room_guest);
+  join_result := public.join_racing_room(test_room_id, room_guest);
   if join_result <> 'joined' then
     raise exception 'integration_failed: room guest could not join (%).', join_result;
   end if;
 
   -- Room start creates one attempt per member; retries return the same session.
   first_start := public.start_racing_room(
-    room_id,
+    test_room_id,
     room_host,
     jsonb_build_object(room_host::text, room_question, room_guest::text, room_question)
   );
   retry_start := public.start_racing_room(
-    room_id,
+    test_room_id,
     room_host,
     jsonb_build_object(room_host::text, room_question, room_guest::text, room_question)
   );
@@ -93,7 +93,7 @@ begin
   end if;
   select count(*) into race_attempt_count
   from public.racing_attempts
-  where room_id = room_id and attempt_type = 'race';
+  where racing_attempts.room_id = test_room_id and attempt_type = 'race';
   if race_attempt_count <> 2 or jsonb_array_length(retry_start -> 'attempts') <> 2 then
     raise exception 'integration_failed: room retry duplicated or lost race attempts';
   end if;
@@ -118,10 +118,10 @@ begin
   end if;
 
   -- Leave closes active room attempts and keeps the room lifecycle consistent.
-  if public.leave_racing_room(room_id, room_host) <> 'left' then
+  if public.leave_racing_room(test_room_id, room_host) <> 'left' then
     raise exception 'integration_failed: host could not leave active room';
   end if;
-  if public.leave_racing_room(room_id, room_guest) <> 'room_deleted' then
+  if public.leave_racing_room(test_room_id, room_guest) <> 'room_deleted' then
     raise exception 'integration_failed: final member did not close the room';
   end if;
   if exists (
