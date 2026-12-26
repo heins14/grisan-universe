@@ -1,13 +1,11 @@
-## Batch #114 — Serpentine Gameplay Edge-Case Hardening (26 Desember 2026)
+## Batch #115 — Serpentine Camera Follow Consistency (26 Desember 2026)
 
-- Lanjutan Batch #113 pada branch yang sama dan Draft PR #113; belum merge dan belum deploy.
-- Lokasi spawn apel diekstrak menjadi helper core murni, dengan validasi input dan larangan spawn di petak ular.
-- Kamera sekarang recenter dan mengarahkan ulang fokus ke kepala ular setelah resize.
-- Regression tests ditambah untuk spawn aman, papan penuh, parameter invalid, input malformed, dan resize camera.
-- CI run #51954987809 SUCCESS: 289/289 game/regression tests, 4/4 Content Pack tests, Content Pack validation, TypeScript check, dan Production build lulus.
-- HUD default dibersihkan dari instruksi lintasan es.
-- Uji visual WebGL desktop/HP masih pending; hasil CI tidak diklaim sebagai uji browser.
-- Detail: [laporan Batch #114](docs/BATCH_114_SERPENTINE_EDGE_CASES_2026-12-26.md). [Laporan Batch #113](docs/BATCH_113_SERPENTINE_GARDEN_SNOW_2026-12-26.md).
+- Audit menemukan offset kamera berbeda antara resize/inisialisasi dan gerakan pertama; berpotensi membuat kamera bergeser mendadak.
+- Target follow setelah bergerak disamakan dengan framing awal dan resize; regression test ditambahkan.
+- CI commit Batch #115 menunggu hasil ulang. Hasil CI Batch #114 tidak dipakai sebagai bukti commit baru.
+- Belum merge/deploy; tidak ada perubahan Supabase, game lain, katalog/allowlist, maupun dependency.
+- Uji visual browser masih pending.
+- Detail: [laporan Batch #115](docs/BATCH_115_SERPENTINE_CAMERA_FOLLOW_2026-12-26.md).
 
 ## Batch #113 — Serpentine Garden + Snow Scene Rebuild (26 Desember 2026)
 
