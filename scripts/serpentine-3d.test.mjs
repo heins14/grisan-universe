@@ -4,7 +4,7 @@ import { readFile, mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
-import { createQuestion, createInitialSnake, isOppositeDirection, nextHeadPosition, isInsideGrid, hitsSnake, applySnakeStep, isCorrectAnswer, getBestScore, getAvailableAppleCells, resolveSnakeStep, GRID_SIZE } from "../public/games/serpentine-3d-core.mjs";
+import { createQuestion, createInitialSnake, isOppositeDirection, nextHeadPosition, isInsideGrid, hitsSnake, applySnakeStep, isCorrectAnswer, getBestScore, getAvailableAppleCells, resolveSnakeStep, getNextQueuedDirection, GRID_SIZE } from "../public/games/serpentine-3d-core.mjs";
 
 test("question bank has valid arithmetic and three distinct choices", () => {
   for (let i = 0; i < 24; i++) {
@@ -220,4 +220,21 @@ test("integrated snake step safely rejects empty or malformed movement state", (
  assert.equal(resolveSnakeStep([{x:1,z:1}], null).status,"invalid");
  assert.equal(resolveSnakeStep([{x:1,z:1}], {x:1,z:1}).status,"invalid");
  assert.equal(resolveSnakeStep([{x:1,z:1}], {x:1,z:0}, false, 0).status,"wall");
+});
+
+
+test("direction input buffers at most one turn per movement tick", () => {
+ const right={x:1,z:0}, up={x:0,z:-1}, left={x:-1,z:0}, down={x:0,z:1};
+ assert.deepEqual(getNextQueuedDirection(right,right,up),up);
+ assert.deepEqual(getNextQueuedDirection(right,up,left),up);
+ assert.deepEqual(getNextQueuedDirection(right,up,down),up);
+ assert.deepEqual(getNextQueuedDirection(right,right,left),right);
+ assert.deepEqual(getNextQueuedDirection(up,up,left),left);
+});
+
+test("direction input buffer ignores malformed directions without corrupting queued state", () => {
+ const right={x:1,z:0}, up={x:0,z:-1};
+ assert.deepEqual(getNextQueuedDirection(right,right,{x:1,z:1}),right);
+ assert.deepEqual(getNextQueuedDirection(right,up,null),up);
+ assert.deepEqual(getNextQueuedDirection(right,right,{x:0,z:0}),right);
 });
