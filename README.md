@@ -3,7 +3,7 @@
 - Audit menemukan input keyboard/joystick cepat dapat menumpuk dua belokan dalam satu tick; input kedua berpotensi membuat ular berbalik ke tubuh sendiri.
 - Core kini membatasi satu perubahan arah per tick melalui getNextQueuedDirection; input reversal/diagonal/nol/malformed ditolak.
 - Regression tests mencakup antrean cepat, reversal, belokan valid, dan input malformed.
-- Status: implementasi tersimpan pada branch feature dan PR #113; CI menunggu hasil; belum merge/deploy. Browser/WebGL visual test tetap pending.
+- Status: implementasi tersimpan pada branch feature dan PR #113; CI #51960167932 SUCCESS: 295/295 tests, 4/4 Content Pack tests, validation, TypeScript, Production build; belum merge/deploy. Browser/WebGL visual test tetap pending.
 - Detail: [laporan Batch #117](docs/BATCH_117_SERPENTINE_DIRECTION_BUFFER_2026-12-26.md).
 
 ## Batch #116 — Serpentine Movement & Collision Resolution (26 Desember 2026)
