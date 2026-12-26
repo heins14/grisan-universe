@@ -1,4 +1,13 @@
-- Code Archive snapshot `51939221073` SUCCESS; artifact `17907754056`, size 808,146 bytes, SHA-256 `9baa2216930466ee2a483f7f4129a57e25fb38f7d6cfdd388da882711e1bb1b2`, expires 26 March 2027. [Run arsip](https://github.com/heins14/grisan-universe/actions/runs/51939221073).
+## Batch #114 — Serpentine Gameplay Edge-Case Hardening (26 Desember 2026)
+
+- Lanjutan Batch #113 pada branch yang sama dan Draft PR #113; belum merge dan belum deploy.
+- Lokasi spawn apel diekstrak menjadi helper core murni, dengan validasi input dan larangan spawn di petak ular.
+- Kamera sekarang recenter dan mengarahkan ulang fokus ke kepala ular setelah resize.
+- Regression tests ditambah untuk spawn aman, papan penuh, parameter invalid, input malformed, dan resize camera.
+- HUD default dibersihkan dari instruksi lintasan es.
+- CI untuk commit baru masih harus dijalankan ulang; CI Batch #113 sebelumnya tidak dianggap sebagai bukti untuk perubahan Batch #114.
+- Detail: [laporan Batch #114](docs/BATCH_114_SERPENTINE_EDGE_CASES_2026-12-26.md). [Laporan Batch #113](docs/BATCH_113_SERPENTINE_GARDEN_SNOW_2026-12-26.md).
+
 ## Batch #113 — Serpentine Garden + Snow Scene Rebuild (26 Desember 2026)
 
 - Dikembangkan pada branch `feat/serpentine-garden-winter-batch-113`; Draft PR [#113](https://github.com/heins14/grisan-universe/pull/113), belum merge dan **belum ada deploy Production/Preview**.
