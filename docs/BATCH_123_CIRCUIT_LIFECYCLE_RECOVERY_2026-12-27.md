@@ -3,7 +3,7 @@
 Tanggal: 27 Desember 2026  
 Branch: `fix/circuit-lifecycle-recovery-batch-123`  
 PR: [#119](https://github.com/heins14/grisan-universe/pull/119)  
-Status: seluruh CI PR lulus; siap digabungkan setelah review akhir. Belum dirilis ke Production.
+Status: merged ke `main`; migration Supabase, Edge Functions, dan Vercel Production sudah diterapkan dan smoke-tested. Pengujian browser/gameplay nyata tetap pending.
 
 ## Tujuan
 
@@ -62,15 +62,30 @@ Menutup tiga celah yang saling berhubungan tanpa mengubah tujuan game, bank soal
 - Sesudah reset, workflow menjalankan `scripts/circuit-lifecycle.integration.sql` dalam transaksi yang di-rollback. Skrip memverifikasi: retry Solo mengembalikan attempt yang sama; host/pemain Solo aktif ditolak saat create/join room; room start retry tidak menggandakan attempt; completion ganda tidak menggandakan point ledger; leave menutup attempt aktif dan mengakhiri room.
 - Status akhir migration reset dan SQL integration akan dicatat setelah job selesai. Belum ada perubahan database Production.
 
+## Deployment Production dan verifikasi pascarilis
+
+### Supabase Production
+- Migration tercatat pada versi remote `20261226233627`, nama `20261227010000_serialize_circuit_solo_and_room_lifecycle`. File lokal diselaraskan menjadi `supabase/migrations/20261226233627_20261227010000_serialize_circuit_solo_and_room_lifecycle.sql` agar versi dan nama cocok pada deployment berikutnya.
+- `racing-game` aktif versi **27**, source SHA-256 `13bddf14ce5b99250575b7b14be1ba5e1b0eb3fe4f0884eb51ff7cef7b8c59b7`.
+- `racing-lobby` aktif versi **18**, source SHA-256 `779655f768befaf10f3a48341e5965508395f6b1e05a919c88b980402120170b`.
+- Kedua fungsi mempertahankan `verify_jwt=false` seperti konfigurasi sebelumnya; otorisasi tetap dilakukan di handler. Pemeriksaan hak RPC memastikan `anon` dan `authenticated` tidak memiliki EXECUTE, sementara `service_role` memiliki EXECUTE.
+- Setelah deployment: 0 active attempt dan 0 open room. Log pendek pascarilis belum menunjukkan request gameplay ke `racing-game` atau `racing-lobby`; karena itu belum ada klaim E2E gameplay.
+
+### Vercel Production
+- Deployment ID: `dpl_3JYqSgP2WdBpcHU5qdaUXhYJHBvf`.
+- Target: **Production**, branch `main`, commit `a000d9863d1085fef8ad6994c6b6759a2264b824`.
+- Status: **READY**; alias Production `https://mini-universe.vercel.app`. Tidak dibuat Preview deployment.
+- HTTP smoke checks menghasilkan **200 OK** untuk `/`, `/racing`, `/lounge`, `/games`, dan `/login`.
+- Vercel runtime error scan pada jendela 15 menit pascadeploy: tidak menemukan runtime errors.
+
 ## Batas verifikasi
 
-- Tidak ada migration yang diterapkan ke Supabase Production.
-- Tidak ada deploy Edge Function atau Vercel Production/Preview.
-- Belum ada E2E browser nyata dua akun/perangkat, uji reconnect Realtime nyata, QA visual WebGL lintas perangkat, atau load test room 15 pemain. CI tidak dianggap pengganti pengujian tersebut.
-- Batch ini hanya menutup lifecycle Grisan Circuit yang diaudit pada Batch #122. Audit Misi Pulau, HTML Hub Games, Lounge/room umum, admin/profil, katalog, dan leaderboard tetap berlanjut.
+- Belum ada E2E browser nyata dua akun/perangkat, uji reconnect Realtime nyata, QA visual WebGL lintas perangkat, atau load test room 15 pemain. HTTP 200 dan CI tidak dianggap pengganti pengujian gameplay tersebut.
+- Tidak ada klaim bahwa kart visual dipulihkan persis; yang dipulihkan adalah checkpoint soal/ronde, jumlah benar, dan BOOST, sementara scene 3D dekoratif dimulai ulang.
+- Batch ini menutup lifecycle Grisan Circuit yang diaudit pada Batch #122. Audit Misi Pulau, HTML Hub Games, Lounge/room umum, admin/profil, katalog, dan leaderboard tetap berlanjut.
 
 ## Arsip dan rilis
 
-- Perubahan kode dan tes ada pada PR #119; laporan ini menjadi catatan batch.
-- README dan Project Master diperbarui agar status serta batas verifikasi tetap sinkron.
-- Code Archive final akan dibuat setelah merge ke `main`; artifact belum diklaim tersedia pada tahap PR ini.
+- PR #119 sudah merged ke `main` pada commit `7f3e21d2358b8128a7bc8f8af526e90164c0cfdb`; migration history sync dan regression-test path follow-up ada pada commit `e371182ced49a4995a7a17e154196fd36f2f991f` dan `a000d9863d1085fef8ad6994c6b6759a2264b824`.
+- README dan Project Master diperbarui setelah deployment.
+- Code Archive dijalankan pada merge dan follow-up main commits; artifact terbaru untuk commit dokumentasi final akan diverifikasi setelah pembaruan arsip ini.
