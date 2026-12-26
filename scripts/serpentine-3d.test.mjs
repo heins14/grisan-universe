@@ -192,6 +192,15 @@ test("resize recenters camera on the active snake head in both viewport modes", 
  assert.ok(html.includes("cameraFollowDistance=innerWidth<700?18:13"));
 });
 
+
+test("restart resets the camera to the new centered snake before the next movement", async () => {
+ const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
+ assert.match(html,/function focusCamera\(\)\{if\(!camera\)return;const focus=world\(snake\[0\]\|\|\{x:half,z:half\}\);camera\.position\.x=focus\.x;camera\.position\.z=focus\.z\+cameraFollowDistance\+9;camera\.lookAt\(focus\.x,0,focus\.z\)\}/);
+ const start=html.slice(html.indexOf("function startGame()"),html.indexOf("function requestDirection"));
+ assert.match(start,/clearSnake\(\);drawSnake\(\);focusCamera\(\);placeApple\(\)/);
+ assert.match(html,/function resize\(\)\{[^}]*focusCamera\(\)/);
+});
+
 test("camera keeps the same rear follow offset after movement and viewport resize", async () => {
  const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
  assert.ok(html.includes("camera.position.z=focus.z+cameraFollowDistance+9"));
