@@ -18,7 +18,7 @@
 <div id="end" class="overlay hidden"><div class="panel"><h1 id="endTitle">Permainan Selesai</h1><p>Skor kamu: <strong id="finalScore">0</strong></p><p>Rekor terbaik: <strong id="finalBest">0</strong></p><button class="btn" id="again">MAIN LAGI</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script type="module">
-import {GRID_SIZE,createQuestion,createInitialSnake,isOppositeDirection,isCorrectAnswer,getBestScore,getAvailableAppleCells,resolveSnakeStep} from "./serpentine-3d-core.mjs";
+import {GRID_SIZE,createQuestion,createInitialSnake,isOppositeDirection,isCorrectAnswer,getBestScore,getAvailableAppleCells,resolveSnakeStep,getNextQueuedDirection} from "./serpentine-3d-core.mjs";
 const $=id=>document.getElementById(id), canvas=$("scene");
 let scene,camera,renderer,clock,environmentGroup,snake=[],segments=[],apple=null,appleLabel=null,score=0,best=0,questionIndex=0,direction={x:1,z:0},queuedDirection={x:1,z:0},running=false,paused=false,quizOpen=false,ended=false,stepClock=0,stepDelay=.22,growNext=false,particles=[],theme="garden",cameraFollowDistance=13;
 const cell=1, half=(GRID_SIZE-1)/2;
@@ -96,7 +96,7 @@ function placeApple(){
 }
 function setHud(){$("score").textContent=score;$("best").textContent=best}
 function startGame(){if(!renderer)return;score=0;questionIndex=0;snake=createInitialSnake();direction={x:1,z:0};queuedDirection={x:1,z:0};stepClock=0;stepDelay=.22;growNext=false;paused=false;running=true;quizOpen=false;ended=false;clearSnake();drawSnake();placeApple();$("start").classList.add("hidden");$("end").classList.add("hidden");$("quiz").classList.add("hidden");$("pause").textContent="Ⅱ";$("hint").textContent="Ambil apel untuk membuka soal. Jawaban benar membuat ular bertambah panjang!";setHud()}
-function requestDirection(next){if(!running||paused||quizOpen||ended||isOppositeDirection(direction,next))return;queuedDirection=next}
+function requestDirection(next){if(!running||paused||quizOpen||ended)return;queuedDirection=getNextQueuedDirection(direction,queuedDirection,next)}
 function showQuiz(){quizOpen=true;running=false;const q=createQuestion(questionIndex);$("question").textContent=q.prompt;$("feedback").textContent="Pilih jawaban yang benar untuk mendapat apel!";$("choices").replaceChildren();q.choices.forEach(choice=>{const b=document.createElement("button");b.className="choice";b.textContent=choice;b.addEventListener("click",()=>answer(choice,q),{once:true});$("choices").append(b)});$("quiz").classList.remove("hidden")}
 function answer(choice,q){if(!quizOpen)return;quizOpen=false;$("quiz").classList.add("hidden");if(isCorrectAnswer(q,choice)){score+=10;questionIndex++;stepDelay=Math.max(.12,stepDelay-.004);growNext=true;$("hint").textContent="Hebat! +10 poin dan ular bertambah panjang.";burst(apple?.position)}else{$("hint").textContent="Belum tepat. Coba apel berikutnya!";}setHud();drawSnake();placeApple();running=true}
 function step(){direction=queuedDirection;const result=resolveSnakeStep(snake,direction,growNext);if(result.status!=="moved"){finish(false);return}const next=result.nextHead,eats=apple&&next.x===apple.userData.grid.x&&next.z===apple.userData.grid.z;snake=result.snake;growNext=false;drawSnake();if(eats)showQuiz();camera.position.x+=(world(next).x-camera.position.x)*.035;camera.position.z+=(world(next).z+cameraFollowDistance+9-camera.position.z)*.035;camera.lookAt(world(next).x,0,world(next).z)}
