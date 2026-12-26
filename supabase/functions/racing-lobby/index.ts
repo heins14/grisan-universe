@@ -34,7 +34,7 @@ type ProfileRow = { id: string; display_name: string; avatar_key: string; avatar
 
 type RaceAttemptRow = { player_id: string; status: string; correct_count: number; boost: number; elapsed_ms: number | null; created_at: string; completed_at: string | null; grid_position: number | null };
 
-function roomView(room: RoomRow, members: MemberRow[], profiles: ProfileRow[], raceAttempts: RaceAttemptRow[] = []) {
+function roomView(room: RoomRow, members: MemberRow[], profiles: ProfileRow[], raceAttempts: RaceAttemptRow[] = [], finishedPlayerIds: string[] = []) {
  const byId = new Map(profiles.map(p => [p.id,p]));
  const elapsed = (a: RaceAttemptRow) => a.elapsed_ms ?? (a.completed_at ? Math.max(0,Date.parse(a.completed_at)-Date.parse(a.created_at)) : Number.MAX_SAFE_INTEGER);
  const score = (a: RaceAttemptRow) => a.correct_count * 10 + Math.floor(a.boost / 10);
@@ -43,7 +43,7 @@ function roomView(room: RoomRow, members: MemberRow[], profiles: ProfileRow[], r
  const rank = new Map(ranked.map((a,i)=>[a.player_id,i+1]));
  return {id:room.id,roomCode:room.room_code,hostPlayerId:room.host_player_id,grade:room.grade,gameSlug:room.game_slug,activeMatchId:room.active_match_id,maxPlayers:room.max_players,status:room.status,startedAt:room.started_at,createdAt:room.created_at,expiresAt:room.expires_at,
  raceResults:raceAttempts.map(a=>({playerId:a.player_id,displayName:byId.get(a.player_id)?.display_name||"Pemain",gridPosition:a.grid_position,status:a.status,rank:rank.get(a.player_id)??null,correctCount:a.correct_count,boost:a.boost,elapsedMs:a.elapsed_ms??(a.completed_at?Math.max(0,Date.parse(a.completed_at)-Date.parse(a.created_at)):null)})).sort((a,b)=>(a.rank??99)-(b.rank??99)||(a.gridPosition??99)-(b.gridPosition??99)),
- players:members.map(m=>{const p=byId.get(m.player_id);return {playerId:m.player_id,displayName:p?.display_name||"Pemain",avatarKey:p?.avatar_key||"explorer-01",avatarConfig:p?.avatar_config||null,isReady:m.is_ready,isHost:m.player_id===room.host_player_id};})};
+ finishedPlayerIds:finishedPlayerIds.filter((id)=>members.some((member)=>member.player_id===id)),players:members.map(m=>{const p=byId.get(m.player_id);return {playerId:m.player_id,displayName:p?.display_name||"Pemain",avatarKey:p?.avatar_key||"explorer-01",avatarConfig:p?.avatar_config||null,isReady:m.is_ready,isHost:m.player_id===room.host_player_id};})};
 }
 
 async function getRoom(admin: any, roomId: string) {
@@ -60,12 +60,19 @@ async function getRoom(admin: any, roomId: string) {
     .select("player_id,status,correct_count,boost,elapsed_ms,created_at,completed_at,grid_position")
     .eq("room_id", roomId).eq("attempt_type", "race");
   if (raceAttemptsError) throw new Error("race_results_read_failed");
+  let misiFinishedPlayerIds: string[] = [];
+  if (room.game_slug === "misi-pulau" && room.active_match_id && ids.length) {
+    const { data: records, error: recordsError } = await admin.from("misi_pulau_records")
+      .select("player_id").eq("run_id", room.active_match_id).in("player_id", ids);
+    if (recordsError) throw new Error("misi_pulau_results_read_failed");
+    misiFinishedPlayerIds = (records || []).map((record: { player_id: string }) => record.player_id);
+  }
   const profileIds = [...new Set([...ids, ...((raceAttempts || []) as RaceAttemptRow[]).map((attempt) => attempt.player_id)])];
   const { data: profiles, error: profileError } = profileIds.length
     ? await admin.from("game_profiles").select("id,display_name,avatar_key,avatar_config").in("id", profileIds)
     : { data: [] as ProfileRow[], error: null };
   if (profileError) throw new Error("profile_read_failed");
-  return roomView(room as RoomRow, (members || []) as MemberRow[], (profiles || []) as ProfileRow[], (raceAttempts || []) as RaceAttemptRow[]);
+  return roomView(room as RoomRow, (members || []) as MemberRow[], (profiles || []) as ProfileRow[], (raceAttempts || []) as RaceAttemptRow[], misiFinishedPlayerIds);
 }
 
 async function listRooms(admin: any) {
