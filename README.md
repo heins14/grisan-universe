@@ -11,7 +11,7 @@
 - Audit menemukan input keyboard/joystick cepat dapat menumpuk dua belokan dalam satu tick; input kedua berpotensi membuat ular berbalik ke tubuh sendiri.
 - Core kini membatasi satu perubahan arah per tick melalui getNextQueuedDirection; input reversal/diagonal/nol/malformed ditolak.
 - Regression tests mencakup antrean cepat, reversal, belokan valid, dan input malformed.
-- Status: implementasi tersimpan pada branch feature dan PR #113; CI #51960167932 SUCCESS: 295/295 tests, 4/4 Content Pack tests, validation, TypeScript, Production build; belum merge/deploy. Browser/WebGL visual test tetap pending.
+- Status: merged ke main melalui PR #113; CI gabungan main #51960604231 SUCCESS, Code Archive #51960604215 SUCCESS, dan Vercel Production READY. CI khusus revisi #117 #51960167932 juga SUCCESS (295/295 tests). Browser/WebGL visual test tetap pending.
 - Detail: [laporan Batch #117](docs/BATCH_117_SERPENTINE_DIRECTION_BUFFER_2026-12-26.md).
 
 ## Batch #116 — Serpentine Movement & Collision Resolution (26 Desember 2026)
@@ -19,12 +19,12 @@
 - Gerakan, batas arena, tabrakan diri, dan pertumbuhan disatukan dalam resolver core murni `resolveSnakeStep`; status moved/wall/self/invalid.
 - Arah diagonal/nol/malformed ditolak. Aturan ekor yang bergerak vs pertumbuhan diuji secara terintegrasi.
 - CI pertama menemukan dua masalah assertion/fixture tes; keduanya diperbaiki. CI ulang #51956152332 SUCCESS: 293/293 game tests, 4/4 Content Pack tests, validation, TypeScript, Production build lulus.
-- Belum merge/deploy; tidak ada perubahan game lain, Supabase, database, Auth/RLS, dependency, katalog, atau allowlist.
+- Sudah merged dan dirilis bersama PR #113; tidak ada perubahan game lain, Supabase, database, Auth/RLS, dependency, katalog, atau allowlist.
 - Detail: [laporan Batch #116](docs/BATCH_116_SERPENTINE_MOVEMENT_COLLISION_2026-12-26.md).
 
 ## Batch #113 — Serpentine Garden + Snow Scene Rebuild (26 Desember 2026)
 
-- Dikembangkan pada branch `feat/serpentine-garden-winter-batch-113`; Draft PR [#113](https://github.com/heins14/grisan-universe/pull/113), belum merge dan **belum ada deploy Production/Preview**.
+- Dikembangkan pada branch `feat/serpentine-garden-winter-batch-113` dan PR [#113](https://github.com/heins14/grisan-universe/pull/113) sudah merged ke `main` (commit `73cda4e`); Vercel Production deployment READY.
 - Audit kode menemukan scene Three.js/WebGL nyata, tetapi komposisi live terlalu putih/kosong, grid 17×17, dekorasi salju terkunci, dan bunga acak berada di area permainan.
 - Perubahan: arena 21×21, Taman Ceria sebagai tema default, Dunia Salju sebagai pilihan kedua, dekorasi perimeter, kamera responsif, pengelolaan resource Three.js, serta fallback bila renderer gagal.
 - Alur kuis, soal, skor 10 poin, pertumbuhan, collision, pause/restart, keyboard/joystick, localStorage, dan local-only dipertahankan.
