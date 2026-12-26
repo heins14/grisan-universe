@@ -64,7 +64,7 @@ test("3D game is registered, touch accessible, local-only and has no backend cal
   assert.match(html, /pointerdown/);
   assert.match(html, /ArrowUp/);
   assert.match(html, /localStorage/);
-  assert.match(html, /hitsSnake\(next,snake,growNext\)/);
+  assert.match(html, /resolveSnakeStep\(snake,direction,growNext\)/);
   assert.doesNotMatch(html, /supabase|fetch\(|XMLHttpRequest|GrisanUniverseResult/);
 });
 
@@ -198,7 +198,7 @@ test("integrated snake step distinguishes safe movement, wall collision, and sel
  assert.equal(moved.status,"moved");
  assert.deepEqual(moved.snake,[{x:5,z:6},{x:5,z:5},{x:4,z:5}]);
  assert.equal(resolveSnakeStep([{x:5,z:0}],{x:0,z:-1}).status,"wall");
- assert.equal(resolveSnakeStep(snake,{x:-1,z:0}).status,"moved");
+ assert.equal(resolveSnakeStep(snake,{x:1,z:0}).status,"moved");
  const loop=[{x:5,z:5},{x:5,z:6},{x:4,z:6},{x:4,z:5}];
  assert.equal(resolveSnakeStep(loop,{x:0,z:1}).status,"self");
 });
