@@ -197,10 +197,10 @@ test("integrated snake step distinguishes safe movement, wall collision, and sel
  const moved=resolveSnakeStep(snake,{x:0,z:1});
  assert.equal(moved.status,"moved");
  assert.deepEqual(moved.snake,[{x:5,z:6},{x:5,z:5},{x:4,z:5}]);
- assert.equal(resolveSnakeStep(snake,{x:0,z:-1}).status,"wall");
+ assert.equal(resolveSnakeStep([{x:5,z:0}],{x:0,z:-1}).status,"wall");
  assert.equal(resolveSnakeStep(snake,{x:-1,z:0}).status,"moved");
  const loop=[{x:5,z:5},{x:5,z:6},{x:4,z:6},{x:4,z:5}];
- assert.equal(resolveSnakeStep(loop,{x:-1,z:0}).status,"self");
+ assert.equal(resolveSnakeStep(loop,{x:0,z:1}).status,"self");
 });
 
 test("integrated snake step allows entering a vacating tail cell but blocks it while growing", () => {
@@ -217,6 +217,7 @@ test("integrated snake step allows entering a vacating tail cell but blocks it w
 
 test("integrated snake step safely rejects empty or malformed movement state", () => {
  assert.equal(resolveSnakeStep([], {x:1,z:0}).status,"invalid");
- assert.equal(resolveSnakeStep([{x:1,z:1}], null).status,"wall");
+ assert.equal(resolveSnakeStep([{x:1,z:1}], null).status,"invalid");
+ assert.equal(resolveSnakeStep([{x:1,z:1}], {x:1,z:1}).status,"invalid");
  assert.equal(resolveSnakeStep([{x:1,z:1}], {x:1,z:0}, false, 0).status,"wall");
 });
