@@ -1,3 +1,12 @@
+## Batch #121 — Perbaikan HTTP 500 Leaderboard Tanpa Sesi (27 Desember 2026)
+
+- Audit log Production memastikan 43 request POST leaderboard tanpa JWT menghasilkan HTTP 500; 16 request POST terautentikasi berhasil HTTP 200.
+- Akar masalah: header Authorization yang tidak ada digabung ke pemeriksaan konfigurasi server dan salah diklasifikasikan sebagai 500.
+- Validasi dipisah: konfigurasi server hilang tetap 500; Authorization hilang menjadi 401; token invalid tetap 401 dari Auth.
+- Regression tests mengunci ketiga kondisi. Query ranking, data, RLS, dan alur permainan tidak berubah.
+- Status: branch `fix/leaderboard-missing-auth-batch-121`; PR, CI, Production, dan Code Archive menunggu gerbang batch.
+- Laporan: [Batch #121](BATCH_121_LEADERBOARD_MISSING_AUTH_2026-12-27.md).
+
 ## Batch #120 — Grisan Circuit Solo + Katalog Universe Bersama (27 Desember 2026)
 
 - Akar HTTP 500 Circuit Solo ditemukan: trigger Season membaca `NEW.reference_key` pada tabel `racing_attempts` yang tidak memiliki kolom tersebut; probe transaksi Production mereproduksi PostgreSQL 42703 dan rollback tanpa menyimpan data.
