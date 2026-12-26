@@ -1,3 +1,12 @@
+## Batch #122 — Audit Integritas Alur Grisan Circuit (27 Desember 2026)
+
+- Audit tahap 1 menelusuri alur Solo/Room dari halaman, Edge Function, RPC, schema/index, trigger, RLS, data dan log Production.
+- Tidak ada perubahan runtime/database/Production. Audit mengidentifikasi dua celah P1: attempt Solo tidak dapat ditemukan kembali setelah reload/respons start hilang; reconnect `start_room` diblokir jika game dinonaktifkan setelah room berjalan.
+- Temuan P2: definisi waktu finish server berbeda dari gerbang finish visual; tidak ada fallback gameplay jika WebGL gagal; frekuensi broadcast 250 ms perlu diukur.
+- Production read-only: Circuit aktif, season aktif, bank fallback 20 soal lolos validasi aritmetika, tidak ada attempt aktif/room aktif. Edge Functions racing-game v26, racing-lobby v17.
+- Tidak ada klaim audit seluruh sistem selesai. Cakupan Misi Pulau, HTML games, admin/profil, katalog dan leaderboard berlanjut.
+- Detail bukti, risiko, serta urutan tes/perbaikan: [Batch #122](docs/BATCH_122_CIRCUIT_INTEGRITY_AUDIT_2026-12-27.md).
+
 ## Batch #121 — Perbaikan HTTP 500 Leaderboard Tanpa Sesi (27 Desember 2026)
 
 - Audit log Production memastikan 43 request POST leaderboard tanpa JWT menghasilkan HTTP 500, sedangkan 16 request POST dengan sesi valid berhasil HTTP 200.
