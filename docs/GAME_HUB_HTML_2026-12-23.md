@@ -30,3 +30,11 @@ Menampilkan dua game HTML yang sudah ada di repo sebagai pilihan tambahan di Gri
 - Vercel Production deployment `dpl_3B4fQH5Edr2VJN7BYBPvJdf5YeWx` READY; alias utama tetap `https://grisan-universe-heins14-6684.vercel.app`.
 - HTTP 200 terverifikasi untuk `/games`, `/games/dikejar-macan.html`, `/games/sirkus-3d.html`, dan `/lounge`. HTML Lounge memuat tautan Hub Game.
 - Uji visual/play-through desktop dan HP belum dilakukan; HTTP 200 bukan bukti game telah diuji dimainkan.
+
+
+## Pembaruan katalog bersama — 27 Desember 2026
+- Implementasi awal Hub yang mengambil katalog terpisah dari registry database telah diganti.
+- Hub Game dan Jelajah Universe kini membaca `app/games/catalog.ts` yang sama; keduanya menampilkan tujuh game dan jalur Solo yang konsisten.
+- Shortcut room hanya muncul untuk game yang ada di subset `lib/games/room-catalog.json`.
+- Dikejar Macan dan Charlie Sirkus dari katalog kini dibuka melalui wrapper sesi agar hasil akhir tetap dicatat satu kali.
+- Registry `universe_games` tetap dipakai server untuk memvalidasi sesi/hasil, bukan untuk menggandakan daftar tampilan.

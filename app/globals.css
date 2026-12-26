@@ -1787,3 +1787,8 @@ html:has(.buto-playing),body:has(.buto-playing){height:100%;overflow:hidden}
  .lounge-room-tools .lounge-room-sidebar{max-height:min(48dvh,390px);padding:10px}
  .lounge-room-tools .lounge-chat-panel{max-height:min(38dvh,300px)}
 }
+
+
+/* Shared Hub/Jelajah catalogue room shortcuts */
+.games-hub-play-room{margin-top:10px;background:linear-gradient(135deg,#baf1d8,#6bcba5);color:#164b3b;box-shadow:0 4px 0 #398a68}
+.lounge-world-copy>a.lounge-world-room-link{margin-top:0;background:linear-gradient(135deg,#baf1d8,#6bcba5);color:#164b3b;box-shadow:0 3px 0 #398a68}

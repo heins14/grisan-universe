@@ -477,7 +477,7 @@ export default function LoungeRoom() {
         <section className="lounge-world-portals" aria-label="Portal dunia game">
           <div className="lounge-world-grid">{visibleGames.map((game) => <article className={`lounge-world-card lounge-world-${game.theme}`} key={game.id}>
             <div className="lounge-world-art" aria-hidden="true"><span>{game.emoji}</span></div>
-            <div className="lounge-world-copy"><small>{game.tag}</small><strong>{game.title}</strong><span>{game.subtitle}</span><Link href={game.href}>MAIN <b>→</b></Link></div>
+            <div className="lounge-world-copy"><small>{game.tag}</small><strong>{game.title}</strong><span>{game.subtitle}</span><Link href={game.href}>MAIN <b>→</b></Link>{game.roomHref ? <Link className="lounge-world-room-link" href={game.roomHref}>MAIN BERSAMA <b>→</b></Link> : null}</div>
           </article>)}</div>
           {gamePageCount > 1 ? <div className="lounge-game-pagination"><button type="button" disabled={gamePage===0} onClick={()=>setGamePage(page=>Math.max(0,page-1))}>←</button><span>{gamePage+1} / {gamePageCount}</span><button type="button" disabled={gamePage>=gamePageCount-1} onClick={()=>setGamePage(page=>Math.min(gamePageCount-1,page+1))}>→</button></div> : null}
           <p className="lounge-room-mode-note">Room bersama memakai game yang dipilih saat room dibuat. Game mandiri tetap bisa dibuka dari portal masing-masing.</p>

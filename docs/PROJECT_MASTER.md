@@ -1,9 +1,18 @@
+## Batch #120 — Grisan Circuit Solo + Katalog Universe Bersama (27 Desember 2026)
+
+- Akar HTTP 500 Circuit Solo ditemukan: trigger Season membaca `NEW.reference_key` pada tabel `racing_attempts` yang tidak memiliki kolom tersebut; probe transaksi Production mereproduksi PostgreSQL 42703 dan rollback tanpa menyimpan data.
+- Migration memperbaiki trigger dengan nested IF; kedua trigger tabel tetap dipertahankan.
+- Hub Game dan Jelajah Universe disatukan ke `app/games/catalog.ts`; tujuh game tampil dengan jalur Solo dan shortcut room yang sesuai.
+- Tombol mulai Circuit mencegah klik ganda dan selalu melepas status loading saat request gagal.
+- Status: PR [#116](https://github.com/heins14/grisan-universe/pull/116); PR CI #52020954591 SUCCESS (304/304 game/regression tests, 4/4 Content Pack tests, validation, TypeScript, Production build); Database Migration CI #52020954628 SUCCESS (seluruh migration berhasil pada database lokal kosong). Merge dan rilis Production masih menunggu. Tidak ada Preview deployment.
+- Laporan: [Batch #120](docs/BATCH_120_CIRCUIT_SOLO_AND_SHARED_GAME_CATALOG_2026-12-27.md).
+
 ## Batch #119 — Serpentine Restart Camera Focus (27 Desember 2026)
 
 - Audit menemukan tombol Main Lagi mengembalikan ular ke tengah arena tetapi kamera masih tertinggal pada posisi kepala ular di permainan sebelumnya.
 - Menyatukan pemusatan kamera ke helper `focusCamera()`; helper dipakai saat resize dan setiap awal/restart permainan.
 - Menambah regression test untuk memastikan kamera di-reset setelah ular dibuat ulang, sebelum gameplay berjalan.
-- Status: implementasi pada branch `fix/serpentine-restart-camera-119`; menunggu CI. Tidak ada Preview/Production deployment.
+- Status: PR [#115](https://github.com/heins14/grisan-universe/pull/115) merged ke `main` pada commit `d44fb48`; PR CI #52020048372 SUCCESS (297/297 game/regression tests, 4/4 Content Pack tests, validation, TypeScript, Production build). Rilis Production dikoordinasikan bersama batch perbaikan #120; tidak ada Preview deployment.
 - Detail: [laporan Batch #119](docs/BATCH_119_SERPENTINE_RESTART_CAMERA_2026-12-27.md).
 
 ## Batch #118 — Serpentine Full-Board Finish State (26 Desember 2026)

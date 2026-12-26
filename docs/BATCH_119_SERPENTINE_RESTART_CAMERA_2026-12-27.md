@@ -1,7 +1,7 @@
 # Batch #119 — Serpentine Restart Camera Focus
 
 Tanggal: 27 Desember 2026  
-Status: implementasi pada branch `fix/serpentine-restart-camera-119`; menunggu CI.
+Status: PR #115 merged ke `main` pada commit `d44fb48`; PR CI #52020048372 SUCCESS (297/297 game/regression tests, 4/4 Content Pack tests, validation, TypeScript, Production build). Rilis Production dikoordinasikan bersama batch #120.
 
 ## Temuan audit
 Setelah permainan berakhir jauh dari titik tengah, tombol Main Lagi membangun ulang ular pada posisi awal tetapi kamera tetap pada posisi lama. Karena kamera hanya mengikuti kepala secara bertahap pada tick gerak berikutnya, ular dapat tidak terlihat atau berada di luar komposisi awal untuk sementara.
