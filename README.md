@@ -1,3 +1,11 @@
+## Batch #117 — Serpentine Direction Input Buffer (26 Desember 2026)
+
+- Audit menemukan input keyboard/joystick cepat dapat menumpuk dua belokan dalam satu tick; input kedua berpotensi membuat ular berbalik ke tubuh sendiri.
+- Core kini membatasi satu perubahan arah per tick melalui getNextQueuedDirection; input reversal/diagonal/nol/malformed ditolak.
+- Regression tests mencakup antrean cepat, reversal, belokan valid, dan input malformed.
+- Status: implementasi tersimpan pada branch feature dan PR #113; CI menunggu hasil; belum merge/deploy. Browser/WebGL visual test tetap pending.
+- Detail: [laporan Batch #117](docs/BATCH_117_SERPENTINE_DIRECTION_BUFFER_2026-12-26.md).
+
 ## Batch #116 — Serpentine Movement & Collision Resolution (26 Desember 2026)
 
 - Gerakan, batas arena, tabrakan diri, dan pertumbuhan disatukan dalam resolver core murni `resolveSnakeStep`; status moved/wall/self/invalid.
