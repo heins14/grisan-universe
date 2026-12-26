@@ -4,8 +4,9 @@
 - Lokasi spawn apel diekstrak menjadi helper core murni, dengan validasi input dan larangan spawn di petak ular.
 - Kamera sekarang recenter dan mengarahkan ulang fokus ke kepala ular setelah resize.
 - Regression tests ditambah untuk spawn aman, papan penuh, parameter invalid, input malformed, dan resize camera.
+- CI run #51954987809 SUCCESS: 289/289 game/regression tests, 4/4 Content Pack tests, Content Pack validation, TypeScript check, dan Production build lulus.
 - HUD default dibersihkan dari instruksi lintasan es.
-- CI untuk commit baru masih harus dijalankan ulang; CI Batch #113 sebelumnya tidak dianggap sebagai bukti untuk perubahan Batch #114.
+- Uji visual WebGL desktop/HP masih pending; hasil CI tidak diklaim sebagai uji browser.
 - Detail: [laporan Batch #114](docs/BATCH_114_SERPENTINE_EDGE_CASES_2026-12-26.md). [Laporan Batch #113](docs/BATCH_113_SERPENTINE_GARDEN_SNOW_2026-12-26.md).
 
 ## Batch #113 — Serpentine Garden + Snow Scene Rebuild (26 Desember 2026)
