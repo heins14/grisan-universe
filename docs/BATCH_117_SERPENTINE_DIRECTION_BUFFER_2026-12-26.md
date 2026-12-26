@@ -1,7 +1,7 @@
 # Batch #117 — Serpentine Direction Input Buffer
 
 Tanggal: 26 Desember 2026  
-Status: implementasi pada branch Batch #113; menunggu CI; belum merge dan belum deploy.
+Status: implementasi pada branch Batch #113; CI #51960167932 SUCCESS; belum merge dan belum deploy.
 
 ## Temuan audit
 Input arah sebelumnya membandingkan arah baru hanya dengan arah gerak aktif. Dalam satu interval gerak, pemain dapat mengirim dua perubahan arah sebelum ular bergerak. Contoh: ular bergerak ke kanan, input atas lalu kiri tiba sebelum tick berikutnya. Input kedua dapat membuat ular berbelok langsung ke kiri dan menabrak tubuhnya sendiri, meskipun pemain bermaksud membuat satu belokan.
@@ -17,7 +17,7 @@ Input arah sebelumnya membandingkan arah baru hanya dengan arah gerak aktif. Dal
 ## Pengujian
 - Regression tests untuk satu belokan valid, dua input cepat, reversal, arah tegak lurus lanjutan, serta input malformed.
 - Suite scripts/serpentine-3d.test.mjs tetap memeriksa wiring keyboard/joystick dan syntax inline ES module.
-- Hasil CI dicatat setelah workflow selesai; kelulusan belum diasumsikan pada saat laporan dibuat.
+- CI #51960167932 SUCCESS: 295/295 game/regression tests (0 gagal), 4/4 Content Pack tests, Content Pack validation, TypeScript check, dan Production build lulus.
 - Browser/WebGL desktop dan HP tetap menunggu pengujian visual nyata dan tidak diklaim lulus.
 
 ## Batas rilis
