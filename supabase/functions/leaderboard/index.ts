@@ -29,7 +29,7 @@ Deno.serve(async(req:Request)=>{
  if(req.method!=="POST")return reply({error:"Metode tidak diizinkan."},405);
  const url=Deno.env.get("SUPABASE_URL"),anon=Deno.env.get("SUPABASE_ANON_KEY"),service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),authHeader=req.headers.get("Authorization");
  const requestError=getLeaderboardRequestError({url,anon,service,authHeader});if(requestError)return reply({error:requestError.message},requestError.status);
- const token=authHeader.replace(/^Bearer\s+/i,"").trim();if(!token)return reply({error:"Silakan masuk terlebih dahulu."},401);
+ const token=authHeader!.replace(/^Bearer\s+/i,"").trim();if(!token)return reply({error:"Silakan masuk terlebih dahulu."},401);
  const auth=createClient(url!,anon!,{auth:{persistSession:false,autoRefreshToken:false}});
  const {data:userData,error:userError}=await auth.auth.getUser(token);
  if(userError||!userData.user)return reply({error:"Sesi login tidak valid. Silakan masuk kembali."},401);
