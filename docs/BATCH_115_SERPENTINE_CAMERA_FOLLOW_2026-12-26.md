@@ -1,7 +1,7 @@
 # Batch #115 — Serpentine Camera Follow Consistency
 
 Tanggal: 26 Desember 2026  
-Status: implementasi pada branch Batch #113; menunggu CI ulang; belum merge dan belum deploy.
+Status: implementasi pada branch Batch #113; CI ulang sukses; belum merge dan belum deploy.
 
 ## Temuan audit
 Review terhadap fungsi `resize()` dan `step()` menemukan perbedaan target kamera:
@@ -15,11 +15,12 @@ Akibatnya kamera berpotensi bergeser mendadak mendekati ular setelah gerakan per
 - Tidak mengubah kecepatan ular, arah gerak, collision, spawn apel, kuis, skor, pertumbuhan, pause/restart, atau kontrol.
 - Tambahkan regression test untuk menyamakan offset awal/resize dan target follow setelah bergerak.
 
-## Pengujian
-- Regression test baru memeriksa konsistensi offset kamera.
-- Syntax check inline ES module tetap dijalankan oleh suite Serpentine.
-- CI wajib lulus ulang untuk commit Batch #115: game tests, Content Pack tests/validation, TypeScript, dan Production build.
-- Hasil CI Batch #114 (289/289) tidak dianggap sebagai hasil untuk commit Batch #115.
+## Hasil CI Batch #115
+- GitHub Actions run #51955700858 SUCCESS pada revisi source/test Batch #115.
+- Game/regression tests: 290/290 lulus.
+- Content Pack tests: 4/4 lulus; Content Pack validation lulus.
+- TypeScript check dan Production build lulus.
+- Regression test baru memeriksa konsistensi offset kamera setelah gerak dan resize; syntax check inline ES module tetap dijalankan.
 
 ## Batas rilis
 - Tetap pada Draft PR #113; belum merge dan belum deploy.
