@@ -325,6 +325,6 @@ Pengembangan terbaru: [Batch #106 — audit konsistensi finish/fail/leave room](
 - Solo start memakai RPC idempotent dengan advisory lock per pemain; attempt aktif dipulihkan melalui snapshot publik tanpa kunci jawaban. Join/create room menolak attempt Solo aktif; join/leave memakai urutan lock room → pemain.
 - UI menjelaskan bahwa progres soal/BOOST dipulihkan tetapi scene 3D dekoratif dimulai ulang dari checkpoint ronde.
 - CI PR commit `5aa056928bb9fbb57cc06f586b659394e843e6a7`: 312/312 game/regression tests, Content Pack 4/4, validasi, TypeScript, Production build, dan Supabase Functions CI lulus.
-- Database Migration CI [#52025089351](https://github.com/heins14/grisan-universe/actions/runs/52025089351) sedang memverifikasi reset seluruh migration dan transaksi integrasi lokal. Status akhir dicatat setelah selesai.
+- Database Migration CI [#52025373479](https://github.com/heins14/grisan-universe/actions/runs/52025373479) SUCCESS: reset seluruh migration dari database kosong dan transaksi SQL integrasi (Solo idempotency, room preflight, room start retry, exactly-once point ledger, dan leave cleanup) lulus.
 - Belum ada perubahan/deploy Supabase Production, Edge Function, atau Vercel. Tidak ada Preview deployment. E2E browser dua akun/perangkat, WebGL lintas perangkat, dan load test 15 pemain tetap pending.
 - Detail: [laporan Batch #123](docs/BATCH_123_CIRCUIT_LIFECYCLE_RECOVERY_2026-12-27.md).
