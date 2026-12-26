@@ -5,6 +5,7 @@
 - Temuan P2: definisi waktu finish server berbeda dari gerbang finish visual; tidak ada fallback gameplay jika WebGL gagal; frekuensi broadcast 250 ms perlu diukur.
 - Production read-only: Circuit aktif, season aktif, bank fallback 20 soal lolos validasi aritmetika, tidak ada attempt aktif/room aktif. Edge Functions racing-game v26, racing-lobby v17.
 - Tidak ada klaim audit seluruh sistem selesai. Cakupan Misi Pulau, HTML games, admin/profil, katalog dan leaderboard berlanjut.
+- Status arsip: PR [#118](https://github.com/heins14/grisan-universe/pull/118) merged ke `main` pada commit `b39f7d18de214ca659674a4d275a4a2ec9bbe01a`. CI runtime sengaja tidak dijalankan karena perubahan hanya dokumentasi (`paths-ignore`); tidak ada klaim tes kode baru pada batch ini. Code Archive [#52023562939](https://github.com/heins14/grisan-universe/actions/runs/52023562939) SUCCESS; artifact `17942040137`, 832.280 byte, SHA-256 `6c3e8585b00a352e0f15025cba3c9a24ba9fbd1c119aee8193a1ddf94ae02896`, retensi sampai 26 Maret 2027. Tidak ada deploy Production.
 - Detail bukti, risiko, serta urutan tes/perbaikan: [Batch #122](docs/BATCH_122_CIRCUIT_INTEGRITY_AUDIT_2026-12-27.md).
 
 ## Batch #121 — Perbaikan HTTP 500 Leaderboard Tanpa Sesi (27 Desember 2026)
