@@ -26,7 +26,9 @@ test("Circuit solo and room starts fail closed while inactive", () => {
   assert.match(racingGame, /async function requireActiveCircuit\(admin: any\)/);
   assert.match(racingGame, /eq\("slug","grisan-circuit"\)\.eq\("is_active",true\)/);
   assert.match(actionSection(racingGame, "start", "fail"), /requireActiveCircuit\(admin\)/);
-  assert.match(actionSection(racingGame, "start_room", "start"), /requireActiveCircuit\(admin\)/);
+  const startRoom = actionSection(racingGame, "start_room", "start");
+  assert.match(startRoom, /if\(room\.status==="waiting"\)\{\s*const inactive=await requireActiveCircuit\(admin\);if\(inactive\)return inactive;\s*\}/);
+  assert.doesNotMatch(startRoom.slice(0, startRoom.indexOf('if(room.status==="waiting"){')), /requireActiveCircuit\(admin\)/);
   assert.doesNotMatch(actionSection(racingGame, "activate_room", "start_room"), /requireActiveCircuit\(admin\)/);
 });
 
