@@ -76,6 +76,14 @@ Pemeriksaan SELECT/read-only pada Production menunjukkan:
 
 **Arah perbaikan:** validasi `is_active` hanya untuk membuat sesi baru dari status `waiting`; sesi `starting/racing` harus dipulihkan berdasarkan membership dan attempt yang sudah ada. Tambahkan tes lintas aksi yang mengunci perilaku ini.
 
+### P2 — Join room dapat menerima pemain dengan attempt Solo aktif
+
+**Bukti source/database:** `join_racing_room` hanya memeriksa status/masa berlaku room, membership ganda, dan kapasitas; tidak memeriksa attempt aktif pemain. Sebaliknya, `start_racing_room` menghitung semua attempt aktif milik anggota room dan menolak start jika ada satu saja. Karena unique index mengizinkan satu attempt aktif per pemain, pemain yang masih menjalankan Solo dapat masuk room tetapi kemudian membuat host gagal memulai.
+
+**Dampak:** kegagalan baru terlihat setelah pemain sudah berada di room. Ini terhubung langsung dengan celah recovery Solo di atas.
+
+**Arah perbaikan:** selaraskan prasyarat join dan start; idealnya beri penolakan yang jelas sebelum membership dibuat jika ada Solo aktif. Jangan menutup attempt Solo otomatis tanpa konfirmasi/keputusan desain.
+
 ### P2 — Definisi selesai secara visual dan selesai secara server berbeda
 
 **Bukti source:**
