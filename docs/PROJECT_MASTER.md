@@ -4,7 +4,7 @@
 - Migration memperbaiki trigger dengan nested IF; kedua trigger tabel tetap dipertahankan.
 - Hub Game dan Jelajah Universe disatukan ke `app/games/catalog.ts`; tujuh game tampil dengan jalur Solo dan shortcut room yang sesuai.
 - Tombol mulai Circuit mencegah klik ganda dan selalu melepas status loading saat request gagal.
-- Status: branch `fix/circuit-solo-and-unified-game-catalog-120`; CI, migration reset, merge, dan Production masih menunggu. Tidak ada Preview deployment.
+- Status: PR [#116](https://github.com/heins14/grisan-universe/pull/116); PR CI #52020954591 SUCCESS (304/304 game/regression tests, 4/4 Content Pack tests, validation, TypeScript, Production build); Database Migration CI #52020954628 SUCCESS (seluruh migration berhasil pada database lokal kosong). Merge dan rilis Production masih menunggu. Tidak ada Preview deployment.
 - Laporan: [Batch #120](docs/BATCH_120_CIRCUIT_SOLO_AND_SHARED_GAME_CATALOG_2026-12-27.md).
 
 ## Batch #119 — Serpentine Restart Camera Focus (27 Desember 2026)

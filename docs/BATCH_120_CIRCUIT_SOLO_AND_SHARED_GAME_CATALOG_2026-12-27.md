@@ -1,7 +1,7 @@
 # Batch #120 — Grisan Circuit Solo + Shared Universe Catalogue
 
 Tanggal: 27 Desember 2026  
-Status: implementasi pada branch `fix/circuit-solo-and-unified-game-catalog-120`; menunggu CI.
+Status: PR #116; PR CI #52020954591 SUCCESS (304/304 game/regression tests, 4/4 Content Pack tests, validation, TypeScript, Production build); Database Migration CI #52020954628 SUCCESS (seluruh migration berhasil pada database lokal kosong). Merge dan Production masih menunggu.
 
 ## Temuan terkonfirmasi
 
@@ -25,6 +25,9 @@ Status: implementasi pada branch `fix/circuit-solo-and-unified-game-catalog-120`
 - Tombol mulai Circuit menolak klik ganda, selalu melepas status loading, dan menampilkan error koneksi yang tertangkap.
 
 ## Pengujian
+
+- PR CI [#52020954591](https://github.com/heins14/grisan-universe/actions/runs/52020954591) SUCCESS: 304/304 game/regression tests, 4/4 Content Pack tests, Content Pack validation, TypeScript check, dan Production build.
+- Database Migration CI [#52020954628](https://github.com/heins14/grisan-universe/actions/runs/52020954628) SUCCESS: seluruh migration diterapkan pada database lokal kosong dan stack disposable berhasil dihentikan.
 - Regression test trigger memastikan `reference_key` hanya diakses di cabang `player_point_events`, serta kedua trigger tetap terpasang.
 - Regression test katalog memastikan Hub dan Jelajah mengimpor sumber yang sama, semua tujuh game terdaftar, dan shortcut room cocok dengan room picker.
 - Regression test Circuit memastikan klik ganda dicegah dan status loading selalu dilepas.
@@ -38,3 +41,8 @@ Status: implementasi pada branch `fix/circuit-solo-and-unified-game-catalog-120`
 - Tidak menghapus game atau mengubah aturan gameplay/soal/skor.
 - Tidak membuat Preview deployment. Production hanya setelah CI, migration validation, dan verifikasi source lulus.
 - Uji browser visual/WebGL dan E2E dua akun/perangkat tetap dicatat terpisah.
+
+## Temuan audit lanjutan (belum termasuk Batch #120)
+- Log Production juga menunjukkan 41 respons HTTP 500 pada `/functions/v1/leaderboard` untuk permintaan global/overall dalam rentang 26 Desember 2026 00:17–14:35 UTC. Skema, hak SELECT service_role, dan jumlah baris tabel terkait telah diperiksa; penyebab spesifik masih perlu ditelusuri. Jangan menganggap leaderboard sudah diperbaiki oleh batch ini.
+- Supabase linter memberi peringatan Auth leaked-password protection belum aktif; tiga SECURITY DEFINER Misi Pulau dapat dipanggil authenticated namun saat ini memakai `auth.uid()`, validasi profil/owner, dan `search_path` kosong; serta ada kebijakan SELECT tambahan pada `racing_rooms` dengan `USING false` yang menjadi peringatan performa. Belum ada perubahan konfigurasi/RLS karena perlu audit terpisah.
+- Peringatan PostgREST tentang format lama `jwt-role-claim-key` juga dicatat sebagai pekerjaan konfigurasi terpisah.
