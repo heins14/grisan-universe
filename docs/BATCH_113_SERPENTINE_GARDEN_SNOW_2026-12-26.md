@@ -47,7 +47,14 @@ Gerbang CI PR yang diharapkan:
 3. TypeScript check.
 4. Production build.
 
-## Hasil pengujian CI PR\n- PR #113 CI run #51947762493 SUCCESS.\n- Game/regression tests: 286/286 lulus, termasuk syntax check untuk inline ES module Serpentine.\n- Content Pack tests: 4/4 lulus; Content Pack validation lulus.\n- TypeScript check dan Production build lulus.\n- CI memeriksa source dan build, bukan tampilan WebGL di browser.\n\n## Rencana verifikasi visual (belum diklaim lulus)
+## Hasil pengujian CI PR
+- PR #113 CI run #51947762493 SUCCESS.
+- Game/regression tests: 286/286 lulus, termasuk syntax check untuk inline ES module Serpentine.
+- Content Pack tests: 4/4 lulus; Content Pack validation lulus.
+- TypeScript check dan Production build lulus.
+- CI memeriksa source dan build, bukan tampilan WebGL di browser.
+
+## Rencana verifikasi visual (belum diklaim lulus)
 - Desktop 16:9: papan memenuhi area tanpa memotong perimeter; ular, apel, pagar, dan dekorasi terbaca.
 - Layar sempit/HP: arena tetap proporsional, HUD dan joystick tidak menutupi jalur penting.
 - Tema taman dan salju: pergantian sebelum mulai membangun ulang dekorasi tanpa mengubah aturan.
