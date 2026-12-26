@@ -1,7 +1,7 @@
 # Batch #113 — Serpentine Garden + Snow Scene Rebuild
 
 Tanggal: 26 Desember 2026  
-Status: implementasi pada branch; PR CI sukses; belum merge dan belum deploy.
+Status: merged ke main melalui PR #113 (commit 73cda4e); main CI #51960604231 SUCCESS; Code Archive #51960604215 SUCCESS; Vercel Production READY. Uji visual browser/WebGL masih pending.
 
 ## Tujuan dan batas
 Mengembalikan Taman Ceria sebagai tema default Serpentine 3D, mempertahankan Dunia Salju sebagai tema alternatif, memperlebar arena, dan memperbaiki komposisi scene Three.js. Tidak mengubah tujuan edukatif, alur kuis, gerakan ular, pertumbuhan, skor local-only, maupun kontrol.
@@ -48,10 +48,9 @@ Gerbang CI PR yang diharapkan:
 4. Production build.
 
 ## Hasil pengujian CI PR
-- PR #113 CI run #51947762493 SUCCESS.
-- Game/regression tests: 286/286 lulus, termasuk syntax check untuk inline ES module Serpentine.
-- Content Pack tests: 4/4 lulus; Content Pack validation lulus.
-- TypeScript check dan Production build lulus.
+- PR #113 CI awal #51947762493 SUCCESS pada 286/286 game/regression tests; perubahan berikutnya #114–#117 juga diuji pada rangkaian CI masing-masing.
+- Main CI setelah merge #51960604231 SUCCESS: seluruh game/regression tests, Content Pack tests 4/4, validasi Content Pack, TypeScript check, dan Production build lulus.
+- Code Archive #51960604215 SUCCESS; Vercel deployment target Production READY dengan alias mini-universe.vercel.app.
 - CI memeriksa source dan build, bukan tampilan WebGL di browser.
 
 ## Rencana verifikasi visual (belum diklaim lulus)
@@ -65,8 +64,8 @@ Gerbang CI PR yang diharapkan:
 ## Risiko dan batas
 - Three.js masih diambil dari CDN r128 seperti versi live; akses internet tetap diperlukan.
 - Source-level tests tidak dapat membuktikan kualitas artistik, framing kamera aktual, performa GPU, atau sentuhan pada perangkat nyata.
-- Karena belum diuji pada browser nyata, batch ini tidak boleh dianggap siap Production hanya dari tes kode.
-- Tidak ada deploy Production/Preview pada batch ini. Branch tetap dekat dengan main dan menunggu hasil CI/review sebelum keputusan merge.
+- Batch ini sudah dirilis ke Production setelah seluruh gerbang CI main lulus.
+- Uji visual browser/WebGL desktop dan HP tetap pending; status deploy tidak mengubah batas verifikasi visual tersebut.
 
 ## Referensi teknis
 - Three.js creating a scene: https://threejs.org/manual/pages/creating-a-scene.html

@@ -1,7 +1,7 @@
 # Batch #114 — Serpentine Gameplay Edge-Case Hardening
 
 Tanggal: 26 Desember 2026  
-Status: implementasi lanjutan pada branch Batch #113; CI ulang sukses; belum merge dan belum deploy.
+Status: merged ke main melalui PR #113 (commit 73cda4e); main CI #51960604231 SUCCESS; Code Archive #51960604215 SUCCESS; Vercel Production READY. Uji visual browser/WebGL masih pending.
 
 ## Alasan batch
 Review lanjutan atas implementasi Batch #113 menemukan dua bagian yang sebaiknya dibuat lebih deterministik dan mudah diverifikasi:
@@ -19,7 +19,7 @@ Review lanjutan atas implementasi Batch #113 menemukan dua bagian yang sebaiknya
 ## Batas perubahan
 - Tidak mengubah bank soal, jumlah pilihan, aturan skor, pertumbuhan, collision, kecepatan, pause/restart, keyboard/joystick, penyimpanan rekor lokal, atau kebijakan local-only.
 - Tidak mengubah game lain, katalog, room allowlist, Supabase, database, Auth/RLS, maupun dependency.
-- Tidak mengubah Production atau Preview.
+- Dirilis bersama PR #113 ke Production; tidak membuat Preview deployment.
 
 ## Pengujian kode
 Tes tambahan:
@@ -44,8 +44,8 @@ Gerbang CI yang wajib diulang setelah commit Batch #114:
 - Tes baru mencakup helper spawn apel, kondisi papan penuh/input invalid, kamera resize, dan syntax inline ES module.
 
 ## Arsip kode
-- Kode dan tes tersimpan pada commit branch Draft PR #113; laporan batch #113/#114, README, dan PROJECT_MASTER ikut diperbarui.
-- Workflow Code Archive yang ada membuat artifact untuk commit main atau dispatch manual. Karena batch ini belum di-merge dan tidak ada deploy, artifact resmi main untuk revisi ini belum dibuat; snapshot akan dibuat otomatis setelah merge sukses ke main.
+- Kode dan tes sudah berada di main melalui PR #113.
+- Workflow Code Archive main #51960604215 SUCCESS untuk commit gabungan 73cda4e; deployment Production Vercel READY.
 
 ## Verifikasi visual yang masih pending
 - Resize dari desktop ke portrait saat ular sudah bergerak.
@@ -55,5 +55,5 @@ Gerbang CI yang wajib diulang setelah commit Batch #114:
 - Console browser dan performa GPU pada dua tema.
 
 ## Catatan rilis
-Batch #114 masih berada pada Draft PR #113 agar perubahan tetap dekat dengan main dan tidak membuat rangkaian PR/deployment terpisah yang terlalu jauh. CI Batch #113 sebelumnya lulus, tetapi hasil tersebut tidak mewakili commit baru ini. Tidak ada merge/deploy sampai CI ulang lulus dan visual check ditinjau.
+Batch #114 dirilis dalam satu batch gabungan #113–#117 agar perubahan tetap dekat dengan main dan tidak menumpuk PR/deployment. CI utama sesudah merge lulus; uji visual browser/WebGL tetap pending dan tidak diklaim lulus.
 

@@ -1,3 +1,11 @@
+## Rilis Production — Serpentine 3D Garden + Snow, Batch #113–#117 (26 Desember 2026)
+
+- PR [#113](https://github.com/heins14/grisan-universe/pull/113) merged ke `main`; merge commit `73cda4ea160415bb95230aa861d0218e12c6f103`.
+- Main CI [#51960604231](https://github.com/heins14/grisan-universe/actions/runs/51960604231) SUCCESS: seluruh game/regression tests, Content Pack tests 4/4, validasi Content Pack, TypeScript check, dan Production build lulus.
+- Code Archive [#51960604215](https://github.com/heins14/grisan-universe/actions/runs/51960604215) SUCCESS untuk commit yang sama.
+- Vercel deployment `dpl_2nUE63yhaFm4JYEkvU2MfXLgChwX` READY, target Production; alias `https://mini-universe.vercel.app` terpasang. Tidak membuat Preview deployment.
+- Batch #113–#117 sekarang menjadi kondisi `main` dan sudah dirilis. Uji visual browser/WebGL desktop dan perangkat nyata masih pending; kelulusan CI/build bukan pengganti pengujian visual tersebut.
+
 ## Batch #117 — Serpentine Direction Input Buffer (26 Desember 2026)
 
 - Audit menemukan input keyboard/joystick cepat dapat menumpuk dua belokan dalam satu tick; input kedua berpotensi membuat ular berbalik ke tubuh sendiri.

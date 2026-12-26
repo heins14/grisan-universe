@@ -1,7 +1,7 @@
 # Batch #116 — Serpentine Movement & Collision Resolution
 
 Tanggal: 26 Desember 2026  
-Status: implementasi pada branch Batch #113; CI ulang sukses; belum merge dan belum deploy.
+Status: merged ke main melalui PR #113 (commit 73cda4e); main CI #51960604231 SUCCESS; Code Archive #51960604215 SUCCESS; Vercel Production READY. Uji visual browser/WebGL masih pending.
 
 ## Alasan batch
 Gerakan ular sebelumnya menggabungkan perhitungan posisi berikutnya, pemeriksaan batas arena, pemeriksaan tabrakan diri, dan pembaruan tubuh langsung di fungsi Three.js. Unit test telah menguji helper secara terpisah, tetapi belum ada satu fungsi core yang menguji keputusan gerakan sebagai satu transisi utuh.
@@ -26,8 +26,8 @@ Gerakan ular sebelumnya menggabungkan perhitungan posisi berikutnya, pemeriksaan
 - Syntax check inline module tetap menjadi bagian suite.
 
 ## Arsip dan rilis
-- Perubahan tersimpan pada branch feature dan Draft PR #113.
-- README dan PROJECT_MASTER akan diperbarui dengan hasil CI.
-- Code Archive resmi main dibuat setelah merge ke main; belum ada deploy pada batch ini.
+- Perubahan menjadi bagian dari main melalui PR #113.
+- README, PROJECT_MASTER, dan laporan batch diselaraskan dengan status rilis.
+- Code Archive main #51960604215 SUCCESS; Vercel Production deployment READY. Tidak ada Preview deployment.
 - Verifikasi visual browser/WebGL desktop dan HP tetap pending dan tidak diklaim lulus.
 

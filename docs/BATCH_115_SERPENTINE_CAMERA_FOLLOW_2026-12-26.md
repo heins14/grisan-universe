@@ -1,7 +1,7 @@
 # Batch #115 — Serpentine Camera Follow Consistency
 
 Tanggal: 26 Desember 2026  
-Status: implementasi pada branch Batch #113; CI ulang sukses; belum merge dan belum deploy.
+Status: merged ke main melalui PR #113 (commit 73cda4e); main CI #51960604231 SUCCESS; Code Archive #51960604215 SUCCESS; Vercel Production READY. Uji visual browser/WebGL masih pending.
 
 ## Temuan audit
 Review terhadap fungsi `resize()` dan `step()` menemukan perbedaan target kamera:
@@ -23,8 +23,8 @@ Akibatnya kamera berpotensi bergeser mendadak mendekati ular setelah gerakan per
 - Regression test baru memeriksa konsistensi offset kamera setelah gerak dan resize; syntax check inline ES module tetap dijalankan.
 
 ## Batas rilis
-- Tetap pada Draft PR #113; belum merge dan belum deploy.
+- Menjadi bagian dari PR #113 yang sudah merged ke main dan dirilis ke Production.
 - Tidak mengubah game lain, Supabase, database, Auth/RLS, dependency, katalog, maupun allowlist.
-- Uji visual WebGL desktop/HP masih pending.
-- Kode dan tes tersimpan pada commit branch; arsip main akan dihasilkan oleh workflow Code Archive setelah merge ke main.
+- Uji visual WebGL desktop/HP masih pending dan belum diklaim lulus.
+- Code Archive main #51960604215 SUCCESS.
 
