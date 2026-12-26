@@ -3,7 +3,7 @@
 - Ditemukan edge case: beberapa input belok dalam satu tick bisa mengganti antrean dan memicu belokan balik tak disengaja.
 - Ditambahkan getNextQueuedDirection untuk mengizinkan satu perubahan arah per tick; input invalid dan reversal diabaikan.
 - Regression tests menutup antrean cepat, reversal, input valid, dan malformed.
-- Status: branch feature / PR #113, menunggu CI; belum merge/deploy. Uji visual browser masih pending.
+- Status: branch feature / PR #113, CI #51960167932 SUCCESS: 295/295 tests, 4/4 Content Pack tests, validation, TypeScript, Production build; belum merge/deploy. Uji visual browser masih pending.
 - Laporan: docs/BATCH_117_SERPENTINE_DIRECTION_BUFFER_2026-12-26.md.
 
 ## Batch #116 — Serpentine Movement & Collision Resolution (26 Desember 2026)
