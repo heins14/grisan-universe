@@ -46,8 +46,8 @@ begin
     (room_guest, 'batch123_guest', 'Batch 123 Guest');
 
   -- First Solo start creates exactly one attempt; a retry returns that same attempt.
-  first_start := public.start_racing_practice_attempt(solo_player, 3, solo_question);
-  retry_start := public.start_racing_practice_attempt(solo_player, 3, solo_question);
+  first_start := public.start_racing_practice_attempt(solo_player, 3::smallint, solo_question);
+  retry_start := public.start_racing_practice_attempt(solo_player, 3::smallint, solo_question);
   if first_start ->> 'created' is distinct from 'true' then
     raise exception 'integration_failed: first Solo start did not create an attempt';
   end if;
@@ -58,14 +58,14 @@ begin
   solo_attempt_id := (first_start #>> '{attempt,id}')::uuid;
 
   -- A player with active Solo practice cannot join or host a room.
-  test_room_id := public.create_racing_room('ABC234', room_host, 3, 'grisan-circuit');
+  test_room_id := public.create_racing_room('ABC234', room_host, 3::smallint, 'grisan-circuit');
   join_result := public.join_racing_room(test_room_id, solo_player);
   if join_result <> 'active_solo_attempt' then
     raise exception 'integration_failed: active Solo player joined a room (%).', join_result;
   end if;
 
   begin
-    perform public.create_racing_room('DEF234', solo_player, 3, 'grisan-circuit');
+    perform public.create_racing_room('DEF234', solo_player, 3::smallint, 'grisan-circuit');
     raise exception 'integration_failed: active Solo player created a room';
   exception when others then
     get stacked diagnostics error_message = message_text;
@@ -102,11 +102,11 @@ begin
   update public.racing_attempts
   set current_round = 5, correct_count = 4, boost = 70
   where id = solo_attempt_id and status = 'active';
-  completed := public.complete_racing_attempt(solo_attempt_id, solo_player, 5, 4, 70, now());
+  completed := public.complete_racing_attempt(solo_attempt_id, solo_player, 5::smallint, 4::smallint, 70::smallint, now());
   if completed is distinct from true then
     raise exception 'integration_failed: first Solo completion did not succeed';
   end if;
-  completed := public.complete_racing_attempt(solo_attempt_id, solo_player, 5, 4, 70, now());
+  completed := public.complete_racing_attempt(solo_attempt_id, solo_player, 5::smallint, 4::smallint, 70::smallint, now());
   if completed is distinct from false then
     raise exception 'integration_failed: duplicate Solo completion was not rejected';
   end if;
