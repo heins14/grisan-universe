@@ -18,7 +18,7 @@
 <div id="end" class="overlay hidden"><div class="panel"><h1 id="endTitle">Permainan Selesai</h1><p>Skor kamu: <strong id="finalScore">0</strong></p><p>Rekor terbaik: <strong id="finalBest">0</strong></p><button class="btn" id="again">MAIN LAGI</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script type="module">
-import {GRID_SIZE,createQuestion,createInitialSnake,isOppositeDirection,nextHeadPosition,isInsideGrid,hitsSnake,applySnakeStep,isCorrectAnswer,getBestScore,getAvailableAppleCells,resolveSnakeStep} from "./serpentine-3d-core.mjs";
+import {GRID_SIZE,createQuestion,createInitialSnake,isOppositeDirection,isCorrectAnswer,getBestScore,getAvailableAppleCells,resolveSnakeStep} from "./serpentine-3d-core.mjs";
 const $=id=>document.getElementById(id), canvas=$("scene");
 let scene,camera,renderer,clock,environmentGroup,snake=[],segments=[],apple=null,appleLabel=null,score=0,best=0,questionIndex=0,direction={x:1,z:0},queuedDirection={x:1,z:0},running=false,paused=false,quizOpen=false,ended=false,stepClock=0,stepDelay=.22,growNext=false,particles=[],theme="garden",cameraFollowDistance=13;
 const cell=1, half=(GRID_SIZE-1)/2;
