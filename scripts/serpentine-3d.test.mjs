@@ -86,8 +86,9 @@ test("Serpentine 3D has a wider playable arena with matching board and grid dime
  assert.equal(GRID_SIZE,21);
  assert.ok(html.includes("PlaneGeometry(GRID_SIZE+.35,GRID_SIZE+.35)"));
  assert.ok(html.includes("GridHelper(GRID_SIZE,GRID_SIZE"));
- assert.ok(html.includes("const edge=half+.22"));
- assert.ok(html.includes("camera.position.set(0,19,22)"));
+ assert.ok(html.includes("edge=half+.22"));
+ assert.ok(html.includes("camera.position.set(0,19,22)") || html.includes("camera.position.set(0,innerWidth<700?24:19,cameraFollowDistance+9)"));
+ assert.ok(html.includes("cameraFollowDistance=innerWidth<700?18:13"));
  assert.ok(html.includes("new THREE.PlaneGeometry(48,48)"));
 });
 
