@@ -1,10 +1,11 @@
 export type GamePlayMode = "solo" | "cooperative" | "turn-based";
-export type GameLaunchMode = "standalone" | "room";
+export type GameLaunchMode = "standalone" | "room" | "both";
 export type GameResultPolicy = "local-only" | "record-on-finish";
 
 export type UniverseGame = {
   id: string;
   href: string;
+  roomHref?: string;
   title: string;
   subtitle: string;
   description: string;
@@ -17,13 +18,15 @@ export type UniverseGame = {
   enabled: boolean;
 };
 
-// To add a standalone HTML game: place the file in public/games/ and add one entry.
-// Room games reuse the Lounge room/channel; never create a second room backend.
-// Keep IDs stable because the result ledger and game URLs refer to them.
+// Single discovery catalogue for both Hub Game and Jelajah Universe.
+// roomHref is an optional shortcut into the existing Lounge room picker.
+// The database registry remains authoritative for server-side result sessions,
+// not for duplicating the visible game list.
 export const universeGames: UniverseGame[] = [
   {
     id: "dikejar-macan",
-    href: "/games/dikejar-macan.html",
+    href: "/games/play/dikejar-macan?launch=%2Fgames%2Fdikejar-macan.html",
+    roomHref: "/lounge?game=dikejar-macan",
     title: "Dikejar Macan",
     subtitle: "3D Runner & Kuis",
     description: "Lari, hindari rintangan, dan selesaikan tantangan kuis sambil dikejar macan.",
@@ -31,13 +34,14 @@ export const universeGames: UniverseGame[] = [
     theme: "jungle",
     tag: "PETUALANGAN",
     playMode: "solo",
-    launchMode: "standalone",
+    launchMode: "both",
     resultPolicy: "record-on-finish",
     enabled: true,
   },
   {
     id: "charlie-sirkus-3d",
-    href: "/games/sirkus-3d.html",
+    href: "/games/play/charlie-sirkus-3d?launch=%2Fgames%2Fsirkus-3d.html",
+    roomHref: "/lounge?game=charlie-sirkus-3d",
     title: "Charlie Sirkus 3D",
     subtitle: "Perkalian Dasar",
     description: "Masuk ke arena sirkus, lewati rintangan, dan latih perkalian dasar.",
@@ -45,7 +49,37 @@ export const universeGames: UniverseGame[] = [
     theme: "circus",
     tag: "MATEMATIKA",
     playMode: "solo",
-    launchMode: "standalone",
+    launchMode: "both",
+    resultPolicy: "record-on-finish",
+    enabled: true,
+  },
+  {
+    id: "grisan-circuit",
+    href: "/racing",
+    roomHref: "/lounge?game=grisan-circuit",
+    title: "Grisan Circuit",
+    subtitle: "Balapan Edukatif",
+    description: "Balapan, hindari rintangan, kumpulkan koin, dan jawab soal untuk mengisi BOOST.",
+    emoji: "🏁",
+    theme: "space",
+    tag: "BALAPAN",
+    playMode: "solo",
+    launchMode: "both",
+    resultPolicy: "record-on-finish",
+    enabled: true,
+  },
+  {
+    id: "misi-pulau",
+    href: "/games/misi-pulau?solo=1",
+    roomHref: "/lounge?game=misi-pulau",
+    title: "Misi Pulau",
+    subtitle: "Petualangan & Eksplorasi",
+    description: "Jelajahi pulau, pecahkan soal matematika, kumpulkan artefak, dan temukan jalan keluar.",
+    emoji: "🏝️",
+    theme: "ocean",
+    tag: "PETUALANGAN",
+    playMode: "cooperative",
+    launchMode: "both",
     resultPolicy: "record-on-finish",
     enabled: true,
   },

@@ -67,60 +67,91 @@ export default function RacingPage() {
   }, []);
 
   const startRace = useCallback(async () => {
-    if (audio.effectsEnabled || audio.musicEnabled) audio.unlock();
-    setLoading(true); setError(""); setAuthRequired(false);
-    const { data: userData, error: userError } = await supabase.auth.getUser();
-    if (userError || !userData.user) { setAuthRequired(true); setLoading(false); return; }
-    setCurrentUserId(userData.user.id);
-    const params = new URLSearchParams(window.location.search);
-    const activeRoomId = params.get("roomId") || "";
-    const roomGrade = Number(params.get("grade"));
-    const activeGrade = activeRoomId && [3, 4, 5, 6].includes(roomGrade) ? roomGrade : grade;
-    const officialRoomRace = Boolean(activeRoomId);
-    const { data, error: invokeError } = await supabase.functions.invoke("racing-game", { body: officialRoomRace ? { action: "start_room", roomId: activeRoomId } : { action: "start", grade: activeGrade, ...(activeRoomId ? { roomId: activeRoomId } : {}) } });
-    if (!invokeError && data?.attemptFinished && officialRoomRace) {
-      router.replace("/lounge");
-      setLoading(false);
-      return;
-    }
-    if (invokeError || !data?.attemptId || !data?.question) {
-      setError(data?.error || invokeError?.message || "Belum dapat memulai balapan.");
-      setLoading(false); return;
-    }
-    if (officialRoomRace && data.startedAt) {
-      const scheduledStart = Date.parse(data.startedAt);
-      const waitMs = Math.max(0, Math.min(10000, scheduledStart - Date.now()));
-      if (waitMs > 0) {
-        setCountdown(Math.ceil(waitMs / 1000));
-        await new Promise<void>(resolve => {
-          const timer = window.setInterval(() => {
-            const remaining = Math.max(0, scheduledStart - Date.now());
-            setCountdown(Math.ceil(remaining / 1000));
-            if (remaining <= 0) { window.clearInterval(timer); resolve(); }
-          }, 100);
+    if (loading) return;
+    setLoading(true);
+    setError("");
+    setAuthRequired(false);
+    try {
+      if (audio.effectsEnabled || audio.musicEnabled) audio.unlock();
+      const { data: userData, error: userError } = await supabase.auth.getUser();
+      if (userError || !userData.user) { setAuthRequired(true); return; }
+      setCurrentUserId(userData.user.id);
+      const params = new URLSearchParams(window.location.search);
+      const activeRoomId = params.get("roomId") || "";
+      const roomGrade = Number(params.get("grade"));
+      const activeGrade = activeRoomId && [3, 4, 5, 6].includes(roomGrade) ? roomGrade : grade;
+      const officialRoomRace = Boolean(activeRoomId);
+      const { data, error: invokeError } = await supabase.functions.invoke("racing-game", {
+        body: officialRoomRace
+          ? { action: "start_room", roomId: activeRoomId }
+          : { action: "start", grade: activeGrade },
+      });
+      if (!invokeError && data?.attemptFinished && officialRoomRace) {
+        router.replace("/lounge");
+        return;
+      }
+      if (invokeError || !data?.attemptId || !data?.question) {
+        setError(data?.error || invokeError?.message || "Belum dapat memulai balapan.");
+        return;
+      }
+      if (officialRoomRace && data.startedAt) {
+        const scheduledStart = Date.parse(data.startedAt);
+        const waitMs = Math.max(0, Math.min(10000, scheduledStart - Date.now()));
+        if (waitMs > 0) {
+          setCountdown(Math.ceil(waitMs / 1000));
+          await new Promise<void>((resolve) => {
+            const timer = window.setInterval(() => {
+              const remaining = Math.max(0, scheduledStart - Date.now());
+              setCountdown(Math.ceil(remaining / 1000));
+              if (remaining <= 0) { window.clearInterval(timer); resolve(); }
+            }, 100);
+          });
+        }
+        setCountdown(null);
+        const { data: activation, error: activationError } = await supabase.functions.invoke("racing-game", {
+          body: { action: "activate_room", roomId: activeRoomId },
         });
+        if (activationError || activation?.error) {
+          setError(activation?.error || activationError?.message || "Balapan belum dapat diaktifkan.");
+          return;
+        }
       }
-      setCountdown(null);
-      const { data: activation, error: activationError } = await supabase.functions.invoke("racing-game", { body: { action: "activate_room", roomId: activeRoomId } });
-      if (activationError || activation?.error) {
-        setError(activation?.error || activationError?.message || "Balapan belum dapat diaktifkan.");
-        setLoading(false); return;
+      setAttemptId(data.attemptId);
+      setQuestion(data.question as Question);
+      if (officialRoomRace) {
+        const position = Number(data.gridPosition || 1);
+        setGridPosition(position);
+        setLane((position - 1) % 3);
+        setRemotePlayers([]);
       }
+      setRaceProgress(0);
+      setCorrect(Number(data.correctCount || 0));
+      setBoost(Number(data.boost || 0));
+      setBoostMs(0);
+      setBoostUsed(false);
+      setAnswered(null);
+      setFeedback("");
+      setPendingQuestion(null);
+      setFinished(false);
+      setFinishRun(false);
+      setEscaped(false);
+      setPoints(null);
+      if (!officialRoomRace) setLane(1);
+      livesRef.current = 3;
+      setLives(3);
+      setCoins(0);
+      setDistanceScore(0);
+      setGameOver(false);
+      setQuizOpen(false);
+      setPaused(false);
+      setStarted(true);
+      audio.play("start");
+    } catch (startError) {
+      setError(startError instanceof Error ? startError.message : "Koneksi balapan belum tersedia. Coba lagi.");
+    } finally {
+      setLoading(false);
     }
-    setAttemptId(data.attemptId); setQuestion(data.question as Question);
-    if (officialRoomRace) {
-      const position = Number(data.gridPosition || 1);
-      setGridPosition(position);
-      setLane((position - 1) % 3);
-      setRemotePlayers([]);
-    }
-    setRaceProgress(0);
-    setCorrect(Number(data.correctCount || 0)); setBoost(Number(data.boost || 0)); setBoostMs(0); setBoostUsed(false); setAnswered(null); setFeedback(""); setPendingQuestion(null);
-    setFinished(false); setFinishRun(false); setEscaped(false); setPoints(null);
-    if (!officialRoomRace) setLane(1);
-    livesRef.current = 3; setLives(3); setCoins(0); setDistanceScore(0); setGameOver(false);
-    setQuizOpen(false); setPaused(false); setStarted(true); audio.play("start"); setLoading(false);
-  }, [audio, grade, supabase]);
+  }, [audio, grade, loading, router, supabase]);
 
   useEffect(() => {
     if (raceMode && roomId && !autoStartRequested.current) {
@@ -446,7 +477,7 @@ export default function RacingPage() {
           : !started ? <div className="race-finish-panel buto-start-panel"><span className="finish-trophy">🏎️</span><h2>{raceMode ? "Menyiapkan balapan bersama..." : roomId ? "Menyiapkan balapan bersama..." : "Siap balapan?"}</h2><p>{raceMode ? countdown !== null ? `Balapan dimulai dalam ${countdown}...` : "Menghubungkan pemain dan menyelaraskan countdown." : roomId ? "Menghubungkan pemain dan menyelaraskan countdown." : "Pilih kelas untuk memulai Grisan Circuit."}</p>
               {!roomId ? <div className="grade-picker" role="group" aria-label="Pilih kelas">{[3, 4, 5, 6].map(value => <button key={value} className={grade === value ? "selected" : ""} onClick={() => setGrade(value)}>Kelas {value}</button>)}</div> : <div className="grade-hint">Kelas room: {grade}</div>}
               <div className="grade-hint">{"Perkalian & pembagian dasar · angka 1–10 · hasil maksimal 100"}</div>
-              <button className="race-primary" onClick={() => void startRace()}>MULAI BALAPAN →</button>{error ? <p role="alert" className="race-instruction">{error}</p> : null}</div>
+              <button className="race-primary" onClick={() => void startRace()} disabled={loading}>{loading ? "MENYIAPKAN BALAPAN…" : "MULAI BALAPAN →"}</button>{error ? <p role="alert" className="race-instruction">{error}</p> : null}</div>
           : gameOver ? <div className="race-finish-panel"><span className="finish-trophy">🏁</span><h2>Balapan selesai</h2><p>Pelindung habis karena rintangan. Balapan tetap dapat dilanjutkan sampai lima soal selesai.</p><p className="race-final-score">{correct}/5 benar · {coins} koin</p>{roomId ? <Link className="race-primary" href="/lounge">KEMBALI KE ROOM →</Link> : <button className="race-primary" onClick={() => { setStarted(false); setQuestion(null); setError(""); }}>COBA LAGI ↻</button>}</div>
           : escaped ? <div className="race-finish-panel"><span className="finish-trophy">🏆</span><h2>FINISH!</h2><p className="race-final-score">{correct} dari 5 benar · Nilai {correct * 20}/100</p><p className="race-final-score">+{points ?? 0} POIN</p><p>{coins} koin terkumpul. Poin akun sudah dicatat.</p>{roomId ? <Link className="race-primary" href="/lounge">BALAPAN SELESAI · LIHAT HASIL →</Link> : <button className="race-primary" onClick={() => { setStarted(false); setQuestion(null); setError(""); }}>BALAP LAGI ↻</button>}</div>
           : paused && !quizOpen ? <div className="race-finish-panel"><span className="finish-trophy">⏸️</span><h2>Balapan dijeda</h2><p>Lintasan berhenti sementara. Tekan lanjut saat siap.</p><button className="race-primary" onClick={() => setPaused(false)}>LANJUTKAN BALAPAN →</button></div>

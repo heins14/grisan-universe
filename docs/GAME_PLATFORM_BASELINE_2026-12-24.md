@@ -26,14 +26,15 @@ Tidak ada kewajiban memakai engine 3D, framework game, WebGL, atau library multi
 
 ## Kontrak katalog game
 
-Hub Game saat ini membaca daftar game aktif dari registry `universe_games` melalui Edge Function `universe-games` (satu request saat Hub dibuka). `app/games/catalog.ts` adalah metadata statis di source dan bukan sumber aktif Hub saat ini; jangan menganggap keduanya otomatis tersinkron. Konten permainan, soal kasual, aset, dan Map Pack tetap berada di GitHub sebagai file statis. Setiap entri game perlu metadata yang konsisten:
+Hub Game dan Jelajah Universe di Lounge memakai satu sumber katalog statis yang sama: `app/games/catalog.ts`. Keduanya harus menampilkan daftar, metadata, dan jalur Solo yang konsisten. Entri boleh menyediakan `roomHref` untuk membuka pemilih room yang sudah ada; `lib/games/room-catalog.json` hanya merupakan subset game yang mendukung room, bukan katalog kedua. Registry `universe_games` di Supabase tetap menjadi otoritas server untuk kelayakan sesi/hasil yang dicatat, bukan sumber tampilan daftar game. Dengan demikian, gangguan request katalog tidak dapat menghilangkan Hub, dan penambahan game cukup dilakukan pada satu katalog UI. Konten permainan, soal kasual, aset, dan Map Pack tetap berada di GitHub sebagai file statis. Setiap entri game perlu metadata yang konsisten:
 
 - `id`: slug stabil, tidak berubah setelah hasil tercatat.
 - `title`, `subtitle`, `description`, `emoji`, `theme`, `tag`: informasi tampilan.
 - `playMode`: solo, cooperative, atau turn-based/team.
 - `launchMode`: standalone atau room.
 - `resultPolicy`: local-only atau record-on-finish.
-- `href`: jalur peluncuran yang aman dan lokal.
+- `href`: jalur Solo/mandiri yang aman dan lokal.
+- `roomHref` (opsional): shortcut ke pemilih game room di Lounge; harus cocok dengan slug aktif pada `room-catalog.json`.
 
 Registry runtime menentukan game aktif yang tampil di Hub; paket konten dan aset statis disimpan di GitHub. Perubahan registry dan file source harus diselaraskan secara sengaja. Game yang belum siap tidak perlu dipublikasikan sebagai aktif.
 
