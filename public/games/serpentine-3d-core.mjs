@@ -26,6 +26,16 @@ export function isOppositeDirection(current, next) {
   return Boolean(current && next && current.x + next.x === 0 && current.z + next.z === 0);
 }
 
+
+export function getNextQueuedDirection(current, queued, next) {
+  const isCardinal = (direction) => direction && Number.isInteger(direction.x) && Number.isInteger(direction.z) && Math.abs(direction.x) + Math.abs(direction.z) === 1;
+  const active = queued || current;
+  if (!isCardinal(next)) return active;
+  if (queued && current && (queued.x !== current.x || queued.z !== current.z)) return queued;
+  if (isOppositeDirection(current, next)) return active;
+  return next;
+}
+
 export function nextHeadPosition(head, direction) {
   if (!head || !direction || !Number.isFinite(head.x) || !Number.isFinite(head.z)) return null;
   return { x: head.x + direction.x, z: head.z + direction.z };
