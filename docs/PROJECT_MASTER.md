@@ -1,3 +1,11 @@
+## Batch #118 — Serpentine Full-Board Finish State (26 Desember 2026)
+
+- Audit menemukan alur jawaban dapat mengaktifkan kembali flag `running` setelah `placeApple()` mendeteksi papan penuh dan memanggil `finish(true)`.
+- Perbaikan menjaga `running` tetap false ketika `ended` sudah true; aturan menang, spawn apel, skor, dan gameplay tidak berubah.
+- Regression test baru memastikan jalur papan penuh tidak menimpa state akhir.
+- Status: branch `fix/serpentine-full-board-finish-118`; CI dan merge masih menunggu. Tidak ada Preview/Production deployment.
+- Detail: [laporan Batch #118](docs/BATCH_118_SERPENTINE_FULL_BOARD_FINISH_2026-12-26.md).
+
 ## Rilis Production — Serpentine 3D Garden + Snow, Batch #113–#117 (26 Desember 2026)
 
 - PR [#113](https://github.com/heins14/grisan-universe/pull/113) merged ke `main`; merge commit `73cda4ea160415bb95230aa861d0218e12c6f103`.
