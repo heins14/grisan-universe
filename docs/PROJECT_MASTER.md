@@ -1,9 +1,8 @@
 ## Batch #116 — Serpentine Movement & Collision Resolution (26 Desember 2026)
 
-- Perhitungan gerakan, batas arena, tabrakan diri, dan pertumbuhan disatukan dalam resolver core murni `resolveSnakeStep`.
-- Status gerak eksplisit: moved/wall/self/invalid; arah diagonal, nol, dan malformed ditolak.
-- Aturan ekor: boleh masuk ke petak ekor yang bergerak saat tidak tumbuh; diblokir saat tumbuh.
-- Regression tests terintegrasi ditambah; CI commit Batch #116 menunggu hasil ulang.
+- Gerakan, batas arena, tabrakan diri, dan pertumbuhan disatukan dalam resolver core murni `resolveSnakeStep`; status moved/wall/self/invalid.
+- Arah diagonal/nol/malformed ditolak. Aturan ekor yang bergerak vs pertumbuhan diuji secara terintegrasi.
+- CI pertama menemukan dua masalah pada assertion/fixture tes lama/baru, bukan runtime game; keduanya diperbaiki dan menunggu CI ulang.
 - Belum merge/deploy; tidak ada perubahan game lain, Supabase, database, Auth/RLS, dependency, katalog, atau allowlist.
 - Detail: [laporan Batch #116](docs/BATCH_116_SERPENTINE_MOVEMENT_COLLISION_2026-12-26.md).
 
