@@ -81,22 +81,22 @@ Deno.serve(async (req: Request) => {
     }
     const { data: activeGame, error: activeGameError } = await admin
       .from("universe_games").select("slug").eq("slug", "misi-pulau").eq("is_active", true).maybeSingle();
-    if (activeGameError) return reply({ error: "Status Misi Pulau belum dapat diperiksa." }, 503);
+    if (activeGameError) return reply({ mode: "unavailable", notice: "Status Misi Pulau belum dapat diperiksa. Coba lagi." });
     if (!activeGame) {
       const { data: checkpoint, error: checkpointError } = await admin
         .from("misi_pulau_progress").select("match_id")
         .eq("player_id", userData.user.id).eq("match_id", runId).maybeSingle();
-      if (checkpointError) return reply({ error: "Status petualangan sebelumnya belum dapat diperiksa." }, 503);
+      if (checkpointError) return reply({ mode: "unavailable", notice: "Status petualangan sebelumnya belum dapat diperiksa. Coba lagi." });
       let canResume = Boolean(checkpoint);
       if (!canResume) {
         const { data: room, error: roomError } = await admin.from("racing_rooms")
           .select("id").eq("game_slug", "misi-pulau").eq("active_match_id", runId)
           .in("status", ["starting", "finished"]).maybeSingle();
-        if (roomError) return reply({ error: "Status room Misi Pulau belum dapat diperiksa." }, 503);
+        if (roomError) return reply({ mode: "unavailable", notice: "Status room Misi Pulau belum dapat diperiksa. Coba lagi." });
         if (room) {
           const { data: membership, error: membershipError } = await admin.from("racing_room_players")
             .select("player_id").eq("room_id", room.id).eq("player_id", userData.user.id).maybeSingle();
-          if (membershipError) return reply({ error: "Keanggotaan room belum dapat diperiksa." }, 503);
+          if (membershipError) return reply({ mode: "unavailable", notice: "Keanggotaan room belum dapat diperiksa. Coba lagi." });
           canResume = Boolean(membership);
         }
       }
