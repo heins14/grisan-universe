@@ -22,6 +22,8 @@ Akar masalah ada pada pemeriksaan awal Edge Function: kondisi konfigurasi mengga
 - CI akan menjalankan seluruh game/regression tests, Content Pack tests/validation, TypeScript, Production build, serta Supabase Functions checks.
 - Setelah rilis, log Production perlu diperiksa ulang: request tanpa sesi harus berakhir 401; request dengan sesi valid harus tetap 200.
 
+- Verifikasi pascadeploy dari log Production: dua request POST tanpa sesi setelah v15 aktif menghasilkan HTTP 401 (bukan 500).
+
 ## Batas verifikasi
 
 Perbaikan ini tidak mengubah hasil ranking untuk pengguna yang sudah login. Pengujian visual/browser dan dua akun/perangkat tetap pending dan tidak diklaim lulus oleh tes kode. Tidak ada Preview deployment yang direncanakan; Production mengikuti gerbang CI dan verifikasi rilis.

@@ -5,6 +5,7 @@
 - Perbaikan memisahkan kondisi: konfigurasi server hilang tetap 500; Authorization hilang menjadi 401; token invalid tetap 401 melalui Auth.
 - Regression tests mencakup ketiga kondisi. Tidak mengubah query/ranking, data, RLS, atau alur permainan.
 - Status: PR [#117](https://github.com/heins14/grisan-universe/pull/117) merged (`ca873b1`); PR CI dan Main CI lulus (Mini Universe CI #52022371597, Supabase Functions CI #52022371522). Edge Function Production aktif v15. Vercel Production `dpl_3FsUUu8wqysxScvdGXieCHCaqN1u` READY pada `https://mini-universe.vercel.app`; smoke check halaman utama dan leaderboard HTTP 200. Code Archive #52022371500 SUCCESS, artifact #17941082311 (827.041 byte; SHA-256 `d5c42f8ac71198c27ccc788fbdc0996a297b9ab5eefd59fdd0699e7366531b5c`). Tidak ada Preview deployment.
+- Verifikasi log setelah deploy: dua request POST tanpa sesi yang masuk setelah Edge Function v15 aktif menghasilkan HTTP 401 (bukan 500).
 - Detail: [Batch #121](docs/BATCH_121_LEADERBOARD_MISSING_AUTH_2026-12-27.md).
 
 ## Batch #120 — Grisan Circuit Solo + Katalog Universe Bersama (27 Desember 2026)
