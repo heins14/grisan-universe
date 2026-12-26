@@ -46,6 +46,16 @@ export function applySnakeStep(snake, nextHead, grow = false) {
   return [nextHead, ...snake.slice(0, grow ? undefined : -1)];
 }
 
+export function resolveSnakeStep(snake, direction, grow = false, size = GRID_SIZE) {
+  if (!Array.isArray(snake) || snake.length === 0 || !snake[0]) {
+    return { status: "invalid", nextHead: null, snake: [] };
+  }
+  const nextHead = nextHeadPosition(snake[0], direction);
+  if (!isInsideGrid(nextHead, size)) return { status: "wall", nextHead, snake };
+  if (hitsSnake(nextHead, snake, grow)) return { status: "self", nextHead, snake };
+  return { status: "moved", nextHead, snake: applySnakeStep(snake, nextHead, grow) };
+}
+
 export function isCorrectAnswer(question, choice) {
   return Boolean(question && Number.isFinite(question.answer) && Number(choice) === question.answer);
 }
