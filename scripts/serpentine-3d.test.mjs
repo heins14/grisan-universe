@@ -177,6 +177,13 @@ test("apple spawn handles a full board, invalid dimensions, and malformed snake 
  assert.equal(getAvailableAppleCells([{x:1.5,z:2},{x:2,z:2}],21).length,(GRID_SIZE-2)*(GRID_SIZE-2)-1);
 });
 
+
+test("answer flow preserves the finished state when the board has no free apple cell", async () => {
+ const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
+ assert.match(html,/if\(!free\.length\)\{finish\(true\);return\}/);
+ assert.match(html,/setHud\(\);drawSnake\(\);placeApple\(\);running=!ended\}/);
+});
+
 test("resize recenters camera on the active snake head in both viewport modes", async () => {
  const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
  assert.ok(html.includes("const focus=world(snake[0]||{x:half,z:half})"));
