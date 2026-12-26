@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 test("active-season trigger only reads reference_key on player_point_events rows", async () => {
   const migration = await readFile(new URL("../supabase/migrations/20261227000000_fix_active_universe_season_trigger_table_guard.sql", import.meta.url), "utf8");
-  assert.match(migration, /if tg_table_name='player_point_events' then\s+if new\.reference_key like 'racing:%'/);
+  assert.match(migration, /if tg_table_name = 'player_point_events' then\s+if new\.reference_key like 'racing:%'/);
   assert.doesNotMatch(migration, /tg_table_name='player_point_events'\s+and\s+new\.reference_key/);
   assert.match(migration, /create or replace function public\.assign_active_universe_season\(\)/);
 });

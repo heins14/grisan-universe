@@ -37,8 +37,8 @@ test("room races hide solo AI rivals while solo mode retains its two AI rivals",
 
 
 test("solo start ignores duplicate clicks and always releases the loading state", async () => {
-  assert.match(racePage, /const startRace = useCallback\(async \(\) => \{\s*if \(loading\) return;/);
-  assert.match(racePage, /finally \{\s*setLoading\(false\);\s*\}/);
+  assert.match(racePage, /const startRace = useCallback\(async \(\) => \{\s*if \(startLockRef\.current\) return;\s*startLockRef\.current = true;/);
+  assert.match(racePage, /finally \{\s*startLockRef\.current = false;\s*setLoading\(false\);\s*\}/);
   assert.match(racePage, /disabled=\{loading\}\}\>\{loading \? "MENYIAPKAN BALAPAN…"/);
   assert.match(racePage, /body: officialRoomRace\s*\? \{ action: "start_room", roomId: activeRoomId \}\s*:\s*\{ action: "start", grade: activeGrade \}/);
 });

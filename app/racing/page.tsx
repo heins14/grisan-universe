@@ -56,6 +56,7 @@ export default function RacingPage() {
   const touchStartY = useRef<number | null>(null);
   const livesRef = useRef(3);
   const autoStartRequested = useRef(false);
+  const startLockRef = useRef(false);
   const boostActive = boostMs > 0;
 
   useEffect(() => {
@@ -67,7 +68,8 @@ export default function RacingPage() {
   }, []);
 
   const startRace = useCallback(async () => {
-    if (loading) return;
+    if (startLockRef.current) return;
+    startLockRef.current = true;
     setLoading(true);
     setError("");
     setAuthRequired(false);
@@ -149,9 +151,10 @@ export default function RacingPage() {
     } catch (startError) {
       setError(startError instanceof Error ? startError.message : "Koneksi balapan belum tersedia. Coba lagi.");
     } finally {
+      startLockRef.current = false;
       setLoading(false);
     }
-  }, [audio, grade, loading, router, supabase]);
+  }, [audio, grade, router, supabase]);
 
   useEffect(() => {
     if (raceMode && roomId && !autoStartRequested.current) {
