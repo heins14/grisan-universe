@@ -4,7 +4,7 @@ import { readFile, mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
-import { createQuestion, createInitialSnake, isOppositeDirection, nextHeadPosition, isInsideGrid, hitsSnake, applySnakeStep, isCorrectAnswer, getBestScore, getAvailableAppleCells, GRID_SIZE } from "../public/games/serpentine-3d-core.mjs";
+import { createQuestion, createInitialSnake, isOppositeDirection, nextHeadPosition, isInsideGrid, hitsSnake, applySnakeStep, isCorrectAnswer, getBestScore, getAvailableAppleCells, resolveSnakeStep, GRID_SIZE } from "../public/games/serpentine-3d-core.mjs";
 
 test("question bank has valid arithmetic and three distinct choices", () => {
   for (let i = 0; i < 24; i++) {
@@ -190,4 +190,33 @@ test("camera keeps the same rear follow offset after movement and viewport resiz
  assert.ok(html.includes("camera.position.z=focus.z+cameraFollowDistance+9"));
  assert.ok(html.includes("world(next).z+cameraFollowDistance+9-camera.position.z"));
  assert.ok(html.includes("camera.lookAt(world(next).x,0,world(next).z)"));
+});
+
+test("integrated snake step distinguishes safe movement, wall collision, and self collision", () => {
+ const snake=[{x:5,z:5},{x:4,z:5},{x:3,z:5}];
+ const moved=resolveSnakeStep(snake,{x:0,z:1});
+ assert.equal(moved.status,"moved");
+ assert.deepEqual(moved.snake,[{x:5,z:6},{x:5,z:5},{x:4,z:5}]);
+ assert.equal(resolveSnakeStep(snake,{x:0,z:-1}).status,"wall");
+ assert.equal(resolveSnakeStep(snake,{x:-1,z:0}).status,"moved");
+ const loop=[{x:5,z:5},{x:5,z:6},{x:4,z:6},{x:4,z:5}];
+ assert.equal(resolveSnakeStep(loop,{x:-1,z:0}).status,"self");
+});
+
+test("integrated snake step allows entering a vacating tail cell but blocks it while growing", () => {
+ const snake=[{x:2,z:2},{x:2,z:3},{x:1,z:3},{x:1,z:2}];
+ const direction={x:-1,z:0};
+ const normal=resolveSnakeStep(snake,direction,false);
+ assert.equal(normal.status,"moved");
+ assert.deepEqual(normal.snake[0],{x:1,z:2});
+ assert.equal(normal.snake.length,snake.length);
+ const growing=resolveSnakeStep(snake,direction,true);
+ assert.equal(growing.status,"self");
+ assert.equal(growing.snake,snake);
+});
+
+test("integrated snake step safely rejects empty or malformed movement state", () => {
+ assert.equal(resolveSnakeStep([], {x:1,z:0}).status,"invalid");
+ assert.equal(resolveSnakeStep([{x:1,z:1}], null).status,"wall");
+ assert.equal(resolveSnakeStep([{x:1,z:1}], {x:1,z:0}, false, 0).status,"wall");
 });
