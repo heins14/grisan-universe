@@ -7,3 +7,13 @@ export function chunkPlayerIds(playerIds, chunkSize = 100) {
   }
   return chunks;
 }
+
+export function getLeaderboardRequestError({ url, anon, service, authHeader }) {
+  if (!url || !anon || !service) {
+    return { status: 500, message: "Konfigurasi layanan belum lengkap." };
+  }
+  if (!authHeader) {
+    return { status: 401, message: "Silakan masuk terlebih dahulu." };
+  }
+  return null;
+}
