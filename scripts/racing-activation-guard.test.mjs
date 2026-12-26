@@ -61,7 +61,7 @@ test("Circuit is selectable in the room selector after readiness gates pass", ()
 
 
 test("room create and join reject active Solo attempts before the room can start", () => {
-  const migration = readFileSync(new URL("../supabase/migrations/20261227010000_serialize_circuit_solo_and_room_lifecycle.sql", import.meta.url), "utf8");
+  const migration = readFileSync(new URL("../supabase/migrations/20261226233627_20261227010000_serialize_circuit_solo_and_room_lifecycle.sql", import.meta.url), "utf8");
   const lobbyCreate = lobbyActionSection(racingLobby, "create", "join");
   const lobbyJoin = lobbyActionSection(racingLobby, "join", "start_misi_pulau");
   assert.match(lobbyCreate, /active_solo_attempt/);
@@ -83,7 +83,7 @@ test("room create and join reject active Solo attempts before the room can start
 });
 
 test("room join and leave use a consistent room-first lock order", () => {
-  const migration = readFileSync(new URL("../supabase/migrations/20261227010000_serialize_circuit_solo_and_room_lifecycle.sql", import.meta.url), "utf8");
+  const migration = readFileSync(new URL("../supabase/migrations/20261226233627_20261227010000_serialize_circuit_solo_and_room_lifecycle.sql", import.meta.url), "utf8");
   const leaveStart = migration.indexOf("create or replace function public.leave_racing_room");
   const leaveEnd = migration.indexOf("revoke all on function public.join_racing_room", leaveStart);
   const leave = migration.slice(leaveStart, leaveEnd);

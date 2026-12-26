@@ -97,7 +97,7 @@ test("Solo start recovers an existing active practice attempt before checking ga
 });
 
 test("a retried Solo start is serialized and returns the existing active attempt", () => {
-  const migration = readFileSync(new URL("../supabase/migrations/20261227010000_serialize_circuit_solo_and_room_lifecycle.sql", import.meta.url), "utf8");
+  const migration = readFileSync(new URL("../supabase/migrations/20261226233627_20261227010000_serialize_circuit_solo_and_room_lifecycle.sql", import.meta.url), "utf8");
   const rpcStart = migration.indexOf("create or replace function public.start_racing_practice_attempt");
   const rpcEnd = migration.indexOf("revoke all on function public.start_racing_practice_attempt", rpcStart);
   const rpc = migration.slice(rpcStart, rpcEnd);
