@@ -11,14 +11,14 @@
 <canvas id="scene" aria-label="Arena permainan ular 3D"></canvas>
 <div id="hud">
  <div class="top"><div class="pill">🐍 SERPENTINE 3D<br><span class="score">⭐ <span id="score">0</span></span> <span style="font-size:12px">Rekor <span id="best">0</span></span></div><div class="actions"><button class="btn" id="pause">Ⅱ</button><a class="btn" href="/games" style="text-decoration:none">← Hub</a></div></div>
- <div class="bottom"><div class="hint" id="hint">Jelajahi lintasan es, ambil apel, dan jawab kuis!</div><div class="joystick" aria-label="Joystick arah"><button class="joy" data-dir="up" aria-label="Atas">▲</button><button class="joy" data-dir="left" aria-label="Kiri">◀</button><button class="joy" data-dir="down" aria-label="Bawah">▼</button><button class="joy" data-dir="right" aria-label="Kanan">▶</button></div></div>
+ <div class="bottom"><div class="hint" id="hint">Jelajahi taman, ambil apel, dan jawab kuis!</div><div class="joystick" aria-label="Joystick arah"><button class="joy" data-dir="up" aria-label="Atas">▲</button><button class="joy" data-dir="left" aria-label="Kiri">◀</button><button class="joy" data-dir="down" aria-label="Bawah">▼</button><button class="joy" data-dir="right" aria-label="Kanan">▶</button></div></div>
 </div>
 <div id="start" class="overlay"><div class="panel"><h1>🐍 Serpentine 3D</h1><p>Jelajahi arena 3D, kumpulkan apel, dan jawab tantangan matematika untuk menumbuhkan ular!</p><div class="theme-options" role="group" aria-label="Pilih tema arena"><button class="theme-option" data-theme="garden" aria-pressed="true">🌳 Taman Ceria<span>Rumput, bunga & pepohonan</span></button><button class="theme-option" data-theme="snow" aria-pressed="false">❄️ Dunia Salju<span>Es, pinus & pegunungan</span></button></div><p class="small">Keyboard: WASD / tombol panah · HP: joystick</p><button class="btn" id="startBtn">MULAI BERMAIN</button></div></div>
 <div id="quiz" class="overlay hidden"><div class="panel"><h1>🍎 Tantangan Apel!</h1><p id="question">Berapa hasilnya?</p><div class="choices" id="choices"></div><p class="small" id="feedback">Pilih jawaban yang benar.</p></div></div>
 <div id="end" class="overlay hidden"><div class="panel"><h1 id="endTitle">Permainan Selesai</h1><p>Skor kamu: <strong id="finalScore">0</strong></p><p>Rekor terbaik: <strong id="finalBest">0</strong></p><button class="btn" id="again">MAIN LAGI</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script type="module">
-import {GRID_SIZE,createQuestion,createInitialSnake,isOppositeDirection,nextHeadPosition,isInsideGrid,hitsSnake,applySnakeStep,isCorrectAnswer,getBestScore} from "./serpentine-3d-core.mjs";
+import {GRID_SIZE,createQuestion,createInitialSnake,isOppositeDirection,nextHeadPosition,isInsideGrid,hitsSnake,applySnakeStep,isCorrectAnswer,getBestScore,getAvailableAppleCells} from "./serpentine-3d-core.mjs";
 const $=id=>document.getElementById(id), canvas=$("scene");
 let scene,camera,renderer,clock,environmentGroup,snake=[],segments=[],apple=null,appleLabel=null,score=0,best=0,questionIndex=0,direction={x:1,z:0},queuedDirection={x:1,z:0},running=false,paused=false,quizOpen=false,ended=false,stepClock=0,stepDelay=.22,growNext=false,particles=[],theme="garden",cameraFollowDistance=13;
 const cell=1, half=(GRID_SIZE-1)/2;
@@ -46,7 +46,7 @@ function buildEnvironment(kind=theme){
 }
 function applyTheme(next){theme=next==="snow"?"snow":"garden";if(scene){if(environmentGroup){scene.remove(environmentGroup);disposeObject3D(environmentGroup)}buildEnvironment(theme)}document.querySelectorAll("[data-theme]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.theme===theme)));const title=$("start").querySelector("h1");if(title)title.textContent=theme==="snow"?"❄️ Serpentine — Dunia Salju":"🌳 Serpentine — Taman Ceria"}
 function init3D(){scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,100);camera.position.set(0,19,22);camera.lookAt(0,0,0);renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;scene.add(new THREE.HemisphereLight(0xf1fff2,0x39705a,1.65));const sun=new THREE.DirectionalLight(0xffffff,2.15);sun.position.set(-8,18,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=18;sun.shadow.camera.bottom=-18;scene.add(sun);buildEnvironment(theme);clock=new THREE.Clock();window.addEventListener("resize",resize);resize();animate()}
-function resize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<700?56:48;cameraFollowDistance=innerWidth<700?18:13;camera.position.y=innerWidth<700?24:19;camera.position.z=world(snake[0]||{x:half,z:half}).z+cameraFollowDistance+9;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))}
+function resize(){if(!renderer)return;camera.aspect=innerWidth/innerHeight;camera.fov=innerWidth<700?56:48;cameraFollowDistance=innerWidth<700?18:13;camera.position.y=innerWidth<700?24:19;const focus=world(snake[0]||{x:half,z:half});camera.position.x=focus.x;camera.position.z=focus.z+cameraFollowDistance+9;camera.lookAt(focus.x,0,focus.z);camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))}
 function clearSnake(){for(const m of segments){scene.remove(m);disposeObject3D(m)}segments=[]}
 function makeSnakeSegment(index){
  const group=new THREE.Group();
@@ -81,8 +81,7 @@ function drawSnake(){
 function placeApple(){
  if(apple){scene.remove(apple);disposeObject3D(apple)}
  if(appleLabel)scene.remove(appleLabel);
- const occupied=new Set(snake.map(p=>p.x+","+p.z)),free=[];
- for(let x=1;x<GRID_SIZE-1;x++)for(let z=1;z<GRID_SIZE-1;z++)if(!occupied.has(x+","+z))free.push({x,z});
+ const free=getAvailableAppleCells(snake);
  if(!free.length){finish(true);return}
  const p=free[Math.floor(Math.random()*free.length)],pos=world(p);
  apple=new THREE.Group();apple.userData.grid=p;apple.position.set(pos.x,.62,pos.z);
