@@ -2545,3 +2545,14 @@ Arah alternatif paling ringan bila kelak diminta: tambahkan konteks room/match o
 - Regression tests baru memeriksa urutan katalog/room, katalog tidak tersembunyi, dua launch choice pada kartu Circuit, dan toolbar room.
 - Tidak ada perubahan gameplay, API, Edge Function, database, RPC, migration, Auth/RLS, reward, attempt lifecycle, atau deployment. CI/visual QA menunggu PR.
 - Detail: [laporan Batch #125](BATCH_125_LOUNGE_GAME_FIRST_UX_2026-12-27.md).
+
+
+## Batch #126 — Lifecycle BOOST Grisan Circuit (27 Desember 2026)
+
+- Audit menemukan `boostMs` diatur 5.000 ms saat gauge mencapai 100%, tetapi tidak pernah dikurangi; scene karena itu terus menerima sinyal BOOST aktif.
+- Timer sekarang mengurangi 100 ms per 100 ms hanya saat gameplay berjalan, dan berhenti ketika pause, overlay kuis, atau finish.
+- Recovery attempt dengan gauge 100% tidak otomatis menghidupkan ulang BOOST yang mungkin sudah digunakan sebelum reload.
+- Regression tests baru mengunci expiry, pause/resume timer, dan status BOOST saat recovery; dimasukkan ke `npm run test:games`.
+- Tidak ada perubahan API, DB, Edge Function, scoring, bank soal, Auth/RLS, atau deployment. CI menunggu PR.
+- Audit lanjutan menemukan fallback WebGL belum tersedia; shield/lives hanya indikator dan `gameOver` tidak pernah diaktifkan; definisi waktu hasil server vs gerbang finish 3D perlu diselaraskan. Dicatat untuk batch berikutnya, belum diubah.
+- Detail: [laporan Batch #126](BATCH_126_CIRCUIT_BOOST_LIFECYCLE_2026-12-27.md).
