@@ -2711,3 +2711,27 @@ Arah alternatif paling ringan bila kelak diminta: tambahkan konteks room/match o
 - Skenario ular membentuk loop dan bergerak ke segmen tubuh sendiri: game berakhir seperti yang diharapkan.
 - Tidak ada page error atau console error.
 - Ini tetap emulasi sentuhan browser, bukan perangkat HP fisik.
+
+
+## Optimasi performa render — 27 Desember 2026 (Batch lanjutan)
+
+Keluhan gameplay patah-patah ditindaklanjuti dengan pengurangan beban render, tanpa mengubah aturan atau alur permainan.
+
+Perubahan pada `public/games/serpentine-3d.html`:
+- Pixel ratio dibatasi secara responsif: maksimum 1.1 pada viewport mobile dan 1.25 pada desktop (tetap memakai DPR perangkat jika lebih rendah).
+- Antialias MSAA dimatikan untuk mengurangi biaya GPU.
+- Realtime shadow map dimatikan; sebelumnya renderer memakai PCFSoftShadowMap 1024×1024 dan banyak objek lingkungan sebagai shadow caster.
+- Menggunakan hint `powerPreference: "high-performance"`.
+- Three.js, model karakter ular/apel, dekorasi, tema, kamera, input, soal, skor, pertumbuhan, collision, dan alur game tetap dipertahankan.
+
+Validasi:
+- 30/30 tes Serpentine lulus, termasuk syntax check inline module dan regression test render budget.
+- `npm run test:games`: 340/340 tes lulus.
+- GitHub check TypeScript + Production build: SUCCESS.
+- Perbandingan browser sandbox Chromium headless + SwiftShader (bukan GPU perangkat pengguna), idle sampling:
+  - Desktop baseline sekitar 3.5 FPS, optimized sekitar 5.7 FPS.
+  - Mobile baseline sekitar 10.6 FPS, optimized sekitar 20.1 FPS.
+  - Nilai sandbox sangat dipengaruhi software rendering dan beban host; angka ini hanya perbandingan A/B pada lingkungan sama, bukan janji FPS perangkat nyata.
+- Belum ada pengukuran pada perangkat HP/GPU fisik. Hasil visual dapat tampak sedikit lebih halus tepinya karena MSAA dan bayangan realtime dinonaktifkan.
+
+**Kesimpulan:** optimasi memang mengurangi beban dan memperbaiki hasil A/B pada browser sandbox, paling terlihat pada viewport mobile. Kualitas gerak di perangkat pengguna masih perlu konfirmasi nyata; bila masih tersendat, langkah berikutnya profiling CPU/GPU di perangkat target, bukan mengubah aturan game.
