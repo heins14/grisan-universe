@@ -346,4 +346,6 @@ Pengembangan terbaru: [Batch #106 — audit konsistensi finish/fail/leave room](
 - Memperbaiki BOOST yang sebelumnya dapat terus aktif karena timer 5 detik tidak pernah berkurang.
 - Timer sekarang berjalan hanya saat balapan bergerak; berhenti ketika pause/kuis/finish. Recovery tidak menghidupkan ulang BOOST yang sudah dipakai.
 - Regression test ditambahkan ke `npm run test:games`. Belum ada deploy.
+- PR #122 merged; CI 319/319 game tests dan Production build lulus. Code Archive artifact `17948008547` (847.526 byte; SHA-256 `45fd903a48a3d10e594c247e3833d000876a6ef4e503d5f82aa36b0be81dbad2`).
+- Vercel Production READY pada `dpl_GptL6aSBaG5bHRjFJ9XfySjUXo1e`; `/racing` dan `/lounge` HTTP 200; runtime error scan 15 menit nihil. Browser timer/pause/reload E2E tetap pending.
 - Laporan: [Batch #126](docs/BATCH_126_CIRCUIT_BOOST_LIFECYCLE_2026-12-27.md).
