@@ -22,7 +22,7 @@ Membuat setiap item katalog Lounge terbaca sebagai mini-preview game yang punya 
 - Tidak memakai gambar remote, texture baru, video, font baru, atau asset per game.
 - Panel informasi kanan: kategori, judul, subtitle, deskripsi dua baris, mode permainan, kebijakan hasil, dan tombol aksi.
 - Tombol solo/utama menuju href katalog; tombol MAIN BERSAMA hanya muncul jika roomHref tersedia.
-- Label mode berasal dari playMode; status hasil berasal dari resultPolicy, bukan teks statis yang menebak alur.
+- Label mode berasal dari playMode; status hasil berasal dari resultPolicy, bukan teks statis yang menebak alur. Status `record-on-finish` ditulis HASIL TERCATAT dan `local-only` ditulis HASIL LOKAL.
 - Pagination empat game per halaman tetap dipertahankan.
 
 ## Detail item room
