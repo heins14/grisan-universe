@@ -331,3 +331,10 @@ Pengembangan terbaru: [Batch #106 — audit konsistensi finish/fail/leave room](
 - Tidak ada Preview deploy. E2E browser dua akun/perangkat, WebGL lintas perangkat, dan load test 15 pemain masih pending.
 - Belum ada perubahan/deploy Supabase Production, Edge Function, atau Vercel. Tidak ada Preview deployment. E2E browser dua akun/perangkat, WebGL lintas perangkat, dan load test 15 pemain tetap pending.
 - Detail: [laporan Batch #123](docs/BATCH_123_CIRCUIT_LIFECYCLE_RECOVERY_2026-12-27.md).
+
+
+## Batch #125 — Lounge Game-first (27 Desember 2026)
+- Lounge kini menampilkan katalog game terlebih dahulu; pilihan Solo dan MAIN BERSAMA ada pada kartu game yang sama.
+- Tombol Solo Grisan Circuit yang sebelumnya berdiri sendiri di toolbar Buat Room dihapus. Room tetap menjadi fitur multiplayer opsional lintas-game.
+- Tambahan regression test masuk ke `npm run test:games`. Tidak ada perubahan gameplay/backend/database/deployment.
+- Laporan: [Batch #125](docs/BATCH_125_LOUNGE_GAME_FIRST_UX_2026-12-27.md).
