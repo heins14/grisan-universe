@@ -34,6 +34,16 @@ Memperbarui `scripts/serpentine-3d.test.mjs` untuk mengunci:
 
 ## Verifikasi dan batas
 
-- CI masih harus menjalankan suite game, TypeScript dan Production build.
+- CI PR dan main telah lulus: Content Pack tests, game core/room protocol/regression tests, Content Pack validation, TypeScript check, dan Production build.
 - Belum ada verifikasi screenshot/render browser nyata atau uji perangkat; test source tidak membuktikan kualitas visual runtime.
-- Jangan deploy sebelum CI lulus.
+- Merge dilakukan setelah CI PR lulus; deployment Production masih menunggu bukti deployment untuk commit Batch #132.
+
+
+## Verifikasi final
+
+- PR #131 merged ke `main`; merge commit: `68735b1f83eb91986368e36ec987905920a6f2cc`.
+- CI PR #52083055380 SUCCESS dan CI main #52083412227 SUCCESS.
+- Lulus: Content Pack tests, game core/room protocol/regression tests, Content Pack validation, TypeScript check, Production build.
+- Code Archive run #52083412404 SUCCESS; artifact `17965646534`, 867.668 byte, SHA-256 `f842604587e3abfe11ffd25923ab9977963c39fca66fdade520a68e24fca245a`, kedaluwarsa 27 Maret 2027.
+- Belum ada bukti deployment Production yang memakai merge commit Batch #132 saat laporan ini diperbarui; deployment tetap ditahan sampai status deployment bisa diverifikasi.
+- Browser render/WebGL/device visual test belum dilakukan. CI source tests tidak menggantikan pemeriksaan tampilan nyata.
