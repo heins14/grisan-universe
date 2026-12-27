@@ -2624,3 +2624,14 @@ Arah alternatif paling ringan bila kelak diminta: tambahkan konteks room/match o
 - Server menandai attempt selesai dan memberi point event setelah jawaban kelima, sedangkan gerbang finish 3D/fallback dijalankan setelah itu.
 - Sebelum mengubah alur, petakan kembali answer → completion RPC → reward ledger → room state → finish UI dan definisikan satu titik penyelesaian yang konsisten.
 - Jangan menunda atau menggandakan reward ledger; pertahankan idempotency, satu attempt aktif, dan completion atomik.
+
+
+## Batch #130 — Serpentine visual contrast + Universe UX backlog (27 Desember 2026)
+
+- Source screenshot diaudit: game menggunakan Canvas + Three.js/WebGL, tetapi pencahayaan terlalu kuat (hemisphere 1.65, directional 2.15), sehingga permukaan hijau wash-out; tajuk taman berupa dua sphere bertumpuk.
+- Perubahan: ACES tone mapping/exposure 1.05, lampu diturunkan, palet taman hijau dan salju biru-es dipisahkan, tajuk pohon taman dibuat gugus dedaunan low-poly.
+- Regression tests mengunci warna tema, geometri pohon, dan nilai pencahayaan. Gameplay, kuis, skor, collision, kontrol, pause/restart, dan local-only tetap.
+- Usulan pengguna disimpan sebagai backlog: katalog dropdown, peta eksplorasi 3D pulau dengan identitas visual sesuai tiap game, dan room/social action yang menonjol di bagian atas. Belum dibangun sebelum alur navigasi dan room diuji stabil.
+- Tidak ada perubahan database/Supabase/Auth/reward. Belum ada deploy Production.
+- Uji browser visual desktop/HP dan perbandingan aktual tema taman/salju tetap pending.
+- Laporan: [Batch #130](BATCH_130_SERPENTINE_VISUAL_CONTRAST_2026-12-27.md).

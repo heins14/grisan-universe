@@ -392,3 +392,12 @@ Pengembangan terbaru: [Batch #106 — audit konsistensi finish/fail/leave room](
 - Code Archive #52079100153 SUCCESS; artifact `17963223113`, 858.580 byte, SHA-256 `11d45c21d14b79720ead6ec7845cd9195c050e4e36460db310a3ac52c81049f9`.
 - Browser E2E Solo/room dan visual fallback tanpa WebGL masih pending.
 - Laporan: [Batch #129](docs/BATCH_129_CIRCUIT_SHIELD_STATE_2026-12-27.md).
+
+
+## Batch #130 — Serpentine visual contrast + Universe UX backlog (27 Desember 2026)
+- Memperbaiki penyebab visual wash-out yang ditemukan dari screenshot: pencahayaan Three.js terlalu kuat, palet taman/salju kurang kontras, dan tajuk taman hanya dua bola halus.
+- Menggunakan ACES tone mapping, intensitas lampu lebih terkendali, palet taman hijau dan salju biru-es yang berbeda, serta tajuk pohon low-poly.
+- Menambahkan regression tests untuk kontras tema, bentuk tajuk, dan pencahayaan. Gameplay, soal, skor, kontrol, dan local-only tidak diubah.
+- Usulan pengguna disimpan untuk pengembangan selanjutnya: dropdown katalog ringkas, peta eksplorasi 3D pulau sesuai tema game, dan room/social action yang jelas di bagian atas. Belum diimplementasikan agar tidak memperluas risiko regresi.
+- Belum ada deploy Production; uji visual browser desktop/HP tetap pending.
+- Laporan: [Batch #130](docs/BATCH_130_SERPENTINE_VISUAL_CONTRAST_2026-12-27.md).
