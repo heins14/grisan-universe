@@ -34,8 +34,7 @@ Referensi nama migration pada tes Misi Pulau dan tes trigger/HTML Hub ikut diper
 
 ## Code Archive
 
-- Workflow Code Archive #52077844069 SUCCESS untuk main commit `bea1b71`.
-- Archive Batch #127 digantikan oleh archive main berikutnya setelah Batch #128; gunakan archive paling baru pada README.
+- Workflow Code Archive #52077844069 SUCCESS untuk main commit `bea1b71`; artifact `17963750283`, 854.644 byte, SHA-256 `8e273bc50542ce3cb2dd269cc29632f4ca34dd86081ccfa112e89d3418d5137f`.
 
 ## Batas batch
 
