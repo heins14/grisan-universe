@@ -51,7 +51,6 @@ export default function RacingPage() {
   const [lives, setLives] = useState(3);
   const [coins, setCoins] = useState(0);
   const [distanceScore, setDistanceScore] = useState(0);
-  const [gameOver, setGameOver] = useState(false);
   const [paused, setPaused] = useState(true);
   const touchStart = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
@@ -161,7 +160,6 @@ export default function RacingPage() {
       setLives(3);
       setCoins(0);
       setDistanceScore(0);
-      setGameOver(false);
       setQuizOpen(false);
       setPaused(false);
       setStarted(true);
@@ -183,7 +181,7 @@ export default function RacingPage() {
 
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
-      if (!started || gameOver || escaped || quizOpen) return;
+      if (!started || escaped || quizOpen) return;
       if (event.key === "p" || event.key === "P" || event.key === "Escape") {
         event.preventDefault(); setPaused(value => !value); return;
       }
@@ -193,29 +191,29 @@ export default function RacingPage() {
     };
     window.addEventListener("keydown", down);
     return () => window.removeEventListener("keydown", down);
-  }, [started, gameOver, escaped, quizOpen, paused]);
+  }, [started, escaped, quizOpen, paused]);
 
   useEffect(() => {
-    if (!started || paused || gameOver || escaped) return;
+    if (!started || paused || escaped) return;
     const timer = window.setInterval(() => setDistanceScore(value => value + 12), 1000);
     return () => window.clearInterval(timer);
-  }, [started, paused, gameOver, escaped]);
+  }, [started, paused, escaped]);
 
   useEffect(() => {
-    if (started && !paused && !gameOver && !escaped && audio.musicEnabled) audio.startMusic();
+    if (started && !paused && !escaped && audio.musicEnabled) audio.startMusic();
     else audio.stopMusic();
     return () => audio.stopMusic();
-  }, [started, paused, gameOver, escaped, audio.musicEnabled, audio.startMusic, audio.stopMusic]);
+  }, [started, paused, escaped, audio.musicEnabled, audio.startMusic, audio.stopMusic]);
 
   useEffect(() => {
     movementRef.current = { lane, boost, progress: raceProgress, gridPosition, paused };
   }, [lane, boost, raceProgress, gridPosition, paused]);
 
   useEffect(() => {
-    if (!started || paused || gameOver || escaped) return;
+    if (!started || paused || escaped) return;
     const timer = window.setInterval(() => setRaceProgress(value => value + 0.25), 250);
     return () => window.clearInterval(timer);
-  }, [started, paused, gameOver, escaped]);
+  }, [started, paused, escaped]);
 
   useEffect(() => {
     if (!started || !raceMode || !roomId || !currentUserId) return;
@@ -291,7 +289,7 @@ export default function RacingPage() {
   }, [boostActive, paused, started]);
 
   async function answer(value: number) {
-    if (!question || !quizOpen || answered !== null || busy || finished || gameOver) return;
+    if (!question || !quizOpen || answered !== null || busy || finished) return;
     setBusy(true); setError("");
     const { data, error: invokeError } = await supabase.functions.invoke("racing-game", {
       body: { action: "answer", attemptId, choice: value, round: question.round },
@@ -390,15 +388,15 @@ export default function RacingPage() {
   }
 
   const openQuizGate = useCallback(() => {
-    if (!finished && !gameOver && !quizOpen) { audio.play("gate"); setQuizOpen(true); setPaused(true); }
-  }, [audio, finished, gameOver, quizOpen]);
+    if (!finished && !quizOpen) { audio.play("gate"); setQuizOpen(true); setPaused(true); }
+  }, [audio, finished, quizOpen]);
 
   const openBoostQuestion = useCallback(() => {
-    if (!started || paused || finished || gameOver || escaped || quizOpen || !question || answered !== null || busy) return;
+    if (!started || paused || finished || escaped || quizOpen || !question || answered !== null || busy) return;
     audio.play("gate");
     setQuizOpen(true);
     setPaused(true);
-  }, [audio, answered, busy, escaped, finished, gameOver, paused, question, quizOpen, started]);
+  }, [audio, answered, busy, escaped, finished, paused, question, quizOpen, started]);
 
   const finishRace = useCallback(() => {
     audio.play("finish");
@@ -406,7 +404,6 @@ export default function RacingPage() {
   }, [audio]);
 
   function nextSegment() {
-    if (gameOver) return;
     setQuizOpen(false);
     if (finished) { setFinishRun(true); setPaused(false); return; }
     if (pendingQuestion) { setQuestion(pendingQuestion); setPendingQuestion(null); setAnswered(null); setFeedback(""); }
@@ -416,7 +413,7 @@ export default function RacingPage() {
   function handleTouchEnd(event: TouchEvent<HTMLDivElement>) {
     const start = touchStart.current; touchStart.current = null;
     const startY = touchStartY.current; touchStartY.current = null;
-    if (start === null || paused || gameOver || quizOpen) return;
+    if (start === null || paused || quizOpen) return;
     const touch = event.changedTouches[0];
     const dx = touch.clientX - start;
     const dy = touch.clientY - (startY ?? touch.clientY);
@@ -433,10 +430,10 @@ export default function RacingPage() {
     }
   }
 
-  const panelVisible = !started || loading || authRequired || quizOpen || gameOver || escaped || (finished && !finishRun) || (paused && started);
+  const panelVisible = !started || loading || authRequired || quizOpen || escaped || (finished && !finishRun) || (paused && started);
 
   return (
-    <main className={`racing-page buto-page buto-playing ${started ? "buto-active" : "buto-idle"} ${panelVisible ? "buto-panel-visible" : ""} ${started && quizOpen && question && !gameOver && !escaped ? "buto-quiz-visible" : ""}`}>
+    <main className={`racing-page buto-page buto-playing ${started ? "buto-active" : "buto-idle"} ${panelVisible ? "buto-panel-visible" : ""} ${started && quizOpen && question && !escaped ? "buto-quiz-visible" : ""}`}>
       {roomId ? (
         <>
           <button type="button" className="buto-exit buto-room-exit" onClick={() => void leaveCurrentRoom()} disabled={leavingRoom}>
@@ -464,7 +461,7 @@ export default function RacingPage() {
           }}
           onTouchEnd={handleTouchEnd}
           onTouchCancel={() => { touchStart.current = null; touchStartY.current = null; }}>
-          <ThreeRacingScene key={attemptId} lane={lane} boost={boostActive ? 100 : 0} paused={paused} stopped={gameOver || escaped} finishGate={finishRun} questionRound={question?.round ?? 1} roomRace={raceMode} remotePlayers={remotePlayers} localGridPosition={gridPosition}
+          <ThreeRacingScene key={attemptId} lane={lane} boost={boostActive ? 100 : 0} paused={paused} stopped={escaped} finishGate={finishRun} questionRound={question?.round ?? 1} roomRace={raceMode} remotePlayers={remotePlayers} localGridPosition={gridPosition}
             onHit={loseLife} onCoin={() => { setCoins(value => value + 1); audio.play("coin"); }} onQuizGate={openQuizGate} onFinish={finishRace} />
           <div className="race-audio-controls" aria-label="Pengaturan audio balapan">
             <button type="button" className="race-audio-toggle" onClick={audio.toggleEffects} aria-pressed={audio.effectsEnabled} title="Nyalakan atau matikan efek suara">
@@ -475,7 +472,7 @@ export default function RacingPage() {
             </button>
           </div>
         </div>
-        {started && !quizOpen && !gameOver && !escaped && !paused ? (
+        {started && !quizOpen && !escaped && !paused ? (
           <>
             <button className="buto-boost-button" onClick={openBoostQuestion} disabled={answered !== null || busy || finished} aria-label="Buka soal untuk mengisi BOOST">
               ⚡ BOOST <small>JAWAB SOAL</small>
@@ -500,7 +497,6 @@ export default function RacingPage() {
               {!roomId ? <div className="grade-picker" role="group" aria-label="Pilih kelas">{[3, 4, 5, 6].map(value => <button key={value} className={grade === value ? "selected" : ""} onClick={() => setGrade(value)}>Kelas {value}</button>)}</div> : <div className="grade-hint">Kelas room: {grade}</div>}
               <div className="grade-hint">{"Perkalian & pembagian dasar · angka 1–10 · hasil maksimal 100"}</div>
               <button className="race-primary" onClick={() => void startRace()} disabled={loading}>{loading ? "MENYIAPKAN BALAPAN…" : "MULAI BALAPAN →"}</button>{error ? <p role="alert" className="race-instruction">{error}</p> : null}</div>
-          : gameOver ? <div className="race-finish-panel"><span className="finish-trophy">🏁</span><h2>Balapan selesai</h2><p>Pelindung habis karena rintangan. Balapan tetap dapat dilanjutkan sampai lima soal selesai.</p><p className="race-final-score">{correct}/5 benar · {coins} koin</p>{roomId ? <Link className="race-primary" href="/lounge">KEMBALI KE ROOM →</Link> : <button className="race-primary" onClick={() => { setStarted(false); setQuestion(null); setError(""); }}>COBA LAGI ↻</button>}</div>
           : escaped ? <div className="race-finish-panel"><span className="finish-trophy">🏆</span><h2>FINISH!</h2><p className="race-final-score">{correct} dari 5 benar · Nilai {correct * 20}/100</p><p className="race-final-score">+{points ?? 0} POIN</p><p>{coins} koin terkumpul. Poin akun sudah dicatat.</p>{roomId ? <Link className="race-primary" href="/lounge">BALAPAN SELESAI · LIHAT HASIL →</Link> : <button className="race-primary" onClick={() => { setStarted(false); setQuestion(null); setError(""); }}>BALAP LAGI ↻</button>}</div>
           : paused && !quizOpen ? <div className="race-finish-panel"><span className="finish-trophy">⏸️</span><h2>Balapan dijeda</h2><p>Lintasan berhenti sementara. Tekan lanjut saat siap.</p><button className="race-primary" onClick={() => setPaused(false)}>LANJUTKAN BALAPAN →</button></div>
           : finished && !quizOpen && !finishRun ? <div className="race-finish-panel"><span className="finish-trophy">🏁</span><h2>Gerbang finish sudah dekat!</h2><p>{correct}/5 jawaban benar · Nilai {correct * 20}/100</p><p>Hadapi lintasan terakhir.</p><button className="race-primary" onClick={nextSegment}>MENUJU FINISH →</button></div>
