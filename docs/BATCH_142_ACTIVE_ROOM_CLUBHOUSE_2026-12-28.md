@@ -23,7 +23,7 @@ Menyamakan ruang aktif (room setelah pemain masuk) dengan art direction Sunny Ga
 - Tidak ada perubahan ke room lifecycle, scoring, result semantics, atau database.
 
 ## QA
-- CI status: menunggu hasil workflow PR.
+- Mini Universe CI #52182103352 SUCCESS pada commit code `a373d16c3e630682d0893ad3830a34edba8ff16f`: 349/349 game/regression tests, Content Pack tests 4/4, Content Pack validation, TypeScript check, dan Production build lulus.
 - Headless/unit/source-contract test tidak menggantikan screenshot browser desktop/mobile atau tes GPU fisik.
 - E2E dua akun dan load test 15 pemain belum diklaim.
 - Hub Games masih menggunakan sesi individual setelah launch signal; batch ini tidak menambah shared gameplay state.
