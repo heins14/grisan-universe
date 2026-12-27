@@ -92,7 +92,7 @@ test("Serpentine 3D has a wider playable arena with matching board and grid dime
  assert.ok(html.includes("edge=half+.22"));
  assert.ok(html.includes("camera.position.set(0,19,22)") || html.includes("camera.position.set(0,innerWidth<700?24:19,cameraFollowDistance+9)"));
  assert.ok(html.includes("cameraFollowDistance=innerWidth<700?18:13"));
- assert.ok(html.includes("new THREE.PlaneGeometry(48,48)"));
+ assert.ok(html.includes("new THREE.PlaneGeometry(52,52)"));
 });
 
 test("Serpentine supports garden as default and snow as an optional scene theme", async () => {
@@ -109,11 +109,12 @@ test("Serpentine supports garden as default and snow as an optional scene theme"
  assert.ok(html.includes("Dunia Salju"));
 });
 
-test("Serpentine decorative scenery stays outside the playable grid", async () => {
+test("Serpentine forest scenery stays outside the playable grid", async () => {
  const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
- assert.ok(html.includes("const decor=[[-14,-14]"));
- assert.ok(html.includes("rad=11.8"));
+ assert.ok(html.includes("const forest=[[-14,-14]"));
+ assert.ok(html.includes("mushrooms=[[-12,-9]"));
  assert.ok(html.includes("Math.cos(i*2.4)*(12.1"));
+ assert.ok(html.includes("Math.cos(angle)*13.15"));
  assert.ok(!html.includes("Math.random()-.5)*GRID_SIZE"));
 });
 
@@ -258,19 +259,27 @@ test("direction input buffer ignores malformed directions without corrupting que
 
 test("Serpentine garden and snow scenes preserve distinct saturated ground and playfield palettes", async () => {
  const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
- assert.match(html,/color:winter\?0xb9d7e5:0x398f4e/);
- assert.match(html,/color:winter\?0x8fc3d7:0x65b95d/);
- assert.match(html,/scene\.background=new THREE\.Color\(winter\?0x78a9c8:0x78c9e8\)/);
+ assert.match(html,/color:winter\?0x9fc4d5:0x347f3d/);
+ assert.match(html,/color:winter\?0x8abbd0:0x4b9b43/);
+ assert.match(html,/scene\.background=new THREE\.Color\(winter\?0x78a9c8:0x68c9ed\)/);
  assert.match(html,/color:\[0x176b79,0x21899a,0x15586b\]/);
- assert.match(html,/color:0xf8fdff/);
+ assert.match(html,/color:0xeaf7fc/);
+ assert.match(html,/new THREE\.Fog\(winter\?0x9abed2:0x8acb91,38,68\)/);
 });
 
-test("Serpentine garden canopy uses layered low-poly foliage instead of stacked smooth spheres", async () => {
- const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
- assert.match(html,/const foliage=\[\{x:0,y:1\.48,z:0,r:\.82,color:0x176b3a\}/);
- assert.match(html,/new THREE\.IcosahedronGeometry\(leaf\.r\*scale,1\)/);
- assert.match(html,/flatShading:true/);
- assert.match(html,/leaf\.x\*scale,leaf\.y\*scale,z\+leaf\.z\*scale/);
+test("Serpentine garden trees reuse Dikejar Macan's recognizable layered cone-tree silhouette", async () => {
+ const [html,macan]=await Promise.all([
+  readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8"),
+  readFile(new URL("../public/games/dikejar-macan.html",import.meta.url),"utf8"),
+ ]);
+ assert.match(macan,/function createTree\(\)/);
+ assert.match(macan,/new THREE\.ConeGeometry\(1\.9 - i \* 0\.38, 2\.2 - i \* 0\.25, 7\)/);
+ assert.match(html,/new THREE\.ConeGeometry\(\(1\.9-tier\*\.38\)\*scale,\(2\.2-tier\*\.25\)\*scale,7\)/);
+ assert.match(html,/const leavesColors=\[0x2e8b3c,0x3da34d,0x226b2f\]/);
+ assert.match(html,/function addMushroom\(group,x,z,scale=1,capColor=0xe63946\)/);
+ assert.match(html,/mushrooms=\[\[-12,-9\]/);
+ assert.match(html,/Jalur tanah melingkar memberi kedalaman seperti jalur hutan Dikejar Macan/);
+ assert.doesNotMatch(html,/new THREE\.IcosahedronGeometry\(leaf\.r\*scale,1\)/);
 });
 
 test("Serpentine renderer controls overexposure with tone mapping and restrained light levels", async () => {
@@ -281,4 +290,17 @@ test("Serpentine renderer controls overexposure with tone mapping and restrained
  assert.match(html,/new THREE\.DirectionalLight\(0xffffff,1\.25\)/);
  assert.doesNotMatch(html,/HemisphereLight\([^;]*,1\.65\)/);
  assert.doesNotMatch(html,/DirectionalLight\(0xffffff,2\.15\)/);
+});
+
+test("Serpentine borrows only forest environment art while retaining its own grid gameplay", async () => {
+ const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
+ assert.match(html,/PlaneGeometry\(GRID_SIZE\+\.35,GRID_SIZE\+\.35\)/);
+ assert.match(html,/GridHelper\(GRID_SIZE,GRID_SIZE/);
+ assert.match(html,/resolveSnakeStep\(snake,direction,growNext\)/);
+ assert.match(html,/function addTree\(group,x,z,kind="garden",scale=1\)/);
+ assert.match(html,/function buildEnvironment\(kind=theme\)/);
+ assert.match(html,/data-theme="garden"/);
+ assert.match(html,/data-theme="snow"/);
+ assert.match(html,/function addMushroom/);
+ assert.doesNotMatch(html,/racing-game|racing-lobby|supabase/);
 });

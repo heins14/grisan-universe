@@ -427,3 +427,12 @@ Pengembangan terbaru: [Batch #106 — audit konsistensi finish/fail/leave room](
 - Code Archive #52081788005 SUCCESS; artifact `17964562306`, 865.049 byte, SHA-256 `f3c57dbf61874b5394c9340e55859c1cb1df59c8a78a1603d7099b86b60144c1`.
 - Browser interaction/WebGL dan uji room dua akun/device tetap pending; HTTP smoke bukan bukti E2E.
 - Laporan: [Batch #131](docs/BATCH_131_CIRCUIT_FINISH_RESULT_CONTRACT_2026-12-27.md).
+
+
+## Batch #132 — Serpentine mengadopsi lingkungan hutan Dikejar Macan (27 Desember 2026)
+- Serpentine memakai ulang bahasa visual aset lingkungan Three.js dari Dikejar Macan: pohon kerucut low-poly berlapis, batang pohon, jamur, dan palet hutan.
+- Taman dibuat lebih pekat dan hidup dengan tanah, rumput, jalur tanah melingkar, batu, dan pepohonan; Dunia Salju tetap biru-es dengan pinus dan gunung.
+- Grid, ular, apel, kuis, kamera, collision, kontrol dan scoring Serpentine tidak diubah.
+- Regression tests membandingkan bentuk aset pohon dengan Dikejar Macan serta menjaga pemisahan mekanik kedua game.
+- Menunggu CI; belum Production. Uji render browser nyata masih pending.
+- Laporan: [Batch #132](docs/BATCH_132_SERPENTINE_REUSE_FOREST_ENVIRONMENT_2026-12-27.md).
