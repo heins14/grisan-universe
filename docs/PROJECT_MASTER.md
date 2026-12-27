@@ -2661,3 +2661,13 @@ Arah alternatif paling ringan bila kelak diminta: tambahkan konteks room/match o
 - Code Archive #52081788005 SUCCESS; artifact `17964562306` (865.049 byte; SHA-256 `f3c57dbf61874b5394c9340e55859c1cb1df59c8a78a1603d7099b86b60144c1`).
 - E2E browser, WebGL visual, dan room dua akun/device tetap pending.
 - Laporan: [Batch #131](BATCH_131_CIRCUIT_FINISH_RESULT_CONTRACT_2026-12-27.md).
+
+
+## Batch #132 — Reuse lingkungan hutan Dikejar Macan pada Serpentine (27 Desember 2026)
+
+- Audit membandingkan `public/games/dikejar-macan.html` dan `public/games/serpentine-3d.html`; keduanya menggunakan Three.js. Dikejar Macan telah memiliki pohon kerucut berlapis, batang, jamur, hutan/rumput, dan pencahayaan yang dapat menjadi acuan aset Serpentine.
+- Serpentine kini memakai silhouette pohon low-poly kerucut berlapis, jamur, jalur tanah melingkar, rumput dekoratif, batu, dan warna hutan lebih pekat. Snow tetap berbeda dengan pinus bertingkat, gunung dan warna biru-es.
+- Mekanik grid, ular, apel, kuis, skor, collision, kamera, input dan local-only result policy tidak diubah. Tidak ada backend, Supabase, Auth, room atau migration.
+- Regression tests memeriksa reuse visual forest assets, palet berbeda, serta kontrak mekanik Serpentine.
+- Menunggu CI; belum dirilis. Render visual nyata dan perangkat tetap pending.
+- Laporan: [Batch #132](BATCH_132_SERPENTINE_REUSE_FOREST_ENVIRONMENT_2026-12-27.md).
