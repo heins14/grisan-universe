@@ -6,6 +6,7 @@ const room = readFileSync(new URL("../app/lounge/room.tsx", import.meta.url), "u
 const scene = readFileSync(new URL("../app/components/lounge-clubhouse-scene.tsx", import.meta.url), "utf8");
 const world = readFileSync(new URL("../app/components/three-world-scene.tsx", import.meta.url), "utf8");
 const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+const catalogue = readFileSync(new URL("../app/games/catalog.ts", import.meta.url), "utf8");
 
 test("room discovery mounts one dedicated clubhouse scene behind the existing UI", () => {
   assert.match(room, /import LoungeClubhouseScene from "\.\.\/components\/lounge-clubhouse-scene"/);
@@ -68,4 +69,37 @@ test("active room keeps avatar movement, portal entry, and participant sync inta
   assert.match(world, /localAvatar\.position\.x = THREE\.MathUtils\.clamp/);
   assert.match(world, /current\.slice\(0, 14\)/);
   assert.match(world, /syncLoungeAvatars\(\)/);
+});
+
+
+test("game catalogue cards expose real game descriptions, play mode, and result policy", () => {
+  assert.match(room, /lounge-world-description/);
+  assert.match(room, /game\.description/);
+  assert.match(room, /getGameModeLabel\(game\.playMode\)/);
+  assert.match(room, /game\.resultPolicy === "record-on-finish"/);
+  assert.match(room, /MAIN BERSAMA/);
+  assert.match(catalogue, /export const universeGames/);
+  for (const slug of ["dikejar-macan", "charlie-sirkus-3d", "grisan-circuit", "misi-pulau", "tarik-tambang-3d", "serpentine-3d", "tantangan-ingatan"]) {
+    assert.ok(catalogue.includes('id: "' + slug + '"'), "missing catalogue game: " + slug);
+    assert.ok(room.includes('data-game={game.id}'), "missing game-specific art binding");
+    assert.ok(css.includes('data-game="' + slug + '"'), "missing art direction for " + slug);
+  }
+});
+
+test("room cards reuse game catalogue details instead of showing only a title and code", () => {
+  assert.match(room, /getGameDetails\(item\.gameSlug\)\?\.theme/);
+  assert.match(room, /getGameDetails\(item\.gameSlug\)\?\.subtitle/);
+  assert.match(room, /getGameDetails\(item\.gameSlug\)\?\.description/);
+  assert.match(room, /room-game-ident/);
+  assert.match(room, /room-game-description/);
+});
+
+test("catalogue artwork is lightweight CSS geometry without per-card image downloads", () => {
+  const art = css.slice(css.indexOf("Batch #143 — game catalogue uses lightweight"));
+  assert.ok(art.length > 1000);
+  assert.match(art, /\.lounge-world-art::before/);
+  assert.match(art, /\.lounge-world-art::after/);
+  assert.match(art, /@media\(max-width:700px\)/);
+  assert.doesNotMatch(art, /url\(/i);
+  assert.doesNotMatch(art, /backdrop-filter/);
 });
