@@ -14,6 +14,12 @@ const loungeGames = universeGames.filter((game) => game.enabled);
 type RoomGameOption = { slug: string; title: string; subtitle: string; emoji: string; enabled: boolean };
 const ROOM_GAME_OPTIONS = roomGameCatalog as RoomGameOption[];
 function getRoomGame(slug: string) { return ROOM_GAME_OPTIONS.find((game) => game.slug === slug) ?? null; }
+function getGameDetails(slug: string) {
+  return loungeGames.find((game) => game.id === slug) ?? null;
+}
+function getGameModeLabel(mode?: string) {
+  return mode === "cooperative" ? "KERJA SAMA" : mode === "turn-based" ? "GILIRAN" : "SOLO";
+}
 
 type RoomPlayer = { username: string; display_name: string; avatar_key: string; role?: string; avatar_config?: import("../components/three-world-scene").AvatarConfig };
 type LobbyPlayer = { playerId: string; displayName: string; avatarKey: string; avatarConfig?: import("../components/three-world-scene").AvatarConfig; isReady: boolean; isHost: boolean };
@@ -463,8 +469,17 @@ export default function LoungeRoom() {
         <div className="lounge-world-summary">🎮 PILIH GAME <span>{loungeGames.length} GAME</span></div>
         <div className="lounge-world-portals">
           <div className="lounge-world-grid">{visibleGames.map((game) => <article className={`lounge-world-card lounge-world-${game.theme}`} key={game.id}>
-            <div className="lounge-world-art" aria-hidden="true"><span>{game.emoji}</span></div>
-            <div className="lounge-world-copy"><small>{game.tag}</small><strong>{game.title}</strong><span>{game.subtitle}</span><Link href={game.href}>{game.id === "grisan-circuit" ? "BALAPAN SOLO" : "MAIN"} <b>→</b></Link>{game.roomHref ? <Link className="lounge-world-room-link" href={game.roomHref}>MAIN BERSAMA <b>→</b></Link> : null}</div>
+            <div className="lounge-world-art" data-game={game.id} aria-hidden="true">
+              <span>{game.emoji}</span><i className="lounge-art-orbit"/><i className="lounge-art-ground"/><small>{game.tag}</small>
+            </div>
+            <div className="lounge-world-copy">
+              <small>{game.tag}</small>
+              <strong>{game.title}</strong>
+              <span className="lounge-world-subtitle">{game.subtitle}</span>
+              <p className="lounge-world-description">{game.description}</p>
+              <div className="lounge-world-meta"><span>{getGameModeLabel(game.playMode)}</span><span>{game.resultPolicy === "record-on-finish" ? "HASIL TERCATAT" : "HASIL LOKAL"}</span></div>
+              <div className="lounge-world-actions"><Link href={game.href}>{game.id === "grisan-circuit" ? "BALAPAN SOLO" : "MAIN"} <b>→</b></Link>{game.roomHref ? <Link className="lounge-world-room-link" href={game.roomHref}>MAIN BERSAMA <b>→</b></Link> : null}</div>
+            </div>
           </article>)}</div>
           {gamePageCount > 1 ? <div className="lounge-game-pagination"><button type="button" disabled={gamePage===0} onClick={()=>setGamePage(page=>Math.max(0,page-1))}>←</button><span>{gamePage+1} / {gamePageCount}</span><button type="button" disabled={gamePage>=gamePageCount-1} onClick={()=>setGamePage(page=>Math.min(gamePageCount-1,page+1))}>→</button></div> : null}
           <p className="lounge-room-mode-note">Tombol MAIN membuka permainan mandiri. MAIN BERSAMA membuka pilihan room untuk game tersebut.</p>
@@ -490,7 +505,12 @@ export default function LoungeRoom() {
       {loading ? <div className="room-empty-state">Menghubungkan ke Universe...</div> : rooms.length ? <div className="room-list-grid">
         {rooms.map((item) => <article className="room-list-card" key={item.id}>
           <div className="room-list-card-top"><span className="room-open-dot"/><small>MENUNGGU PEMAIN</small><b>{item.players.length}/{item.maxPlayers}</b></div>
-          <h2>{getRoomGame(item.gameSlug)?.emoji || "🎮"} {getRoomGame(item.gameSlug)?.title || "Game Universe"}</h2><div className="room-card-code">KODE {item.roomCode}</div>
+          <div className="room-game-ident">
+            <span className={`room-game-emblem lounge-world-${getGameDetails(item.gameSlug)?.theme || "space"}`} aria-hidden="true">{getRoomGame(item.gameSlug)?.emoji || "🎮"}</span>
+            <div><h2>{getRoomGame(item.gameSlug)?.title || "Game Universe"}</h2><small>{getGameDetails(item.gameSlug)?.subtitle || getRoomGame(item.gameSlug)?.subtitle || "Permainan Universe"}</small></div>
+          </div>
+          <p className="room-game-description">{getGameDetails(item.gameSlug)?.description || "Bergabung dan bermain bersama teman di Grisan Universe."}</p>
+          <div className="room-card-code">KODE {item.roomCode}</div>
           <div className="room-card-avatars">{item.players.slice(0, 5).map((member) => <AvatarThumbnail key={member.playerId} config={member.avatarConfig} avatarKey={member.avatarKey} name={member.displayName}/>)}{item.players.length > 5 ? <span>+{item.players.length - 5}</span> : null}</div>
           <div className="room-card-footer"><span>Host: <b>{item.players.find((member) => member.isHost)?.displayName || "Pemain"}</b></span><button disabled={roomBusy || item.players.length >= item.maxPlayers} onClick={() => void joinRoom(item.roomCode)}>GABUNG →</button></div>
         </article>)}
