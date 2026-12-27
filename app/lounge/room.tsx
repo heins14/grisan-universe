@@ -456,7 +456,20 @@ export default function LoungeRoom() {
     </header>
     <section className="room-browser-content">
       <div className="room-browser-main">
-      <div className="room-browser-heading"><span>SELAMAT DATANG DI GRISAN UNIVERSE</span><h1>Temukan Ruang Bermain</h1><p>Berkumpul bersama teman, jelajahi portal game, dan kumpulkan pengalaman bermain.</p></div>
+      <div className="room-browser-heading"><span>SELAMAT DATANG DI GRISAN UNIVERSE</span><h1>Pilih Permainan</h1><p>Pilih game yang ingin dimainkan. Kamu bisa bermain sendiri atau mengajak teman ke room.</p></div>
+      <section className="lounge-world-dropdown" aria-label="Pilih permainan">
+        <div className="lounge-world-summary">🎮 PILIH GAME <span>{loungeGames.length} GAME</span></div>
+        <div className="lounge-world-portals">
+          <div className="lounge-world-grid">{visibleGames.map((game) => <article className={`lounge-world-card lounge-world-${game.theme}`} key={game.id}>
+            <div className="lounge-world-art" aria-hidden="true"><span>{game.emoji}</span></div>
+            <div className="lounge-world-copy"><small>{game.tag}</small><strong>{game.title}</strong><span>{game.subtitle}</span><Link href={game.href}>{game.id === "grisan-circuit" ? "BALAPAN SOLO" : "MAIN"} <b>→</b></Link>{game.roomHref ? <Link className="lounge-world-room-link" href={game.roomHref}>MAIN BERSAMA <b>→</b></Link> : null}</div>
+          </article>)}</div>
+          {gamePageCount > 1 ? <div className="lounge-game-pagination"><button type="button" disabled={gamePage===0} onClick={()=>setGamePage(page=>Math.max(0,page-1))}>←</button><span>{gamePage+1} / {gamePageCount}</span><button type="button" disabled={gamePage>=gamePageCount-1} onClick={()=>setGamePage(page=>Math.min(gamePageCount-1,page+1))}>→</button></div> : null}
+          <p className="lounge-room-mode-note">Tombol MAIN membuka permainan mandiri. MAIN BERSAMA membuka pilihan room untuk game tersebut.</p>
+          <Link className="lounge-world-all-games" href="/games">BUKA KATALOG GAME LENGKAP →</Link>
+        </div>
+      </section>
+      <div className="room-list-heading"><strong>BERMAIN BERSAMA TEMAN</strong><span>Pilih game, buat room, atau gabung dengan kode</span></div>
       <div className="room-browser-actions">
         <label className="room-game-picker">
           <span>GAME UNTUK ROOM</span>
@@ -464,7 +477,6 @@ export default function LoungeRoom() {
             {ROOM_GAME_OPTIONS.map((game) => <option key={game.slug} value={game.slug} disabled={!game.enabled}>{game.emoji} {game.title}{game.enabled ? "" : " · SEGERA HADIR"}</option>)}
           </select>
         </label>
-        {getRoomGame("grisan-circuit")?.enabled ? <Link className="room-solo-button" href="/racing">🏎️ BALAPAN SOLO</Link> : <span className="room-solo-button" aria-disabled="true">🏎️ BALAPAN SOLO · SEGERA HADIR</span>}
         <button className="room-create-button" disabled={roomBusy || loading} onClick={() => void createRoom()}>＋ BUAT ROOM</button>
         <button className="room-refresh-button" disabled={roomBusy} onClick={() => void refreshRooms()}>↻ SEGARKAN</button>
         <form className="room-code-form" onSubmit={(event) => { event.preventDefault(); void joinRoom(roomCode); }}>
@@ -472,18 +484,6 @@ export default function LoungeRoom() {
           <button disabled={roomBusy || roomCode.length !== 6}>GABUNG</button>
         </form>
       </div>
-      <details className="lounge-world-dropdown">
-        <summary className="lounge-world-summary">🪄 JELAJAHI UNIVERSE <span>{loungeGames.length} GAME</span><b>⌄</b></summary>
-        <section className="lounge-world-portals" aria-label="Portal dunia game">
-          <div className="lounge-world-grid">{visibleGames.map((game) => <article className={`lounge-world-card lounge-world-${game.theme}`} key={game.id}>
-            <div className="lounge-world-art" aria-hidden="true"><span>{game.emoji}</span></div>
-            <div className="lounge-world-copy"><small>{game.tag}</small><strong>{game.title}</strong><span>{game.subtitle}</span><Link href={game.href}>MAIN <b>→</b></Link>{game.roomHref ? <Link className="lounge-world-room-link" href={game.roomHref}>MAIN BERSAMA <b>→</b></Link> : null}</div>
-          </article>)}</div>
-          {gamePageCount > 1 ? <div className="lounge-game-pagination"><button type="button" disabled={gamePage===0} onClick={()=>setGamePage(page=>Math.max(0,page-1))}>←</button><span>{gamePage+1} / {gamePageCount}</span><button type="button" disabled={gamePage>=gamePageCount-1} onClick={()=>setGamePage(page=>Math.min(gamePageCount-1,page+1))}>→</button></div> : null}
-          <p className="lounge-room-mode-note">Room bersama memakai game yang dipilih saat room dibuat. Game mandiri tetap bisa dibuka dari portal masing-masing.</p>
-          <Link className="lounge-world-all-games" href="/games">BUKA KATALOG GAME LENGKAP →</Link>
-        </section>
-      </details>
       <div className="room-list-heading"><strong>ROOM TERSEDIA</strong><span>{rooms.length} ROOM</span></div>
       {loading ? <div className="room-empty-state">Menghubungkan ke Universe...</div> : rooms.length ? <div className="room-list-grid">
         {rooms.map((item) => <article className="room-list-card" key={item.id}>
