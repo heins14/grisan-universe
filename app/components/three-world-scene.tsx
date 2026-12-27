@@ -27,7 +27,9 @@ export default function ThreeWorldScene({ players = [], localAvatarKey = "explor
     }
     const mobile = window.matchMedia("(max-width: 767px)").matches;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.1 : 1.25));
-    renderer.setSize(mount.clientWidth, mount.clientHeight);
+    const initialWidth = Math.max(1, mount.clientWidth || window.innerWidth);
+    const initialHeight = Math.max(1, mount.clientHeight || window.innerHeight);
+    renderer.setSize(initialWidth, initialHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = false;
     mount.appendChild(renderer.domElement);
@@ -35,7 +37,7 @@ export default function ThreeWorldScene({ players = [], localAvatarKey = "explor
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#8ccfe8");
     scene.fog = new THREE.Fog("#b7e5e9", 25, 62);
-    const camera = new THREE.PerspectiveCamera(42, mount.clientWidth / mount.clientHeight, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(42, initialWidth / initialHeight, 0.1, 100);
     camera.position.set(0, 12, 22);
     camera.lookAt(0, 2.2, 0);
 
