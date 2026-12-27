@@ -464,7 +464,7 @@ export default function RacingPage() {
           }}
           onTouchEnd={handleTouchEnd}
           onTouchCancel={() => { touchStart.current = null; touchStartY.current = null; }}>
-          <ThreeRacingScene key={attemptId} lane={lane} boost={boostActive ? 100 : 0} paused={paused} stopped={gameOver || escaped} finishGate={finishRun} roomRace={raceMode} remotePlayers={remotePlayers} localGridPosition={gridPosition}
+          <ThreeRacingScene key={attemptId} lane={lane} boost={boostActive ? 100 : 0} paused={paused} stopped={gameOver || escaped} finishGate={finishRun} questionRound={question?.round ?? 1} roomRace={raceMode} remotePlayers={remotePlayers} localGridPosition={gridPosition}
             onHit={loseLife} onCoin={() => { setCoins(value => value + 1); audio.play("coin"); }} onQuizGate={openQuizGate} onFinish={finishRace} />
           <div className="race-audio-controls" aria-label="Pengaturan audio balapan">
             <button type="button" className="race-audio-toggle" onClick={audio.toggleEffects} aria-pressed={audio.effectsEnabled} title="Nyalakan atau matikan efek suara">
