@@ -129,3 +129,15 @@ Validasi:
 - Belum ada pengukuran pada perangkat HP/GPU fisik. Hasil visual dapat tampak sedikit lebih halus tepinya karena MSAA dan bayangan realtime dinonaktifkan.
 
 **Kesimpulan:** optimasi memang mengurangi beban dan memperbaiki hasil A/B pada browser sandbox, paling terlihat pada viewport mobile. Kualitas gerak di perangkat pengguna masih perlu konfirmasi nyata; bila masih tersendat, langkah berikutnya profiling CPU/GPU di perangkat target, bukan mengubah aturan game.
+
+
+## Verifikasi setelah Production deploy — 27 Desember 2026
+
+- Production deployment READY: `dpl_Codf4PDkKRVNqH5mmDHN1Bfh8BEi`, commit `eda1682252cdb18aca3ada1925106bd4001f5fbe`, alias `mini-universe.vercel.app`.
+- Route `/games/serpentine-3d.html`: HTTP 200.
+- Browser Chromium pada desktop 1440×900 dan mobile 390×844: WebGL canvas aktif, tanpa JS error, request gagal, atau horizontal overflow.
+- Browser E2E ulang pada Production: apel → kuis salah/benar → skor dan pertumbuhan → jeda/lanjut → tabrakan dinding → game over → restart lulus.
+- Emulasi sentuhan mobile: joystick mengantre arah dengan benar; self-collision mengakhiri sesi seperti yang diharapkan.
+- Tidak ada perubahan alur game, database, atau backend.
+- Code Archive terbaru SUCCESS: run `52086860896`, artifact `17967525062`, ukuran 871,772 byte, SHA-256 `e90bb383dc65282ac94f99a7dcd7d5a13ce899cf4a4aae17a18a4c9190e26c8f`, kedaluwarsa 27 Maret 2027.
+- Keterbatasan tetap: browser QA memakai Chromium headless/SwiftShader; belum ada pengukuran pada HP/GPU fisik. FPS A/B sandbox tidak mewakili perangkat pengguna.
