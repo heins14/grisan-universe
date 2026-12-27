@@ -98,3 +98,10 @@ Batas tersisa:
 - Visual akhir belum dinilai oleh pengguna/perangkat fisik; browser headless menggunakan SwiftShader.
 
 **Kesimpulan QA:** alur game utama mulai → apel → kuis salah/benar → pertumbuhan → tabrakan dinding → game over → restart lulus pada browser. Ini menutup celah besar QA Batch #132, tetapi bukan klaim semua kondisi perangkat dan seluruh visual sudah tervalidasi.
+
+
+### QA tambahan: joystick sentuh dan collision tubuh (27 Desember 2026)
+- Chromium mobile emulation 390×844 dengan touch enabled: tap joystick bawah memicu pointerdown dan mengantre arah bawah dengan benar.
+- Skenario ular membentuk loop dan bergerak ke segmen tubuh sendiri: game berakhir seperti yang diharapkan.
+- Tidak ada page error atau console error.
+- Ini tetap emulasi sentuhan browser, bukan perangkat HP fisik.
