@@ -4,7 +4,7 @@
 - Portal masuk memakai warna turquoise; petunjuk UI diselaraskan. Gerak avatar, sinkronisasi roster, portal entry, dan alur host start dipertahankan.
 - Render budget disamakan: antialias off, pixel ratio max 1.1 mobile / 1.25 desktop; render pause saat tab tersembunyi, viewport awal diguard, cleanup listener/resources.
 - Regression test baru mencakup landmark scene aktif, render lifecycle, kontrol avatar, portal, dan participant sync.
-- Detail: [Batch #142](docs/BATCH_142_ACTIVE_ROOM_CLUBHOUSE_2026-12-28.md). CI Batch #142 SUCCESS: 349/349 game/regression tests, Content Pack 4/4, validation, TypeScript, dan Production build lulus. Production/Archive menunggu merge.
+- Detail: [Batch #142](docs/BATCH_142_ACTIVE_ROOM_CLUBHOUSE_2026-12-28.md). Batch #142 merged pada `5e9a92082e13fb26b1a5e2a798b3f3c2a2d06310`; CI main #52182246221 SUCCESS: 349/349 game/regression tests, Content Pack 4/4, validation, TypeScript, dan Production build lulus. Vercel Production READY (`dpl_9AwgFfh5YxnD8xWCfm7c4K2kKrwK`, alias `mini-universe.vercel.app`). Code Archive #18004568164, 904,894 bytes, SHA-256 `7d46eafc6d2b839134c55433a31aeedf1b3b2c3fe7ec616f128f240f7cbac4a7`, expires 2027-03-27.
 
 ## Batch #141 — Implementasi Awal Lounge Clubhouse 3D (28 Desember 2026)
 
