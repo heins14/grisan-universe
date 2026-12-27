@@ -1,3 +1,12 @@
+## Batch #143 — Detail Katalog Game Lounge (28 Desember 2026)
+
+- Katalog game memakai satu sumber data `universeGames`; setiap item menampilkan kategori, judul, subtitle, deskripsi, mode main, kebijakan hasil, dan aksi solo/room sesuai kemampuan item.
+- Tujuh item memiliki mini-art berbeda dari CSS lokal (hutan, sirkus, lintasan, pulau, tarik tambang, taman ular, kartu ingatan); tidak ada remote image atau texture baru.
+- Kartu room memakai kembali identitas game, subtitle, dan deskripsi dari katalog; kode, roster, kapasitas, host, dan tombol gabung tetap utuh.
+- Art tetap ringan: tanpa request gambar tambahan, tanpa scene/geometry WebGL baru, tanpa library/font baru; blur panel utama diturunkan 12px → 5px.
+- Regression test tambahan mencakup semua item, art theme, play mode/result policy, room metadata, dan batasan asset.
+- Detail: [Batch #143](docs/BATCH_143_LOUNGE_GAME_CATALOG_DETAIL_2026-12-28.md). CI/Production/Archive menunggu verifikasi setelah PR.
+
 ## Batch #142 — Penyelarasan 3D Ruang Aktif (28 Desember 2026)
 
 - Scene room aktif kini memakai palet Sunny Garden Clubhouse dan memiliki facade/jendela, trophy wall/podium, Room Board, kiosk chat, welcome arch, sofa, dan ring plaza.
