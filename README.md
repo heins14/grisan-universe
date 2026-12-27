@@ -401,3 +401,11 @@ Pengembangan terbaru: [Batch #106 — audit konsistensi finish/fail/leave room](
 - Usulan pengguna disimpan untuk pengembangan selanjutnya: dropdown katalog ringkas, peta eksplorasi 3D pulau sesuai tema game, dan room/social action yang jelas di bagian atas. Belum diimplementasikan agar tidak memperluas risiko regresi.
 - Belum ada deploy Production; uji visual browser desktop/HP tetap pending.
 - Laporan: [Batch #130](docs/BATCH_130_SERPENTINE_VISUAL_CONTRAST_2026-12-27.md).
+
+
+### Batch #130 — hasil akhir rilis
+- PR #129 merged pada `3a30f8fcd5b39f35e06f0377ac6c47877e369e29`.
+- PR CI dan Main CI #52080694175 SUCCESS: 337/337 game/regression tests, Content Pack 4/4, validation, TypeScript, Production build.
+- Vercel Production READY: `dpl_2fB9obp4MzkZRXXFJZJzWPSNBtCe`; smoke `/games/serpentine-3d.html` dan `/lounge` HTTP 200; runtime error/fatal logs 15 menit nihil.
+- Code Archive #52080694239 SUCCESS; artifact `17964039425`, 862.694 byte, SHA-256 `476be2ce7e4b0b1df1b43ae47069659fe0c819944da2e380430e38aff9a29478`.
+- Visual browser/WebGL desktop dan HP masih pending; smoke HTTP bukan bukti visual E2E.
