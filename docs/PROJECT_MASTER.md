@@ -2577,3 +2577,30 @@ Arah alternatif paling ringan bila kelak diminta: tambahkan konteks room/match o
 - Tambah regression test format/urutan/keunikan migration filename dan integrasi ke Database Migration CI.
 - Tidak ada perubahan database, Edge Function, Vercel, gameplay, atau data Production.
 - Detail: [laporan Batch #127](BATCH_127_MIGRATION_HISTORY_ALIGNMENT_2026-12-27.md).
+
+
+## Batch #127 — Migration history alignment (27 Desember 2026)
+
+- PR #126 merged pada `bea1b71fb6398eb1ef2edc58ce33b117ce4e9d4f`.
+- Empat nama file migration diselaraskan ke version/name Production tanpa mengubah isi SQL.
+- Main CI #52077758257: game/regression 328/328, Content Pack 4/4, validation, TypeScript, Production build lulus.
+- Database Migration CI #52077758232: filename validation, clean Supabase reset, apply seluruh migration, SQL lifecycle integration, teardown lulus.
+- Tidak ada perubahan database atau deployment Production.
+- Detail: [laporan Batch #127](BATCH_127_MIGRATION_HISTORY_ALIGNMENT_2026-12-27.md).
+
+## Batch #128 — Functional Circuit fallback tanpa WebGL (27 Desember 2026)
+
+- PR #127 merged pada `0d8d1adbcd51b6e723688555e69f07fbe2102df2`.
+- Ketika Three.js gagal membuat WebGL renderer, Circuit sekarang menampilkan lintasan 2D yang tetap bisa menjalankan pos soal dan finish. Ronde aktif diambil dari pertanyaan server; tombol fallback menghormati pause/stopped.
+- Tidak ada perubahan aturan soal, attempt, reward, room, database, Edge Function, atau dependency.
+- Main CI #52078178907: 332/332 game/regression tests, Content Pack 4/4, validation, TypeScript, Production build lulus.
+- Vercel Production deployment `dpl_FmVy7N6raJU2p5eX6zzzFytcXtJN` READY; smoke `/racing`, `/lounge`, `/games` HTTP 200; runtime error scan 15 menit nihil.
+- Code Archive #52078178910 SUCCESS; artifact `17963127832`, 856.156 byte, SHA-256 `70759e96a87f11efea389647cf50f5559ed4245a7a4912c681b2d37382c68c53`.
+- Uji visual perangkat tanpa WebGL dan E2E dua akun/perangkat masih pending.
+- Detail: [laporan Batch #128](BATCH_128_CIRCUIT_WEBGL_FALLBACK_2026-12-27.md).
+
+## Fokus audit Circuit berikutnya
+
+- Selaraskan definisi waktu/penyelesaian attempt: server menyelesaikan reward pada jawaban kelima, sedangkan animasi finish adalah tahap presentasi setelahnya. Jangan mengubah ledger sebelum kontrak completion dan room dipetakan end-to-end.
+- Rapikan state shield/lives: saat ini shield hanya indikator tabrakan dan tidak mengakhiri attempt; pastikan UI dan state tidak memberi kesan ada game-over yang sebenarnya tidak terjadi.
+- Lanjutkan audit input, pause/resume, recovery, remote kart, room completion, serta fallback 2D dengan regression tests. Browser E2E dan dua perangkat tetap dibedakan dari CI.
