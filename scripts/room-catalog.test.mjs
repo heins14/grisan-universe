@@ -34,3 +34,9 @@ test("Edge lobby allowlist stays synchronized with enabled room catalog entries"
   const enabled = ROOM_GAME_OPTIONS.filter((game) => game.enabled).map((game) => game.slug).sort();
   assert.deepEqual(slugs, enabled);
 });
+
+test("lobby returns up to 15 waiting rooms from supported games only", () => {
+  const lobby = readFileSync(new URL("../supabase/functions/racing-lobby/index.ts", import.meta.url), "utf8");
+  assert.match(lobby, /\.in\("game_slug", \[\.\.\.SELECTABLE_ROOM_GAME_SLUGS\]\)[\s\S]*?\.limit\(15\)/);
+  assert.doesNotMatch(lobby, /\.limit\(12\)/);
+});

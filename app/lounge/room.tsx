@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import ThreeWorldScene from "../components/three-world-scene";
+import LoungeClubhouseScene from "../components/lounge-clubhouse-scene";
 import AvatarThumbnail from "../components/avatar-thumbnail";
 import LoungeLeaderboard from "./leaderboard";
 import { universeGames } from "../games/catalog";
@@ -444,7 +445,8 @@ export default function LoungeRoom() {
 
   if (signedOut) return <main className="lounge-gate"><div><h1>Masuk ke Grisan Universe</h1><p>Gunakan akun pemain untuk bergabung dengan teman-teman.</p><Link href="/login">Masuk</Link></div></main>;
 
-  if (!room) return <main className="online-lounge room-browser">
+  if (!room) return <main className="online-lounge room-browser lounge-clubhouse-layout">
+    <LoungeClubhouseScene />
     <header className="lounge-topbar">
       <Link href="/" className="lounge-brand">✦ GRISAN UNIVERSE</Link>
       <div className="lounge-browser-status">{loading ? "MENGHUBUNGKAN" : "PILIH ROOM"}</div>
