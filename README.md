@@ -338,3 +338,10 @@ Pengembangan terbaru: [Batch #106 — audit konsistensi finish/fail/leave room](
 - Tombol Solo Grisan Circuit yang sebelumnya berdiri sendiri di toolbar Buat Room dihapus. Room tetap menjadi fitur multiplayer opsional lintas-game.
 - Tambahan regression test masuk ke `npm run test:games`. Tidak ada perubahan gameplay/backend/database/deployment.
 - Laporan: [Batch #125](docs/BATCH_125_LOUNGE_GAME_FIRST_UX_2026-12-27.md).
+
+
+## Batch #126 — Lifecycle BOOST Grisan Circuit (27 Desember 2026)
+- Memperbaiki BOOST yang sebelumnya dapat terus aktif karena timer 5 detik tidak pernah berkurang.
+- Timer sekarang berjalan hanya saat balapan bergerak; berhenti ketika pause/kuis/finish. Recovery tidak menghidupkan ulang BOOST yang sudah dipakai.
+- Regression test ditambahkan ke `npm run test:games`. Belum ada deploy.
+- Laporan: [Batch #126](docs/BATCH_126_CIRCUIT_BOOST_LIFECYCLE_2026-12-27.md).
