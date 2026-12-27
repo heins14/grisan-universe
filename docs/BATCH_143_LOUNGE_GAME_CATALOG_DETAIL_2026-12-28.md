@@ -49,9 +49,9 @@ Membuat setiap item katalog Lounge terbaca sebagai mini-preview game yang punya 
 
 ## QA dan rilis
 - Regression tests mencakup pemetaan seluruh tujuh game, detail mode/result policy, art CSS tiap game, room card metadata, dan tidak adanya image URL di blok art Batch #143.
-- CI penuh: game/regression tests, Content Pack tests/validation, TypeScript, Production build, Supabase Functions CI.
+- Mini Universe CI #52184996259 SUCCESS pada code commit `c5b2d48502d0bb1bb28ba4301906e3a2b12ad52a`: game/regression tests 352/352, Content Pack tests 4/4, Content Pack validation, TypeScript check, dan Production build lulus.
 - Browser screenshot desktop/mobile, GPU fisik, E2E dua akun, dan beban 15 pemain tetap perlu dibedakan dari tes kode; tidak diklaim selesai sebelum benar-benar dilakukan.
-- Tidak deploy Preview. Merge hanya setelah CI sukses; deploy Production dan buat Code Archive baru setelah merge.
+- CI: [Mini Universe CI #52184996259](https://github.com/heins14/grisan-universe/actions/runs/52184996259). PR #143 menunggu merge. Tidak deploy Preview. Setelah merge, deploy Production dan buat Code Archive baru.
 
 ## File perubahan
 - `app/lounge/room.tsx`
