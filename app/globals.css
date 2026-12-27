@@ -1075,11 +1075,10 @@ html:has(.buto-playing),body:has(.buto-playing){height:100%;overflow:hidden}
 .room-browser .room-code-form input{border:2px solid #b8e5ef;border-radius:13px;background:#fff;color:#244c68}
 .room-browser .room-code-form button{border-radius:13px;background:#62c9c4;color:#164c54}
 .lounge-world-dropdown{margin:18px 0 22px}
-.lounge-world-summary{display:flex;align-items:center;gap:10px;padding:14px 17px;border:2px solid #fff;border-radius:18px;background:linear-gradient(100deg,#8d7bea,#55c8ce);color:#fff;font-size:13px;font-weight:1000;letter-spacing:.035em;cursor:pointer;list-style:none;box-shadow:0 5px 0 #4b73b4}
+.lounge-world-summary{display:flex;align-items:center;gap:10px;padding:14px 17px;border:2px solid #fff;border-radius:18px;background:linear-gradient(100deg,#8d7bea,#55c8ce);color:#fff;font-size:13px;font-weight:1000;letter-spacing:.035em;cursor:default;list-style:none;box-shadow:0 5px 0 #4b73b4}
 .lounge-world-summary::-webkit-details-marker{display:none}
 .lounge-world-summary span{margin-left:auto;padding:5px 9px;border-radius:999px;background:#ffffff35;font-size:9px}
 .lounge-world-summary b{font-size:19px;transition:transform .2s}
-.lounge-world-dropdown[open] .lounge-world-summary b{transform:rotate(180deg)}
 .lounge-world-portals{margin:10px 0 0;padding:13px;border:2px solid #fff;border-radius:20px;background:#ffffffb8;box-shadow:0 8px 0 #a5d8e766}
 .lounge-world-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .lounge-world-card{grid-template-columns:76px minmax(0,1fr);min-height:104px;border:1px solid #ffffff;background:#fff;box-shadow:0 4px 0 #d9e7ef}
