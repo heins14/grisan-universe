@@ -1,0 +1,42 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+
+const room = readFileSync(new URL("../app/lounge/room.tsx", import.meta.url), "utf8");
+const scene = readFileSync(new URL("../app/components/lounge-clubhouse-scene.tsx", import.meta.url), "utf8");
+const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+
+test("room discovery mounts one dedicated clubhouse scene behind the existing UI", () => {
+  assert.match(room, /import LoungeClubhouseScene from "\.\.\/components\/lounge-clubhouse-scene"/);
+  assert.match(room, /<main className="online-lounge room-browser lounge-clubhouse-layout">\s*<LoungeClubhouseScene \/>/);
+  assert.equal((room.match(/<LoungeClubhouseScene \/>/g) || []).length, 1);
+});
+
+test("clubhouse scene contains the named spatial anchors from the visual blueprint", () => {
+  for (const marker of ["Physical game portals", "Central social seating", "Trophy wall", "Room Board", "Welcome arch", "Garden depth"]) {
+    assert.ok(scene.includes(marker), "missing scene section: " + marker);
+  }
+  assert.match(scene, /data-scene="sunny-garden-clubhouse"/);
+});
+
+test("scene keeps text and controls in React and applies a mobile render budget", () => {
+  assert.match(scene, /UI and all text remain in React/);
+  assert.match(scene, /mobile \? 1\.1 : 1\.25/);
+  assert.match(scene, /shadowMap\.enabled = false/);
+  assert.match(scene, /prefers-reduced-motion/);
+});
+
+test("scene pauses when the document is hidden and releases renderer resources", () => {
+  assert.match(scene, /visibilitychange/);
+  assert.match(scene, /cancelAnimationFrame\(raf\)/);
+  assert.match(scene, /observer\.disconnect\(\)/);
+  assert.match(scene, /renderer\.dispose\(\)/);
+  assert.match(scene, /Object\.values\(materials\)\.forEach/);
+});
+
+test("clubhouse UI overlays remain readable and collapse to one column on narrow screens", () => {
+  assert.match(css, /\.lounge-clubhouse-layout \.room-browser-main\s*\{[^}]*background:[^}]*#fffdf7/s);
+  assert.match(css, /\.lounge-clubhouse-layout \.room-browser-hall\s*\{[^}]*backdrop-filter:blur\(12px\)/s);
+  assert.match(css, /@media \(max-width: 980px\)\s*\{[\s\S]*?\.lounge-clubhouse-layout \.room-browser-content\s*\{[^}]*grid-template-columns:minmax\(0,1fr\)/s);
+  assert.match(css, /@media \(max-width: 700px\)\s*\{[\s\S]*?\.lounge-clubhouse-layout > \.lounge-clubhouse-scene\s*\{[^}]*inset:52px 0 0/s);
+});
