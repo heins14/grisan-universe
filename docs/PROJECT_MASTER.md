@@ -1,3 +1,16 @@
+## Batch #140 — Audit Sinkronisasi Multiplayer & Room Lounge (27 Desember 2026)
+
+- Audit read-only Production dan source untuk lifecycle room, Realtime Broadcast/Presence, Grisan Circuit, Misi Pulau, Hub Games, dan daftar Lounge.
+- Infrastruktur dasar room terpasang: trigger invalidasi `room_changed`, private room broadcast/presence policies, membership satu room per pemain, dan snapshot authoritative melalui Edge Function `racing-lobby` v19.
+- Circuit mengirim posisi peer melalui broadcast 250 ms dan membuang posisi yang lebih lama dari 3 detik; skor/attempt tetap server-authoritative.
+- Temuan utama: Hub Games (`dikejar-macan`, `charlie-sirkus-3d`) saat ini hanya menerima sinyal mulai bersama; wrapper membuat sesi individual dan tidak meneruskan `roomId`/`matchId` ke iframe. Belum ada state/gameplay/result synchronization antar pemain.
+- Temuan utama: Misi Pulau Room adalah parallel individual runs (copy UI menyatakan sesi masing-masing); client tidak mengirim/menangani `player_move` meskipun policy tersedia. `player_finished` bersifat broadcast satu kali, dan snapshot room tidak dimuat ulang otomatis pada setiap reconnect SUBSCRIBED.
+- Temuan Lounge: daftar room hanya dimuat saat masuk, setelah keluar, atau refresh manual; tidak ada invalidasi global/Realtime untuk daftar waiting room. `racing-lobby` membatasi daftar menjadi 12 room, bukan 15.
+- Status siap disimpan dan dibroadcast, tetapi memang tidak menjadi syarat start (`make_room_ready_optional`). Presence menghitung koneksi Realtime, bukan jaminan pemain sedang aktif bermain.
+- Production read-only pada audit: `racing-lobby` v19, `racing-game` v27; trigger room/member terpasang; policy room broadcast/presence dan Circuit/Misi tersedia; saat pemeriksaan terdapat 0 room dan 0 membership, sehingga uji konkurensi dua akun/15 pemain tidak dapat disimpulkan dari data aktif.
+- Batch ini audit dan dokumentasi saja; tidak mengubah runtime, schema, data, Edge Functions, atau Production. Uji nyata multiakun/perangkat dan load test belum dilakukan.
+- Berikutnya: perbaiki reconnect/finalization Misi Pulau, room list invalidation + kapasitas tampilan 15, lalu desain room-aware adapter dan shared-state contract untuk Hub Games sebelum menyebutnya multiplayer tersinkron.
+
 ## Batch #139 — Rekonsiliasi status lifecycle Grisan Circuit (27 Desember 2026)
 
 - Audit ulang membuktikan tiga P1 Batch #122 sudah ditangani oleh Batch #123 / PR #119 (commit `7f3e21d2358b8128a7bc8f8af526e90164c0cfdb`): recovery attempt Solo idempotent, guard Solo-vs-room konsisten, dan reconnect sesi `starting/racing` tidak lagi bergantung pada status aktif katalog.
