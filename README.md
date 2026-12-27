@@ -5,7 +5,7 @@
 - Kartu room memakai kembali identitas game, subtitle, dan deskripsi dari katalog; kode, roster, kapasitas, host, dan tombol gabung tetap utuh.
 - Art tetap ringan: tanpa request gambar tambahan, tanpa scene/geometry WebGL baru, tanpa library/font baru; blur panel utama diturunkan 12px → 5px.
 - Regression test tambahan mencakup semua item, art theme, play mode/result policy, room metadata, dan batasan asset.
-- Detail: [Batch #143](docs/BATCH_143_LOUNGE_GAME_CATALOG_DETAIL_2026-12-28.md). CI Batch #143 SUCCESS: 352/352 game/regression tests, Content Pack 4/4, validation, TypeScript, dan Production build lulus ([run #52184996259](https://github.com/heins14/grisan-universe/actions/runs/52184996259)). PR #143 menunggu merge dan Production/Archive.
+- Detail: [Batch #143](docs/BATCH_143_LOUNGE_GAME_CATALOG_DETAIL_2026-12-28.md). Batch #143 merged pada `3e533c70e4e857ad5d991a930a13248a9c1b86ad`; CI main #52185186916 SUCCESS: 352/352 game/regression tests, Content Pack 4/4, validation, TypeScript, dan Production build lulus ([run #52185186916](https://github.com/heins14/grisan-universe/actions/runs/52185186916)). Vercel Production READY (`dpl_8n14YghJ6KE8rVGBPaQBj5rJs1mW`, alias `mini-universe.vercel.app`). Code Archive merge commit artifact #18005104117, 910,495 bytes, SHA-256 `5b69c1c515778ba3a851dab75b8a6d32349bd6e5a80be55eda05c7b9231cb32a`, expires 2027-03-27.
 
 ## Batch #142 — Penyelarasan 3D Ruang Aktif (28 Desember 2026)
 
