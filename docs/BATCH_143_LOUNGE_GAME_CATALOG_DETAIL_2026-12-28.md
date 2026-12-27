@@ -51,7 +51,11 @@ Membuat setiap item katalog Lounge terbaca sebagai mini-preview game yang punya 
 - Regression tests mencakup pemetaan seluruh tujuh game, detail mode/result policy, art CSS tiap game, room card metadata, dan tidak adanya image URL di blok art Batch #143.
 - Mini Universe CI #52184996259 SUCCESS pada code commit `c5b2d48502d0bb1bb28ba4301906e3a2b12ad52a`: game/regression tests 352/352, Content Pack tests 4/4, Content Pack validation, TypeScript check, dan Production build lulus.
 - Browser screenshot desktop/mobile, GPU fisik, E2E dua akun, dan beban 15 pemain tetap perlu dibedakan dari tes kode; tidak diklaim selesai sebelum benar-benar dilakukan.
-- CI: [Mini Universe CI #52184996259](https://github.com/heins14/grisan-universe/actions/runs/52184996259). PR #143 menunggu merge. Tidak deploy Preview. Setelah merge, deploy Production dan buat Code Archive baru.
+- PR #143 merged ke main pada commit `3e533c70e4e857ad5d991a930a13248a9c1b86ad`.
+- Mini Universe CI main #52185186916 SUCCESS: 352/352 game/regression tests, Content Pack tests 4/4, Content Pack validation, TypeScript check, dan Production build lulus. [Lihat CI](https://github.com/heins14/grisan-universe/actions/runs/52185186916).
+- Vercel Production READY: deployment `dpl_8n14YghJ6KE8rVGBPaQBj5rJs1mW`, alias `mini-universe.vercel.app`.
+- Code Archive merge commit: run `52185186921`, artifact `18005104117`, 910,495 bytes, SHA-256 `5b69c1c515778ba3a851dab75b8a6d32349bd6e5a80be55eda05c7b9231cb32a`, expires `2027-03-27T23:02:39Z`.
+- Tidak ada Preview deployment. Snapshot archive baru akan dibuat setelah dokumentasi final ini masuk main.
 
 ## File perubahan
 - `app/lounge/room.tsx`
