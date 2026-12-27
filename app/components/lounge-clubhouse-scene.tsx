@@ -41,6 +41,7 @@ export default function LoungeClubhouseScene() {
     sun.position.set(-9, 17, 11);
     scene.add(sun);
 
+    const transientMaterials: THREE.Material[] = [];
     const materials = {
       sky: new THREE.MeshStandardMaterial({ color: "#8ccfe8", roughness: 1 }),
       grass: new THREE.MeshStandardMaterial({ color: "#69b96b", roughness: 1 }),
@@ -111,7 +112,9 @@ export default function LoungeClubhouseScene() {
       const ring = new THREE.Mesh(new THREE.TorusGeometry(0.92 * scale, 0.18 * scale, 12, 36), accent);
       ring.position.y = 1.58 * scale;
       add(ring, group);
-      const inner = new THREE.Mesh(new THREE.CircleGeometry(0.73 * scale, 32), new THREE.MeshBasicMaterial({ color: (accent as THREE.MeshStandardMaterial).color, transparent: true, opacity: 0.22, side: THREE.DoubleSide }));
+      const innerMaterial = new THREE.MeshBasicMaterial({ color: (accent as THREE.MeshStandardMaterial).color, transparent: true, opacity: 0.22, side: THREE.DoubleSide });
+      transientMaterials.push(innerMaterial);
+      const inner = new THREE.Mesh(new THREE.CircleGeometry(0.73 * scale, 32), innerMaterial);
       inner.position.set(0, 1.58 * scale, -0.04);
       add(inner, group);
       box(1.15 * scale, 0.18, 0.28, baseColor, 0, 0.42, 0.9 * scale, group);
@@ -231,6 +234,7 @@ export default function LoungeClubhouseScene() {
         if (object instanceof THREE.Mesh) object.geometry.dispose();
       });
       Object.values(materials).forEach((material) => material.dispose());
+      transientMaterials.forEach((material) => material.dispose());
       renderer.dispose();
       renderer.domElement.remove();
     };
