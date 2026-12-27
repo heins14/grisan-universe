@@ -20,6 +20,7 @@ export default function MisiPulauPage(){
  const commit=useCallback((next:MissionRun)=>{runRef.current=next;setRun(next);},[]);
  const attachQuestionPack=useCallback(async(current:MissionRun)=>{
   const {data,error}=await supabase.functions.invoke("universe-games",{body:{action:"misi-pulau-question-pack",runId:current.matchId}});
+  if(!error&&data?.mode==="unavailable")throw new Error(data.notice||"Misi Pulau sedang tidak tersedia untuk petualangan baru.");
   if(error||data?.error)return {run:current,notice:"Paket soal TKA belum dapat dimuat. Misi tetap memakai soal bawaan."};
   const response=data as {mode?:string;packageId?:string;packageTitle?:string;questions?:{sourceQuestionId:string;question:string;options:string[];answerIndex:number;explanation:string}[];notice?:string};
   if(response.mode==="tka"&&response.packageId&&Array.isArray(response.questions)&&response.questions.length){
