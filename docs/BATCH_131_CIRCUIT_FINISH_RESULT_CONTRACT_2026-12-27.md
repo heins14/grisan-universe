@@ -3,7 +3,7 @@
 Tanggal: 27 Desember 2026  
 Branch: `fix/circuit-finish-result-contract-batch-131`  
 Base: `a4dd4e9250468af7d82423b6f8497b1ea1aaca01`  
-Status: menunggu CI; belum dirilis ke Production.
+Status: merged ke main dan dirilis ke Vercel Production.
 
 ## Temuan audit
 
@@ -37,3 +37,14 @@ Tes masuk ke `npm run test:games` melalui file lifecycle test yang sudah terdaft
 - CI masih harus membuktikan regression suite, TypeScript, dan Production build.
 - Tidak ada klaim E2E browser nyata. Animasi gerbang pada WebGL, fallback 2D, dan room dua perangkat tetap membutuhkan uji visual/interaktif.
 - Batch ini sengaja memilih perubahan copy + kontrak test paling sederhana daripada menambah endpoint finish yang memperbesar risiko kegagalan transaksi/reward.
+
+
+## Verifikasi final
+
+- PR #130 merged; main commit: `4ea91858fb8b7152e59788c339b6abe1eba0839a`.
+- PR CI #52081664930 SUCCESS dan Main CI #52081787951 SUCCESS.
+- Kedua pipeline menyelesaikan Content Pack tests, game/core/room/regression tests, Content Pack validation, TypeScript check, dan Production build.
+- Vercel Production deployment `dpl_3RMwArZDDFF5YVzE6Ld8z7h2qb63` READY; alias `https://mini-universe.vercel.app` terpasang.
+- Smoke request `/racing`: HTTP 200; HTML prerender memuat UI Grisan Circuit. Runtime error/fatal logs pada 15 menit pemeriksaan: tidak ditemukan.
+- Code Archive run #52081788005 SUCCESS; artifact `17964562306`, 865.049 byte, SHA-256 `f3c57dbf61874b5394c9340e55859c1cb1df59c8a78a1603d7099b86b60144c1`, berlaku sampai 27 Maret 2027.
+- Batas: HTTP smoke tidak menjalankan interaksi browser. Uji WebGL/visual dan dua akun/device tetap pending.
