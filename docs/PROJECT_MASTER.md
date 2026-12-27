@@ -2547,3 +2547,14 @@ Arah alternatif paling ringan bila kelak diminta: tambahkan konteks room/match o
 - PR #121 merged, Main CI #52040729072 SUCCESS (316/316 game tests, Content Pack 4/4, validation, TypeScript, Production build). Code Archive #52040729071 SUCCESS; artifact `17947772577`, 844.562 byte, SHA-256 `b1b44b290405983d828c768770fc554b84fa58fbdd20918fabb77b3dcfd10f47`.
 - Vercel Production deployment `dpl_7YNc3kfdxpkqXzXfVf2FjQSMiBAs` READY; `/lounge`, `/racing`, `/games` HTTP 200; runtime error scan 15 menit nihil. E2E visual/browser dan dua perangkat tetap pending.
 - Detail: [laporan Batch #125](BATCH_125_LOUNGE_GAME_FIRST_UX_2026-12-27.md).
+
+
+## Batch #126 — Lifecycle BOOST Grisan Circuit (27 Desember 2026)
+
+- Audit menemukan `boostMs` diatur 5.000 ms saat gauge mencapai 100%, tetapi tidak pernah dikurangi; scene karena itu terus menerima sinyal BOOST aktif.
+- Timer sekarang mengurangi 100 ms per 100 ms hanya saat gameplay berjalan, dan berhenti ketika pause, overlay kuis, atau finish.
+- Recovery attempt dengan gauge 100% tidak otomatis menghidupkan ulang BOOST yang mungkin sudah digunakan sebelum reload.
+- Regression tests baru mengunci expiry, pause/resume timer, dan status BOOST saat recovery; dimasukkan ke `npm run test:games`.
+- Tidak ada perubahan API, DB, Edge Function, scoring, bank soal, Auth/RLS, atau deployment. CI menunggu PR.
+- Audit lanjutan menemukan fallback WebGL belum tersedia; shield/lives hanya indikator dan `gameOver` tidak pernah diaktifkan; definisi waktu hasil server vs gerbang finish 3D perlu diselaraskan. Dicatat untuk batch berikutnya, belum diubah.
+- Detail: [laporan Batch #126](BATCH_126_CIRCUIT_BOOST_LIFECYCLE_2026-12-27.md).

@@ -340,3 +340,10 @@ Pengembangan terbaru: [Batch #106 — audit konsistensi finish/fail/leave room](
 - PR #121 merged; CI 316/316 game tests dan Production build lulus. Code Archive artifact `17947772577` (844.562 byte; SHA-256 `b1b44b290405983d828c768770fc554b84fa58fbdd20918fabb77b3dcfd10f47`).
 - Vercel Production READY pada `dpl_7YNc3kfdxpkqXzXfVf2FjQSMiBAs`; smoke `/lounge`, `/racing`, `/games` HTTP 200; runtime error scan 15 menit nihil. Browser visual QA/E2E tetap pending.
 - Laporan: [Batch #125](docs/BATCH_125_LOUNGE_GAME_FIRST_UX_2026-12-27.md).
+
+
+## Batch #126 — Lifecycle BOOST Grisan Circuit (27 Desember 2026)
+- Memperbaiki BOOST yang sebelumnya dapat terus aktif karena timer 5 detik tidak pernah berkurang.
+- Timer sekarang berjalan hanya saat balapan bergerak; berhenti ketika pause/kuis/finish. Recovery tidak menghidupkan ulang BOOST yang sudah dipakai.
+- Regression test ditambahkan ke `npm run test:games`. Belum ada deploy.
+- Laporan: [Batch #126](docs/BATCH_126_CIRCUIT_BOOST_LIFECYCLE_2026-12-27.md).
