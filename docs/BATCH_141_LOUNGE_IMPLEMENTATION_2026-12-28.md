@@ -42,8 +42,8 @@ Menerjemahkan blueprint visual Batch #141 ke kode nyata tanpa mengganti alur Lou
 - Reduced-motion menghilangkan gerakan portal.
 
 ## Pengujian
-- Regression source-contract ditambahkan untuk scene mounting, anchor lingkungan, render budget, visibility pause, resource cleanup, CSS mobile, dan daftar room maksimal 15.
-- Status CI: menunggu workflow pada commit implementasi terakhir; jangan menganggap lulus sebelum hasil Actions tersedia.
+- Regression source-contract ditambahkan untuk scene mounting, anchor lingkungan, render budget, visibility pause, resource cleanup, CSS mobile, dan daftar room maksimal 15; seluruh tes yang tercakup pada CI lulus.
+- CI PR commit `4a54ee2177ff68d801cdec89e11f3fffeaaaf29c`: Mini Universe CI SUCCESS dan Supabase Functions CI SUCCESS. `npm run test:games`: 346/346 lulus; Content Pack tests 4/4; validasi Content Pack, TypeScript check, Production build, dan type-check racing-lobby lulus.
 - Browser visual desktop/mobile dan perangkat GPU fisik: belum diverifikasi pada tahap ini.
 - Multiplayer Hub Games tetap hanya shared launch signal + sesi individual; batch ini tidak mengklaim gameplay state antar pemain sudah tersinkron.
 - Global room-list realtime invalidation belum diimplementasikan; daftar masih menggunakan load/refresh yang tersedia.
