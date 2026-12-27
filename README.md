@@ -458,3 +458,10 @@ Pengembangan terbaru: [Batch #106 — audit konsistensi finish/fail/leave room](
 - Tema Salju/Taman, mulai, jeda/lanjut, dan input keyboard ArrowUp berjalan tanpa error.
 - Uji menggunakan SwiftShader; gameplay kuis hingga akhir dan sentuhan joystick pada perangkat fisik masih pending.
 - Detail batas verifikasi: [laporan Batch #132](docs/BATCH_132_SERPENTINE_REUSE_FOREST_ENVIRONMENT_2026-12-27.md).
+
+
+### Serpentine — gameplay E2E lanjutan
+- Browser Production menguji alur apel, kuis salah/benar, skor, pertumbuhan, jeda/lanjut, tabrakan dinding, game over, dan restart; seluruh assertion lulus tanpa JS error.
+- Pengujian menggunakan Chromium headless + SwiftShader dan harness sementara; bukan uji perangkat fisik.
+- Collision tubuh masih unit-tested; joystick HP fisik dan penilaian visual akhir masih pending.
+- Rincian: [laporan Batch #132](docs/BATCH_132_SERPENTINE_REUSE_FOREST_ENVIRONMENT_2026-12-27.md).
