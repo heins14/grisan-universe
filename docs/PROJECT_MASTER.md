@@ -2642,3 +2642,14 @@ Arah alternatif paling ringan bila kelak diminta: tambahkan konteks room/match o
 - Vercel Production `dpl_2fB9obp4MzkZRXXFJZJzWPSNBtCe` READY; `/games/serpentine-3d.html` dan `/lounge` HTTP 200; runtime error/fatal logs 15 menit nihil.
 - Code Archive #52080694239 SUCCESS; artifact `17964039425` (862.694 byte; SHA-256 `476be2ce7e4b0b1df1b43ae47069659fe0c819944da2e380430e38aff9a29478`).
 - Visual WebGL browser E2E desktop/HP tetap pending.
+
+
+## Batch #131 — Kontrak hasil resmi dan gerbang finish Circuit (27 Desember 2026)
+
+- Audit end-to-end memastikan jawaban kelima memanggil `complete_racing_attempt`, menyimpan status completed, `completed_at`, `elapsed_ms`, dan point ledger; gerbang finish Three.js berjalan sesudahnya dan callback `finishRace` hanya mengakhiri presentation.
+- Definisi waktu resmi tetap sampai jawaban kelima diterima server. Tidak ada kebutuhan menunda reward atau menambah endpoint finish; perubahan itu akan memperbesar risiko transaksi dan room lifecycle tanpa manfaat gameplay yang jelas.
+- Copy UI diganti untuk menyatakan hasil/poin sudah dicatat sebelum pemain melewati gerbang finish; CTA menjadi `LEWATI GERBANG FINISH`.
+- Regression test baru memeriksa urutan completion, timestamp elapsed, ledger, dan callback finish yang tidak melakukan request/reward kedua.
+- Tidak ada migration, Edge Function, database, Auth/RLS, scoring, reward, atau room change.
+- CI, Production dan Code Archive akan dicatat setelah workflow selesai. Browser WebGL/fallback dan room dua perangkat tetap pending.
+- Laporan: [Batch #131](BATCH_131_CIRCUIT_FINISH_RESULT_CONTRACT_2026-12-27.md).
