@@ -1,0 +1,167 @@
+-- Batch #124: make Misi Pulau run completion, checkpoint cleanup, and deactivation lifecycle consistent.
+-- Serialize checkpoint writes and result saves per player. A completed run cannot recreate its checkpoint.
+
+create or replace function public.record_misi_pulau_result(
+  p_run_id uuid,
+  p_elapsed_ms integer,
+  p_correct_count integer,
+  p_total_questions integer,
+  p_wrong_answers integer default 0,
+  p_mode text default 'solo'
+) returns jsonb
+language plpgsql
+security definer
+set search_path to ''
+as $function$
+declare
+  caller_id uuid := auth.uid();
+  active_season_id uuid;
+  saved public.misi_pulau_records%rowtype;
+  inserted_rows integer := 0;
+  reward_points integer;
+  event_key text;
+begin
+  if caller_id is null then raise exception 'authentication_required'; end if;
+  if p_run_id is null
+     or p_elapsed_ms is null or p_elapsed_ms < 1000 or p_elapsed_ms > 7200000
+     or p_correct_count is null or p_correct_count <> 20 or p_total_questions is null or p_total_questions <> 20
+     or p_wrong_answers is null or p_wrong_answers < 0 or p_wrong_answers > 1000
+     or p_mode is null or p_mode not in ('solo','room') then
+    raise exception 'invalid_misi_pulau_result';
+  end if;
+  if not exists (select 1 from public.game_profiles where id=caller_id and role in ('player','admin')) then
+    raise exception 'player_profile_required';
+  end if;
+
+  -- Shared player lock serializes a result against a checkpoint save in flight.
+  perform pg_advisory_xact_lock(hashtextextended(caller_id::text, 2));
+
+  select id into active_season_id from public.universe_seasons where status='active' limit 1;
+  if active_season_id is null then raise exception 'active_season_required'; end if;
+
+  reward_points := greatest(0, least(5000,
+    200 + greatest(0, 200 - floor(p_elapsed_ms::numeric / 5000)::integer) - p_wrong_answers * 5
+  ));
+  event_key := 'misi-pulau:' || caller_id::text || ':' || p_run_id::text;
+
+  insert into public.misi_pulau_records(
+    player_id,run_id,season_id,mode,elapsed_ms,correct_count,total_questions,wrong_answers,points_awarded,completed_at
+  ) values (
+    caller_id,p_run_id,active_season_id,p_mode,p_elapsed_ms,p_correct_count,p_total_questions,p_wrong_answers,reward_points,now()
+  ) on conflict(player_id,run_id) do nothing;
+  get diagnostics inserted_rows = row_count;
+
+  select * into saved from public.misi_pulau_records
+  where player_id=caller_id and run_id=p_run_id;
+
+  if inserted_rows > 0 and saved.points_awarded > 0 then
+    insert into public.player_point_events(player_id,points_delta,activity_type,reason,reference_key,season_id)
+    values(caller_id,saved.points_awarded,'universe_game',
+      format('Misi Pulau: %s/20 soal, %s detik, %s jawaban salah',
+        saved.correct_count,round(saved.elapsed_ms::numeric/1000,1),saved.wrong_answers),
+      event_key,active_season_id)
+    on conflict(reference_key) do nothing;
+  end if;
+
+  -- Clear only this completed run. A newer run's checkpoint is preserved.
+  delete from public.misi_pulau_progress
+  where player_id=caller_id and match_id=p_run_id;
+
+  return jsonb_build_object(
+    'ok',true,'duplicate',inserted_rows=0,'recordId',saved.id,
+    'pointsAwarded',saved.points_awarded,'elapsedMs',saved.elapsed_ms,
+    'correctCount',saved.correct_count,'totalQuestions',saved.total_questions,
+    'wrongAnswers',saved.wrong_answers,'seasonId',saved.season_id
+  );
+end;
+$function$;
+
+create or replace function public.save_misi_pulau_checkpoint(p_checkpoint jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path to ''
+as $function$
+declare
+  caller_id uuid := auth.uid();
+  match_value uuid;
+  pos jsonb;
+  question_ids jsonb;
+  saved_at timestamptz;
+begin
+  if caller_id is null then raise exception 'authentication_required'; end if;
+  if p_checkpoint is null or jsonb_typeof(p_checkpoint) <> 'object'
+     or pg_column_size(p_checkpoint) > 2048 then
+    raise exception 'invalid_checkpoint';
+  end if;
+  if (select count(*) from jsonb_object_keys(p_checkpoint)) <> 6
+     or exists(select 1 from jsonb_object_keys(p_checkpoint) k
+       where k not in ('version','matchId','position','completedQuestionIds','wrongAnswers','startedAt')) then
+    raise exception 'invalid_checkpoint_shape';
+  end if;
+  if coalesce(p_checkpoint->>'version','') <> '2'
+     or length(coalesce(p_checkpoint->>'matchId','')) <> 36
+     or coalesce(p_checkpoint->>'matchId','') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' then
+    raise exception 'invalid_checkpoint_match';
+  end if;
+  match_value := (p_checkpoint->>'matchId')::uuid;
+  pos := p_checkpoint->'position';
+  if jsonb_typeof(pos) <> 'object'
+     or (select count(*) from jsonb_object_keys(pos)) <> 3
+     or coalesce(jsonb_typeof(pos->'x'),'') <> 'number'
+     or coalesce(jsonb_typeof(pos->'z'),'') <> 'number'
+     or coalesce(jsonb_typeof(pos->'rotation'),'') <> 'number'
+     or (pos->>'x')::numeric not between -30 and 30
+     or (pos->>'z')::numeric not between -30 and 30
+     or (pos->>'rotation')::numeric not between -7 and 7 then
+    raise exception 'invalid_checkpoint_position';
+  end if;
+  question_ids := p_checkpoint->'completedQuestionIds';
+  if coalesce(jsonb_typeof(question_ids),'') <> 'array' or jsonb_array_length(question_ids) > 20
+     or exists(select 1 from jsonb_array_elements_text(question_ids) as q(value)
+       where q.value !~ '^soal-(0[1-9]|1[0-9]|20)$')
+     or jsonb_array_length(question_ids) <>
+       (select count(distinct q.value) from jsonb_array_elements_text(question_ids) as q(value)) then
+    raise exception 'invalid_checkpoint_questions';
+  end if;
+  if coalesce(jsonb_typeof(p_checkpoint->'wrongAnswers'),'') <> 'number'
+     or (p_checkpoint->>'wrongAnswers')::numeric not between 0 and 1000
+     or floor((p_checkpoint->>'wrongAnswers')::numeric) <> (p_checkpoint->>'wrongAnswers')::numeric then
+    raise exception 'invalid_checkpoint_errors';
+  end if;
+  if coalesce(jsonb_typeof(p_checkpoint->'startedAt'),'') <> 'number'
+     or (p_checkpoint->>'startedAt')::numeric not between 1000000000000 and 9999999999999 then
+    raise exception 'invalid_checkpoint_started_at';
+  end if;
+  if not exists(select 1 from public.game_profiles where id=caller_id and role in ('player','admin')) then
+    raise exception 'player_profile_required';
+  end if;
+
+  -- Same player lock as record_misi_pulau_result prevents a late save from
+  -- recreating a checkpoint after its result transaction has completed.
+  perform pg_advisory_xact_lock(hashtextextended(caller_id::text, 2));
+  if exists (
+    select 1 from public.misi_pulau_records
+    where player_id=caller_id and run_id=match_value
+  ) then
+    raise exception 'misi_pulau_run_already_completed';
+  end if;
+
+  insert into public.misi_pulau_progress(player_id,match_id,checkpoint,updated_at)
+  values(caller_id,match_value,p_checkpoint,now())
+  on conflict(player_id) do update
+    set match_id=excluded.match_id,checkpoint=excluded.checkpoint,updated_at=excluded.updated_at
+  returning updated_at into saved_at;
+  return jsonb_build_object('saved',true,'updatedAt',saved_at);
+end;
+$function$;
+
+-- Remove stale checkpoints left by completed runs from older versions.
+delete from public.misi_pulau_progress p
+using public.misi_pulau_records r
+where r.player_id=p.player_id and r.run_id=p.match_id;
+
+revoke all on function public.record_misi_pulau_result(uuid,integer,integer,integer,integer,text) from public,anon;
+grant execute on function public.record_misi_pulau_result(uuid,integer,integer,integer,integer,text) to authenticated;
+revoke all on function public.save_misi_pulau_checkpoint(jsonb) from public,anon;
+grant execute on function public.save_misi_pulau_checkpoint(jsonb) to authenticated;
