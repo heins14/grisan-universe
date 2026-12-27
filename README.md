@@ -436,3 +436,11 @@ Pengembangan terbaru: [Batch #106 — audit konsistensi finish/fail/leave room](
 - Regression tests membandingkan bentuk aset pohon dengan Dikejar Macan serta menjaga pemisahan mekanik kedua game.
 - Menunggu CI; belum Production. Uji render browser nyata masih pending.
 - Laporan: [Batch #132](docs/BATCH_132_SERPENTINE_REUSE_FOREST_ENVIRONMENT_2026-12-27.md).
+
+
+### Batch #132 — hasil CI dan arsip
+- PR #131 merged; commit `68735b1f83eb91986368e36ec987905920a6f2cc`.
+- CI PR #52083055380 dan main #52083412227 SUCCESS; semua suite Content Pack, game/room/regression, validation, TypeScript dan Production build lulus.
+- Code Archive #52083412404 SUCCESS; artifact `17965646534` (867.668 byte; SHA-256 `f842604587e3abfe11ffd25923ab9977963c39fca66fdade520a68e24fca245a`).
+- Deployment Production untuk commit Batch #132 belum terverifikasi; browser visual/WebGL/device test tetap pending.
+- Laporan: [Batch #132](docs/BATCH_132_SERPENTINE_REUSE_FOREST_ENVIRONMENT_2026-12-27.md).
