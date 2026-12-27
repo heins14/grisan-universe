@@ -337,4 +337,6 @@ Pengembangan terbaru: [Batch #106 — audit konsistensi finish/fail/leave room](
 - Lounge kini menampilkan katalog game terlebih dahulu; pilihan Solo dan MAIN BERSAMA ada pada kartu game yang sama.
 - Tombol Solo Grisan Circuit yang sebelumnya berdiri sendiri di toolbar Buat Room dihapus. Room tetap menjadi fitur multiplayer opsional lintas-game.
 - Tambahan regression test masuk ke `npm run test:games`. Tidak ada perubahan gameplay/backend/database/deployment.
+- PR #121 merged; CI 316/316 game tests dan Production build lulus. Code Archive artifact `17947772577` (844.562 byte; SHA-256 `b1b44b290405983d828c768770fc554b84fa58fbdd20918fabb77b3dcfd10f47`).
+- Vercel Production READY pada `dpl_7YNc3kfdxpkqXzXfVf2FjQSMiBAs`; smoke `/lounge`, `/racing`, `/games` HTTP 200; runtime error scan 15 menit nihil. Browser visual QA/E2E tetap pending.
 - Laporan: [Batch #125](docs/BATCH_125_LOUNGE_GAME_FIRST_UX_2026-12-27.md).

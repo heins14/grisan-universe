@@ -2,8 +2,9 @@
 
 Tanggal: 27 Desember 2026  
 Branch: `fix/lounge-game-first-batch-125`  
-Status: implementasi UI dan regression test; menunggu CI PR.  
-Deployment: tidak ada perubahan Production; tidak membuat Preview deployment.
+Status: merged dan Production READY.  
+PR: [#121](https://github.com/heins14/grisan-universe/pull/121).  
+Merge commit: `bcb09571f8bf56fe13e0bfee54776b92e91ebe26`.
 
 ## Masalah yang diaudit
 
@@ -53,3 +54,14 @@ Tes tersebut dimasukkan ke `npm run test:games`. Hasil CI, TypeScript, dan Produ
 - Audit arsitektur Circuit: [Batch #122](BATCH_122_CIRCUIT_INTEGRITY_AUDIT_2026-12-27.md).
 - Lifecycle Solo/Room Circuit: [Batch #123](BATCH_123_CIRCUIT_LIFECYCLE_RECOVERY_2026-12-27.md).
 - Misi Pulau: PR [#120](https://github.com/heins14/grisan-universe/pull/120), masih merupakan pekerjaan terpisah.
+
+## Hasil verifikasi dan rilis
+
+- PR #121 merged ke `main`; [Mini Universe CI](https://github.com/heins14/grisan-universe/actions/runs/52040570398) SUCCESS pada source commit setelah pembaruan regression tests: Content Pack 4/4, game/room/regression tests **316/316**, validasi Content Pack, TypeScript, dan Production build lulus.
+- Main CI pada merge commit [#52040729072](https://github.com/heins14/grisan-universe/actions/runs/52040729072) SUCCESS: Content Pack 4/4, game/room/regression tests **316/316**, validasi, TypeScript, dan Production build lulus.
+- Code Archive [#52040729071](https://github.com/heins14/grisan-universe/actions/runs/52040729071) SUCCESS; artifact `17947772577`, 844.562 byte, SHA-256 `b1b44b290405983d828c768770fc554b84fa58fbdd20918fabb77b3dcfd10f47`. Arsip berisi 320 file pada merge commit.
+- Vercel Production deployment `dpl_7YNc3kfdxpkqXzXfVf2FjQSMiBAs` READY untuk commit merge tersebut; alias `https://mini-universe.vercel.app`. Tidak ada Preview deployment.
+- Smoke fetch Production: `/lounge`, `/racing`, dan `/games` semuanya HTTP 200. HTML Lounge mengonfirmasi katalog tampil sebelum toolbar room; kartu Grisan Circuit memuat BALAPAN SOLO dan MAIN BERSAMA pada kartu yang sama.
+- Runtime error scan untuk `/lounge`, `/racing`, dan `/games` pada jendela 15 menit pascadeploy: tidak ditemukan runtime errors.
+- Tidak ada Supabase migration/Edge Function/database deployment pada batch ini.
+- Smoke HTTP dan CI bukan pengganti visual QA. Pemeriksaan browser interaktif desktop/mobile, login nyata, serta dua akun/perangkat masih pending.

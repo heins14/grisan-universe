@@ -2544,4 +2544,6 @@ Arah alternatif paling ringan bila kelak diminta: tambahkan konteks room/match o
 - Toolbar room diberi heading "BERMAIN BERSAMA TEMAN"; pemilih game, create, refresh, dan join via kode tetap dipertahankan.
 - Regression tests baru memeriksa urutan katalog/room, katalog tidak tersembunyi, dua launch choice pada kartu Circuit, dan toolbar room.
 - Tidak ada perubahan gameplay, API, Edge Function, database, RPC, migration, Auth/RLS, reward, attempt lifecycle, atau deployment. CI/visual QA menunggu PR.
+- PR #121 merged, Main CI #52040729072 SUCCESS (316/316 game tests, Content Pack 4/4, validation, TypeScript, Production build). Code Archive #52040729071 SUCCESS; artifact `17947772577`, 844.562 byte, SHA-256 `b1b44b290405983d828c768770fc554b84fa58fbdd20918fabb77b3dcfd10f47`.
+- Vercel Production deployment `dpl_7YNc3kfdxpkqXzXfVf2FjQSMiBAs` READY; `/lounge`, `/racing`, `/games` HTTP 200; runtime error scan 15 menit nihil. E2E visual/browser dan dua perangkat tetap pending.
 - Detail: [laporan Batch #125](BATCH_125_LOUNGE_GAME_FIRST_UX_2026-12-27.md).
