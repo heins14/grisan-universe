@@ -382,3 +382,13 @@ Pengembangan terbaru: [Batch #106 — audit konsistensi finish/fail/leave room](
 - Visual E2E di perangkat tanpa WebGL dan E2E dua akun/perangkat masih pending.
 - Code Archive #52078178910 SUCCESS; artifact `17963127832`, 856.156 byte, SHA-256 `70759e96a87f11efea389647cf50f5559ed4245a7a4912c681b2d37382c68c53`.
 - Laporan: [Batch #128](docs/BATCH_128_CIRCUIT_WEBGL_FALLBACK_2026-12-27.md).
+
+
+## Batch #129 — Konsistensi state perisai Grisan Circuit (27 Desember 2026)
+- PR [#128](https://github.com/heins14/grisan-universe/pull/128) merged pada commit `b63b8817a133bea2d140e37b65f05d78ae7285d9`.
+- Menghapus state `gameOver` dan panel hasil yang tidak pernah dapat dicapai. Tiga perisai tetap menjadi indikator benturan non-terminal; lima soal server tetap menjadi syarat penyelesaian.
+- Main CI #52079100119: 334/334 game/regression tests, Content Pack 4/4, validation, TypeScript, Production build lulus.
+- Vercel Production READY: `dpl_CcFPASA5aWqkFkhpt4dU3tjmxE7E`; smoke `/racing`, `/lounge`, `/games` HTTP 200; runtime error scan 15 menit nihil. Tidak ada perubahan Supabase atau Preview deploy.
+- Code Archive #52079100153 SUCCESS; artifact `17963223113`, 858.580 byte, SHA-256 `11d45c21d14b79720ead6ec7845cd9195c050e4e36460db310a3ac52c81049f9`.
+- Browser E2E Solo/room dan visual fallback tanpa WebGL masih pending.
+- Laporan: [Batch #129](docs/BATCH_129_CIRCUIT_SHIELD_STATE_2026-12-27.md).
