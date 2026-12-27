@@ -418,3 +418,12 @@ Pengembangan terbaru: [Batch #106 — audit konsistensi finish/fail/leave room](
 - Tidak ada perubahan scoring, SQL, Edge Function, Supabase, reward, room, atau alur Solo.
 - Belum Production; uji visual/E2E browser tetap pending.
 - Laporan: [Batch #131](docs/BATCH_131_CIRCUIT_FINISH_RESULT_CONTRACT_2026-12-27.md).
+
+
+### Batch #131 — hasil final (27 Desember 2026)
+- PR #130 merged; main commit `4ea91858fb8b7152e59788c339b6abe1eba0839a`.
+- PR CI #52081664930 dan Main CI #52081787951 SUCCESS: Content Pack tests, game/core/room/regression tests, Content Pack validation, TypeScript, Production build.
+- Vercel Production `dpl_3RMwArZDDFF5YVzE6Ld8z7h2qb63` READY; `/racing` HTTP 200; runtime error/fatal logs 15 menit nihil.
+- Code Archive #52081788005 SUCCESS; artifact `17964562306`, 865.049 byte, SHA-256 `f3c57dbf61874b5394c9340e55859c1cb1df59c8a78a1603d7099b86b60144c1`.
+- Browser interaction/WebGL dan uji room dua akun/device tetap pending; HTTP smoke bukan bukti E2E.
+- Laporan: [Batch #131](docs/BATCH_131_CIRCUIT_FINISH_RESULT_CONTRACT_2026-12-27.md).
