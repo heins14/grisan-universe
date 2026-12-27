@@ -332,5 +332,8 @@ Referensi dipakai sebagai prinsip, bukan untuk menyalin aset atau layout:
 ## 10. Status batch
 - Dokumen ini menetapkan blueprint visual + kontrak implementasi.
 - Belum ada perubahan runtime, schema, Edge Function, data Production, atau deployment.
-- Path source Lounge aktual masih harus dipastikan pada tahap reconnaissance sebelum coding; jangan menganggap nama file contoh di dokumen sudah ada.
-- Code Archive belum dibuat/terverifikasi. Arsip final dilakukan setelah desain disetujui, implementasi dan tes selesai, lalu commit final masuk main.
+- Source Lounge aktual sudah dipetakan: `app/lounge/room.tsx`, `app/lounge/leaderboard.tsx`, `app/components/three-world-scene.tsx`, `app/games/catalog.ts`, `lib/games/room-catalog.json`, `supabase/functions/racing-lobby/index.ts`, dan `app/globals.css`.
+- Implementasi awal Batch #141 kini menambahkan `app/components/lounge-clubhouse-scene.tsx` sebagai scene 3D clubhouse (plaza, facade/jendela, portal, sofa, trophy wall, Room Board, chat kiosk, welcome arch, taman), memasangnya di halaman discovery, dan menambatkan panel React di atas scene.
+- Daftar room backend disesuaikan dari 12 menjadi maksimal 15 room yang berasal dari game allowlist; query memfilter game yang didukung sebelum limit.
+- Regression test baru memeriksa mount scene, bagian lingkungan, render budget, cleanup, responsive layout, dan kapasitas daftar room. Kelulusan tes/CI masih menunggu hasil workflow.
+- Code Archive final belum dibuat/terverifikasi. Workflow archive hanya berjalan pada push `main` atau setelah CI sukses di `main`; arsip final harus diverifikasi setelah merge ke main.
