@@ -1,3 +1,14 @@
+## Batch #138 — Sinkronisasi Master dan Arsip Proyek (27 Desember 2026)
+
+- Memperbarui ringkasan status utama agar tidak lagi berhenti pada Batch #122.
+- Kondisi terbaru: Batch #132 lingkungan hutan Serpentine sudah dirilis ke Production; Batch #135 optimasi render Serpentine sudah merged dan Production terverifikasi READY; Batch #136–#137 melengkapi catatan render budget, QA browser, deployment, dan arsip.
+- Optimasi render: antialias dimatikan, pixel ratio dibatasi responsif (maksimum 1.1 mobile / 1.25 desktop), dan realtime shadow map dinonaktifkan. Mekanik, kamera, kontrol, kuis, skor, collision, dan tema dipertahankan.
+- QA otomatis Serpentine mencakup start → apel → kuis salah/benar → skor/pertumbuhan → pause/resume → collision → game over → restart; uji joystick dan self-collision dilakukan melalui emulasi browser. Pengujian perangkat fisik/GPU nyata tetap terbuka.
+- PR runtime #135 merged; dokumentasi terkait #136 dan #137 merged. Code Archive #52087055846 SUCCESS untuk commit dokumentasi `0bf793fde77771d5b109f9764dd91c3dede6d152`.
+- Temuan integritas Grisan Circuit dari Batch #122 belum diperbaiki pada batch dokumentasi ini. P1 terbuka: recovery attempt Solo setelah reload/respons start hilang; reconnect room setelah game dinonaktifkan; konsistensi validasi join/start ketika pemain memiliki attempt Solo aktif.
+- Tidak ada perubahan runtime, database, Supabase, atau Production dalam Batch #138. Tidak ada Preview deployment. Dokumentasi ini tidak mengklaim audit seluruh Universe selesai.
+- Berikutnya: lanjutkan audit/perbaikan Circuit dengan regression tests untuk recovery Solo, reconnect, dan konsistensi join/start sebelum perubahan runtime dirilis.
+
 ## Batch #122 — Audit Integritas Alur Grisan Circuit (27 Desember 2026)
 
 - Audit tahap 1 menelusuri alur Solo/Room dari halaman, Edge Function, RPC, schema/index, trigger, RLS, data dan log Production.
