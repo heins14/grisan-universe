@@ -56,3 +56,21 @@ Memperbarui `scripts/serpentine-3d.test.mjs` untuk mengunci:
 - Ini membuktikan deployment dan route HTML dapat diakses, bukan membuktikan WebGL berhasil dirender atau visual sesuai ekspektasi.
 - Browser/WebGL screenshot dan pengujian interaksi keyboard/touch belum berhasil dijalankan di desktop pemeriksaan (browser tidak tersedia). Pemeriksaan visual nyata masih terbuka; jangan menyebutnya lulus.
 - Archive terbaru saat pemeriksaan: run #52083534780, artifact `17965232463`, SHA-256 `7647131ae5af7b220afa859bdfbdf89282f4e02131a4adf357b0cc74c26c95ba`.
+
+
+## Browser QA Production — 27 Desember 2026
+
+Browser Chromium berhasil dipasang pada sandbox QA dan digunakan untuk membuka route Production secara langsung.
+
+- Desktop 1440×900 dan viewport mobile 390×844: HTTP 200.
+- Three.js canvas terpasang dan memiliki ukuran sesuai viewport pada kedua ukuran.
+- WebGL context berhasil dibuat (renderer terdeteksi sebagai WebKit WebGL pada Chromium/SwiftShader).
+- Tidak ditemukan JavaScript page error, console error, atau request gagal pada pemuatan awal.
+- Tidak ditemukan horizontal overflow pada kedua viewport.
+- Interaksi tema Dunia Salju → Taman Ceria berhasil diklik pada desktop dan mobile.
+- Tombol MULAI BERMAIN berhasil memulai sesi; tombol jeda mengubah UI menjadi status permainan dijeda dan tombol lanjut tersedia.
+- Input keyboard ArrowUp dikirim tanpa memunculkan error JavaScript.
+- Pengujian ini menggunakan browser headless dengan SwiftShader; ini bukan pengganti pengujian GPU/perangkat fisik.
+- Belum dibuktikan secara penuh: mengarahkan ular sampai apel, siklus kuis dan jawaban benar/salah, pertumbuhan, tabrakan/akhir permainan, restart setelah game over, serta sentuhan joystick pada perangkat nyata. Tidak ada klaim E2E penuh untuk bagian tersebut.
+
+**Kesimpulan:** hambatan browser sebelumnya sudah diatasi. Render WebGL dasar dan alur UI awal telah diverifikasi pada dua viewport. Visual estetika akhir tetap perlu dinilai dari screenshot/perangkat, dan siklus gameplay penuh masih menjadi pekerjaan QA lanjutan. Tidak ada perubahan runtime dalam pembaruan dokumentasi ini.
