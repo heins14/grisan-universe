@@ -43,7 +43,7 @@ Menerjemahkan blueprint visual Batch #141 ke kode nyata tanpa mengganti alur Lou
 
 ## Pengujian
 - Regression source-contract ditambahkan untuk scene mounting, anchor lingkungan, render budget, visibility pause, resource cleanup, CSS mobile, dan daftar room maksimal 15; seluruh tes yang tercakup pada CI lulus.
-- CI PR commit `4a54ee2177ff68d801cdec89e11f3fffeaaaf29c`: Mini Universe CI SUCCESS dan Supabase Functions CI SUCCESS. `npm run test:games`: 346/346 lulus; Content Pack tests 4/4; validasi Content Pack, TypeScript check, Production build, dan type-check racing-lobby lulus.
+- CI PR commit `d999644f88b08c0702a026c3f806a39acf45c7b0`: Mini Universe CI [#52181285751 SUCCESS](https://github.com/heins14/grisan-universe/actions/runs/52181285751) dan Supabase Functions CI [#52181285713 SUCCESS](https://github.com/heins14/grisan-universe/actions/runs/52181285713). `npm run test:games`: 346/346 lulus; Content Pack tests 4/4; validasi Content Pack, TypeScript check, Production build, dan type-check racing-lobby lulus.
 - Browser visual desktop/mobile dan perangkat GPU fisik: belum diverifikasi pada tahap ini.
 - Multiplayer Hub Games tetap hanya shared launch signal + sesi individual; batch ini tidak mengklaim gameplay state antar pemain sudah tersinkron.
 - Global room-list realtime invalidation belum diimplementasikan; daftar masih menggunakan load/refresh yang tersedia.
