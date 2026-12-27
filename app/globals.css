@@ -1750,15 +1750,12 @@ html:has(.buto-playing),body:has(.buto-playing){height:100%;overflow:hidden}
 .admin-question-assignment-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
 .admin-question-assignments button.is-secondary{background:#e9f1f3;color:#345267;border:1px solid #d5e2e8}
 .admin-question-assignment-actions>small{color:#718694;font-size:10px}
-.room-solo-button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:12px 16px;border:1px solid #f1c86c;border-radius:12px;background:#fff7df;color:#745015;font-size:11px;font-weight:1000;text-decoration:none;white-space:nowrap}
-.room-solo-button:hover{background:#ffefc4}
 @media(max-width:700px){
  .admin-question-accordion>summary{align-items:flex-start;flex-wrap:wrap;padding:13px}
  .admin-question-accordion>summary span{flex:1 1 100%;text-align:left}
  .admin-question-accordion>[class*="question-"]{padding:0 10px 12px}
  .admin-question-assignment-actions{justify-content:stretch}
  .admin-question-assignment-actions button{width:100%}
- .room-solo-button{width:100%;min-height:46px}
 }
 
 
