@@ -47,3 +47,12 @@ Memperbarui `scripts/serpentine-3d.test.mjs` untuk mengunci:
 - Code Archive run #52083412404 SUCCESS; artifact `17965646534`, 867.668 byte, SHA-256 `f842604587e3abfe11ffd25923ab9977963c39fca66fdade520a68e24fca245a`, kedaluwarsa 27 Maret 2027.
 - Belum ada bukti deployment Production yang memakai merge commit Batch #132 saat laporan ini diperbarui; deployment tetap ditahan sampai status deployment bisa diverifikasi.
 - Browser render/WebGL/device visual test belum dilakukan. CI source tests tidak menggantikan pemeriksaan tampilan nyata.
+
+
+## Production deployment dan smoke check (27 Desember 2026)
+
+- Deployment Production `dpl_9x7DjR8KnJavdYE6TKda2ZfxLU1P` berstatus `READY`, alias utama `mini-universe.vercel.app`, commit runtime `68735b1f83eb91986368e36ec987905920a6f2cc`.
+- HTTP smoke check untuk `https://mini-universe.vercel.app/games/serpentine-3d.html` mengembalikan `HTTP/2 200` dan `content-type: text/html`.
+- Ini membuktikan deployment dan route HTML dapat diakses, bukan membuktikan WebGL berhasil dirender atau visual sesuai ekspektasi.
+- Browser/WebGL screenshot dan pengujian interaksi keyboard/touch belum berhasil dijalankan di desktop pemeriksaan (browser tidak tersedia). Pemeriksaan visual nyata masih terbuka; jangan menyebutnya lulus.
+- Archive terbaru saat pemeriksaan: run #52083534780, artifact `17965232463`, SHA-256 `7647131ae5af7b220afa859bdfbdf89282f4e02131a4adf357b0cc74c26c95ba`.
