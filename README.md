@@ -5,7 +5,7 @@
 - Kartu room memakai kembali identitas game, subtitle, dan deskripsi dari katalog; kode, roster, kapasitas, host, dan tombol gabung tetap utuh.
 - Art tetap ringan: tanpa request gambar tambahan, tanpa scene/geometry WebGL baru, tanpa library/font baru; blur panel utama diturunkan 12px → 5px.
 - Regression test tambahan mencakup semua item, art theme, play mode/result policy, room metadata, dan batasan asset.
-- Detail: [Batch #143](docs/BATCH_143_LOUNGE_GAME_CATALOG_DETAIL_2026-12-28.md). CI/Production/Archive menunggu verifikasi setelah PR.
+- Detail: [Batch #143](docs/BATCH_143_LOUNGE_GAME_CATALOG_DETAIL_2026-12-28.md). CI Batch #143 SUCCESS: 352/352 game/regression tests, Content Pack 4/4, validation, TypeScript, dan Production build lulus ([run #52184996259](https://github.com/heins14/grisan-universe/actions/runs/52184996259)). PR #143 menunggu merge dan Production/Archive.
 
 ## Batch #142 — Penyelarasan 3D Ruang Aktif (28 Desember 2026)
 
