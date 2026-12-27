@@ -56,7 +56,7 @@ test("HTML games record partial or zero-answer rounds when the player is caught 
     read("../public/games/universe-result-bridge.js"),
     read("../app/games/play/[slug]/page.tsx"),
     read("../supabase/functions/universe-games/index.ts"),
-    read("../supabase/migrations/20261226052000_allow_partial_html_game_results.sql"),
+    read("../supabase/migrations/20261226052345_allow_partial_html_game_results.sql"),
   ]);
 
   assert.match(macan, /function reportUniverseResult\(\) \{\s*if \(resultReported\) return;/);
@@ -73,7 +73,7 @@ test("HTML games record partial or zero-answer rounds when the player is caught 
 });
 
 test("partial answer arrays still preserve the five-question denominator and idempotent session completion", async () => {
-  const migration = await read("../supabase/migrations/20261226052000_allow_partial_html_game_results.sql");
+  const migration = await read("../supabase/migrations/20261226052345_allow_partial_html_game_results.sql");
   assert.match(migration, /'totalQuestions', target\.total_questions/);
   assert.match(migration, /'universe-game:' \|\| target\.id::text/);
   assert.match(migration, /on conflict \(reference_key\) do nothing/);
