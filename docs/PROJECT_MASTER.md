@@ -2606,3 +2606,21 @@ Arah alternatif paling ringan bila kelak diminta: tambahkan konteks room/match o
 - Selaraskan definisi waktu/penyelesaian attempt: server menyelesaikan reward pada jawaban kelima, sedangkan animasi finish adalah tahap presentasi setelahnya. Jangan mengubah ledger sebelum kontrak completion dan room dipetakan end-to-end.
 - Rapikan state shield/lives: saat ini shield hanya indikator tabrakan dan tidak mengakhiri attempt; pastikan UI dan state tidak memberi kesan ada game-over yang sebenarnya tidak terjadi.
 - Lanjutkan audit input, pause/resume, recovery, remote kart, room completion, serta fallback 2D dengan regression tests. Browser E2E dan dua perangkat tetap dibedakan dari CI.
+
+
+## Batch #129 — Circuit shield/game-over state consistency (27 Desember 2026)
+
+- PR #128 merged pada `b63b8817a133bea2d140e37b65f05d78ae7285d9`.
+- Audit memastikan `gameOver` tidak pernah diaktifkan. State, guard selalu-false, dan panel hasil yang tidak terjangkau dihapus.
+- Tiga perisai dipertahankan sebagai indikator benturan non-terminal; attempt tetap berlanjut sampai lima soal selesai. Tidak ada aturan gameplay baru.
+- Main CI #52079100119: 334/334 game/regression tests, Content Pack 4/4, validation, TypeScript, Production build lulus.
+- Vercel Production deployment `dpl_CcFPASA5aWqkFkhpt4dU3tjmxE7E` READY; smoke `/racing`, `/lounge`, `/games` HTTP 200; runtime error scan 15 menit nihil.
+- Code Archive #52079100153 SUCCESS; artifact `17963223113`, 858.580 byte, SHA-256 `11d45c21d14b79720ead6ec7845cd9195c050e4e36460db310a3ac52c81049f9`.
+- Browser E2E Solo/room dan visual fallback tanpa WebGL masih pending.
+- Detail: [laporan Batch #129](BATCH_129_CIRCUIT_SHIELD_STATE_2026-12-27.md).
+
+## Audit berikutnya — kontrak finish Circuit
+
+- Server menandai attempt selesai dan memberi point event setelah jawaban kelima, sedangkan gerbang finish 3D/fallback dijalankan setelah itu.
+- Sebelum mengubah alur, petakan kembali answer → completion RPC → reward ledger → room state → finish UI dan definisikan satu titik penyelesaian yang konsisten.
+- Jangan menunda atau menggandakan reward ledger; pertahankan idempotency, satu attempt aktif, dan completion atomik.
