@@ -4,7 +4,7 @@
 - Halaman discovery kini memasang scene Three.js clubhouse dengan plaza, facade/jendela, portal game, sofa, trophy wall, Room Board, chat kiosk, welcome arch, dan taman.
 - Panel React tetap menjadi sumber teks, kontrol, form, katalog, dan data; panel diberi surface ivory/navy yang terbaca di atas scene serta breakpoint tablet/mobile.
 - Daftar room backend kini memfilter game allowlist dan mengembalikan maksimal 15 waiting rooms (sebelumnya 12).
-- Regression test visual/source-contract ditambahkan ke `npm run test:games`; hasil CI belum diverifikasi pada saat catatan dibuat.
+- Regression test visual/source-contract ditambahkan ke `npm run test:games`; PR CI SUCCESS: 346/346 game/regression tests, Content Pack 4/4, Content Pack validation, TypeScript check, Production build, dan Supabase Functions CI.
 - Alur auth, Solo/Room, create/join, ready, host start, chat ephemeral, leave, dan leaderboard dipertahankan. Tidak ada migration/schema/RLS/scoring change.
 - Browser screenshot desktop/mobile, tes perangkat GPU fisik, E2E dua akun, dan load test 15 pemain belum diklaim selesai. Hub Games masih menjalankan sesi individual setelah sinyal mulai bersama; belum ada shared gameplay state.
 - Tidak ada Preview/Production deployment. Code Archive menunggu merge + CI sukses di main, lalu artifact, size, SHA-256, dan retensi wajib diverifikasi.
