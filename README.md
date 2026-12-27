@@ -370,6 +370,7 @@ Pengembangan terbaru: [Batch #106 — audit konsistensi finish/fail/leave room](
 - Main CI #52077758257: 328/328 game/regression tests, Content Pack 4/4, validation, TypeScript, Production build lulus.
 - Database Migration CI #52077758232: filename validation, reset Supabase lokal, apply seluruh migration, SQL lifecycle integration, teardown lulus.
 - Tidak ada perubahan atau deployment Production.
+- Code Archive #52077844069 SUCCESS; artifact `17963750283`, 854.644 byte, SHA-256 `8e273bc50542ce3cb2dd269cc29632f4ca34dd86081ccfa112e89d3418d5137f`.
 - Laporan: [Batch #127](docs/BATCH_127_MIGRATION_HISTORY_ALIGNMENT_2026-12-27.md).
 
 ## Batch #128 — Fallback Grisan Circuit tanpa WebGL (27 Desember 2026)
@@ -379,4 +380,5 @@ Pengembangan terbaru: [Batch #106 — audit konsistensi finish/fail/leave room](
 - Vercel Production READY: `dpl_FmVy7N6raJU2p5eX6zzzFytcXtJN`; smoke `/racing`, `/lounge`, `/games` HTTP 200; runtime error scan 15 menit nihil. Tidak ada Preview deployment atau perubahan Supabase.
 - Code Archive #52078178910 SUCCESS; artifact `17963127832`, 856.156 byte, SHA-256 `70759e96a87f11efea389647cf50f5559ed4245a7a4912c681b2d37382c68c53`, retensi sampai 27 Maret 2027.
 - Visual E2E di perangkat tanpa WebGL dan E2E dua akun/perangkat masih pending.
+- Code Archive #52078178910 SUCCESS; artifact `17963127832`, 856.156 byte, SHA-256 `70759e96a87f11efea389647cf50f5559ed4245a7a4912c681b2d37382c68c53`.
 - Laporan: [Batch #128](docs/BATCH_128_CIRCUIT_WEBGL_FALLBACK_2026-12-27.md).
