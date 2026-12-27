@@ -2,8 +2,9 @@
 
 Tanggal: 27 Desember 2026  
 Branch: `fix/circuit-boost-timer-batch-126`  
-Status: implementasi + regression tests; menunggu CI PR.  
-Deployment: belum ada Production/Preview deployment.
+Status: merged dan Production READY.  
+PR: [#122](https://github.com/heins14/grisan-universe/pull/122).  
+Merge commit: `9e1daf0174519df6e28c8dce1e0825528c106c62`.
 
 ## Temuan audit gameplay
 
@@ -38,3 +39,12 @@ Tes dimasukkan ke `npm run test:games`.
 ## Batas batch
 
 Tidak ada migration, Edge Function, database, Auth/RLS, scoring, atau deployment. Detail pengujian dan rilis akan ditambahkan setelah CI selesai.
+
+## Hasil verifikasi dan rilis
+
+- PR #122 dan Main CI pada merge commit lulus. Content Pack 4/4; game/room/regression tests **319/319**; validasi Content Pack, TypeScript, dan Production build lulus. CI: [#52041377506](https://github.com/heins14/grisan-universe/actions/runs/52041377506).
+- Code Archive [#52041491540](https://github.com/heins14/grisan-universe/actions/runs/52041491540) SUCCESS; artifact `17948008547`, 847.526 byte, SHA-256 `45fd903a48a3d10e594c247e3833d000876a6ef4e503d5f82aa36b0be81dbad2`. Arsip berisi 322 file pada merge commit.
+- Vercel Production deployment `dpl_GptL6aSBaG5bHRjFJ9XfySjUXo1e` READY pada `https://mini-universe.vercel.app`.
+- Smoke fetch `/racing` dan `/lounge`: HTTP 200. Runtime error scan 15 menit pascadeploy untuk kedua route: tidak ditemukan runtime errors.
+- Tidak ada migration, Edge Function, atau perubahan database pada Batch #126.
+- CI dan smoke HTTP tidak membuktikan perilaku visual/time-based di browser nyata. Verifikasi interaktif BOOST 5 detik, pause/resume, reload attempt, kontrol sentuh, dan dua perangkat masih pending.
