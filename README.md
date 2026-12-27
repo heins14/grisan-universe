@@ -1,3 +1,11 @@
+## Batch #142 — Penyelarasan 3D Ruang Aktif (28 Desember 2026)
+
+- Scene room aktif kini memakai palet Sunny Garden Clubhouse dan memiliki facade/jendela, trophy wall/podium, Room Board, kiosk chat, welcome arch, sofa, dan ring plaza.
+- Portal masuk memakai warna turquoise; petunjuk UI diselaraskan. Gerak avatar, sinkronisasi roster, portal entry, dan alur host start dipertahankan.
+- Render budget disamakan: antialias off, pixel ratio max 1.1 mobile / 1.25 desktop; render pause saat tab tersembunyi, viewport awal diguard, cleanup listener/resources.
+- Regression test baru mencakup landmark scene aktif, render lifecycle, kontrol avatar, portal, dan participant sync.
+- Detail: [Batch #142](docs/BATCH_142_ACTIVE_ROOM_CLUBHOUSE_2026-12-28.md). CI/Production/Archive Batch #142 menunggu hasil PR.
+
 ## Batch #141 — Implementasi Awal Lounge Clubhouse 3D (28 Desember 2026)
 
 - Source reconnaissance memastikan route Lounge berada di `app/lounge/room.tsx`, scene room aktif di `app/components/three-world-scene.tsx`, leaderboard di `app/lounge/leaderboard.tsx`, dan backend room di `supabase/functions/racing-lobby/index.ts`.
