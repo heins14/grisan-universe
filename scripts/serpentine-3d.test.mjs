@@ -304,3 +304,13 @@ test("Serpentine borrows only forest environment art while retaining its own gri
  assert.match(html,/function addMushroom/);
  assert.doesNotMatch(html,/racing-game|racing-lobby|supabase/);
 });
+
+
+test("Serpentine uses a mobile-aware render budget and avoids expensive realtime shadow maps", async () => {
+ const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
+ assert.match(html,/function getRenderPixelRatio\(\)\{return Math\.min\(devicePixelRatio,innerWidth<700\?1\.1:1\.25\)\}/);
+ assert.match(html,/new THREE\.WebGLRenderer\(\{canvas,antialias:false,alpha:false,powerPreference:"high-performance"\}\)/);
+ assert.match(html,/renderer\.shadowMap\.enabled=false/);
+ assert.match(html,/sun\.castShadow=false/);
+ assert.match(html,/renderer\.setPixelRatio\(getRenderPixelRatio\(\)\)/);
+});
