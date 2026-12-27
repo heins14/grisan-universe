@@ -14,13 +14,7 @@ test("Circuit boost expires after five seconds instead of staying active indefin
 });
 
 test("boost timer pauses during quiz, pause menu, and after finish", () => {
-  const start = page.indexOf("// BOOST time advances only while the kart is actually driving.");
-  const end = page.indexOf("  useEffect(", start + 15);
-  const timerEffect = page.slice(start, end);
-  assert.match(timerEffect, /paused/);
-  assert.match(timerEffect, /quizOpen/);
-  assert.match(timerEffect, /escaped/);
-  assert.match(timerEffect, /clearInterval\(timer\)/);
+  assert.match(page, /useEffect\(\(\) => \{\s*if \(!boostActive \|\| !started \|\| paused \|\| quizOpen \|\| escaped\) return;[\s\S]*?clearInterval\(timer\);[\s\S]*?\}, \[boostActive, started, paused, quizOpen, escaped\]\);/);
 });
 
 test("reloading a resumed attempt does not silently restart an already-consumed boost", () => {
