@@ -15,9 +15,9 @@
 - Optimasi render: antialias dimatikan, pixel ratio dibatasi responsif (maksimum 1.1 mobile / 1.25 desktop), dan realtime shadow map dinonaktifkan. Mekanik, kamera, kontrol, kuis, skor, collision, dan tema dipertahankan.
 - QA otomatis Serpentine mencakup start → apel → kuis salah/benar → skor/pertumbuhan → pause/resume → collision → game over → restart; uji joystick dan self-collision dilakukan melalui emulasi browser. Pengujian perangkat fisik/GPU nyata tetap terbuka.
 - PR runtime #135 merged; dokumentasi terkait #136 dan #137 merged. Code Archive #52087055846 SUCCESS untuk commit dokumentasi `0bf793fde77771d5b109f9764dd91c3dede6d152`.
-- Temuan integritas Grisan Circuit dari Batch #122 belum diperbaiki pada batch dokumentasi ini. P1 terbuka: recovery attempt Solo setelah reload/respons start hilang; reconnect room setelah game dinonaktifkan; konsistensi validasi join/start ketika pemain memiliki attempt Solo aktif.
+- Tiga temuan P1 Grisan Circuit dari Batch #122 telah ditangani pada Batch #123 / PR #119; bukti source, migration, CI, dan kesesuaian Production dicatat pada Batch #139.
 - Tidak ada perubahan runtime, database, Supabase, atau Production dalam Batch #138. Tidak ada Preview deployment. Dokumentasi ini tidak mengklaim audit seluruh Universe selesai.
-- Berikutnya: lanjutkan audit/perbaikan Circuit dengan regression tests untuk recovery Solo, reconnect, dan konsistensi join/start sebelum perubahan runtime dirilis.
+- Berikutnya: lanjutkan validasi browser/reconnect nyata dan audit sisa temuan P2 serta cakupan Universe lain.
 
 ## Batch #122 — Audit Integritas Alur Grisan Circuit (27 Desember 2026)
 
