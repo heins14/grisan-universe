@@ -60,6 +60,16 @@ export default function RacingPage() {
   const startLockRef = useRef(false);
   const boostActive = boostMs > 0;
 
+  // BOOST time advances only while the kart is actually driving. It pauses with
+  // the race, quiz overlay, or finish screen so UI and 3D effects stay in sync.
+  useEffect(() => {
+    if (!boostActive || !started || paused || quizOpen || escaped) return;
+    const timer = window.setInterval(() => {
+      setBoostMs(current => Math.max(0, current - 100));
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, [boostActive, started, paused, quizOpen, escaped]);
+
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     setRoomId(params.get("roomId") || "");
@@ -133,9 +143,12 @@ export default function RacingPage() {
       // restarts visually while the saved quiz/boost progress is restored.
       setRaceProgress(Math.max(0, (Number(data.question.round || 1) - 1) * 20));
       setCorrect(Number(data.correctCount || 0));
-      setBoost(Number(data.boost || 0));
+      const recoveredBoost = Number(data.boost || 0);
+      setBoost(recoveredBoost);
       setBoostMs(0);
-      setBoostUsed(false);
+      // A resumed attempt restores the server gauge, but does not restart a boost
+      // that may already have been consumed before the page was reloaded.
+      setBoostUsed(data.resumed === true && recoveredBoost >= 100);
       setAnswered(null);
       setFeedback("");
       setPendingQuestion(null);
