@@ -2557,4 +2557,6 @@ Arah alternatif paling ringan bila kelak diminta: tambahkan konteks room/match o
 - Regression tests baru mengunci expiry, pause/resume timer, dan status BOOST saat recovery; dimasukkan ke `npm run test:games`.
 - Tidak ada perubahan API, DB, Edge Function, scoring, bank soal, Auth/RLS, atau deployment. CI menunggu PR.
 - Audit lanjutan menemukan fallback WebGL belum tersedia; shield/lives hanya indikator dan `gameOver` tidak pernah diaktifkan; definisi waktu hasil server vs gerbang finish 3D perlu diselaraskan. Dicatat untuk batch berikutnya, belum diubah.
+- PR #122 merged; Main CI #52041377506 SUCCESS (319/319 game tests, Content Pack 4/4, TypeScript, Production build). Code Archive #52041491540 SUCCESS; artifact `17948008547`, 847.526 byte, SHA-256 `45fd903a48a3d10e594c247e3833d000876a6ef4e503d5f82aa36b0be81dbad2`.
+- Vercel Production deployment `dpl_GptL6aSBaG5bHRjFJ9XfySjUXo1e` READY; `/racing` and `/lounge` HTTP 200; runtime error scan 15 menit nihil. Browser timer/pause/reload E2E tetap pending.
 - Detail: [laporan Batch #126](BATCH_126_CIRCUIT_BOOST_LIFECYCLE_2026-12-27.md).
