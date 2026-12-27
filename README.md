@@ -451,3 +451,10 @@ Pengembangan terbaru: [Batch #106 — audit konsistensi finish/fail/leave room](
 - Route `/games/serpentine-3d.html` mengembalikan HTTP 200 dan content type HTML.
 - Ini hanya smoke check route; WebGL/browser visual dan input interaction belum diuji. Jangan samakan HTTP 200 dengan visual QA.
 - Archive terakhir: #52083534780, artifact `17965232463`, SHA-256 `7647131ae5af7b220afa859bdfbdf89282f4e02131a4adf357b0cc74c26c95ba`.
+
+
+### Serpentine Batch #132 — Browser QA Production
+- Chromium headless pada desktop 1440×900 dan mobile 390×844: route HTTP 200, WebGL canvas aktif, tanpa JS/console error, request gagal, atau horizontal overflow.
+- Tema Salju/Taman, mulai, jeda/lanjut, dan input keyboard ArrowUp berjalan tanpa error.
+- Uji menggunakan SwiftShader; gameplay kuis hingga akhir dan sentuhan joystick pada perangkat fisik masih pending.
+- Detail batas verifikasi: [laporan Batch #132](docs/BATCH_132_SERPENTINE_REUSE_FOREST_ENVIRONMENT_2026-12-27.md).
