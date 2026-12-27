@@ -409,3 +409,12 @@ Pengembangan terbaru: [Batch #106 — audit konsistensi finish/fail/leave room](
 - Vercel Production READY: `dpl_2fB9obp4MzkZRXXFJZJzWPSNBtCe`; smoke `/games/serpentine-3d.html` dan `/lounge` HTTP 200; runtime error/fatal logs 15 menit nihil.
 - Code Archive #52080694239 SUCCESS; artifact `17964039425`, 862.694 byte, SHA-256 `476be2ce7e4b0b1df1b43ae47069659fe0c819944da2e380430e38aff9a29478`.
 - Visual browser/WebGL desktop dan HP masih pending; smoke HTTP bukan bukti visual E2E.
+
+
+## Batch #131 — Kontrak hasil resmi dan gerbang finish Circuit (27 Desember 2026)
+- Audit memastikan jawaban kelima lebih dulu menyelesaikan attempt, menyimpan waktu resmi, dan mencatat poin; gerbang finish 3D setelahnya hanya presentasi penutup.
+- Copy UI diselaraskan agar siswa memahami hasil/poin sudah dicatat sebelum melewati gerbang finish.
+- Regression test mengunci urutan completion server, elapsed, reward ledger, dan callback finish yang hanya bersifat presentasi.
+- Tidak ada perubahan scoring, SQL, Edge Function, Supabase, reward, room, atau alur Solo.
+- Belum Production; uji visual/E2E browser tetap pending.
+- Laporan: [Batch #131](docs/BATCH_131_CIRCUIT_FINISH_RESULT_CONTRACT_2026-12-27.md).
