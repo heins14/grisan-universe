@@ -2704,3 +2704,10 @@ Arah alternatif paling ringan bila kelak diminta: tambahkan konteks room/match o
 - Tidak ada page/console error selama alur uji.
 - Harness QA hanya diinjeksi pada respons uji, bukan ke file Production.
 - Batas: collision tubuh hanya unit-tested, joystick belum dites pada HP fisik, dan penilaian visual akhir masih pending. Rincian di laporan Batch #132.
+
+
+### QA tambahan: joystick sentuh dan collision tubuh (27 Desember 2026)
+- Chromium mobile emulation 390×844 dengan touch enabled: tap joystick bawah memicu pointerdown dan mengantre arah bawah dengan benar.
+- Skenario ular membentuk loop dan bergerak ke segmen tubuh sendiri: game berakhir seperti yang diharapkan.
+- Tidak ada page error atau console error.
+- Ini tetap emulasi sentuhan browser, bukan perangkat HP fisik.

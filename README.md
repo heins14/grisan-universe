@@ -465,3 +465,10 @@ Pengembangan terbaru: [Batch #106 — audit konsistensi finish/fail/leave room](
 - Pengujian menggunakan Chromium headless + SwiftShader dan harness sementara; bukan uji perangkat fisik.
 - Collision tubuh masih unit-tested; joystick HP fisik dan penilaian visual akhir masih pending.
 - Rincian: [laporan Batch #132](docs/BATCH_132_SERPENTINE_REUSE_FOREST_ENVIRONMENT_2026-12-27.md).
+
+
+### QA tambahan: joystick sentuh dan collision tubuh (27 Desember 2026)
+- Chromium mobile emulation 390×844 dengan touch enabled: tap joystick bawah memicu pointerdown dan mengantre arah bawah dengan benar.
+- Skenario ular membentuk loop dan bergerak ke segmen tubuh sendiri: game berakhir seperti yang diharapkan.
+- Tidak ada page error atau console error.
+- Ini tetap emulasi sentuhan browser, bukan perangkat HP fisik.
