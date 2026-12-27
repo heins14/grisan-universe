@@ -14,7 +14,7 @@ README dan PROJECT_MASTER masih menampilkan Batch #122 sebagai bagian teratas, s
 - Menambahkan ringkasan Batch #135: optimasi anggaran render Serpentine.
 - Mencatat dokumentasi Batch #136–#137, status Production, dan Code Archive #52087055846.
 - Mempertahankan seluruh riwayat batch sebelumnya tanpa menghapus atau menulis ulang catatan lama.
-- Memastikan temuan P1 Circuit dari Batch #122 tetap tercatat sebagai pekerjaan terbuka, bukan dianggap selesai.
+- Temuan P1 Circuit dari Batch #122 kemudian ditangani pada Batch #123 / PR #119; rekonsiliasi bukti Production dicatat pada Batch #139.
 
 ## Verifikasi
 
