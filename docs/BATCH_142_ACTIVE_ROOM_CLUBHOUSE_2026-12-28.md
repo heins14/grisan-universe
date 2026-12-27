@@ -32,7 +32,9 @@ Menyamakan ruang aktif (room setelah pemain masuk) dengan art direction Sunny Ga
 - Batch #141 sudah Production READY pada commit `1893202ef3fc52724a43e0af0b77c8a36f7b529d`, alias `mini-universe.vercel.app`.
 - Edge Function `racing-lobby` sudah v20 ACTIVE; `verify_jwt=false` dipertahankan; query list memfilter allowlist dan membatasi 15 room.
 - Code Archive Batch #141: run `52181489364`, artifact `18003583782`, size 901,563 bytes, SHA-256 `2a61d8356a406f28ce7c246b69517e3e37c44952608914668cf38098c6d2af14`, expires 2027-03-27T22:30:33Z.
-- Batch #142 belum di-merge/deploy/archive pada saat laporan ini dibuat. Archive dan Production deployment dilakukan setelah CI PR lulus.
+- Batch #142 merged ke main pada commit `5e9a92082e13fb26b1a5e2a798b3f3c2a2d06310`; main CI #52182246221 SUCCESS (349/349 tests, Content Pack 4/4, validation, TypeScript, Production build).
+- Vercel Production READY: deployment `dpl_9AwgFfh5YxnD8xWCfm7c4K2kKrwK`, commit `5e9a92082e13fb26b1a5e2a798b3f3c2a2d06310`, alias `mini-universe.vercel.app`.
+- Code Archive Batch #142: run `52182246195`, artifact `18004568164`, size 904,894 bytes, SHA-256 `7d46eafc6d2b839134c55433a31aeedf1b3b2c3fe7ec616f128f240f7cbac4a7`, expires `2027-03-27T22:36:56Z`.
 
 ## Batasan
 - UI chat, roster, dan leaderboard tetap React overlay; geometri fisik adalah anchor lingkungan, bukan teks dinamis yang dibakar ke texture.
