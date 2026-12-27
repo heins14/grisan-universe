@@ -79,7 +79,7 @@ async function listRooms(admin: any) {
   const now = new Date().toISOString();
   const { data: rooms, error } = await admin.from("racing_rooms")
     .select("id,room_code,host_player_id,grade,game_slug,active_match_id,max_players,status,started_at,created_at,expires_at")
-    .eq("status", "waiting").gt("expires_at", now).order("created_at", { ascending: false }).limit(15);
+    .eq("status", "waiting").gt("expires_at", now).in("game_slug", [...SELECTABLE_ROOM_GAME_SLUGS]).order("created_at", { ascending: false }).limit(15);
   if (error) throw new Error("room_list_failed");
   const visibleRooms = (rooms || []).filter((room: RoomRow) => isSelectableRoomGame(room.game_slug));
   if (!visibleRooms.length) return [];
