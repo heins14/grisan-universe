@@ -2695,3 +2695,12 @@ Arah alternatif paling ringan bila kelak diminta: tambahkan konteks room/match o
 - Tema Salju/Taman dapat dipilih; MULAI BERMAIN, jeda/lanjut, dan input ArrowUp dapat dijalankan tanpa error JS.
 - Batas: SwiftShader/headless bukan GPU perangkat fisik. Siklus mencapai apel, kuis/jawaban, tumbuh, collision/game over, restart setelah game over, serta joystick sentuh nyata belum dibuktikan.
 - Tidak ada perubahan runtime/deployment. Detail: [laporan Batch #132](BATCH_132_SERPENTINE_REUSE_FOREST_ENVIRONMENT_2026-12-27.md).
+
+
+### Serpentine — gameplay E2E browser (27 Desember 2026)
+
+- Chromium headless + SwiftShader: alur mulai → apel → kuis salah/benar → skor +10 → pertumbuhan ular → jeda/lanjut → tabrakan dinding → game over → restart berhasil.
+- State divalidasi langsung: jawaban salah mempertahankan skor/panjang; jawaban benar menambah skor dan pertumbuhan terjadi pada tick gerak berikutnya; restart kembali ke skor 0 dan 3 segmen.
+- Tidak ada page/console error selama alur uji.
+- Harness QA hanya diinjeksi pada respons uji, bukan ke file Production.
+- Batas: collision tubuh hanya unit-tested, joystick belum dites pada HP fisik, dan penilaian visual akhir masih pending. Rincian di laporan Batch #132.

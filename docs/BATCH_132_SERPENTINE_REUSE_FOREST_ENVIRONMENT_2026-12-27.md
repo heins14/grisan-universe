@@ -74,3 +74,27 @@ Browser Chromium berhasil dipasang pada sandbox QA dan digunakan untuk membuka r
 - Belum dibuktikan secara penuh: mengarahkan ular sampai apel, siklus kuis dan jawaban benar/salah, pertumbuhan, tabrakan/akhir permainan, restart setelah game over, serta sentuhan joystick pada perangkat nyata. Tidak ada klaim E2E penuh untuk bagian tersebut.
 
 **Kesimpulan:** hambatan browser sebelumnya sudah diatasi. Render WebGL dasar dan alur UI awal telah diverifikasi pada dua viewport. Visual estetika akhir tetap perlu dinilai dari screenshot/perangkat, dan siklus gameplay penuh masih menjadi pekerjaan QA lanjutan. Tidak ada perubahan runtime dalam pembaruan dokumentasi ini.
+
+
+## Browser gameplay E2E lanjutan — 27 Desember 2026
+
+Pengujian browser diperluas dengan harness QA sementara yang diinjeksikan hanya pada salinan respons HTML selama sesi pengujian. Tidak ada hook QA yang ditambahkan ke file Production.
+
+Hasil pada route Production (Chromium headless + SwiftShader):
+
+- Mulai sesi: state awal berjalan, ular memiliki 3 segmen.
+- Apel yang ditempatkan tepat di depan ular memicu overlay kuis.
+- Jawaban salah: skor tetap 0, panjang ular tetap 3, sesi kembali berjalan.
+- Jawaban benar: skor bertambah 10 dan indeks soal maju; pada tick gerak berikutnya panjang ular bertambah menjadi 4.
+- Jeda dan lanjut: status UI berubah sesuai tombol.
+- Tabrakan dinding pada batas grid: memicu overlay akhir permainan.
+- Tombol MAIN LAGI: mengembalikan skor 0, ular 3 segmen di posisi awal, dan sesi berjalan kembali.
+- Rekor lokal tetap mencapai 10 selama sesi uji; tidak ditemukan page error atau console error.
+- Uji dilakukan deterministik dengan menempatkan apel/posisi ular melalui harness QA, sehingga membuktikan kontrak alur fungsi dan UI, bukan durasi navigasi manual atau kualitas kontrol fisik.
+
+Batas tersisa:
+- Tabrakan dengan tubuh sendiri sudah diuji di unit test core (fungsi resolveSnakeStep) tetapi belum dipaksa melalui browser E2E.
+- Joystick sudah diperiksa struktur dan event pointerdown; belum ada uji sentuhan pada perangkat HP fisik.
+- Visual akhir belum dinilai oleh pengguna/perangkat fisik; browser headless menggunakan SwiftShader.
+
+**Kesimpulan QA:** alur game utama mulai → apel → kuis salah/benar → pertumbuhan → tabrakan dinding → game over → restart lulus pada browser. Ini menutup celah besar QA Batch #132, tetapi bukan klaim semua kondisi perangkat dan seluruh visual sudah tervalidasi.
