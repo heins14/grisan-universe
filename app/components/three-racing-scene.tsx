@@ -13,6 +13,7 @@ type Props = {
   paused: boolean;
   stopped: boolean;
   finishGate: boolean;
+  questionRound?: number;
   onHit?: () => void;
   onCoin?: () => void;
   onQuizGate?: (round: number) => void;
@@ -20,14 +21,19 @@ type Props = {
 };
 
 export default function ThreeRacingScene({
-  lane, boost, paused, stopped, finishGate, roomRace = false, remotePlayers = [], localGridPosition = 1, onHit, onCoin, onQuizGate, onFinish,
+  lane, boost, paused, stopped, finishGate, questionRound = 1, roomRace = false, remotePlayers = [], localGridPosition = 1, onHit, onCoin, onQuizGate, onFinish,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const [supported, setSupported] = useState(true);
+  const [fallbackRound, setFallbackRound] = useState(questionRound);
   const values = useRef({ lane, boost, paused, stopped, finishGate, roomRace, remotePlayers, localGridPosition, onHit, onCoin, onQuizGate, onFinish });
   useEffect(() => {
     values.current = { ...values.current, lane, boost, paused, stopped, finishGate, roomRace, remotePlayers, localGridPosition, onHit, onCoin, onQuizGate, onFinish };
   }, [lane, boost, paused, stopped, finishGate, roomRace, remotePlayers, localGridPosition, onHit, onCoin, onQuizGate, onFinish]);
+
+  useEffect(() => {
+    if (!supported) setFallbackRound(Math.max(1, Math.min(5, questionRound)));
+  }, [supported, questionRound]);
 
   useEffect(() => {
     const mount = host.current;
@@ -417,8 +423,31 @@ export default function ThreeRacingScene({
   }, []);
 
   return (
-    <div ref={host} className="three-scene-host three-racing-scene buto-three-scene" role="img" aria-label={roomRace ? "Balapan kart bersama pemain room, rintangan, koin, dan gerbang kuis" : "Balapan kart tiga lajur dengan dua rival, rintangan, koin, dan gerbang kuis"}>
-      {!supported && <div className="three-fallback">Tampilan 3D tidak tersedia di perangkat ini.</div>}
+    <div ref={host} className="three-scene-host three-racing-scene buto-three-scene" role="group" aria-label={roomRace ? "Balapan kart bersama pemain room" : "Balapan kart tiga lajur"}>
+      {!supported && (
+        <div className="circuit-2d-fallback">
+          <div className="circuit-fallback-sky"><span>☀️</span><span>☁️</span><span>🌳</span></div>
+          <div className="circuit-fallback-track" aria-label="Lintasan sederhana tiga lajur">
+            <div className="circuit-fallback-lane circuit-lane-one" />
+            <div className="circuit-fallback-lane circuit-lane-two" />
+            <div className="circuit-fallback-kart" style={{ left: `${((lane + 0.5) / 3) * 100}%` }}>🏎️</div>
+            {remotePlayers.slice(0, 5).map((remote, index) => (
+              <span key={remote.playerId} className="circuit-fallback-rival" style={{ left: `${((remote.lane + 0.5) / 3) * 100}%`, top: `${18 + index * 12}%` }}>🚙</span>
+            ))}
+          </div>
+          <div className="circuit-fallback-message">
+            <strong>MODE LINTASAN SEDERHANA</strong>
+            <span>Perangkat tidak mendukung tampilan 3D. Balapan dan soal tetap bisa diselesaikan.</span>
+            {finishGate ? (
+              <button type="button" onClick={() => onFinish?.()} disabled={stopped}>LEWATI GERBANG FINISH 🏁</button>
+            ) : (
+              <button type="button" onClick={() => onQuizGate?.(fallbackRound)} disabled={paused || stopped}>
+                BUKA POS SOAL {fallbackRound}/5 →
+              </button>
+            )}
+          </div>
+        </div>
+      )}
       <div className="three-scene-caption"><span>GRISAN CIRCUIT · WORLD 01</span><b>LET'S RACE!</b><span className="three-boost-label">BOOST {boost}%</span></div>
     </div>
   );
