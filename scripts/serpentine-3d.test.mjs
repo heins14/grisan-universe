@@ -92,7 +92,7 @@ test("Serpentine 3D has a wider playable arena with matching board and grid dime
  assert.ok(html.includes("edge=half+.22"));
  assert.ok(html.includes("camera.position.set(0,19,22)") || html.includes("camera.position.set(0,innerWidth<700?24:19,cameraFollowDistance+9)"));
  assert.ok(html.includes("cameraFollowDistance=innerWidth<700?18:13"));
- assert.ok(html.includes("new THREE.PlaneGeometry(48,48)"));
+ assert.ok(html.includes("new THREE.PlaneGeometry(52,52)"));
 });
 
 test("Serpentine supports garden as default and snow as an optional scene theme", async () => {
@@ -109,11 +109,12 @@ test("Serpentine supports garden as default and snow as an optional scene theme"
  assert.ok(html.includes("Dunia Salju"));
 });
 
-test("Serpentine decorative scenery stays outside the playable grid", async () => {
+test("Serpentine forest scenery stays outside the playable grid", async () => {
  const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
- assert.ok(html.includes("const decor=[[-14,-14]"));
- assert.ok(html.includes("rad=11.8"));
+ assert.ok(html.includes("const forest=[[-14,-14]"));
+ assert.ok(html.includes("mushrooms=[[-12,-9]"));
  assert.ok(html.includes("Math.cos(i*2.4)*(12.1"));
+ assert.ok(html.includes("Math.cos(angle)*13.15"));
  assert.ok(!html.includes("Math.random()-.5)*GRID_SIZE"));
 });
 
