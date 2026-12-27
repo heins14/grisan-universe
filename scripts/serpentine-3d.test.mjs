@@ -254,3 +254,31 @@ test("direction input buffer ignores malformed directions without corrupting que
  assert.deepEqual(getNextQueuedDirection(right,up,null),up);
  assert.deepEqual(getNextQueuedDirection(right,right,{x:0,z:0}),right);
 });
+
+
+test("Serpentine garden and snow scenes preserve distinct saturated ground and playfield palettes", async () => {
+ const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
+ assert.match(html,/color:winter\?0xb9d7e5:0x398f4e/);
+ assert.match(html,/color:winter\?0x8fc3d7:0x65b95d/);
+ assert.match(html,/scene\.background=new THREE\.Color\(winter\?0x78a9c8:0x78c9e8\)/);
+ assert.match(html,/color:\[0x176b79,0x21899a,0x15586b\]/);
+ assert.match(html,/color:0xf8fdff/);
+});
+
+test("Serpentine garden canopy uses layered low-poly foliage instead of stacked smooth spheres", async () => {
+ const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
+ assert.match(html,/const foliage=\[\{x:0,y:1\.48,z:0,r:\.82,color:0x176b3a\}/);
+ assert.match(html,/new THREE\.IcosahedronGeometry\(leaf\.r\*scale,1\)/);
+ assert.match(html,/flatShading:true/);
+ assert.match(html,/leaf\.x\*scale,leaf\.y\*scale,z\+leaf\.z\*scale/);
+});
+
+test("Serpentine renderer controls overexposure with tone mapping and restrained light levels", async () => {
+ const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
+ assert.match(html,/renderer\.toneMapping=THREE\.ACESFilmicToneMapping/);
+ assert.match(html,/renderer\.toneMappingExposure=1\.05/);
+ assert.match(html,/new THREE\.HemisphereLight\(0xe5fff0,0x254936,\.82\)/);
+ assert.match(html,/new THREE\.DirectionalLight\(0xffffff,1\.25\)/);
+ assert.doesNotMatch(html,/HemisphereLight\([^;]*,1\.65\)/);
+ assert.doesNotMatch(html,/DirectionalLight\(0xffffff,2\.15\)/);
+});
