@@ -2560,3 +2560,20 @@ Arah alternatif paling ringan bila kelak diminta: tambahkan konteks room/match o
 - PR #122 merged; Main CI #52041377506 SUCCESS (319/319 game tests, Content Pack 4/4, TypeScript, Production build). Code Archive #52041491540 SUCCESS; artifact `17948008547`, 847.526 byte, SHA-256 `45fd903a48a3d10e594c247e3833d000876a6ef4e503d5f82aa36b0be81dbad2`.
 - Vercel Production deployment `dpl_GptL6aSBaG5bHRjFJ9XfySjUXo1e` READY; `/racing` and `/lounge` HTTP 200; runtime error scan 15 menit nihil. Browser timer/pause/reload E2E tetap pending.
 - Detail: [laporan Batch #126](BATCH_126_CIRCUIT_BOOST_LIFECYCLE_2026-12-27.md).
+
+
+## Batch #124 — Misi Pulau lifecycle consistency (27 Desember 2026)
+
+- PR #124 merged pada `ff76f54ac1aa0e4d2946a0f705858a18c2b7b4d7`.
+- CI: Content Pack 4/4, game/room/regression 328/328, TypeScript, Production build, Supabase Functions CI, serta Database Migration CI + SQL integration lulus.
+- Supabase migration version `20261227020830` tercatat. Edge Functions `racing-lobby` v19 dan `universe-games` v8 aktif dengan JWT settings yang dipertahankan.
+- Vercel Production deployment `dpl_4g5D43YJtvtycHhEP8QWSccuc2nE` READY; `/games/misi-pulau`, `/lounge`, `/racing` HTTP 200; runtime error scan 15 menit nihil.
+- Detail: [laporan Batch #124](BATCH_124_MISI_PULAU_LIFECYCLE_2026-12-27.md).
+
+## Batch #127 — Migration history alignment (27 Desember 2026)
+
+- Audit membandingkan seluruh 51 migration Production dengan 51 file lokal dan menemukan empat pasangan version/name yang berbeda.
+- Nama empat file diselaraskan dengan migration history Production; isi SQL tidak berubah. Referensi tes Misi Pulau ikut diperbarui.
+- Tambah regression test format/urutan/keunikan migration filename dan integrasi ke Database Migration CI.
+- Tidak ada perubahan database, Edge Function, Vercel, gameplay, atau data Production.
+- Detail: [laporan Batch #127](BATCH_127_MIGRATION_HISTORY_ALIGNMENT_2026-12-27.md).
