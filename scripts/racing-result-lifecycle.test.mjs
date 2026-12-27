@@ -165,3 +165,30 @@ test("completed room status can be reconciled on the next room reconnect even wh
   const handler = await read("../supabase/functions/racing-game/index.ts");
   assert.match(handler, /if\(filters\.roomId\)affectedRooms\.add\(filters\.roomId\);\s*for\(const roomId of affectedRooms\)await syncRoomRaceStatus\(admin,roomId\)/);
 });
+
+
+test("the final gate is presentation after the server has already recorded the official result", async () => {
+  const handler = await read("../supabase/functions/racing-game/index.ts");
+  const page = await read("../app/racing/page.tsx");
+  const migration = await read("../supabase/migrations/20261224015819_add_universe_seasons_and_season_scoped_points.sql");
+
+  const answerStart = handler.indexOf('if(body.action==="answer")');
+  const answerAction = handler.slice(answerStart);
+  assert.match(answerAction, /const right=choice===q\.answer[\s\S]*?finished=attempt\.current_round>=TOTAL/);
+  assert.match(answerAction, /p_completed_at:now/);
+  assert.match(answerAction, /admin\.rpc\("complete_racing_attempt"/);
+
+  const rpcStart = migration.indexOf("create or replace function public.complete_racing_attempt");
+  const rpcEnd = migration.indexOf("$function$;", rpcStart);
+  const rpc = migration.slice(rpcStart, rpcEnd);
+  assert.match(rpc, /completed_at=p_completed_at[\s\S]*?elapsed_ms=greatest\(0,floor\(extract\(epoch from \(p_completed_at-coalesce\(race_started_at,target\.created_at\)\)\)\*1000\)::bigint\)/i);
+  assert.match(rpc, /status='completed'/i);
+
+  const finishStart = page.indexOf("const finishRace = useCallback");
+  const finishEnd = page.indexOf("function nextSegment", finishStart);
+  const finishCallback = page.slice(finishStart, finishEnd);
+  assert.match(finishCallback, /setFinishRun\(false\); setEscaped\(true\); setPaused\(true\)/);
+  assert.doesNotMatch(finishCallback, /complete_racing_attempt|player_point_events|functions\.invoke/);
+  assert.match(page, /Hasil dan poin sudah dicatat\. Lewati gerbang finish untuk melihat hasil balapan\./);
+  assert.match(page, /LEWATI GERBANG FINISH/);
+});
