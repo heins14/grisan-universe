@@ -477,7 +477,7 @@ export default function LoungeRoom() {
               <strong>{game.title}</strong>
               <span className="lounge-world-subtitle">{game.subtitle}</span>
               <p className="lounge-world-description">{game.description}</p>
-              <div className="lounge-world-meta"><span>{getGameModeLabel(game.playMode)}</span><span>{game.resultPolicy === "record-on-finish" ? "HASIL TERCATAT" : "LATIHAN LOKAL"}</span></div>
+              <div className="lounge-world-meta"><span>{getGameModeLabel(game.playMode)}</span><span>{game.resultPolicy === "record-on-finish" ? "HASIL TERCATAT" : "HASIL LOKAL"}</span></div>
               <div className="lounge-world-actions"><Link href={game.href}>{game.id === "grisan-circuit" ? "BALAP SOLO" : "MAIN"} <b>→</b></Link>{game.roomHref ? <Link className="lounge-world-room-link" href={game.roomHref}>MAIN BERSAMA <b>→</b></Link> : null}</div>
             </div>
           </article>)}</div>
