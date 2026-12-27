@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const migration = readFileSync(new URL("../supabase/migrations/20261227020000_misi_pulau_run_lifecycle_consistency.sql", import.meta.url), "utf8");
+const migration = readFileSync(new URL("../supabase/migrations/20261227020830_misi_pulau_run_lifecycle_consistency.sql", import.meta.url), "utf8");
 const universeGames = readFileSync(new URL("../supabase/functions/universe-games/index.ts", import.meta.url), "utf8");
 const soloClient = readFileSync(new URL("../app/games/misi-pulau/solo-client.tsx", import.meta.url), "utf8");
 const roomClient = readFileSync(new URL("../app/games/misi-pulau/client.tsx", import.meta.url), "utf8");
