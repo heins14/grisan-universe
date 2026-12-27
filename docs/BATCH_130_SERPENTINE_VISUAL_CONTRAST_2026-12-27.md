@@ -3,7 +3,7 @@
 Tanggal: 27 Desember 2026  
 Branch: `fix/serpentine-visual-contrast-batch-130`  
 Base: `eb9f2b56bc7f242acb689fcae0112f4e28c39d2c`  
-Status: implementasi diajukan untuk CI; belum dirilis ke Production.
+Status: merged ke main dan dirilis ke Vercel Production.
 
 ## Bukti dan akar masalah visual
 
@@ -35,6 +35,24 @@ Disimpan untuk batch terpisah setelah fondasi visual dan alur room stabil:
 3. Room / ajakan bermain bersama ditampilkan jelas di area atas sebagai aktivitas sosial utama Universe, dengan alur: pilih game → buat/gabung room → mulai permainan. Solo tetap tersedia di halaman game, tidak dipaksa menjadi alur room.
 4. Katalog 3D hanya dibuat setelah tes navigasi, responsive, akses keyboard/touch, dan room create/join/start lulus; harus ada fallback yang ringan dan tidak menghalangi game.
 
+## Hasil verifikasi kode
+
+- PR #129 merged ke main pada commit `3a30f8fcd5b39f35e06f0377ac6c47877e369e29`.
+- PR CI #52080567011 SUCCESS: Content Pack 4/4; game/core/room/regression **337/337**; validation, TypeScript, Production build lulus.
+- Main CI #52080694175 SUCCESS dengan hasil yang sama: 337/337 game/regression dan 4/4 Content Pack.
+- Tidak ada perubahan migration, database, Supabase, Edge Function, Auth, room protocol, atau reward.
+
+## Rilis Production
+
+- Vercel Production deployment `dpl_2fB9obp4MzkZRXXFJZJzWPSNBtCe` READY untuk commit `3a30f8fcd5b39f35e06f0377ac6c47877e369e29`.
+- Alias Production `https://mini-universe.vercel.app` terpasang; tidak ada Preview deployment.
+- Smoke fetch `/games/serpentine-3d.html` dan `/lounge`: HTTP 200. HTML live memuat perubahan tone mapping, palet tema, dan tajuk low-poly.
+- Runtime error/fatal logs pada deployment dalam jendela pemeriksaan 15 menit: tidak ditemukan.
+
+## Code Archive
+
+- Code Archive run #52080694239 SUCCESS; artifact `17964039425`, 862.694 byte, SHA-256 `476be2ce7e4b0b1df1b43ae47069659fe0c819944da2e380430e38aff9a29478`.
+
 ## Batas verifikasi
 
-Perubahan ini belum membuktikan hasil visual pada browser pengguna. CI source test, TypeScript, dan Production build harus lulus dahulu. Screenshot desktop/HP, uji browser nyata, serta perbandingan tema taman/salju tetap pending sampai visual benar-benar diperiksa.
+CI source tests, TypeScript, build, Production deploy, dan HTTP smoke fetch sudah lulus. Namun smoke fetch tidak merender WebGL. Screenshot desktop/HP, uji browser nyata, dan perbandingan visual tema taman/salju tetap pending; belum boleh diklaim sebagai lulus.
