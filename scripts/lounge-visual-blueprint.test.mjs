@@ -4,6 +4,7 @@ import test from "node:test";
 
 const room = readFileSync(new URL("../app/lounge/room.tsx", import.meta.url), "utf8");
 const scene = readFileSync(new URL("../app/components/lounge-clubhouse-scene.tsx", import.meta.url), "utf8");
+const world = readFileSync(new URL("../app/components/three-world-scene.tsx", import.meta.url), "utf8");
 const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
 
 test("room discovery mounts one dedicated clubhouse scene behind the existing UI", () => {
@@ -39,4 +40,32 @@ test("clubhouse UI overlays remain readable and collapse to one column on narrow
   assert.match(css, /\.lounge-clubhouse-layout \.room-browser-hall\s*\{[^}]*backdrop-filter:blur\(12px\)/s);
   assert.match(css, /@media \(max-width: 980px\)\s*\{[\s\S]*?\.lounge-clubhouse-layout \.room-browser-content\s*\{[^}]*grid-template-columns:minmax\(0,1fr\)/s);
   assert.match(css, /@media \(max-width: 700px\)\s*\{[\s\S]*?\.lounge-clubhouse-layout > \.lounge-clubhouse-scene\s*\{[^}]*inset:52px 0 0/s);
+});
+
+test("active room scene shares the clubhouse facade and social landmarks", () => {
+  for (const marker of ["const facade =", "const trophyFrame =", "const boardFrame =", "const kioskTop =", "const archTop =", "sideSofa("]) {
+    assert.ok(world.includes(marker), "missing active-room landmark: " + marker);
+  }
+  assert.match(world, /scene\.background = new THREE\.Color\("#8ccfe8"\)/);
+  assert.match(world, /portalB = portal\(3\.8, -4\.1, blue, "#8ce7df"\)/);
+  assert.match(room, /DEKATI PORTAL TURQUOISE/);
+});
+
+test("active room renderer follows the mobile budget and handles hidden tabs", () => {
+  assert.match(world, /antialias: false/);
+  assert.match(world, /mobile \? 1\.1 : 1\.25/);
+  assert.match(world, /document\.addEventListener\("visibilitychange", onVisibilityChange\)/);
+  assert.match(world, /document\.removeEventListener\("visibilitychange", onVisibilityChange\)/);
+  assert.match(world, /renderer\.dispose\(\)/);
+  assert.match(world, /observer\.disconnect\(\)/);
+  assert.match(world, /initialWidth = Math\.max\(1, mount\.clientWidth \|\| window\.innerWidth\)/);
+});
+
+test("active room keeps avatar movement, portal entry, and participant sync intact", () => {
+  assert.match(world, /heldKeys\.has\("arrowup"\)/);
+  assert.match(world, /heldKeys\.has\("arrowleft"\)/);
+  assert.match(world, /onEnter\?\.\(\)/);
+  assert.match(world, /localAvatar\.position\.x = THREE\.MathUtils\.clamp/);
+  assert.match(world, /current\.slice\(0, 14\)/);
+  assert.match(world, /syncLoungeAvatars\(\)/);
 });
