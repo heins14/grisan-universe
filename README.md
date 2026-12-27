@@ -362,3 +362,21 @@ Pengembangan terbaru: [Batch #106 — audit konsistensi finish/fail/leave room](
 - Menambahkan regression test format, urutan, dan keunikan nama migration ke Database Migration CI.
 - Belum ada perubahan/deploy Production untuk batch ini.
 - Laporan: [Batch #127](docs/BATCH_127_MIGRATION_HISTORY_ALIGNMENT_2026-12-27.md).
+
+
+## Batch #127 — Migration history alignment (27 Desember 2026)
+- PR [#126](https://github.com/heins14/grisan-universe/pull/126) merged pada commit `bea1b71fb6398eb1ef2edc58ce33b117ce4e9d4f`.
+- Empat filename migration diselaraskan dengan version/name Production; isi SQL tidak berubah.
+- Main CI #52077758257: 328/328 game/regression tests, Content Pack 4/4, validation, TypeScript, Production build lulus.
+- Database Migration CI #52077758232: filename validation, reset Supabase lokal, apply seluruh migration, SQL lifecycle integration, teardown lulus.
+- Tidak ada perubahan atau deployment Production.
+- Laporan: [Batch #127](docs/BATCH_127_MIGRATION_HISTORY_ALIGNMENT_2026-12-27.md).
+
+## Batch #128 — Fallback Grisan Circuit tanpa WebGL (27 Desember 2026)
+- PR [#127](https://github.com/heins14/grisan-universe/pull/127) merged pada commit `0d8d1adbcd51b6e723688555e69f07fbe2102df2`.
+- Menambah lintasan 2D fungsional jika renderer WebGL gagal; pemain tetap dapat membuka lima pos soal dan menyelesaikan finish menggunakan callback dan data attempt yang sama.
+- Main CI #52078178907: 332/332 game/regression tests, Content Pack 4/4, validation, TypeScript, Production build lulus.
+- Vercel Production READY: `dpl_FmVy7N6raJU2p5eX6zzzFytcXtJN`; smoke `/racing`, `/lounge`, `/games` HTTP 200; runtime error scan 15 menit nihil. Tidak ada Preview deployment atau perubahan Supabase.
+- Code Archive #52078178910 SUCCESS; artifact `17963127832`, 856.156 byte, SHA-256 `70759e96a87f11efea389647cf50f5559ed4245a7a4912c681b2d37382c68c53`, retensi sampai 27 Maret 2027.
+- Visual E2E di perangkat tanpa WebGL dan E2E dua akun/perangkat masih pending.
+- Laporan: [Batch #128](docs/BATCH_128_CIRCUIT_WEBGL_FALLBACK_2026-12-27.md).
