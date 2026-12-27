@@ -16,5 +16,5 @@ test("three shields are a non-terminal collision indicator and never block the f
   assert.match(loseLife[1], /const next = Math\.max\(0, livesRef\.current - 1\)/);
   assert.match(loseLife[1], /setLives\(next\)/);
   assert.match(page, /action: "answer", attemptId, choice: value, round: question\.round/);
-  assert.match(page, /finished \? <div className="race-finish-panel"/);
+  assert.match(page, /finished && !quizOpen && !finishRun \? <div className="race-finish-panel"/);
 });
