@@ -95,7 +95,7 @@ test("server completion computes correctness and reward from the stored question
 
 test("partial HTML game results are accepted and completed idempotently", async () => {
   const edge = await read("../supabase/functions/universe-games/index.ts");
-  const migration = await read("../supabase/migrations/20261226052000_allow_partial_html_game_results.sql");
+  const migration = await read("../supabase/migrations/20261226052345_allow_partial_html_game_results.sql");
   assert.match(edge, /answers\.length > 20/);
   assert.match(migration, /jsonb_array_length\(p_answers\) > target\.total_questions/);
   assert.match(migration, /if answer_value is not null then/);
