@@ -349,3 +349,16 @@ Pengembangan terbaru: [Batch #106 — audit konsistensi finish/fail/leave room](
 - PR #122 merged; CI 319/319 game tests dan Production build lulus. Code Archive artifact `17948008547` (847.526 byte; SHA-256 `45fd903a48a3d10e594c247e3833d000876a6ef4e503d5f82aa36b0be81dbad2`).
 - Vercel Production READY pada `dpl_GptL6aSBaG5bHRjFJ9XfySjUXo1e`; `/racing` dan `/lounge` HTTP 200; runtime error scan 15 menit nihil. Browser timer/pause/reload E2E tetap pending.
 - Laporan: [Batch #126](docs/BATCH_126_CIRCUIT_BOOST_LIFECYCLE_2026-12-27.md).
+
+
+## Batch #124 — Misi Pulau lifecycle (27 Desember 2026)
+- Memperbaiki hasil run, checkpoint, resume saat game nonaktif, dan roster selesai room yang tahan reload.
+- CI 328/328 game tests, Content Pack 4/4, TypeScript/build, Deno, dan SQL integration lulus.
+- Supabase migration terpasang; `racing-lobby` v19, `universe-games` v8. Vercel Production READY; tiga route smoke test HTTP 200.
+- Laporan: [Batch #124](docs/BATCH_124_MISI_PULAU_LIFECYCLE_2026-12-27.md).
+
+## Batch #127 — Migration history alignment (27 Desember 2026)
+- Menyelaraskan empat nama file migrasi dengan version/name Production agar tidak terjadi drift; isi SQL tidak berubah.
+- Menambahkan regression test format, urutan, dan keunikan nama migration ke Database Migration CI.
+- Belum ada perubahan/deploy Production untuk batch ini.
+- Laporan: [Batch #127](docs/BATCH_127_MIGRATION_HISTORY_ALIGNMENT_2026-12-27.md).
