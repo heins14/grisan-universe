@@ -1,3 +1,13 @@
+## Batch #139 — Rekonsiliasi status lifecycle Grisan Circuit (27 Desember 2026)
+
+- Audit ulang membuktikan tiga P1 Batch #122 sudah ditangani oleh Batch #123 / PR #119 (commit `7f3e21d2358b8128a7bc8f8af526e90164c0cfdb`): recovery attempt Solo idempotent, guard Solo-vs-room konsisten, dan reconnect sesi `starting/racing` tidak lagi bergantung pada status aktif katalog.
+- Production database memuat migration lifecycle `20261226233627_20261227010000_serialize_circuit_solo_and_room_lifecycle`; definisi `start_racing_practice_attempt`, `join_racing_room`, dan `start_racing_room` diverifikasi langsung secara read-only.
+- Edge Function Production `racing-game` v27 dan `racing-lobby` v19 masing-masing cocok byte-for-byte dengan `main` pada `supabase/functions/.../index.ts`.
+- Regression coverage tersedia pada `scripts/racing-attempt-recovery.test.mjs` dan `scripts/racing-room-lifecycle.test.mjs`. Batch #123 CI: 312/312 game/regression tests, Content Pack 4/4, TypeScript, Production build, Supabase Functions CI, dan Database Migration CI lulus.
+- Code Archive Batch #123: [run #52025677564 SUCCESS](https://github.com/heins14/grisan-universe/actions/runs/52025677564), artifact `17942680230`, 841.106 byte, SHA-256 `ea0d3da1e69da4c13f5179b047ad8192882896447620e8c69e86ba5f3ba5bbea`.
+- Tidak ada perubahan runtime/database/Production pada Batch #139; ini verifikasi dan koreksi dokumentasi berdasarkan implementasi yang sudah ada. Browser E2E dua akun/perangkat, uji WebGL lintas perangkat, dan load test 15 pemain masih belum dibuktikan.
+- Audit selanjutnya beralih dari tiga P1 yang sudah ditutup ke validasi browser/reconnect nyata dan sisa temuan P2 Batch #122; tidak membuat ulang perbaikan yang sudah ada.
+
 ## Batch #138 — Sinkronisasi Master dan Arsip Proyek (27 Desember 2026)
 
 - Memperbarui ringkasan status utama agar tidak lagi berhenti pada Batch #122.
