@@ -2686,3 +2686,12 @@ Arah alternatif paling ringan bila kelak diminta: tambahkan konteks room/match o
 - HTTP smoke check route Serpentine mengembalikan HTTP 200 dan HTML content type.
 - Belum ada bukti render WebGL atau input interaksi melalui browser; visual QA tetap pending.
 - Archive terakhir #52083534780 / artifact `17965232463` / SHA-256 `7647131ae5af7b220afa859bdfbdf89282f4e02131a4adf357b0cc74c26c95ba`.
+
+
+## QA Browser Production — Serpentine Batch #132 (27 Desember 2026)
+
+- Browser Chromium headless berhasil dijalankan pada sandbox; route Production HTTP 200 di desktop 1440×900 dan mobile 390×844.
+- Three.js canvas dan WebGL context berhasil diinisialisasi pada dua viewport; tidak ada page/console error, request gagal, atau horizontal overflow saat load.
+- Tema Salju/Taman dapat dipilih; MULAI BERMAIN, jeda/lanjut, dan input ArrowUp dapat dijalankan tanpa error JS.
+- Batas: SwiftShader/headless bukan GPU perangkat fisik. Siklus mencapai apel, kuis/jawaban, tumbuh, collision/game over, restart setelah game over, serta joystick sentuh nyata belum dibuktikan.
+- Tidak ada perubahan runtime/deployment. Detail: [laporan Batch #132](BATCH_132_SERPENTINE_REUSE_FOREST_ENVIRONMENT_2026-12-27.md).
