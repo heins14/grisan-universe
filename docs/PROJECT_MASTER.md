@@ -2534,3 +2534,14 @@ Arah alternatif paling ringan bila kelak diminta: tambahkan konteks room/match o
 - Vercel Production: deployment `dpl_3JYqSgP2WdBpcHU5qdaUXhYJHBvf` READY untuk commit `a000d9863d1085fef8ad6994c6b6759a2264b824`, alias `https://mini-universe.vercel.app`. Smoke checks `/`, `/racing`, `/lounge`, `/games`, `/login` semuanya HTTP 200; runtime error scan 15 menit pascadeploy nihil. Tidak ada Preview deploy.
 - E2E browser nyata dua akun/perangkat, WebGL lintas perangkat, dan load test 15 pemain masih pending.
 - Detail dan keputusan checkpoint: [laporan Batch #123](BATCH_123_CIRCUIT_LIFECYCLE_RECOVERY_2026-12-27.md).
+
+
+## Batch #125 — Lounge Game-first (27 Desember 2026)
+
+- Audit UX menemukan katalog game tersembunyi di elemen `details`, sementara toolbar room dan shortcut "BALAPAN SOLO" khusus Circuit tampil lebih dahulu. Ini membuat Circuit terlihat seperti fitur room utama dan Solo/Room seperti dua produk berbeda.
+- Keputusan: Grisan Universe adalah platform; Grisan Circuit salah satu game. Solo dan Room adalah dua cara meluncurkan game yang sama. Room tetap multiplayer opsional lintas-game.
+- Katalog game sekarang ditampilkan sebelum toolbar room; judul Lounge menjadi "Pilih Permainan"; shortcut Solo Circuit dipindah ke kartu Circuit sehingga Solo dan MAIN BERSAMA berada dalam satu konteks game.
+- Toolbar room diberi heading "BERMAIN BERSAMA TEMAN"; pemilih game, create, refresh, dan join via kode tetap dipertahankan.
+- Regression tests baru memeriksa urutan katalog/room, katalog tidak tersembunyi, dua launch choice pada kartu Circuit, dan toolbar room.
+- Tidak ada perubahan gameplay, API, Edge Function, database, RPC, migration, Auth/RLS, reward, attempt lifecycle, atau deployment. CI/visual QA menunggu PR.
+- Detail: [laporan Batch #125](BATCH_125_LOUNGE_GAME_FIRST_UX_2026-12-27.md).

@@ -65,9 +65,10 @@ test("reset removes only the per-game override and leaves cached packages intact
   assert.match(uiSource, /Gunakan paket bawaan game/);
 });
 
-test("admin question sections are collapsible and solo Circuit has a direct launch", () => {
+test("admin question sections are collapsible and Circuit Solo is launched from its game card", () => {
   assert.match(pageSource, /<details className="admin-question-accordion"/);
   assert.match(pageSource, /Bank Soal Balapan Grisan Circuit/);
   assert.match(pageSource, /Bank Soal TKA dan Pengaturan Paket/);
-  assert.match(loungeSource, /className="room-solo-button" href="\/racing"/);
+  assert.match(loungeSource, /game\.id === "grisan-circuit" \? "BALAPAN SOLO" : "MAIN"/);
+  assert.match(loungeSource, /className="lounge-world-room-link" href=\{game\.roomHref\}>MAIN BERSAMA/);
 });

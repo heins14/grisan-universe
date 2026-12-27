@@ -5,6 +5,18 @@ Branch: `fix/circuit-lifecycle-recovery-batch-123`
 PR: [#119](https://github.com/heins14/grisan-universe/pull/119)  
 Status: merged ke `main`; migration Supabase, Edge Functions, dan Vercel Production sudah diterapkan dan smoke-tested. Pengujian browser/gameplay nyata tetap pending.
 
+## Klarifikasi alur Solo dan Room
+
+Batch ini **tidak menciptakan dua game atau mewajibkan pemain memilih mode sebelum masuk ke game**. Grisan Circuit tetap satu game dengan satu halaman gameplay `/racing` dan aturan balapan/soal yang sama.
+
+- Jalur Solo membuka `/racing` tanpa `roomId`; halaman memanggil aksi server `start`.
+- Jalur Room membawa `roomId` ke halaman `/racing` yang sama; halaman memanggil aksi `start_room` untuk mengambil attempt dan countdown milik room.
+- Pemisahan aksi server diperlukan untuk mengikat attempt ke konteks room, roster, host, dan countdown. Ini bukan dua implementasi gameplay.
+- Recovery Solo hanya memulihkan attempt Solo yang sudah aktif setelah reload atau respons start hilang. Recovery tidak mengubah Solo menjadi room, tidak membuat room otomatis, dan tidak mengubah alur pemain baru.
+- Konsistensi create/join mencegah pemain yang masih memiliki attempt Solo aktif masuk room lalu membuat host gagal memulai. Pemain harus menuntaskan atau keluar dari attempt Solo terlebih dahulu.
+
+Perbaikan UX Batch #125 menempatkan dua pilihan peluncuran itu pada kartu game Circuit yang sama dan memisahkan kontrol room sebagai fitur bermain bersama yang opsional.
+
 ## Tujuan
 
 Menutup tiga celah yang saling berhubungan tanpa mengubah tujuan game, bank soal, formula poin, atau model room:

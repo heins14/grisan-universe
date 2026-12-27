@@ -296,7 +296,7 @@ Mode starting grid dirancang fleksibel: kualifikasi khusus, hasil solo terbaik, 
 ## Audit arsitektur room terpadu — 23 Desember 2026
 Rancangan room, tiga mode starting grid, attempt tunggal, countdown, Realtime, sinkronisasi kart, dan rilis telah disatukan dalam satu audit arsitektur. Audit read-only Production menemukan schema masih pada 18 migration, kapasitas room 8, dan belum memiliki konteks attempt room. Jangan deploy source audit sebelum migration dan Edge Function dirilis terkoordinasi. Lihat [ROOM_ARCHITECTURE_RECONCILIATION_2026-12-23.md](docs/ROOM_ARCHITECTURE_RECONCILIATION_2026-12-23.md).
 
-> **Status terkini 23 Desember 2026 (menggantikan snapshot lama di bawah):** Mode grid qualification/solo-best/random, atomic host start, countdown, remote kart, standings, refresh manual, roster locking, dan penanganan pemain keluar saat race sudah tersedia di source audit. CI #447 dan Supabase Functions CI #29 SUCCESS. Migration masih belum diuji/dijalankan. Satu-satunya Supabase project yang terhubung adalah Production; development branch dikutip US$0.01344/jam dan belum dibuat tanpa persetujuan biaya. Belum ada browser test dua akun/15 akun, reconnect visual penuh, atau deploy Production.
+> **Snapshot historis audit 23 Desember 2026 (bukan status terkini; telah diperbarui oleh catatan Batch #105–#125 di bawah):** Mode grid qualification/solo-best/random, atomic host start, countdown, remote kart, standings, refresh manual, roster locking, dan penanganan pemain keluar saat race sudah tersedia di source audit. CI #447 dan Supabase Functions CI #29 SUCCESS. Migration masih belum diuji/dijalankan. Satu-satunya Supabase project yang terhubung adalah Production; development branch dikutip US$0.01344/jam dan belum dibuat tanpa persetujuan biaya. Belum ada browser test dua akun/15 akun, reconnect visual penuh, atau deploy Production.
 
 
 Pengembangan terbaru: [Batch #105 — validasi attempt aktivasi room Circuit](docs/CIRCUIT_ROOM_ACTIVATION_ATTEMPT_GUARD_2026-12-26.md).
@@ -331,3 +331,10 @@ Pengembangan terbaru: [Batch #106 — audit konsistensi finish/fail/leave room](
 - Tidak ada Preview deploy. E2E browser dua akun/perangkat, WebGL lintas perangkat, dan load test 15 pemain masih pending.
 - Belum ada perubahan/deploy Supabase Production, Edge Function, atau Vercel. Tidak ada Preview deployment. E2E browser dua akun/perangkat, WebGL lintas perangkat, dan load test 15 pemain tetap pending.
 - Detail: [laporan Batch #123](docs/BATCH_123_CIRCUIT_LIFECYCLE_RECOVERY_2026-12-27.md).
+
+
+## Batch #125 — Lounge Game-first (27 Desember 2026)
+- Lounge kini menampilkan katalog game terlebih dahulu; pilihan Solo dan MAIN BERSAMA ada pada kartu game yang sama.
+- Tombol Solo Grisan Circuit yang sebelumnya berdiri sendiri di toolbar Buat Room dihapus. Room tetap menjadi fitur multiplayer opsional lintas-game.
+- Tambahan regression test masuk ke `npm run test:games`. Tidak ada perubahan gameplay/backend/database/deployment.
+- Laporan: [Batch #125](docs/BATCH_125_LOUNGE_GAME_FIRST_UX_2026-12-27.md).
