@@ -59,7 +59,7 @@ test("Misi Pulau finish broadcasts require acknowledgement and retry after recon
   assert.match(roomClient, /if\(status==="ok"\)\{finishSent\.current=true/);
   assert.match(roomClient, /sendFinishSignal\(userId,true\)/);
   assert.match(roomClient, /void refreshRoomSnapshot\(\)/);
-  assert.match(roomClient, /void sendFinishSignal\(current\.playerId\)/);
+  assert.match(roomClient, /void sendFinishSignal\(current\.playerId,true\)/);
   assert.doesNotMatch(roomClient, /finishSent\.current=true;void channel\.send/);
 });
 
