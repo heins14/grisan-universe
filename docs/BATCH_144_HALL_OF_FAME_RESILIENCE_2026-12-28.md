@@ -37,5 +37,10 @@ Kelulusan source-contract tests dan CI bukan pengganti pengujian browser/perangk
 
 ## Status rilis dan arsip
 - Branch: `fix/lounge-hall-of-fame-loading-batch-144`.
-- PR, merge commit, CI, Production deployment, serta Code Archive akan dicatat setelah masing-masing tahap terverifikasi.
-- Tidak membuat Preview deployment.
+- PR [#144](https://github.com/heins14/grisan-universe/pull/144) merged ke `main`; merge commit `c27de7be0ae0c2da31a2786517110864eed0d67b`.
+- PR CI [#52199972563](https://github.com/heins14/grisan-universe/actions/runs/52199972563) SUCCESS; Main CI [#52200069327](https://github.com/heins14/grisan-universe/actions/runs/52200069327) SUCCESS. Game/regression tests 354/354, Content Pack tests 4/4, Content Pack validation, TypeScript check, dan Production build lulus.
+- Vercel Production deployment `dpl_F3gyrUtLG8wutXtSjhCo396Nk9yE` READY untuk commit yang sama; alias `https://mini-universe.vercel.app` aktif. Tidak ada Preview deployment untuk SHA ini.
+- Smoke request ke `https://mini-universe.vercel.app/lounge` mengembalikan HTTP 200 dan server-rendered HTML menampilkan clubhouse, tujuh kartu katalog, panel room, dan Hall of Fame. Ini bukan browser interaction/E2E atau bukti rendering GPU perangkat fisik.
+- Code Archive run [#52200069342](https://github.com/heins14/grisan-universe/actions/runs/52200069342) SUCCESS; artifact `18011612409`, 912,595 bytes, SHA-256 `6cc3d8b7c3f5e5abfbf16e04ce9b7aa87dfde3612023f4a3844df7b7e778d6a2`, retensi sampai `2027-03-28T01:09:02Z`.
+- Tidak ada perubahan Edge Function, database/schema/RLS, payload leaderboard, ranking, season, gameplay, atau Production data.
+- Browser E2E desktop/mobile, simulasi jaringan putus/lambat, dan tes perangkat fisik tetap terbuka; kelulusan CI + HTTP 200 tidak diklaim menggantikan tes tersebut.
