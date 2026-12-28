@@ -1,8 +1,7 @@
 const FACTS = [
-  { equation: "2 × 3", answer: 6 }, { equation: "3 × 4", answer: 12 },
-  { equation: "4 × 5", answer: 20 }, { equation: "5 × 6", answer: 30 },
-  { equation: "42 ÷ 6", answer: 7 }, { equation: "56 ÷ 7", answer: 8 },
-  { equation: "72 ÷ 8", answer: 9 }, { equation: "100 ÷ 10", answer: 10 },
+  { equation: "2 × 2", answer: 4 }, { equation: "2 × 3", answer: 6 },
+  { equation: "3 × 3", answer: 9 }, { equation: "2 × 4", answer: 8 },
+  { equation: "10 ÷ 2", answer: 5 }, { equation: "12 ÷ 3", answer: 4 },
 ];
 function seededRandom(seed) {
   let value = seed >>> 0 || 1;
