@@ -33,7 +33,7 @@ test("correct answer moves rope one step for the answering team", () => {
   let s = startTugRound(createTugState());
   s = buzzIn(s, "red");
   s = submitTugAnswer(s, "red", s.question.answer);
-  assert.equal(s.rope, 1);
+  assert.equal(s.rope, -1);
   assert.equal(s.phase, "result");
   assert.equal(s.lastResult.correct, true);
   s = startTugRound(s);
@@ -60,7 +60,7 @@ test("opponent can steal and pull rope on a correct answer", () => {
   s = buzzIn(s, "red");
   s = submitTugAnswer(s, "red", 0);
   s = submitTugAnswer(s, "blue", s.question.answer);
-  assert.equal(s.rope, -1);
+  assert.equal(s.rope, 1);
   assert.equal(s.lastResult.team, "blue");
 });
 test("win threshold is bounded and game cannot restart after finish via round helper", () => {
@@ -71,7 +71,7 @@ test("win threshold is bounded and game cannot restart after finish via round he
     s = submitTugAnswer(s, "red", s.question.answer);
   }
   assert.equal(s.phase, "finished");
-  assert.equal(s.winner, "red");
+  assert.equal(s.winner, "blue");
   assert.equal(startTugRound(s), s);
 });
 test("3D game is registered, touch-ready, and avoids backend traffic", async () => {
@@ -128,4 +128,29 @@ test("schoolyard is mounted on one solid circular diorama pedestal and window fr
   assert.match(html, /pedestal\.position\.set\(0,-\.52,-\.1\)/);
   assert.match(html, /frame\.position\.set\(x,2\.1,-6\.94\)/);
   assert.match(html, /scene\.add\(pedestal\)/);
+});
+
+
+test("rope direction and winner match the physical side of each team", () => {
+  let red = createTugState();
+  for (let i = 0; i < WIN_POSITION; i++) { red = startTugRound(red); red = buzzIn(red, "red"); red = submitTugAnswer(red, "red", red.question.answer); }
+  assert.equal(red.rope, -WIN_POSITION);
+  assert.equal(red.winner, "red");
+  let blue = createTugState();
+  for (let i = 0; i < WIN_POSITION; i++) { blue = startTugRound(blue); blue = buzzIn(blue, "blue"); blue = submitTugAnswer(blue, "blue", blue.question.answer); }
+  assert.equal(blue.rope, WIN_POSITION);
+  assert.equal(blue.winner, "blue");
+});
+
+test("3D participants reach the rope with two hands and ground textures are generated locally", async () => {
+  const html = await readFile(new URL("../public/games/tarik-tambang-3d.html", import.meta.url), "utf8");
+  assert.match(html, /function makeSurfaceTexture\(/);
+  assert.match(html, /new THREE\.CanvasTexture\(canvas\)/);
+  assert.match(html, /const zCorrection=teamColor===redMat\?zOffset:-zOffset/);
+  assert.match(html, /hand\.position\.set\(zCorrection\+side\*\.1,1\.16,\.78\)/);
+  assert.match(html, /arm\.rotation\.x=Math\.PI\/2/);
+  assert.match(html, /redTeam\.position\.x=-7\+ropeX\*\.13/);
+  assert.match(html, /blueTeam\.position\.x=7\+ropeX\*\.13/);
+  assert.match(html, /Math\.max\(0,-state\.rope\)/);
+  assert.match(html, /Math\.max\(0,state\.rope\)/);
 });
