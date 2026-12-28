@@ -32,5 +32,7 @@ Audit source menemukan satu masalah sinkronisasi visual: penanda tengah dan tali
 ## Status
 - PR #157 merged to `main` as commit `1a8ab0b7bc93acdaabcc237ae7630409e86ac7dc`.
 - GitHub Actions CI #1295 passed: content pack tests, game/room/regression tests, content validation, TypeScript, and production build.
-- Physical browser/HP visual E2E remains pending; no claim of device verification.
-- Archive record: this batch's source and test changes are preserved in the Git repository at the merge commit above. A separate downloadable workflow artifact has not yet been confirmed.
+- Production deployment `dpl_6NaBNLpX8tt5c54fieKQnTqsXqxW` reached `READY` from commit `218ff70137efc06ea74a5acfe1c0ae0445ffc985`; alias `mini-universe.vercel.app` is assigned.
+- Production URL: `https://mini-universe.vercel.app/games/tarik-tambang-3d.html`.
+- Physical browser/HP visual E2E remains pending; deployment READY does not prove the 3D canvas renders correctly in a real browser.
+- Archive record: source, tests, and this report are preserved in Git at the merge and documentation commits. CI run #1295 currently exposes no downloadable workflow artifact, so a separate ZIP + SHA-256 archive is not claimed.
