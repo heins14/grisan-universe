@@ -27,7 +27,9 @@ export default function MisiPulauWorld({run,playerId,playerName,avatarKey="explo
  const host=useRef<HTMLDivElement>(null);
  const runRef=useRef(run),remoteRef=useRef(remotePlayers),disabledRef=useRef(disabled);
  const positionCallback=useRef(onPosition),checkpointCallback=useRef(onCheckpoint),activityCallback=useRef(onActivityStep),finishCallback=useRef(onFinish);
- const cameraOrbitTarget=useRef(0);const cameraZoomTarget=useRef(8);const guideExitRef=useRef(guideExitRequest);
+ const cameraOrbitTarget=useRef(0);const cameraZoomTarget=useRef(DEFAULT_CAMERA_SETTINGS.distance);const cameraSettingsRef=useRef<CameraSettings>(DEFAULT_CAMERA_SETTINGS);const [cameraSettings,setCameraSettings]=useState<CameraSettings>(DEFAULT_CAMERA_SETTINGS);const [cameraSettingsOpen,setCameraSettingsOpen]=useState(false);const guideExitRef=useRef(guideExitRequest);
+ const updateCameraSetting=(key:keyof CameraSettings,value:number)=>{const next={...cameraSettingsRef.current,[key]:value};cameraSettingsRef.current=next;if(key==="distance")cameraZoomTarget.current=value;setCameraSettings(next);};
+ const resetCameraSettings=()=>{cameraSettingsRef.current=DEFAULT_CAMERA_SETTINGS;cameraZoomTarget.current=DEFAULT_CAMERA_SETTINGS.distance;cameraOrbitTarget.current=0;setCameraSettings(DEFAULT_CAMERA_SETTINGS);};
  const [supported,setSupported]=useState(true);
  runRef.current=run;remoteRef.current=remotePlayers;disabledRef.current=disabled;
  positionCallback.current=onPosition;checkpointCallback.current=onCheckpoint;activityCallback.current=onActivityStep;finishCallback.current=onFinish;guideExitRef.current=guideExitRequest;
