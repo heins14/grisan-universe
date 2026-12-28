@@ -6,7 +6,7 @@ import {CAMERA_FOLLOW_CONFIG,stepCameraFollow} from "../lib/games/misi-pulau-cam
 import {cameraRelativeMovement,cameraViewYaw,resumeStartedAt} from "../lib/games/misi-pulau-controls.mjs";
 import {getMissionCheckpointTrigger,getMissionExitBearing,calculateMissionScore,createMissionRun,activateMissionQuestion,answerMissionQuestion} from "../lib/games/misi-pulau-free-roam.mjs";
 const read=p=>readFileSync(fileURLToPath(new URL(p,import.meta.url)),"utf8");
-const world=read("../app/games/misi-pulau/world.tsx"),room=read("../app/games/misi-pulau/client.tsx"),solo=read("../app/games/misi-pulau/solo-client.tsx"),view=read("../app/games/misi-pulau/game-view.tsx"),sql=read("../supabase/migrations/20261224094247_misi_pulau_free_roam_records.sql"),roomPolicy=read("../supabase/migrations/20261226043754_misi_pulau_room_broadcast_game_scope.sql");
+const world=read("../app/games/misi-pulau/world.tsx"),room=read("../app/games/misi-pulau/client.tsx"),solo=read("../app/games/misi-pulau/solo-client.tsx"),view=read("../app/games/misi-pulau/game-view.tsx"),css=read("../app/globals.css"),sql=read("../supabase/migrations/20261224094247_misi_pulau_free_roam_records.sql"),roomPolicy=read("../supabase/migrations/20261226043754_misi_pulau_room_broadcast_game_scope.sql");
 
 test("Misi Pulau uses continuous Lounge-style held-key movement and animated avatar limbs",()=>{
  assert.match(world,/held\.add\(key\)/);assert.match(world,/held\.delete\(key\)/);
@@ -190,4 +190,27 @@ test("exit guide appears only after every question and points camera toward the 
  assert.match(view,/TUNJUKKAN ARAH GERBANG/);
  assert.match(world,/getMissionExitBearing\(local\.position,cameraFollow\.yaw\)/);
  assert.match(world,/guideExitRef\.current!==lastGuideExitRequest/);
+});
+
+
+test("mobile camera exposes bounded zoom controls and reset while preserving orbit",()=>{
+ assert.match(world,/cameraZoomTarget=useRef\\(8\\)/);
+ assert.match(world,/cameraZoomTarget\\.current=clamp\\(cameraZoomTarget\\.current\\+1\\.5,5,14\\)/);
+ assert.match(world,/cameraZoomTarget\\.current=clamp\\(cameraZoomTarget\\.current-1\\.5,5,14\\)/);
+ assert.match(world,/cameraDistance\\+=clamp\\(cameraZoomTarget\\.current-cameraDistance,-12\\*dt,12\\*dt\\)/);
+ assert.match(world,/cameraZoomTarget\\.current=8/);
+ assert.match(world,/aria-label="Perjauh kamera"/);
+ assert.match(world,/aria-label="Perdekat kamera"/);
+ assert.match(world,/cameraOrbitTarget\\.current-Math\\.PI\\/4/);
+ assert.match(world,/cameraOrbitTarget\\.current\\+Math\\.PI\\/4/);
+});
+
+test("mobile question card has a separate lane above touch controls and remains scrollable",()=>{
+ assert.match(css,/\\.misi-pulau-hud-challenge\\{[^}]*bottom:calc\\(108px \\+ env\\(safe-area-inset-bottom,0px\\)\\)/);
+ assert.match(css,/\\.misi-pulau-touch-pad\\{[^}]*bottom:calc\\(12px \\+ env\\(safe-area-inset-bottom,0px\\)\\)/);
+ assert.match(css,/max-height:min\\(36dvh,280px\\)/);
+ assert.match(css,/overflow-y:auto;overscroll-behavior:contain/);
+ assert.match(css,/\\.misi-pulau-hud-progress\\{[^}]*width:min\\(184px,calc\\(100vw - 20px\\)\\)/);
+ assert.match(css,/height:100dvh/);
+ assert.match(css,/env\\(safe-area-inset-bottom,0px\\)/);
 });
