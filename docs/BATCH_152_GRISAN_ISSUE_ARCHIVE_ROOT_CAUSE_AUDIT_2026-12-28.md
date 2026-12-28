@@ -1,7 +1,7 @@
 # Batch #152 — Grisan Universe issue archive and root-cause audit
 
 Date: 2026-12-28
-Status: implementation committed on PR #151; CI passed; merge/deployment not yet performed.
+Status: Batch #152 Lounge merged to main; PR #151; final PR-head CI passed. Production deployment and real-device visual checks are tracked separately.
 
 ## User complaints preserved
 
@@ -65,6 +65,16 @@ Status: implementation committed on PR #151; CI passed; merge/deployment not yet
 - The catalogue uses a native collapsed `details/summary` disclosure and its summary displays the current room count plus game count.
 - Existing create, join-by-code, refresh, room selection and launch handlers remain in place.
 - Regression test `scripts/lounge-game-discovery.test.mjs` covers room-first order, collapsed disclosure, counts and retained actions.
-- GitHub Actions run #1271 (run ID `52235584782`) completed successfully for PR #151 head `c4a7d329f546728ecc3574bf2c2051fb42e73e6c`: Content Pack tests, all 363 game/regression tests, content validation, TypeScript check and production build passed.
+- GitHub Actions run #1276 (run ID `52236519685`) completed successfully for final PR #151 head `e32b22845b38bee4c06ef6a0b7d06e1a716da7ec`: Content Pack tests, game/regression tests, content validation, TypeScript check and production build passed.
 - This is code/CI validation only. Browser layout and real-device visual checks remain outstanding. No Preview or Production deployment was made.
 - Misi Pulau and Tantangan Ingatan remain separate tracked workstreams; their findings above are intentionally preserved and must not be considered closed by the Lounge change.
+
+## Merge and archive update — 2026-12-28
+
+- PR #151 (Batch #152 Lounge) was squash-merged into `main` as commit `8284d8ac776b25d97559948feb79cb3dcac7bc71`.
+- PR #150 (Batch #151 Misi Pulau) was then squash-merged into `main` as commit `eedc5eec5cdaa9e1724039441bbc39240d2417ab`.
+- PR #149 (Batch #149 Tantangan Ingatan 3D) was squash-merged as commit `d9edbdf9f935e26cd32884418afddd646ed7521d`.
+- PR-head CI evidence: Batch #149 run #1264 passed; Batch #152 run #1276 passed; Batch #151 run #1278 passed. Each included Content Pack tests, game/regression tests, content validation, TypeScript, and production build.
+- The Lounge code archive for commit `8284d8ac776b25d97559948feb79cb3dcac7bc71` was generated as artifact `18027265990`, size 926,530 bytes, SHA-256 `13942913cb9e861dfc9b7300def11fc60e15352f791be746d572c47494706f87`.
+- Post-merge CI run #1281 and code archive run #1829 were queued for commit `eedc5eec5cdaa9e1724039441bbc39240d2417ab` when this update was prepared.
+- No real-device browser E2E is claimed. Production status must be verified independently; merging to main is not itself evidence that Vercel deployment is READY.
