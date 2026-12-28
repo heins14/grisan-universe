@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-import {activateMissionQuestion,advanceMissionActivity,answerMissionQuestion,calculateMissionScore,createMissionActivitySnapshot,createMissionRun,finishMissionRun,getActiveMissionActivity,getMissionCheckpointTrigger,getMissionWorldLayout,restoreMissionActivitySnapshot} from "../lib/games/misi-pulau-free-roam.mjs";
+import {activateMissionQuestion,advanceMissionActivity,answerMissionQuestion,calculateMissionScore,createMissionActivitySnapshot,createMissionRun,dismissMissionQuestion,finishMissionRun,getActiveMissionActivity,getMissionCheckpointTrigger,getMissionWorldLayout,restoreMissionActivitySnapshot} from "../lib/games/misi-pulau-free-roam.mjs";
 
 test("creates a deterministic expanded island and twenty math checkpoints",()=>{
  const a=createMissionRun("match-expanded","player-a",1700000000000),b=createMissionRun("match-expanded","player-b",1700000000000);
@@ -226,4 +226,18 @@ test("solo mission stores a durable local resume snapshot and can recover when a
  assert.match(solo, /COBA SIMPAN LAGI/);
  assert.match(solo, /const latest=runRef\.current;if\(!latest\|\|latest\.matchId!==requested\.matchId/);
  assert.match(solo, /localStorage\.setItem\("misi-pulau-solo:"\+current\.playerId\+":latest"/);
+});
+
+test("an unanswered checkpoint can be postponed and the player can trigger another checkpoint after leaving its radius",()=>{
+ const run=createMissionRun("postpone-checkpoint","player-a");
+ const opened=activateMissionQuestion(run,run.questions[0].id);
+ assert.equal(opened.run.activeQuestionId,run.questions[0].id);
+ const dismissed=dismissMissionQuestion(opened.run);
+ assert.equal(dismissed.activeQuestionId,null);
+ const stillNear=getMissionCheckpointTrigger(dismissed,{x:run.questions[0].x,z:run.questions[0].z},run.questions[0].id);
+ assert.equal(stillNear.questionId,null);assert.equal(stillNear.resetTriggered,false);
+ const left=getMissionCheckpointTrigger(dismissed,{x:run.questions[0].x+4,z:run.questions[0].z},run.questions[0].id);
+ assert.equal(left.resetTriggered,true);
+ const next=getMissionCheckpointTrigger(dismissed,{x:run.questions[1].x,z:run.questions[1].z},null);
+ assert.equal(next.questionId,run.questions[1].id);
 });
