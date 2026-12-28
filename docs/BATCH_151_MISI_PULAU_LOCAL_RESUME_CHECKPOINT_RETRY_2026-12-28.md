@@ -47,3 +47,9 @@ The original CI run had 363/363 game tests passing and Content Pack tests/valida
 - A fresh post-merge CI run #1281 and Code Archive run #1829 were queued for the resulting `main` commit. Their final outcomes must be recorded after completion.
 - Code-level coverage protects local snapshot recovery, checkpoint load rejection fallback, latest-state retry, postpone/re-arm behavior, TKA question validation, and restored question-pack identity.
 - Real browser reload/offline-online and physical-device testing remain outstanding; no visual/device E2E is claimed.
+
+## Post-merge CI and code archive — 2026-12-28
+
+- Post-merge main CI run #1281 (run ID `52237570926`) completed successfully on merge commit `eedc5eec5cdaa9e1724039441bbc39240d2417ab`. Content Pack tests, game/core/room regression tests, Content Pack validation, TypeScript check, and production build all passed.
+- Code archive for the same merge commit: artifact `18026362127`, 929,962 bytes, SHA-256 `3ef4704e43df55d1e85670108ad9555c39ed0913b3f2808792008aecd0bd7423`.
+- Vercel production lookup for this commit returned no matching deployment at verification time. Merge and CI success are not represented as production deployment success.
