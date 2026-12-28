@@ -194,23 +194,23 @@ test("exit guide appears only after every question and points camera toward the 
 
 
 test("mobile camera exposes bounded zoom controls and reset while preserving orbit",()=>{
- assert.match(world,/cameraZoomTarget=useRef\\(8\\)/);
- assert.match(world,/cameraZoomTarget\\.current=clamp\\(cameraZoomTarget\\.current\\+1\\.5,5,14\\)/);
- assert.match(world,/cameraZoomTarget\\.current=clamp\\(cameraZoomTarget\\.current-1\\.5,5,14\\)/);
- assert.match(world,/cameraDistance\\+=clamp\\(cameraZoomTarget\\.current-cameraDistance,-12\\*dt,12\\*dt\\)/);
- assert.match(world,/cameraZoomTarget\\.current=8/);
- assert.match(world,/aria-label="Perjauh kamera"/);
- assert.match(world,/aria-label="Perdekat kamera"/);
- assert.match(world,/cameraOrbitTarget\\.current-Math\\.PI\\/4/);
- assert.match(world,/cameraOrbitTarget\\.current\\+Math\\.PI\\/4/);
+ assert.ok(world.includes("cameraZoomTarget=useRef(8)"));
+ assert.ok(world.includes("cameraZoomTarget.current=clamp(cameraZoomTarget.current+1.5,5,14)"));
+ assert.ok(world.includes("cameraZoomTarget.current=clamp(cameraZoomTarget.current-1.5,5,14)"));
+ assert.ok(world.includes("cameraDistance+=clamp(cameraZoomTarget.current-cameraDistance,-12*dt,12*dt)"));
+ assert.ok(world.includes("cameraZoomTarget.current=8"));
+ assert.ok(world.includes('aria-label="Perjauh kamera"'));
+ assert.ok(world.includes('aria-label="Perdekat kamera"'));
+ assert.ok(world.includes("cameraOrbitTarget.current-Math.PI/4"));
+ assert.ok(world.includes("cameraOrbitTarget.current+Math.PI/4"));
 });
 
 test("mobile question card has a separate lane above touch controls and remains scrollable",()=>{
- assert.match(css,/\\.misi-pulau-hud-challenge\\{[^}]*bottom:calc\\(108px \\+ env\\(safe-area-inset-bottom,0px\\)\\)/);
- assert.match(css,/\\.misi-pulau-touch-pad\\{[^}]*bottom:calc\\(12px \\+ env\\(safe-area-inset-bottom,0px\\)\\)/);
- assert.match(css,/max-height:min\\(36dvh,280px\\)/);
- assert.match(css,/overflow-y:auto;overscroll-behavior:contain/);
- assert.match(css,/\\.misi-pulau-hud-progress\\{[^}]*width:min\\(184px,calc\\(100vw - 20px\\)\\)/);
- assert.match(css,/height:100dvh/);
- assert.match(css,/env\\(safe-area-inset-bottom,0px\\)/);
+ assert.ok(css.includes(".misi-pulau-hud-challenge{left:10px;right:10px;bottom:calc(108px + env(safe-area-inset-bottom,0px))"));
+ assert.ok(css.includes(".misi-pulau-touch-pad{left:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px))"));
+ assert.ok(css.includes("max-height:min(36dvh,280px)"));
+ assert.ok(css.includes("overflow-y:auto;overscroll-behavior:contain"));
+ assert.ok(css.includes("width:min(184px,calc(100vw - 20px))"));
+ assert.ok(css.includes("height:100dvh"));
+ assert.ok(css.includes("env(safe-area-inset-bottom,0px)"));
 });
