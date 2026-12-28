@@ -26,3 +26,14 @@
 
 ## Limitations
 - Browser reload persistence is covered by implementation and code tests; actual offline/online browser E2E and real-device checks remain outstanding.
+
+## Follow-up code audit — 2026-12-28
+
+The first full CI attempt on the PR merge commit exposed a TypeScript declaration gap: the runtime exported `dismissMissionQuestion`, but `misi-pulau-free-roam.d.mts` did not declare it. The same audit also found that the local snapshot validator assumed every question had a numeric `answer`, which would reject a valid TKA multiple-choice question pack that stores `answerIndex` and `options`.
+
+Follow-up corrections:
+- Declare `dismissMissionQuestion` in the module's TypeScript declaration.
+- Validate local snapshot question records by source: built-in arithmetic questions require a bounded numeric answer; TKA questions require a valid options array, answer index, and UUID source question ID.
+- Add a regression test ensuring the local restore validator preserves TKA questions and rejects malformed answer keys.
+
+The original CI run had 363/363 game tests passing and Content Pack tests/validation passing; TypeScript failed on the missing declaration, so the production build was skipped. The corrected branch must pass a new complete CI run before merge. No deployment is made by this follow-up.
