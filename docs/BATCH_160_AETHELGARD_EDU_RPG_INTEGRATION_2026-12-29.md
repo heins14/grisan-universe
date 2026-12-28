@@ -29,4 +29,8 @@ Tanggal: 2026-12-29
 
 ## Status
 - Branch: `feat/aethelgard-edu-rpg-integration-batch-160`.
-- Menunggu CI, review, dan merge.
+- PR #159 merged ke `main` melalui squash commit `c0eaecfcfa1bd9a9c6ac17a32d998067f4cfb843`.
+- GitHub Actions CI #1302 lulus seluruh tahapan: dependency install, Content Pack tests, game/core/room/regression tests, content validation, TypeScript, dan production build.
+- Sumber asli, runtime copy, katalog, tes, dan dokumen integrasi tersimpan di Git pada commit merge ini.
+- Menunggu Code Archive workflow dan deployment Production.
+- Browser desktop/HP E2E serta uji login siswa/hasil leaderboard tidak termasuk karena game ini sengaja local-only; verifikasi visual tetap perlu dilakukan di perangkat.
