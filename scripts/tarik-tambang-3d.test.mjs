@@ -33,7 +33,7 @@ test("correct answer moves rope one step for the answering team", () => {
   let s = startTugRound(createTugState());
   s = buzzIn(s, "red");
   s = submitTugAnswer(s, "red", s.question.answer);
-  assert.equal(s.rope, 1);
+  assert.equal(s.rope, -1);
   assert.equal(s.phase, "result");
   assert.equal(s.lastResult.correct, true);
   s = startTugRound(s);
@@ -60,18 +60,18 @@ test("opponent can steal and pull rope on a correct answer", () => {
   s = buzzIn(s, "red");
   s = submitTugAnswer(s, "red", 0);
   s = submitTugAnswer(s, "blue", s.question.answer);
-  assert.equal(s.rope, -1);
+  assert.equal(s.rope, 1);
   assert.equal(s.lastResult.team, "blue");
 });
 test("win threshold is bounded and game cannot restart after finish via round helper", () => {
   let s = createTugState();
   for (let i = 0; i < WIN_POSITION; i++) {
     s = startTugRound(s);
-    s = buzzIn(s, "red");
-    s = submitTugAnswer(s, "red", s.question.answer);
+    s = buzzIn(s, "blue");
+    s = submitTugAnswer(s, "blue", s.question.answer);
   }
   assert.equal(s.phase, "finished");
-  assert.equal(s.winner, "red");
+  assert.equal(s.winner, "blue");
   assert.equal(startTugRound(s), s);
 });
 test("3D game is registered, touch-ready, and avoids backend traffic", async () => {
@@ -94,14 +94,14 @@ test("3D arena is a detailed Indonesian schoolyard diorama rather than a blank w
   assert.match(html, /function addSchool\(\)/);
   assert.match(html, /function addTree\(/);
   assert.ok(html.includes("new THREE.CylinderGeometry(.34,.34,.95,12)"));
-  assert.ok(html.includes("new THREE.CylinderGeometry(.105,.105,.69,8)"));
+  assert.ok(html.includes("new THREE.CylinderGeometry(.105,.105,.66,10)"));
   assert.doesNotMatch(html, /CapsuleGeometry/);
   assert.match(html, /const shirt=new THREE\.MeshStandardMaterial\(\{color:0xffffff/);
   assert.match(html, /const shorts=new THREE\.MeshStandardMaterial\(\{color:teamColor\.color/);
   assert.match(html, /addSchool\(\)/);
   assert.match(html, /\[\[-11,-5,1\.1\],\[-9,4,\.9\]/);
-  assert.match(html, /color:0x4f9b55/);
-  assert.match(html, /color:0xd7b477/);
+  assert.match(html, /makeSurfaceTexture\("#559b50","#b7d17b",5,4\)/);
+  assert.match(html, /makeSurfaceTexture\("#d7b477","#f5e1b4",4,2\)/);
   assert.match(html, /THREE\.ACESFilmicToneMapping/);
   assert.match(html, /toneMappingExposure=1\.05/);
   assert.match(html, /new THREE\.HemisphereLight\(0xe8f7ff,0x66845a,1\.05\)/);
@@ -128,4 +128,31 @@ test("schoolyard is mounted on one solid circular diorama pedestal and window fr
   assert.match(html, /pedestal\.position\.set\(0,-\.52,-\.1\)/);
   assert.match(html, /frame\.position\.set\(x,2\.1,-6\.94\)/);
   assert.match(html, /scene\.add\(pedestal\)/);
+});
+
+
+test("rope direction and winner match the physical side of each team", () => {
+  let red = createTugState();
+  for (let i = 0; i < WIN_POSITION; i++) { red = startTugRound(red); red = buzzIn(red, "red"); red = submitTugAnswer(red, "red", red.question.answer); }
+  assert.equal(red.rope, -WIN_POSITION);
+  assert.equal(red.winner, "red");
+  let blue = createTugState();
+  for (let i = 0; i < WIN_POSITION; i++) { blue = startTugRound(blue); blue = buzzIn(blue, "blue"); blue = submitTugAnswer(blue, "blue", blue.question.answer); }
+  assert.equal(blue.rope, WIN_POSITION);
+  assert.equal(blue.winner, "blue");
+});
+
+test("3D participants reach the rope with two hands and ground textures are generated locally", async () => {
+  const html = await readFile(new URL("../public/games/tarik-tambang-3d.html", import.meta.url), "utf8");
+  assert.match(html, /function makeSurfaceTexture\(/);
+  assert.match(html, /new THREE\.CanvasTexture\(canvas\)/);
+  assert.match(html, /texture\.encoding=THREE\.sRGBEncoding/);
+  assert.doesNotMatch(html, /SRGBColorSpace/);
+  assert.match(html, /const zCorrection=teamColor===redMat\?zOffset:-zOffset/);
+  assert.match(html, /hand\.position\.set\(zCorrection\+side\*\.1,1\.16,\.78\)/);
+  assert.match(html, /arm\.rotation\.x=Math\.PI\/2/);
+  assert.match(html, /redTeam\.position\.x=-7\+ropeX\*\.13/);
+  assert.match(html, /blueTeam\.position\.x=7\+ropeX\*\.13/);
+  assert.match(html, /Math\.max\(0,-state\.rope\)/);
+  assert.match(html, /Math\.max\(0,state\.rope\)/);
 });

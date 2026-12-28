@@ -57,8 +57,8 @@ export function submitTugAnswer(state, team, choice) {
   if (!state || state.phase !== "answer" || !state.question || team !== state.buzzTeam) return state;
   const correct = Number(choice) === state.question.answer;
   if (correct) {
-    const rope = Math.max(-WIN_POSITION, Math.min(WIN_POSITION, state.rope + (team === "red" ? 1 : -1)));
-    const winner = rope === WIN_POSITION ? "red" : rope === -WIN_POSITION ? "blue" : null;
+    const rope = Math.max(-WIN_POSITION, Math.min(WIN_POSITION, state.rope + (team === "blue" ? 1 : -1)));
+    const winner = rope === WIN_POSITION ? "blue" : rope === -WIN_POSITION ? "red" : null;
     return { ...state, phase: winner ? "finished" : "result", rope, winner, buzzTeam: null, stealTeam: null, lastResult: { team, correct: true } };
   }
   if (!state.stealTeam) {
