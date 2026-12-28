@@ -34,7 +34,7 @@ test("easy 12-card board centers its rows and reports renderer failures instead 
  const html=await readFile(new URL("../public/games/tantangan-ingatan.html", import.meta.url), "utf8");
  assert.match(html,/pairs">0\/6/);
  assert.match(html,/const totalPairs=\(\)=>deck\.length\/2/);
- assert.match(html,/const columns=3,rowCount=Math\\.ceil\\(deck\\.length\\/columns\\),row=Math\\.floor\\(index\\/columns\\)/);
+ assert.ok(html.includes("const columns=3,rowCount=Math.ceil(deck.length/columns),row=Math.floor(index/columns)"));
  assert.match(html,/if\(matched\.size===totalPairs\(\)\)finish\(\)/);
  assert.match(html,/function init\(\)\{if\(!window\.THREE\)throw new Error/);
  assert.match(html,/try\{init\(\);reset\(\)\}catch\(error\)/);
@@ -46,8 +46,8 @@ test("easy 12-card board centers its rows and reports renderer failures instead 
 
 test("portrait viewport fits the full board and resize recalculates camera framing", async () => {
  const html=await readFile(new URL("../public/games/tantangan-ingatan.html",import.meta.url),"utf8");
- assert.match(html,/function fitCamera\\(\\)\\{if\\(!camera\\)return;const aspect=Math\\.max\\(camera\\.aspect,\\.45\\);const fit=Math\\.max\\(1,Math\\.min\\(1\\.5,Math\\.sqrt\\(1\\.55\\/aspect\\)\\)\\)/);
- assert.match(html,/camera\\.position\\.set\\(0,9\\.5\\*fit,11\\.5\\*fit\\)/);
+ assert.ok(html.includes("function fitCamera(){if(!camera)return;const aspect=Math.max(camera.aspect,.45);const fit=Math.max(1,Math.min(1.5,Math.sqrt(1.55/aspect)))"));
+ assert.ok(html.includes("camera.position.set(0,9.5*fit,11.5*fit)"));
  assert.match(html,/camera\.aspect=innerWidth\/innerHeight;camera\.updateProjectionMatrix\(\);fitCamera\(\)/);
 });
 test("restarting the memory board disposes old tile geometries, materials and textures", async () => {
@@ -60,9 +60,9 @@ test("restarting the memory board disposes old tile geometries, materials and te
 
 test("3D memory cards use a larger three-column layout and substantially larger readable labels", async () => {
  const html=await readFile(new URL("../public/games/tantangan-ingatan.html",import.meta.url),"utf8");
- assert.match(html,/new THREE\\.BoxGeometry\\(2\\.2,\\.24,1\\.62\\)/);
- assert.match(html,/new THREE\\.PlaneGeometry\\(2\\.04,1\\.46\\)/);
- assert.match(html,/x\\.font=kind==="equation"\\?"900 104px Trebuchet MS":"900 150px Trebuchet MS"/);
- assert.match(html,/const columns=3,rowCount=Math\\.ceil\\(deck\\.length\\/columns\\)/);
- assert.doesNotMatch(html,/index%4-1\\.5/);
+ assert.ok(html.includes("new THREE.BoxGeometry(2.2,.24,1.62)"));
+ assert.ok(html.includes("new THREE.PlaneGeometry(2.04,1.46)"));
+ assert.ok(html.includes('x.font=kind==="equation"?"900 104px Trebuchet MS":"900 150px Trebuchet MS"'));
+ assert.ok(html.includes("const columns=3,rowCount=Math.ceil(deck.length/columns),row=Math.floor(index/columns)"));
+ assert.ok(!html.includes("index%4-1.5"));
 });
