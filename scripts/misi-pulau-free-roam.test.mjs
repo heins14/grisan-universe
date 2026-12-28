@@ -249,3 +249,9 @@ test("local resume validator preserves TKA choice questions and rejects malforme
  assert.match(source,/Number\.isInteger\(q\.answerIndex\)/);
  assert.match(source,/q\.source===undefined&&Number\.isInteger\(q\.answer\)/);
 });
+
+test("restored local question packs are not replaced by a newly fetched pack during initialization",async()=>{
+ const source=await readFile(new URL("../app/games/misi-pulau/solo-client.tsx",import.meta.url),"utf8");
+ assert.match(source,/current\.questionPackageId\?\{run:current,notice:/);
+ assert.match(source,/await attachQuestionPack\(current\)/);
+});
