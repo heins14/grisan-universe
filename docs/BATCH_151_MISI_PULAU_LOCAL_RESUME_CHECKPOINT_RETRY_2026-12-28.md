@@ -22,7 +22,7 @@
 ## Tests
 - Add coverage for postponing an unanswered question, leaving its trigger radius, and triggering a different checkpoint.
 - Add source-level checks for local recovery, fallback when account checkpoint loading fails, latest-state retry, and visible retry wording.
-- Full CI remains the gate for game tests, content validation, typecheck, and production build.
+- Full CI gate passed on PR head: GitHub Actions run #1278 (run ID `52236580403`), including Content Pack tests, game/regression tests, Content Pack validation, TypeScript check, and production build.
 
 ## Limitations
 - Browser reload persistence is covered by implementation and code tests; actual offline/online browser E2E and real-device checks remain outstanding.
@@ -36,6 +36,14 @@ Follow-up corrections:
 - Validate local snapshot question records by source: built-in arithmetic questions require a bounded numeric answer; TKA questions require a valid options array, answer index, and UUID source question ID.
 - Add a regression test ensuring the local restore validator preserves TKA questions and rejects malformed answer keys.
 
-The original CI run had 363/363 game tests passing and Content Pack tests/validation passing; TypeScript failed on the missing declaration, so the production build was skipped. The corrected branch must pass a new complete CI run before merge. No deployment is made by this follow-up.
+The original CI run had 363/363 game tests passing and Content Pack tests/validation passing; TypeScript failed on the missing declaration, so the production build was skipped. The corrected branch passed a complete CI run #1278 before merge. No deployment is claimed by this follow-up.
 
 - A further lifecycle review found that initialization could fetch and attach a fresh question pack after restoring a local run. That could replace the exact pack associated with saved progress. Initialization now keeps an already-restored `questionPackageId` and only fetches a pack when the restored run has none; a regression test protects this identity.
+
+## Merge and release verification — 2026-12-28
+
+- PR #150 (Batch #151) was squash-merged into `main` as commit `eedc5eec5cdaa9e1724039441bbc39240d2417ab`.
+- CI run #1278 on the final PR head passed all configured gates: Content Pack tests, game/core/room regression tests, Content Pack validation, TypeScript, and production build.
+- A fresh post-merge CI run #1281 and Code Archive run #1829 were queued for the resulting `main` commit. Their final outcomes must be recorded after completion.
+- Code-level coverage protects local snapshot recovery, checkpoint load rejection fallback, latest-state retry, postpone/re-arm behavior, TKA question validation, and restored question-pack identity.
+- Real browser reload/offline-online and physical-device testing remain outstanding; no visual/device E2E is claimed.
