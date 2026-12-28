@@ -88,3 +88,22 @@ test("3D game is registered, touch-ready, and avoids backend traffic", async () 
   assert.match(html, /buzzIn/);
   assert.doesNotMatch(html, /supabase|fetch\(|XMLHttpRequest|GrisanUniverseResult/);
 });
+
+test("3D arena is a detailed Indonesian schoolyard diorama rather than a blank white plane", async () => {
+  const html = await readFile(new URL("../public/games/tarik-tambang-3d.html", import.meta.url), "utf8");
+  assert.match(html, /function addSchool\(\)/);
+  assert.match(html, /function addTree\(/);
+  assert.match(html, /new THREE\.CapsuleGeometry/);
+  assert.match(html, /const shirt=new THREE\.MeshStandardMaterial\(\{color:0xffffff/);
+  assert.match(html, /const shorts=new THREE\.MeshStandardMaterial\(\{color:teamColor\.color/);
+  assert.match(html, /addSchool\(\)/);
+  assert.match(html, /\[\[-11,-5,1\.1\],\[-9,4,\.9\]/);
+  assert.match(html, /color:0x4f9b55/);
+  assert.match(html, /color:0xd7b477/);
+  assert.match(html, /THREE\.ACESFilmicToneMapping/);
+  assert.match(html, /toneMappingExposure=1\.05/);
+  assert.match(html, /new THREE\.HemisphereLight\(0xe8f7ff,0x66845a,1\.05\)/);
+  assert.match(html, /shadow\.mapSize\.set\(1024,1024\)/);
+  assert.match(html, /TARIK TAMBANG 3D/);
+  assert.doesNotMatch(html, /background:#fff;|color:0xffffff\}\)\);const floor/);
+});
