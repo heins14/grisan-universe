@@ -145,7 +145,9 @@ test("rope direction and winner match the physical side of each team", () => {
 test("3D participants reach the rope with two hands and ground textures are generated locally", async () => {
   const html = await readFile(new URL("../public/games/tarik-tambang-3d.html", import.meta.url), "utf8");
   assert.match(html, /function makeSurfaceTexture\(/);
-  assert.match(html, /new THREE\.CanvasTexture\(canvas\)/);\n  assert.match(html, /texture\.encoding=THREE\.sRGBEncoding/);\n  assert.doesNotMatch(html, /SRGBColorSpace/);
+  assert.match(html, /new THREE\.CanvasTexture\(canvas\)/);
+  assert.match(html, /texture\.encoding=THREE\.sRGBEncoding/);
+  assert.doesNotMatch(html, /SRGBColorSpace/);
   assert.match(html, /const zCorrection=teamColor===redMat\?zOffset:-zOffset/);
   assert.match(html, /hand\.position\.set\(zCorrection\+side\*\.1,1\.16,\.78\)/);
   assert.match(html, /arm\.rotation\.x=Math\.PI\/2/);
