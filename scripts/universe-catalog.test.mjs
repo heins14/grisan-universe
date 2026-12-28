@@ -15,7 +15,7 @@ test("Hub Game and Jelajah Universe consume the same static game catalogue", asy
 
 test("all existing standalone and mixed-mode games are discoverable in the shared catalogue", async () => {
   const catalog = await read("../app/games/catalog.ts");
-  for (const slug of ["dikejar-macan", "charlie-sirkus-3d", "grisan-circuit", "misi-pulau", "tarik-tambang-3d", "serpentine-3d", "tantangan-ingatan"]) {
+  for (const slug of ["dikejar-macan", "charlie-sirkus-3d", "grisan-circuit", "misi-pulau", "tarik-tambang-3d", "serpentine-3d", "tantangan-ingatan", "aethelgard-edu-rpg"]) {
     assert.ok(catalog.includes(`id: "${slug}"`), `missing ${slug}`);
   }
   assert.match(catalog, /id: "grisan-circuit"[\s\S]*?href: "\/racing"[\s\S]*?roomHref: "\/lounge\?game=grisan-circuit"/);

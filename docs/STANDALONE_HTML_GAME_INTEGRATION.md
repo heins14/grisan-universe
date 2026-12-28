@@ -69,6 +69,12 @@ Untuk game yang memiliki lima soal pilihan ganda dengan empat opsi, `answers` ad
 - [ ] Tes mencakup pesan dari origin/source salah, slug/session salah, jawaban di luar rentang, submit ganda, submit parsial, sesi kedaluwarsa, replay, dan kegagalan simpan/retry.
 - [ ] Smoke route dan file HTML di Production; verifikasi akun dan hasil pada perangkat nyata tetap dicatat terpisah.
 
+## Aethelgard Edu-RPG: standalone local-only
+
+Aethelgard adalah RPG eksplorasi berkelanjutan dengan NPC/bot lokal, quest, combat quiz, XP, gold, level, dan toko. Integrasinya memakai katalog bersama dan file statis `public/games/aethelgard-edu-rpg.html`, tetapi tidak memakai route sesi `/games/play/[slug]`.
+
+Gunakan `resultPolicy: "local-only"` karena game tidak memiliki satu ronde terbatas dengan paket soal server yang sepadan; XP/gold/monster kills dihitung lokal dan tidak boleh diperlakukan sebagai skor kompetitif/Hall of Fame. Jangan menambahkan `roomHref`: NPC dan chat yang ada adalah simulasi, bukan multiplayer. Game tetap bisa ditemukan dari Hub dan daftar penemuan Lounge, lalu dimainkan mandiri. Tombol keluar mengarah kembali ke `/games`.
+
 ## Batch integrasi paling kecil
 
 **Batch A — onboarding statis:** audit HTML/aset, cek lisensi/sumber aset, jalankan lokal, rapikan path relatif dan ukuran layar. Tidak ada DB/deploy.
