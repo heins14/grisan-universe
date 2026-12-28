@@ -484,7 +484,8 @@ export default function LoungeRoom() {
     </header>
     <section className="room-browser-content">
       <div className="room-browser-main">
-      <div className="room-list-heading"><strong>BERMAIN BERSAMA TEMAN</strong><span>Pilih game, buat room, atau gabung dengan kode</span></div>
+      <div className="room-browser-heading"><span>SELAMAT DATANG DI GRISAN UNIVERSE</span><h1>Room Lounge</h1><p>Temukan teman, buat room, lalu mulai bermain bersama.</p></div>
+            <div className="room-list-heading"><strong>BERMAIN BERSAMA TEMAN</strong><span>Pilih game, buat room, atau gabung dengan kode</span></div>
       <div className="room-browser-actions">
         <label className="room-game-picker">
           <span>GAME UNTUK ROOM</span>
@@ -513,7 +514,6 @@ export default function LoungeRoom() {
           <div className="room-card-footer"><span>Host: <b>{item.players.find((member) => member.isHost)?.displayName || "Pemain"}</b></span><button disabled={roomBusy || item.players.length >= item.maxPlayers} onClick={() => void joinRoom(item.roomCode)}>GABUNG →</button></div>
         </article>)}
       </div> : <div className="room-empty-state"><strong>Belum ada room terbuka.</strong><span>Buat room pertama dan undang teman menggunakan kode room.</span></div>}
-      <div className="room-browser-heading"><span>SELAMAT DATANG DI GRISAN UNIVERSE</span><h1>Room Lounge</h1><p>Temukan teman, buat room, lalu mulai bermain bersama.</p></div>
       <details className="lounge-world-dropdown" aria-label="Jelajah permainan">
         <summary className="lounge-world-summary">🎮 JELAJAH GAME <span>{rooms.length} ROOM TERSEDIA · {loungeGames.length} GAME</span><b aria-hidden="true">⌄</b></summary>
         <div className="lounge-world-portals">
