@@ -1,11 +1,14 @@
 ## Batch #144 — Ketahanan Panel Hall of Fame (28 Desember 2026)
 
-- Memperbaiki penanganan error leaderboard agar exception jaringan, respons error Supabase, dan respons kosong selalu menghasilkan pesan yang jelas serta melepas status loading.
-- Memakai satu instance Supabase client stabil untuk panel, bukan membuat client baru pada setiap pemanggilan refresh.
-- Menambahkan request sequence guard: respons dari tab/lingkup lama diabaikan; request aktif dibatalkan secara logis saat pilihan berubah atau panel unmount.
-- Tab mode dan lingkup sekarang mengekspos state terpilih melalui `aria-pressed`; loading memakai status live dan kegagalan memakai alert.
-- Tidak mengubah endpoint, kontrak payload, sumber data poin/attempt/rekor, aturan ranking, scope, maupun alur game.
-- Regression tests ditambahkan ke `scripts/lounge-visual-blueprint.test.mjs`; hasil CI dan Code Archive dicatat setelah merge.
+- Menutup celah status loading yang dapat macet jika request leaderboard reject; error Supabase, exception jaringan, dan respons kosong kini ditangani dan request aktif selalu melepas busy state.
+- Memakai satu Supabase browser client stabil dan request sequence guard agar respons tab/lingkup lama tidak menimpa pilihan terbaru; request juga diinvalidasi saat panel unmount.
+- Tab mode/lingkup memiliki `aria-pressed`; loading menggunakan live status dan kegagalan memakai alert.
+- Tidak mengubah endpoint/payload, sumber data, ranking, season, tabel, RLS, gameplay, atau alur Solo/Room; tanpa polling, Realtime baru, library, atau migration.
+- Regression coverage baru masuk ke `scripts/lounge-visual-blueprint.test.mjs`.
+- PR [#144](https://github.com/heins14/grisan-universe/pull/144) merged pada `c27de7be0ae0c2da31a2786517110864eed0d67b`. PR CI #52199972563 dan Main CI #52200069327 SUCCESS: game/regression 354/354, Content Pack 4/4, validation, TypeScript, dan Production build lulus.
+- Vercel Production READY: deployment `dpl_F3gyrUtLG8wutXtSjhCo396Nk9yE`, alias `https://mini-universe.vercel.app`; smoke request `/lounge` HTTP 200. Tidak ada Preview deployment.
+- Code Archive run #52200069342 SUCCESS; artifact `18011612409`, 912,595 bytes, SHA-256 `6cc3d8b7c3f5e5abfbf16e04ce9b7aa87dfde3612023f4a3844df7b7e778d6a2`, expires 2027-03-28.
+- Browser E2E desktop/mobile, jaringan putus/lambat, dan tes perangkat fisik masih belum diverifikasi.
 - Detail: [Batch #144](docs/BATCH_144_HALL_OF_FAME_RESILIENCE_2026-12-28.md).
 
 ## Batch #143 — Detail Katalog Game Lounge (28 Desember 2026)
