@@ -19,8 +19,10 @@ Melanjutkan audit lifecycle setelah Batch #151 dan #154: memastikan penyimpanan 
 
 ## Verifikasi
 
-- Pengujian lokal melalui percakapan ini belum dijalankan karena lingkungan repo tidak tersedia sebagai checkout lokal.
-- PR CI wajib menjalankan Content Pack tests, game/core/room regression tests, validasi Content Packs, TypeScript, dan production build.
+- PR #154 CI run #1286 berhasil: Content Pack tests, game/core/room regression tests, validasi Content Packs, TypeScript, dan production build seluruhnya sukses.
+- PR #154 squash-merged ke main sebagai `4a0d8ddd7b1b3d5c17f0634a761f201207951b53`.
+- Code Archive workflow #1842 (run ID `52303681963`) untuk merge commit tersebut sudah terpicu dan masih queued saat dokumentasi diperbarui; artifact belum tersedia, jadi belum ada SHA arsip yang bisa dicatat.
+- Tidak ada deployment Production yang cocok dengan merge SHA Batch #155 saat diperiksa.
 - Tidak mengklaim pengujian browser, offline/online, atau perangkat nyata.
 
 ## Riwayat dasar
