@@ -1,3 +1,12 @@
+## Batch #147 — Perapian Mobile Misi Pulau (28 Desember 2026)
+
+- Panel progres dipadatkan; panel soal kini tampil selebar layar dengan tinggi adaptif dan area scroll internal di atas D-pad.
+- D-pad diberi jalur bawah terpisah, ukuran target sentuh 42–44px, dan safe-area inset.
+- HUD bawah disembunyikan di layar kecil; stage mengikuti dynamic viewport.
+- Kamera dapat di-zoom 5–14 unit, dengan transisi halus; orbit kiri/kanan dan reset tetap ada.
+- Tidak mengubah aturan game, skor, save, Realtime, Supabase, atau database.
+- Detail: [Batch #147](docs/BATCH_147_MISI_PULAU_MOBILE_CAMERA_HUD_2026-12-28.md).
+
 ## Batch #146 — Penyegaran Daftar Room Saat Kembali ke Lounge (28 Desember 2026)
 
 - Daftar room kini disegarkan ketika tab/window Lounge kembali aktif atau halaman dipulihkan dari cache browser.
