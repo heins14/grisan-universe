@@ -94,7 +94,7 @@ test("3D arena is a detailed Indonesian schoolyard diorama rather than a blank w
   assert.match(html, /function addSchool\(\)/);
   assert.match(html, /function addTree\(/);
   assert.ok(html.includes("new THREE.CylinderGeometry(.34,.34,.95,12)"));
-  assert.ok(html.includes("new THREE.CylinderGeometry(.105,.105,.69,8)"));
+  assert.ok(html.includes("new THREE.CylinderGeometry(.105,.105,.66,10)"));
   assert.doesNotMatch(html, /CapsuleGeometry/);
   assert.match(html, /const shirt=new THREE\.MeshStandardMaterial\(\{color:0xffffff/);
   assert.match(html, /const shorts=new THREE\.MeshStandardMaterial\(\{color:teamColor\.color/);
