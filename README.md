@@ -2,10 +2,13 @@
 
 - Daftar room kini disegarkan ketika tab/window Lounge kembali aktif atau halaman dipulihkan dari cache browser.
 - Event `focus`, `pageshow`, dan `visibilitychange` digabung dengan jeda 1,5 detik agar satu perpindahan tab tidak memicu request berulang.
-- Penyegaran hanya aktif ketika pengguna berada di lobby list (tidak sedang berada di room), halaman sudah selesai loading, dan akun masih masuk.
+- Penyegaran hanya aktif ketika pengguna berada di lobby list, halaman sudah selesai loading, dan akun masih masuk.
 - Tidak menambah polling berkala, koneksi Realtime global, schema, migration, Edge Function, atau request gameplay. Batas endpoint tetap 15 room.
 - Regression tests ditambahkan untuk siklus tab dan batas 15 room.
-- CI, Production, dan arsip akan dicatat setelah diverifikasi.
+- PR [#146](https://github.com/heins14/grisan-universe/pull/146) merged pada `f4b007b461581aead5d85185c26603a0626496fe`. PR CI #52201531746 dan Main CI #52201662864 SUCCESS: game/regression 358/358, Content Pack 4/4, validation, TypeScript, dan Production build lulus.
+- Vercel Production READY: deployment `dpl_GC7XmturCwJN9QFLEcQm7jJZ6N85`, alias `https://mini-universe.vercel.app`; smoke request `/lounge` HTTP 200. Tidak ada Preview deployment.
+- Code Archive run #52201662775 SUCCESS; artifact `18011403875`, 916,835 bytes, SHA-256 `b89a7ddf28d34661ebe7f36575704b74050bcb043f472819d9259d0a2fff29d9`, expires 2027-03-28.
+- Browser tab sleep/wake E2E dan tes perangkat fisik masih belum dilakukan.
 - Detail: [Batch #146](docs/BATCH_146_LOUNGE_ROOM_LIST_FOCUS_REFRESH_2026-12-28.md).
 
 ## Batch #145 — Pemulihan Sinkronisasi Selesai Misi Pulau (28 Desember 2026)
