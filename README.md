@@ -1,3 +1,13 @@
+## Batch #146 — Penyegaran Daftar Room Saat Kembali ke Lounge (28 Desember 2026)
+
+- Daftar room kini disegarkan ketika tab/window Lounge kembali aktif atau halaman dipulihkan dari cache browser.
+- Event `focus`, `pageshow`, dan `visibilitychange` digabung dengan jeda 1,5 detik agar satu perpindahan tab tidak memicu request berulang.
+- Penyegaran hanya aktif ketika pengguna berada di lobby list (tidak sedang berada di room), halaman sudah selesai loading, dan akun masih masuk.
+- Tidak menambah polling berkala, koneksi Realtime global, schema, migration, Edge Function, atau request gameplay. Batas endpoint tetap 15 room.
+- Regression tests ditambahkan untuk siklus tab dan batas 15 room.
+- CI, Production, dan arsip akan dicatat setelah diverifikasi.
+- Detail: [Batch #146](docs/BATCH_146_LOUNGE_ROOM_LIST_FOCUS_REFRESH_2026-12-28.md).
+
 ## Batch #145 — Pemulihan Sinkronisasi Selesai Misi Pulau (28 Desember 2026)
 
 - Status pemain selesai kini dikirim melalui Broadcast dengan acknowledgement; flag lokal hanya ditandai terkirim setelah Realtime mengonfirmasi penerimaan.
