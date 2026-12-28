@@ -25,4 +25,8 @@ Tanggal: 2026-12-29
 
 ## Status
 - Branch: `feat/tarik-tambang-gameplay-visual-batch-159`.
-- Belum merge/deploy; menunggu CI.
+- PR #158 merged ke `main` melalui squash commit `d71ccacabbd7718b7544551a2efbbca81422cc57`.
+- GitHub Actions CI #1299 lulus seluruh tahapan: dependency install, Content Pack tests, game/core/room/regression tests, content validation, TypeScript, dan production build.
+- Artifact workflow terpisah tidak tersedia pada run ini; sumber kode, tes, dan dokumen batch tersimpan di Git sebagai arsip yang dapat ditelusuri melalui commit.
+- Belum ada klaim verifikasi visual browser nyata; rendering dan pose perlu dicek di perangkat.
+- Deployment produksi belum dijalankan dari commit merge ini.
