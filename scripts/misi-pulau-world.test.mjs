@@ -84,7 +84,7 @@ test("camera follow is frame-rate bounded and ignores invalid negative delta tim
 });
 test("3D camera uses the smoothed anchor and bounded yaw, not raw avatar position",()=>{
  assert.match(world,/stepCameraFollow\(cameraFollow/);
- assert.match(world,/cameraFollow\.x-forwardX\*8/);
+ assert.match(world,/cameraFollow\.x-forwardX\*cameraDistance/);
  assert.match(world,/camera\.position\.lerp\(camTarget,Math\.min\(1,dt\*2\.8\)\)/);
 });
 
