@@ -37,3 +37,5 @@ Follow-up corrections:
 - Add a regression test ensuring the local restore validator preserves TKA questions and rejects malformed answer keys.
 
 The original CI run had 363/363 game tests passing and Content Pack tests/validation passing; TypeScript failed on the missing declaration, so the production build was skipped. The corrected branch must pass a new complete CI run before merge. No deployment is made by this follow-up.
+
+- A further lifecycle review found that initialization could fetch and attach a fresh question pack after restoring a local run. That could replace the exact pack associated with saved progress. Initialization now keeps an already-restored `questionPackageId` and only fetches a pack when the restored run has none; a regression test protects this identity.
