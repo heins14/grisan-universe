@@ -1,3 +1,13 @@
+## Batch #145 — Pemulihan Sinkronisasi Selesai Misi Pulau (28 Desember 2026)
+
+- Status pemain selesai kini dikirim melalui Broadcast dengan acknowledgement; flag lokal hanya ditandai terkirim setelah Realtime mengonfirmasi penerimaan.
+- Saat channel tersambung kembali, klien meminta snapshot room otoritatif dari `racing-lobby get`, menggabungkan `finishedPlayerIds` yang berasal dari `misi_pulau_records`, lalu mencoba mengirim ulang sinyal pemain yang sudah selesai.
+- Setelah hasil pemain tersimpan, sinyal selesai dikirim ulang agar host yang sedang aktif mendapat pembaruan setelah sumber data durable tersedia.
+- Ditambahkan tombol retry sinkronisasi ketika sinyal gagal; host juga dapat mencoba menutup room lagi setelah request gagal/throw karena lock proses kini dilepas di jalur error.
+- Tidak mengubah schema, migration, RPC, Edge Function, aturan game, skor, atau jumlah request saat gameplay berjalan. Perubahan hanya pada client Misi Pulau dan regression tests.
+- Pengujian CI, deployment Production, serta Code Archive akan dicatat setelah diverifikasi.
+- Detail: [Batch #145](docs/BATCH_145_MISI_PULAU_FINISH_RECONNECT_2026-12-28.md).
+
 ## Batch #144 — Ketahanan Panel Hall of Fame (28 Desember 2026)
 
 - Menutup celah status loading yang dapat macet jika request leaderboard reject; error Supabase, exception jaringan, dan respons kosong kini ditangani dan request aktif selalu melepas busy state.
