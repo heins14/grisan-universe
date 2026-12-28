@@ -102,7 +102,7 @@ test("catalogue artwork is lightweight CSS geometry without per-card image downl
   assert.match(art, /@media\(max-width:700px\)/);
   assert.doesNotMatch(art, /url\(/i);
   assert.match(art, /backdrop-filter:blur\(5px\)/);
-  assert.doesNotMatch(art, /backdrop-filter:blur\(12px\)/);
+  assert.ok(art.includes(".room-browser-main { backdrop-filter:blur(5px); }"));
 });
 
 

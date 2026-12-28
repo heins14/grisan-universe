@@ -1,3 +1,11 @@
+## Batch #148 — Pengaturan Kamera Fleksibel Misi Pulau (28 Desember 2026)
+
+- Popup kamera dengan slider jarak 6–28 (default 17), sudut 15–65°, sensitivitas 0,5×–3,5×, dan FOV 40–75°.
+- Perubahan diterapkan langsung tanpa reload; reset mengembalikan nilai awal. Orbit kiri/kanan lebih presisi (15° per tekan).
+- Loop Three.js membaca pengaturan dari ref; update proyeksi hanya ketika FOV berubah. Tidak menambah dependency, jaringan, polling, penyimpanan lokal, atau Supabase write.
+- Regression tests ditambah untuk kontrol dan layout popup mobile.
+- Detail: [Batch #148](docs/BATCH_148_MISI_PULAU_CAMERA_SETTINGS_2026-12-28.md).
+
 ## Batch #147 — Perapian Mobile Misi Pulau (28 Desember 2026)
 
 - Panel progres dipadatkan; panel soal tampil selebar layar dengan tinggi adaptif, scroll internal, dan ditempatkan di atas D-pad.

@@ -2190,3 +2190,27 @@ html:has(.buto-playing),body:has(.buto-playing){height:100%;overflow:hidden}
  .misi-pulau-hud-challenge{bottom:calc(108px + env(safe-area-inset-bottom,0px));max-height:min(34dvh,250px)}
  .misi-pulau-touch-pad button{width:42px;height:42px;min-width:42px;min-height:42px}
 }
+
+
+/* Batch #148 — live camera settings popup, responsive and lightweight. */
+.misi-pulau-camera-settings{position:absolute;z-index:18;top:14px;right:76px;width:min(310px,calc(100vw - 104px));max-height:min(76dvh,560px);overflow:auto;overscroll-behavior:contain;padding:13px;border:1px solid #ffffffc9;border-radius:18px;background:#123b50ed;color:#fff;box-shadow:0 12px 34px #102c3d66;backdrop-filter:blur(12px);display:grid;gap:11px}
+.misi-pulau-camera-settings header,.misi-pulau-camera-settings footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.misi-pulau-camera-settings header strong{font-size:.78rem;letter-spacing:.035em}
+.misi-pulau-camera-settings button{border:1px solid #ffffff75;border-radius:10px;background:#ffffff1a;color:#fff;padding:7px 11px;font-weight:850;cursor:pointer;min-height:36px}
+.misi-pulau-camera-settings header button{width:34px;padding:0;font-size:1.2rem}
+.misi-pulau-camera-settings label{display:grid;gap:5px;font-size:.72rem;font-weight:800}
+.misi-pulau-camera-settings label span{display:flex;justify-content:space-between;gap:8px}
+.misi-pulau-camera-settings label b{color:#ffe58a;font-variant-numeric:tabular-nums}
+.misi-pulau-camera-settings input[type=range]{width:100%;accent-color:#ffe16a;min-height:24px;touch-action:pan-y}
+.misi-pulau-camera-settings small{color:#d2eaf2;font-size:.62rem;font-weight:600}
+.misi-pulau-camera-settings footer button:last-child{background:#ffe16a;color:#26354d;border-color:#ffe16a}
+@media(max-width:700px){
+ .misi-pulau-camera-settings{top:8px;right:56px;width:min(292px,calc(100vw - 76px));max-height:min(72dvh,520px);padding:10px;border-radius:15px;gap:8px}
+ .misi-pulau-camera-settings header strong{font-size:.7rem}
+ .misi-pulau-camera-settings label{font-size:.68rem;gap:3px}
+ .misi-pulau-camera-settings small{font-size:.58rem}
+ .misi-pulau-camera-settings input[type=range]{min-height:30px}
+ .misi-pulau-camera-settings footer button{font-size:.68rem;padding:6px 8px}
+ .misi-pulau-camera-pad{top:auto;bottom:calc(50% - 120px);right:7px;gap:3px}
+ .misi-pulau-camera-pad button{width:36px;height:36px;min-width:36px;min-height:36px;font-size:1rem}
+}
