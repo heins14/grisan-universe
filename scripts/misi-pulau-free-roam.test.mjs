@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-import {activateMissionQuestion,advanceMissionActivity,answerMissionQuestion,calculateMissionScore,createMissionActivitySnapshot,createMissionRun,finishMissionRun,getActiveMissionActivity,getMissionCheckpointTrigger,getMissionWorldLayout,restoreMissionActivitySnapshot} from "../lib/games/misi-pulau-free-roam.mjs";
+import {activateMissionQuestion,advanceMissionActivity,answerMissionQuestion,calculateMissionScore,createMissionActivitySnapshot,createMissionRun,dismissMissionQuestion,finishMissionRun,getActiveMissionActivity,getMissionCheckpointTrigger,getMissionWorldLayout,restoreMissionActivitySnapshot} from "../lib/games/misi-pulau-free-roam.mjs";
 
 test("creates a deterministic expanded island and twenty math checkpoints",()=>{
  const a=createMissionRun("match-expanded","player-a",1700000000000),b=createMissionRun("match-expanded","player-b",1700000000000);
@@ -98,7 +98,7 @@ test("3D world, HUD, solo and room clients all use the same local activity flow"
  assert.match(world,/TorusGeometry\(\.9/);assert.match(world,/OctahedronGeometry\(\.38/);
  assert.match(view,/activity\.title/);assert.match(view,/onActivityStep=\{onActivityStep\}/);
  for(const source of [solo,room]){assert.match(source,/advanceMissionActivity\(current,itemId\)/);assert.match(source,/onActivityStep=\{onActivityStep\}/);}
- assert.match(solo,/const payload:Checkpoint=\{version:2,matchId:current\.matchId,position:current\.position,completedQuestionIds:current\.completedQuestionIds,wrongAnswers:current\.wrongAnswers,startedAt:current\.startedAt\}/);
+ assert.match(solo,/const payload:Checkpoint=\{version:2,matchId:latest\.matchId,position:latest\.position,completedQuestionIds:latest\.completedQuestionIds,wrongAnswers:latest\.wrongAnswers,startedAt:latest\.startedAt\}/);
  assert.match(room,/restoreMissionActivitySnapshot\(run,\{version:1,matchId,playerId,startedAt:saved\.startedAt!/);assert.match(room,/new Set\(saved\.completedQuestionIds\)/);assert.match(room,/saved\.elapsedMs!<=7200000/);
  assert.doesNotMatch(solo,/completedActivityStages:current\.completedActivityStages/);
 });
@@ -215,4 +215,43 @@ test("finish rejects an active activity even when all question IDs are present i
  const result=finishMissionRun(malformed,60000);
  assert.equal(result.ok,false);
  assert.equal(result.reason,"activities_incomplete");
+});
+
+test("solo mission stores a durable local resume snapshot and can recover when account checkpoint loading fails", async () => {
+ const solo = await readFile(new URL("../app/games/misi-pulau/solo-client.tsx", import.meta.url), "utf8");
+ assert.match(solo, /localStorage\.setItem\("misi-pulau-solo:/);
+ assert.match(solo, /restoreLocal\(JSON\.parse\(localStorage\.getItem/);
+ assert.match(solo, /Promise\.resolve\(rpc\("get_misi_pulau_checkpoint"\)\)\.catch/);
+ assert.match(solo, /localCurrent\.matchId===current\.matchId&&localCurrent\.completedQuestionIds\.length>=current\.completedQuestionIds\.length/);
+ assert.match(solo, /Checkpoint akun belum tersimpan\. Progres lokal tetap dicadangkan/);
+ assert.match(solo, /COBA SIMPAN LAGI/);
+ assert.match(solo, /const latest=runRef\.current;if\(!latest\|\|latest\.matchId!==requested\.matchId/);
+ assert.match(solo, /localStorage\.setItem\("misi-pulau-solo:"\+current\.playerId\+":latest"/);
+});
+
+test("an unanswered checkpoint can be postponed and the player can trigger another checkpoint after leaving its radius",()=>{
+ const run=createMissionRun("postpone-checkpoint","player-a");
+ const opened=activateMissionQuestion(run,run.questions[0].id);
+ assert.equal(opened.run.activeQuestionId,run.questions[0].id);
+ const dismissed=dismissMissionQuestion(opened.run);
+ assert.equal(dismissed.activeQuestionId,null);
+ const stillNear=getMissionCheckpointTrigger(dismissed,{x:run.questions[0].x,z:run.questions[0].z},run.questions[0].id);
+ assert.equal(stillNear.questionId,null);assert.equal(stillNear.resetTriggered,false);
+ const left=getMissionCheckpointTrigger(dismissed,{x:run.questions[0].x+4,z:run.questions[0].z},run.questions[0].id);
+ assert.equal(left.resetTriggered,true);
+ const next=getMissionCheckpointTrigger(dismissed,{x:run.questions[1].x,z:run.questions[1].z},null);
+ assert.equal(next.questionId,run.questions[1].id);
+});
+
+test("local resume validator preserves TKA choice questions and rejects malformed answer keys",async()=>{
+ const source=await readFile(new URL("../app/games/misi-pulau/solo-client.tsx",import.meta.url),"utf8");
+ assert.match(source,/q\.source==="tka"\)return Array\.isArray\(q\.options\)/);
+ assert.match(source,/Number\.isInteger\(q\.answerIndex\)/);
+ assert.match(source,/q\.source===undefined&&Number\.isInteger\(q\.answer\)/);
+});
+
+test("restored local question packs are not replaced by a newly fetched pack during initialization",async()=>{
+ const source=await readFile(new URL("../app/games/misi-pulau/solo-client.tsx",import.meta.url),"utf8");
+ assert.match(source,/current\.questionPackageId\?\{run:current,notice:/);
+ assert.match(source,/await attachQuestionPack\(current\)/);
 });
