@@ -30,4 +30,11 @@ Regression tests pada `scripts/racing-room-lifecycle.test.mjs` memeriksa event f
 CI dan source-contract tests tidak menggantikan pengujian tersebut.
 
 ## Status rilis
-PR, hasil CI, deployment, dan arsip akan dicatat setelah diverifikasi.
+- PR [#146](https://github.com/heins14/grisan-universe/pull/146) merged ke `main`; merge commit `f4b007b461581aead5d85185c26603a0626496fe`.
+- PR CI [#52201531746](https://github.com/heins14/grisan-universe/actions/runs/52201531746) SUCCESS dan Main CI [#52201662864](https://github.com/heins14/grisan-universe/actions/runs/52201662864) SUCCESS.
+- Game/regression tests 358/358; Content Pack tests 4/4; Content Pack validation, TypeScript check, dan Production build lulus.
+- Vercel Production deployment `dpl_GC7XmturCwJN9QFLEcQm7jJZ6N85` READY untuk commit yang sama; alias `https://mini-universe.vercel.app` aktif. Tidak ada Preview deployment untuk SHA ini.
+- Smoke request `https://mini-universe.vercel.app/lounge` mengembalikan HTTP 200 dan server-rendered HTML menampilkan Lounge/clubhouse, katalog game, daftar room, dan Hall of Fame. Ini bukan browser E2E untuk event focus/visibility.
+- Code Archive run [#52201662775](https://github.com/heins14/grisan-universe/actions/runs/52201662775) SUCCESS; artifact `18011403875`, 916,835 bytes, SHA-256 `b89a7ddf28d34661ebe7f36575704b74050bcb043f472819d9259d0a2fff29d9`, expires `2027-03-28T01:21:43Z`.
+- Tidak ada perubahan schema, migration, RLS, Edge Function, API contract, polling, atau global Realtime.
+- Browser tab sleep/wake E2E dan uji perangkat fisik belum dilakukan; CI + HTTP 200 tidak menggantikannya.
