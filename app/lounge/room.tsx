@@ -484,28 +484,6 @@ export default function LoungeRoom() {
     </header>
     <section className="room-browser-content">
       <div className="room-browser-main">
-      <div className="room-browser-heading"><span>SELAMAT DATANG DI GRISAN UNIVERSE</span><h1>Pilih Permainan</h1><p>Pilih game yang ingin dimainkan. Kamu bisa bermain sendiri atau mengajak teman ke room.</p></div>
-      <section className="lounge-world-dropdown" aria-label="Pilih permainan">
-        <div className="lounge-world-summary">🎮 PILIH GAME <span>{loungeGames.length} GAME</span></div>
-        <div className="lounge-world-portals">
-          <div className="lounge-world-grid">{visibleGames.map((game) => <article className={`lounge-world-card lounge-world-${game.theme}`} key={game.id}>
-            <div className="lounge-world-art" data-game={game.id} aria-hidden="true">
-              <span>{game.emoji}</span><i className="lounge-art-orbit"/><i className="lounge-art-ground"/><small>{game.tag}</small>
-            </div>
-            <div className="lounge-world-copy">
-              <small>{game.tag}</small>
-              <strong>{game.title}</strong>
-              <span className="lounge-world-subtitle">{game.subtitle}</span>
-              <p className="lounge-world-description">{game.description}</p>
-              <div className="lounge-world-meta"><span>{getGameModeLabel(game.playMode)}</span><span>{game.resultPolicy === "record-on-finish" ? "HASIL TERCATAT" : "HASIL LOKAL"}</span></div>
-              <div className="lounge-world-actions"><Link href={game.href}>{game.id === "grisan-circuit" ? "BALAPAN SOLO" : "MAIN"} <b>→</b></Link>{game.roomHref ? <Link className="lounge-world-room-link" href={game.roomHref}>MAIN BERSAMA <b>→</b></Link> : null}</div>
-            </div>
-          </article>)}</div>
-          {gamePageCount > 1 ? <div className="lounge-game-pagination"><button type="button" disabled={gamePage===0} onClick={()=>setGamePage(page=>Math.max(0,page-1))}>←</button><span>{gamePage+1} / {gamePageCount}</span><button type="button" disabled={gamePage>=gamePageCount-1} onClick={()=>setGamePage(page=>Math.min(gamePageCount-1,page+1))}>→</button></div> : null}
-          <p className="lounge-room-mode-note">Tombol MAIN membuka permainan mandiri. MAIN BERSAMA membuka pilihan room untuk game tersebut.</p>
-          <Link className="lounge-world-all-games" href="/games">BUKA KATALOG GAME LENGKAP →</Link>
-        </div>
-      </section>
       <div className="room-list-heading"><strong>BERMAIN BERSAMA TEMAN</strong><span>Pilih game, buat room, atau gabung dengan kode</span></div>
       <div className="room-browser-actions">
         <label className="room-game-picker">
@@ -535,6 +513,28 @@ export default function LoungeRoom() {
           <div className="room-card-footer"><span>Host: <b>{item.players.find((member) => member.isHost)?.displayName || "Pemain"}</b></span><button disabled={roomBusy || item.players.length >= item.maxPlayers} onClick={() => void joinRoom(item.roomCode)}>GABUNG →</button></div>
         </article>)}
       </div> : <div className="room-empty-state"><strong>Belum ada room terbuka.</strong><span>Buat room pertama dan undang teman menggunakan kode room.</span></div>}
+      <div className="room-browser-heading"><span>SELAMAT DATANG DI GRISAN UNIVERSE</span><h1>Room Lounge</h1><p>Temukan teman, buat room, lalu mulai bermain bersama.</p></div>
+      <details className="lounge-world-dropdown" aria-label="Jelajah permainan">
+        <summary className="lounge-world-summary">🎮 JELAJAH GAME <span>{rooms.length} ROOM TERSEDIA · {loungeGames.length} GAME</span><b aria-hidden="true">⌄</b></summary>
+        <div className="lounge-world-portals">
+          <div className="lounge-world-grid">{visibleGames.map((game) => <article className={`lounge-world-card lounge-world-${game.theme}`} key={game.id}>
+            <div className="lounge-world-art" data-game={game.id} aria-hidden="true">
+              <span>{game.emoji}</span><i className="lounge-art-orbit"/><i className="lounge-art-ground"/><small>{game.tag}</small>
+            </div>
+            <div className="lounge-world-copy">
+              <small>{game.tag}</small>
+              <strong>{game.title}</strong>
+              <span className="lounge-world-subtitle">{game.subtitle}</span>
+              <p className="lounge-world-description">{game.description}</p>
+              <div className="lounge-world-meta"><span>{getGameModeLabel(game.playMode)}</span><span>{game.resultPolicy === "record-on-finish" ? "HASIL TERCATAT" : "HASIL LOKAL"}</span></div>
+              <div className="lounge-world-actions"><Link href={game.href}>{game.id === "grisan-circuit" ? "BALAPAN SOLO" : "MAIN"} <b>→</b></Link>{game.roomHref ? <Link className="lounge-world-room-link" href={game.roomHref}>MAIN BERSAMA <b>→</b></Link> : null}</div>
+            </div>
+          </article>)}</div>
+          {gamePageCount > 1 ? <div className="lounge-game-pagination"><button type="button" disabled={gamePage===0} onClick={()=>setGamePage(page=>Math.max(0,page-1))}>←</button><span>{gamePage+1} / {gamePageCount}</span><button type="button" disabled={gamePage>=gamePageCount-1} onClick={()=>setGamePage(page=>Math.min(gamePageCount-1,page+1))}>→</button></div> : null}
+          <p className="lounge-room-mode-note">Tombol MAIN membuka permainan mandiri. MAIN BERSAMA membuka pilihan room untuk game tersebut.</p>
+          <Link className="lounge-world-all-games" href="/games">BUKA KATALOG GAME LENGKAP →</Link>
+        </div>
+      </details>
       {roomError ? <p className="room-browser-error" role="alert">{roomError}</p> : null}
       <Link className="room-browser-profile-link" href="/profile">Atur avatar dan profil →</Link>
       </div>
