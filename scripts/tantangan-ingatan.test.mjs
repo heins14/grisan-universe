@@ -43,3 +43,16 @@ test("easy 12-card board centers its rows and reports renderer failures instead 
  assert.match(html,/function animate\(\)\{requestAnimationFrame\(animate\)/);
  assert.doesNotMatch(html,/for\(let i=0;i<16;i\+\+\)\{const card=deck\[i\];makeTile\(card,i\)\}function init/);
 });
+
+test("portrait viewport fits the full board and resize recalculates camera framing", async () => {
+ const html=await readFile(new URL("../public/games/tantangan-ingatan.html",import.meta.url),"utf8");
+ assert.match(html,/function fitCamera\(\)\{if\(!camera\)return;const aspect=Math\.max\(camera\.aspect,\.45\);const fit=Math\.max\(1,Math\.min\(1\.65,Math\.sqrt\(1\.7\/aspect\)\)\)/);
+ assert.match(html,/camera\.position\.set\(0,12\*fit,13\.5\*fit\)/);
+ assert.match(html,/camera\.aspect=innerWidth\/innerHeight;camera\.updateProjectionMatrix\(\);fitCamera\(\)/);
+});
+test("restarting the memory board disposes old tile geometries, materials and textures", async () => {
+ const html=await readFile(new URL("../public/games/tantangan-ingatan.html",import.meta.url),"utf8");
+ assert.match(html,/function disposeTile\(tile\)\{scene\.remove\(tile\);for\(const child of tile\.children\)\{child\.geometry\?\.dispose\(\)/);
+ assert.match(html,/child\.material;.*item\.map\?\.dispose\(\).*item\.dispose\(\)/);
+ assert.match(html,/tiles\.forEach\(disposeTile\);tiles=\[\]/);
+});
