@@ -1,7 +1,7 @@
 # Batch #152 — Grisan Universe issue archive and root-cause audit
 
 Date: 2026-12-28
-Status: baseline findings archived; implementation pending.
+Status: implementation committed on PR #151; CI passed; merge/deployment not yet performed.
 
 ## User complaints preserved
 
@@ -58,3 +58,13 @@ Status: baseline findings archived; implementation pending.
 - Batch #149 Tantangan Ingatan 3D: separate PR, not treated as production until CI/deploy evidence.
 - Batch #151 Misi Pulau local resume/checkpoint: separate in-progress PR; not yet merged or deployed at archive time.
 - Batch #152: audit archive created before runtime changes.
+
+## Implementation and CI update — 2026-12-28
+
+- Lounge room actions and room list now precede the game catalogue.
+- The catalogue uses a native collapsed `details/summary` disclosure and its summary displays the current room count plus game count.
+- Existing create, join-by-code, refresh, room selection and launch handlers remain in place.
+- Regression test `scripts/lounge-game-discovery.test.mjs` covers room-first order, collapsed disclosure, counts and retained actions.
+- GitHub Actions run #1271 (run ID `52235584782`) completed successfully for PR #151 head `c4a7d329f546728ecc3574bf2c2051fb42e73e6c`: Content Pack tests, all 363 game/regression tests, content validation, TypeScript check and production build passed.
+- This is code/CI validation only. Browser layout and real-device visual checks remain outstanding. No Preview or Production deployment was made.
+- Misi Pulau and Tantangan Ingatan remain separate tracked workstreams; their findings above are intentionally preserved and must not be considered closed by the Lounge change.
