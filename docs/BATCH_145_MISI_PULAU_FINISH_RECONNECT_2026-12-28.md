@@ -33,4 +33,11 @@ Regression tests pada `scripts/misi-pulau-lifecycle.test.mjs` memeriksa acknowle
 CI dan source-contract tests tidak menggantikan skenario tersebut.
 
 ## Status rilis
-PR, hasil CI, deployment, dan arsip akan ditambahkan setelah diverifikasi.
+- PR [#145](https://github.com/heins14/grisan-universe/pull/145) merged ke `main`; merge commit `2added82e09d466ef8526ff16a3f8e9ff29f9016`.
+- PR CI [#52200985880](https://github.com/heins14/grisan-universe/actions/runs/52200985880) SUCCESS dan Main CI [#52201114434](https://github.com/heins14/grisan-universe/actions/runs/52201114434) SUCCESS.
+- Game/regression tests: 356/356; Content Pack tests: 4/4; Content Pack validation, TypeScript check, dan Production build lulus.
+- Vercel Production deployment `dpl_3Kye1TgfvAfgagDJn75W3iFtthRt` READY untuk commit yang sama; alias `https://mini-universe.vercel.app` aktif. Tidak ada Preview deployment untuk SHA ini.
+- Smoke request `https://mini-universe.vercel.app/lounge` mengembalikan HTTP 200 dan HTML server-rendered memuat scene clubhouse, katalog game, daftar room, dan panel Hall of Fame. Ini bukan browser E2E atau tes multi-akun.
+- Code Archive run [#52201114393](https://github.com/heins14/grisan-universe/actions/runs/52201114393) SUCCESS; artifact `18011808794`, 914,962 bytes, SHA-256 `293109d309ed49a82bc3335a32ffa85f5de4589b50a5d0feb40690a55b4b3243`, expires `2027-03-28T01:17:18Z`.
+- Tidak ada migration, perubahan schema/RLS, Edge Function, RPC, atau data Production.
+- Tes dua akun browser, pemutusan/pemulihan jaringan nyata, dan perangkat fisik masih belum dilakukan; hasil CI dan HTTP 200 tidak menggantikannya.
