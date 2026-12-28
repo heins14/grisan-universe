@@ -1,11 +1,14 @@
 ## Batch #145 — Pemulihan Sinkronisasi Selesai Misi Pulau (28 Desember 2026)
 
 - Status pemain selesai kini dikirim melalui Broadcast dengan acknowledgement; flag lokal hanya ditandai terkirim setelah Realtime mengonfirmasi penerimaan.
-- Saat channel tersambung kembali, klien meminta snapshot room otoritatif dari `racing-lobby get`, menggabungkan `finishedPlayerIds` yang berasal dari `misi_pulau_records`, lalu mencoba mengirim ulang sinyal pemain yang sudah selesai.
+- Saat channel tersambung kembali, klien meminta snapshot room otoritatif dari `racing-lobby get`, menggabungkan `finishedPlayerIds` dari `misi_pulau_records`, lalu mencoba mengirim ulang sinyal pemain yang sudah selesai.
 - Setelah hasil pemain tersimpan, sinyal selesai dikirim ulang agar host yang sedang aktif mendapat pembaruan setelah sumber data durable tersedia.
 - Ditambahkan tombol retry sinkronisasi ketika sinyal gagal; host juga dapat mencoba menutup room lagi setelah request gagal/throw karena lock proses kini dilepas di jalur error.
 - Tidak mengubah schema, migration, RPC, Edge Function, aturan game, skor, atau jumlah request saat gameplay berjalan. Perubahan hanya pada client Misi Pulau dan regression tests.
-- Pengujian CI, deployment Production, serta Code Archive akan dicatat setelah diverifikasi.
+- PR [#145](https://github.com/heins14/grisan-universe/pull/145) merged pada `2added82e09d466ef8526ff16a3f8e9ff29f9016`. PR CI #52200985880 dan Main CI #52201114434 SUCCESS: game/regression 356/356, Content Pack 4/4, validation, TypeScript, dan Production build lulus.
+- Vercel Production READY: deployment `dpl_3Kye1TgfvAfgagDJn75W3iFtthRt`, alias `https://mini-universe.vercel.app`; smoke request `/lounge` HTTP 200. Tidak ada Preview deployment.
+- Code Archive run #52201114393 SUCCESS; artifact `18011808794`, 914,962 bytes, SHA-256 `293109d309ed49a82bc3335a32ffa85f5de4589b50a5d0feb40690a55b4b3243`, expires 2027-03-28.
+- Tes dua akun browser, pemutusan/pemulihan jaringan nyata, dan perangkat fisik masih belum dilakukan.
 - Detail: [Batch #145](docs/BATCH_145_MISI_PULAU_FINISH_RECONNECT_2026-12-28.md).
 
 ## Batch #144 — Ketahanan Panel Hall of Fame (28 Desember 2026)
