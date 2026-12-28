@@ -98,7 +98,7 @@ test("3D world, HUD, solo and room clients all use the same local activity flow"
  assert.match(world,/TorusGeometry\(\.9/);assert.match(world,/OctahedronGeometry\(\.38/);
  assert.match(view,/activity\.title/);assert.match(view,/onActivityStep=\{onActivityStep\}/);
  for(const source of [solo,room]){assert.match(source,/advanceMissionActivity\(current,itemId\)/);assert.match(source,/onActivityStep=\{onActivityStep\}/);}
- assert.match(solo,/const payload:Checkpoint=\{version:2,matchId:current\.matchId,position:current\.position,completedQuestionIds:current\.completedQuestionIds,wrongAnswers:current\.wrongAnswers,startedAt:current\.startedAt\}/);
+ assert.match(solo,/const payload:Checkpoint=\{version:2,matchId:latest\.matchId,position:latest\.position,completedQuestionIds:latest\.completedQuestionIds,wrongAnswers:latest\.wrongAnswers,startedAt:latest\.startedAt\}/);
  assert.match(room,/restoreMissionActivitySnapshot\(run,\{version:1,matchId,playerId,startedAt:saved\.startedAt!/);assert.match(room,/new Set\(saved\.completedQuestionIds\)/);assert.match(room,/saved\.elapsedMs!<=7200000/);
  assert.doesNotMatch(solo,/completedActivityStages:current\.completedActivityStages/);
 });
