@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Aethelgard Edu-RPG - MMORPG Edukasi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            touch-action: none;
+            background-color: #1a202c;
+            user-select: none;
+        }
+        h1, h2, h3, .font-game {
+            font-family: 'Fredoka', sans-serif;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+        }
+        /* Custom scrollbar for chat */
+        .chat-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .chat-scroll::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-40px); opacity: 0; }
+        }
+        .damage-text {
+            animation: floatUp 1s ease-out forwards;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+    </style>
+</head>
+<body class="text-white h-screen w-screen relative overflow-hidden">
+
+    <!-- Game Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Start Screen Overlay -->
+    <div id="startScreen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/90 backdrop-blur-sm p-4">
+        <div class="glass-panel max-w-md w-full rounded-3xl p-6 sm:p-8 text-center shadow-2xl border-2 border-amber-400/50">
+            <div class="inline-block p-3 rounded-2xl bg-amber-500/20 text-amber-300 mb-3 text-4xl">⚔️📚</div>
+            <h1 class="font-game text-3xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-yellow-500 mb-2">
+                Aethelgard Edu-RPG
+            </h1>
+            <p class="text-slate-300 text-sm mb-6">Jelajahi dunia terbuka, kalahkan monster dengan kecerdasanmu, dan jadilah pahlawan terpintar!</p>
+
+            <div class="space-y-4 text-left">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-amber-300 mb-1">Nama Karakter</label>
+                    <input type="text" id="playerNameInput" value="Pahlawan" maxlength="12"
+                        class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-600 focus:border-amber-400 focus:outline-none text-white font-semibold">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-amber-300 mb-1">Pilih Materi Belajar</label>
+                    <select id="subjectSelect"
+                        class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-600 focus:border-amber-400 focus:outline-none text-white font-semibold">
+                        <option value="Campuran">🌟 Campuran (Semua Materi)</option>
+                        <option value="Matematika">➕ Matematika</option>
+                        <option value="Sains">🔬 Sains & Alam</option>
+                        <option value="Bahasa Inggris">🇬🇧 Bahasa Inggris</option>
+                        <option value="Umum">🌍 Pengetahuan Umum</option>
+                    </select>
+                </div>
+            </div>
+
+            <button onclick="startGame()"
+                class="mt-6 w-full py-3.5 rounded-xl font-game font-bold text-lg bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-900 shadow-lg shadow-orange-500/30 transform active:scale-95 transition">
+                Mulai Petualangan!
+            </button>
+
+            <div class="mt-4 text-xs text-slate-400 flex justify-center gap-4">
+                <span>⌨️ WASD / Panah</span>
+                <span>⚔️ Spasi / Tap Aksi</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top-Left Player HUD -->
+    <div id="hud" class="hidden fixed top-3 left-3 z-20 flex flex-col gap-2 pointer-events-none">
+        <div class="glass-panel rounded-2xl p-3 flex items-center gap-3 shadow-lg min-w-[210px]">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-game font-bold text-xl border-2 border-amber-300 shadow">
+                <span id="hudLevel">1</span>
+            </div>
+            <div class="flex-1">
+                <div class="flex justify-between items-center mb-1">
+                    <span id="hudName" class="font-bold text-sm text-white truncate max-w-[100px]">Pahlawan</span>
+                    <span class="text-xs font-bold text-amber-300 flex items-center gap-1">🪙 <span id="hudGold">50</span></span>
+                </div>
+                <!-- HP Bar -->
+                <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-600 relative mb-1">
+                    <div id="hpBar" class="h-full bg-gradient-to-r from-rose-500 to-red-400 transition-all duration-300" style="width: 100%"></div>
+                    <span id="hpText" class="absolute inset-0 flex items-center justify-center text-[9px] font-bold drop-shadow">100/100</span>
+                </div>
+                <!-- XP Bar -->
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-600 relative">
+                    <div id="xpBar" class="h-full bg-gradient-to-r from-cyan-400 to-blue-500 transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Quest Badge -->
+        <div id="questHud" class="glass-panel rounded-xl px-3 py-2 text-xs shadow-lg max-w-[240px] border-l-4 border-amber-400">
+            <div class="font-bold text-amber-300 flex items-center gap-1">📜 Misi Aktif</div>
+            <div id="questDesc" class="text-slate-200 mt-0.5">Bicara dengan Guru Aria di Desa.</div>
+            <div id="questProgress" class="text-emerald-300 font-semibold mt-0.5 hidden">0 / 3</div>
+        </div>
+    </div>
+
+    <!-- Top-Right Mini Controls -->
+    <div id="topRightHud" class="hidden fixed top-3 right-3 z-20 flex items-center gap-2">
+        <button onclick="openSettings()" class="glass-panel px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-700/80 transition flex items-center gap-1 shadow">
+            📚 <span id="currentSubjectBadge" class="hidden sm:inline">Campuran</span>
+        </button>
+    </div>
+
+    <!-- Bottom-Left Chatbox -->
+    <div id="chatContainer" class="hidden fixed bottom-3 left-3 z-20 w-72 sm:w-80 flex flex-col gap-1.5">
+        <div id="chatMessages" class="glass-panel rounded-2xl p-2.5 h-32 sm:h-36 overflow-y-auto chat-scroll text-xs space-y-1 shadow-lg">
+            <!-- Chat messages appended here -->
+        </div>
+        <form onsubmit="sendPlayerChat(event)" class="flex gap-1.5">
+            <input type="text" id="chatInput" placeholder="Ketik pesan chat..." maxlength="60"
+                class="flex-1 glass-panel rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-400">
+            <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold text-xs px-3 py-2 rounded-xl transition shadow">
+                Kirim
+            </button>
+        </form>
+    </div>
+
+    <!-- Mobile Touch Controls (Visible on smaller screens) -->
+    <div id="mobileControls" class="hidden fixed bottom-4 right-4 z-20 flex items-end gap-3 sm:hidden">
+        <!-- D-Pad -->
+        <div class="grid grid-cols-3 gap-1.5 w-32 h-32 opacity-80">
+            <div></div>
+            <button data-dir="up" class="dpad-btn glass-panel rounded-xl flex items-center justify-center text-lg active:bg-amber-500/50">▲</button>
+            <div></div>
+            <button data-dir="left" class="dpad-btn glass-panel rounded-xl flex items-center justify-center text-lg active:bg-amber-500/50">◀</button>
+            <div class="glass-panel rounded-xl opacity-40"></div>
+            <button data-dir="right" class="dpad-btn glass-panel rounded-xl flex items-center justify-center text-lg active:bg-amber-500/50">▶</button>
+            <div></div>
+            <button data-dir="down" class="dpad-btn glass-panel rounded-xl flex items-center justify-center text-lg active:bg-amber-500/50">▼</button>
+            <div></div>
+        </div>
+        <!-- Action Button -->
+        <button onclick="handleInteract()" class="w-16 h-16 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-slate-900 font-bold text-2xl shadow-lg border-2 border-white/50 active:scale-90 transition flex items-center justify-center mb-4">
+            ⚔️
+        </button>
+    </div>
+
+    <!-- Desktop Interact Hint -->
+    <div id="interactHint" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-20 glass-panel px-4 py-2 rounded-full text-xs font-bold text-amber-300 border border-amber-400/50 shadow-lg pointer-events-none animate-bounce">
+        Tekan [Spasi] atau Klik untuk Interaksi
+    </div>
+
+    <!-- Quiz Modal (Edu-Combat) -->
+    <div id="quizModal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4">
+        <div class="glass-panel max-w-md w-full rounded-3xl p-5 sm:p-6 shadow-2xl border-2 border-rose-400/60">
+            <div class="flex justify-between items-center mb-3">
+                <div class="flex items-center gap-2">
+                    <span id="enemyEmoji" class="text-2xl">👾</span>
+                    <div>
+                        <h3 id="enemyName" class="font-game font-bold text-lg text-rose-300 leading-none">Slime Hijau</h3>
+                        <div class="w-28 h-2 bg-slate-800 rounded-full mt-1 overflow-hidden border border-slate-600">
+                            <div id="enemyHpBar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+                <span id="quizCategory" class="px-2.5 py-1 rounded-lg bg-indigo-500/30 border border-indigo-400/50 text-indigo-200 text-xs font-bold">
+                    Matematika
+                </span>
+            </div>
+
+            <div class="bg-slate-800/80 rounded-2xl p-4 mb-4 border border-slate-600/80">
+                <p id="quizQuestion" class="text-base sm:text-lg font-semibold text-white text-center leading-snug">
+                    Berapakah hasil dari 8 x 7?
+                </p>
+            </div>
+
+            <div id="quizOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <!-- Options generated dynamically -->
+            </div>
+
+            <div id="quizFeedback" class="hidden mt-3 p-2.5 rounded-xl text-center text-sm font-bold"></div>
+
+            <button onclick="fleeCombat()" class="mt-4 w-full py-2 rounded-xl bg-slate-700/70 hover:bg-slate-600 text-xs font-semibold text-slate-300 transition">
+                🏃 Kabur dari Pertarungan
+            </button>
+        </div>
+    </div>
+
+    <!-- Shop / Upgrade Modal -->
+    <div id="shopModal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4">
+        <div class="glass-panel max-w-sm w-full rounded-3xl p-6 shadow-2xl border-2 border-amber-400/60">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-game text-xl font-bold text-amber-300">🏪 Toko Desa</h3>
+                <span class="text-sm font-bold text-amber-300">🪙 <span id="shopGold">0</span></span>
+            </div>
+            <div class="space-y-2.5">
+                <button onclick="buyItem('potion')" class="w-full p-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 flex justify-between items-center transition">
+                    <div class="text-left">
+                        <div class="font-bold text-sm text-rose-300">🧪 Ramuan Penyembuh</div>
+                        <div class="text-xs text-slate-400">Pulihkan HP hingga 100%</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold text-xs">20 G</span>
+                </button>
+                <button onclick="buyItem('sword')" class="w-full p-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 flex justify-between items-center transition">
+                    <div class="text-left">
+                        <div class="font-bold text-sm text-cyan-300">⚔️ Asah Pedang (+8 ATK)</div>
+                        <div class="text-xs text-slate-400">Tingkatkan damage serangan</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold text-xs">40 G</span>
+                </button>
+                <button onclick="buyItem('armor')" class="w-full p-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 flex justify-between items-center transition">
+                    <div class="text-left">
+                        <div class="font-bold text-sm text-emerald-300">🛡️ Zirah Pelajar (+25 Max HP)</div>
+                        <div class="text-xs text-slate-400">Tambah kapasitas HP maksimal</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold text-xs">50 G</span>
+                </button>
+            </div>
+            <button onclick="closeModals()" class="mt-4 w-full py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 font-bold text-sm transition">Tutup</button>
+        </div>
+    </div>
+
+    <!-- NPC Dialog Modal -->
+    <div id="npcModal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4">
+        <div class="glass-panel max-w-sm w-full rounded-3xl p-6 shadow-2xl border-2 border-indigo-400/60 text-center">
+            <div id="npcModalIcon" class="text-4xl mb-2">👩‍🏫</div>
+            <h3 id="npcModalTitle" class="font-game text-xl font-bold text-indigo-300 mb-2">Guru Aria</h3>
+            <p id="npcModalText" class="text-sm text-slate-200 mb-5 leading-relaxed"></p>
+            <button onclick="closeModals()" class="w-full py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 font-bold text-sm transition">Mengerti!</button>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-900/75 backdrop-blur-sm p-4">
+        <div class="glass-panel max-w-sm w-full rounded-3xl p-6 shadow-2xl border-2 border-slate-500">
+            <h3 class="font-game text-xl font-bold text-white mb-4">⚙️ Pengaturan Materi</h3>
+            <label class="block text-xs font-semibold text-amber-300 mb-1">Fokus Soal Kuis:</label>
+            <select id="settingsSubjectSelect" onchange="changeSubject(this.value)"
+                class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-white font-semibold mb-4">
+                <option value="Campuran">🌟 Campuran (Semua Materi)</option>
+                <option value="Matematika">➕ Matematika</option>
+                <option value="Sains">🔬 Sains & Alam</option>
+                <option value="Bahasa Inggris">🇬🇧 Bahasa Inggris</option>
+                <option value="Umum">🌍 Pengetahuan Umum</option>
+            </select>
+            <button onclick="closeModals()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold text-sm transition">Selesai</button>
+        </div>
+    </div>
+
+    <!-- Floating Message Toast -->
+    <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full glass-panel border border-amber-400/60 text-amber-200 font-bold text-sm shadow-xl"></div>
+
+    <script>
+        // --- BANK SOAL EDUKASI ---
+        const questionBank = {
+            "Matematika": [
+                { q: "Berapakah hasil dari 8 × 7?", a: "56", o: ["54", "56", "48", "64"] },
+                { q: "Jika x + 12 = 30, maka nilai x adalah...", a: "18", o: ["16", "18", "20", "22"] },
+                { q: "Berapakah 15% dari 200?", a: "30", o: ["25", "30", "35", "40"] },
+                { q: "Akar kuadrat dari 144 adalah...", a: "12", o: ["10", "11", "12", "14"] },
+                { q: "Keliling persegi dengan sisi 9 cm adalah...", a: "36 cm", o: ["27 cm", "36 cm", "81 cm", "18 cm"] },
+                { q: "Berapakah hasil dari 120 ÷ 8?", a: "15", o: ["12", "14", "15", "16"] },
+                { q: "Nilai dari 3³ (3 pangkat 3) adalah...", a: "27", o: ["9", "18", "27", "81"] },
+                { q: "Sudut siku-siku memiliki besar...", a: "90°", o: ["45°", "60°", "90°", "180°"] }
+            ],
+            "Sains": [
+                { q: "Planet terdekat dari Matahari adalah...", a: "Merkurius", o: ["Venus", "Merkurius", "Mars", "Bumi"] },
+                { q: "Gas yang paling dibutuhkan manusia untuk bernapas adalah...", a: "Oksigen", o: ["Nitrogen", "Karbondioksida", "Oksigen", "Helium"] },
+                { q: "Simbol kimia untuk Air adalah...", a: "H2O", o: ["CO2", "H2O", "O2", "NaCl"] },
+                { q: "Proses tumbuhan membuat makanan dengan cahaya matahari disebut...", a: "Fotosintesis", o: ["Respirasi", "Fotosintesis", "Evaporasi", "Fermentasi"] },
+                { q: "Organ tubuh yang memompa darah ke seluruh tubuh adalah...", a: "Jantung", o: ["Paru-paru", "Hati", "Jantung", "Ginjal"] },
+                { q: "Hewan pemakan daging disebut...", a: "Karnivora", o: ["Herbivora", "Karnivora", "Omnivora", "Insektivora"] },
+                { q: "Satuan gaya dalam Sistem Internasional (SI) adalah...", a: "Newton", o: ["Joule", "Watt", "Newton", "Pascal"] }
+            ],
+            "Bahasa Inggris": [
+                { q: "Apa bahasa Inggris dari 'Perpustakaan'?", a: "Library", o: ["Bookstore", "Library", "Laboratory", "Canteen"] },
+                { q: "Bentuk lampau (Verb 2) dari kata 'Go' adalah...", a: "Went", o: ["Gone", "Goed", "Went", "Going"] },
+                { q: "Lawan kata (antonym) dari 'Brave' (berani) adalah...", a: "Coward", o: ["Strong", "Smart", "Coward", "Kind"] },
+                { q: "'She ___ to school every day.' Kata yang tepat adalah:", a: "goes", o: ["go", "goes", "going", "went"] },
+                { q: "Apa arti dari kata 'Knowledge'?", a: "Pengetahuan", o: ["Kekuatan", "Pengetahuan", "Keberanian", "Persahabatan"] },
+                { q: "Bahasa Inggris dari 'Matahari terbit' adalah...", a: "Sunrise", o: ["Sunset", "Sunlight", "Sunrise", "Sunshine"] }
+            ],
+            "Umum": [
+                { q: "Ibu kota negara Jepang adalah...", a: "Tokyo", o: ["Seoul", "Beijing", "Tokyo", "Bangkok"] },
+                { q: "Benua terbesar di dunia adalah...", a: "Asia", o: ["Afrika", "Amerika", "Asia", "Eropa"] },
+                { q: "Penemu bola lampu pijar yang terkenal adalah...", a: "Thomas Edison", o: ["Nikola Tesla", "Thomas Edison", "Albert Einstein", "Isaac Newton"] },
+                { q: "Candi Borobudur terletak di provinsi...", a: "Jawa Tengah", o: ["Jawa Barat", "Jawa Timur", "Jawa Tengah", "Bali"] },
+                { q: "Samudra terluas di dunia adalah...", a: "Pasifik", o: ["Hindia", "Atlantik", "Pasifik", "Arktik"] },
+                { q: "Tanggal proklamasi kemerdekaan Indonesia adalah...", a: "17 Agustus 1945", o: ["1 Juni 1945", "17 Agustus 1945", "28 Oktober 1928", "10 November 1945"] }
+            ]
+        };
+
+        // --- KONFIGURASI DUNIA & GAME ---
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const WORLD_W = 1800;
+        const WORLD_H = 1400;
+
+        let gameRunning = false;
+        let selectedSubject = "Campuran";
+        let currentEnemy = null;
+        let quizLocked = false;
+        let keys = {};
+        let touchDir = { up: false, down: false, left: false, right: false };
+
+        // Player State
+        const player = {
+            x: 900, y: 700,
+            radius: 18,
+            speed: 4.2,
+            name: "Pahlawan",
+            color: "#3b82f6",
+            hp: 100, maxHp: 100,
+            atk: 25,
+            level: 1,
+            xp: 0, maxXp: 100,
+            gold: 50,
+            questStage: 0, // 0: bicara guru, 1: kalahkan 3 monster, 2: selesai
+            questProgress: 0,
+            monstersKilled: 0,
+            questionsAnswered: 0
+        };
+
+        // Camera
+        const camera = { x: 0, y: 0 };
+
+        // World Objects (Trees, Rocks, Village Safe Zone)
+        const villageZone = { x: 650, y: 500, w: 500, h: 400 };
+        const obstacles = [];
+        const npcs = [
+            { id: "guru", name: "Guru Aria", x: 820, y: 650, color: "#8b5cf6", icon: "👩‍🏫", role: "quest" },
+            { id: "shop", name: "Pedagang Budi", x: 990, y: 650, color: "#f59e0b", icon: "🧔", role: "shop" }
+        ];
+
+        // Bot Players (Simulasi MMORPG)
+        const botNames = ["Raka", "Siti", "Dimas", "Nadia", "Bima", "Citra", "Fajar"];
+        const botColors = ["#10b981", "#ec4899", "#06b6d4", "#f97316", "#a855f7", "#eab308"];
+        const botChats = [
+            "Ada yang mau party lawan Slime?",
+            "Soal Matematika tadi seru banget!",
+            "Aku baru naik level 2 nih!",
+            "Jangan lupa beli ramuan di Pedagang Budi.",
+            "Halo semua! Selamat belajar!",
+            "Bahasa Inggris bikin aku makin jago.",
+            "Ayo selesaikan misi dari Guru Aria!"
+        ];
+        const bots = [];
+
+        // Monsters
+        const monsterTypes = [
+            { name: "Slime Hijau", emoji: "🟢", color: "#22c55e", maxHp: 50, atk: 12, xp: 40, gold: 18 },
+            { name: "Goblin Jahil", emoji: "👺", color: "#ef4444", maxHp: 75, atk: 16, xp: 60, gold: 28 },
+            { name: "Hantu Kuis", emoji: "👻", color: "#a855f7", maxHp: 90, atk: 20, xp: 80, gold: 35 },
+            { name: "Golem Batu", emoji: "🗿", color: "#64748b", maxHp: 120, atk: 24, xp: 110, gold: 50 }
+        ];
+        const monsters = [];
+
+        // Floating damage/text effects
+        const floatingTexts = [];
+
+        // --- INISIALISASI DUNIA ---
+        function initWorld() {
+            // Generate trees & rocks outside village center
+            for (let i = 0; i < 45; i++) {
+                let x = Math.random() * (WORLD_W - 120) + 60;
+                let y = Math.random() * (WORLD_H - 120) + 60;
+                // Keep village clear
+                if (x > villageZone.x - 40 && x < villageZone.x + villageZone.w + 40 &&
+                    y > villageZone.y - 40 && y < villageZone.y + villageZone.h + 40) {
+                    continue;
+                }
+                obstacles.push({
+                    x, y,
+                    radius: Math.random() > 0.35 ? 24 : 18,
+                    type: Math.random() > 0.35 ? "tree" : "rock"
+                });
+            }
+
+            // Spawn Bot Players
+            for (let i = 0; i < 6; i++) {
+                bots.push({
+                    name: botNames[i],
+                    color: botColors[i % botColors.length],
+                    x: villageZone.x + Math.random() * villageZone.w,
+                    y: villageZone.y + Math.random() * villageZone.h,
+                    targetX: Math.random() * WORLD_W,
+                    targetY: Math.random() * WORLD_H,
+                    speed: 1.8 + Math.random() * 1.2,
+                    timer: Math.random() * 120,
+                    chatBubble: "",
+                    chatTimer: 0
+                });
+            }
+
+            // Spawn Monsters
+            for (let i = 0; i < 12; i++) {
+                spawnMonster();
+            }
+        }
+
+        function spawnMonster() {
+            const type = monsterTypes[Math.floor(Math.random() * monsterTypes.length)];
+            let x, y;
+            do {
+                x = Math.random() * (WORLD_W - 200) + 100;
+                y = Math.random() * (WORLD_H - 200) + 100;
+            } while (x > villageZone.x - 30 && x < villageZone.x + villageZone.w + 30 &&
+                     y > villageZone.y - 30 && y < villageZone.y + villageZone.h + 30);
+
+            monsters.push({
+                ...type,
+                x, y,
+                homeX: x, homeY: y,
+                hp: type.maxHp,
+                radius: 20,
+                moveTimer: Math.random() * 100,
+                vx: 0, vy: 0
+            });
+        }
+
+        // --- KONTROL & EVENT ---
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        window.addEventListener('keydown', e => {
+            if (document.activeElement.tagName === 'INPUT') return;
+            keys[e.key.toLowerCase()] = true;
+            if (e.code === 'Space' && gameRunning && !currentEnemy) {
+                e.preventDefault();
+                handleInteract();
+            }
+        });
+        window.addEventListener('keyup', e => {
+            keys[e.key.toLowerCase()] = false;
+        });
+
+        // Mobile D-pad
+        document.querySelectorAll('.dpad-btn').forEach(btn => {
+            const dir = btn.dataset.dir;
+            btn.addEventListener('touchstart', e => { e.preventDefault(); touchDir[dir] = true; });
+            btn.addEventListener('touchend', e => { e.preventDefault(); touchDir[dir] = false; });
+            btn.addEventListener('mousedown', () => touchDir[dir] = true);
+            btn.addEventListener('mouseup', () => touchDir[dir] = false);
+            btn.addEventListener('mouseleave', () => touchDir[dir] = false);
+        });
+
+        // --- MULAI GAME ---
+        function startGame() {
+            const nameInput = document.getElementById('playerNameInput').value.trim();
+            player.name = nameInput || "Pahlawan";
+            selectedSubject = document.getElementById('subjectSelect').value;
+
+            document.getElementById('settingsSubjectSelect').value = selectedSubject;
+            document.getElementById('currentSubjectBadge').textContent = selectedSubject;
+            document.getElementById('hudName').textContent = player.name;
+
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('hud').classList.remove('hidden');
+            document.getElementById('topRightHud').classList.remove('hidden');
+            document.getElementById('chatContainer').classList.remove('hidden');
+            document.getElementById('mobileControls').classList.remove('hidden');
+
+            initWorld();
+            updateHUD();
+            addChat("System", `Selamat datang, ${player.name}! Kamu berada di Zona Aman Desa.`, "text-amber-300");
+            addChat("Guru Aria", "Halo Pahlawan! Datanglah menemuiku untuk mengambil misi pertamamu.", "text-indigo-300");
+
+            gameRunning = true;
+            requestAnimationFrame(gameLoop);
+            // Bot random chat interval
+            setInterval(botChatLoop, 7000);
+        }
+
+        // --- CHAT SYSTEM ---
+        function addChat(sender, text, colorClass = "text-slate-200") {
+            const box = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.innerHTML = `<span class="font-bold ${colorClass}">[${sender}]</span> <span class="text-slate-100">${text}</span>`;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+            if (box.children.length > 35) box.removeChild(box.firstChild);
+        }
+
+        function sendPlayerChat(e) {
+            e.preventDefault();
+            const input = document.getElementById('chatInput');
+            const msg = input.value.trim();
+            if (!msg) return;
+            addChat(player.name, msg, "text-cyan-300");
+            input.value = "";
+            input.blur();
+            // Spawn bubble above player
+            addFloatingText(player.x, player.y - 35, `💬 ${msg}`, "#ffffff", 1400);
+        }
+
+        function botChatLoop() {
+            if (!gameRunning || bots.length === 0) return;
+            const bot = bots[Math.floor(Math.random() * bots.length)];
+            const msg = botChats[Math.floor(Math.random() * botChats.length)];
+            bot.chatBubble = msg;
+            bot.chatTimer = 240;
+            addChat(bot.name, msg, "text-emerald-300");
+        }
+
+        // --- INTERAKSI & COMBAT ---
+        function getClosestInteractive() {
+            let closest = null;
+            let minDist = 70;
+            for (const npc of npcs) {
+                const d = Math.hypot(player.x - npc.x, player.y - npc.y);
+                if (d < minDist) {
+                    minDist = d;
+                    closest = { type: 'npc', obj: npc };
+                }
+            }
+            for (const m of monsters) {
+                const d = Math.hypot(player.x - m.x, player.y - m.y);
+                if (d < minDist + 10) {
+                    minDist = d;
+                    closest = { type: 'monster', obj: m };
+                }
+            }
+            return closest;
+        }
+
+        function handleInteract() {
+            const target = getClosestInteractive();
+            if (!target) {
+                showToast("Tidak ada NPC atau monster di dekatmu.");
+                return;
+            }
+            if (target.type === 'npc') {
+                if (target.obj.role === 'shop') {
+                    document.getElementById('shopGold').textContent = player.gold;
+                    document.getElementById('shopModal').classList.remove('hidden');
+                } else if (target.obj.role === 'quest') {
+                    openQuestDialog();
+                }
+            } else if (target.type === 'monster') {
+                startCombat(target.obj);
+            }
+        }
+
+        function openQuestDialog() {
+            const modal = document.getElementById('npcModal');
+            const text = document.getElementById('npcModalText');
+            if (player.questStage === 0) {
+                player.questStage = 1;
+                player.questProgress = 0;
+                text.innerHTML = "Selamat datang, <b>" + player.name + "</b>!<br>Monster di luar desa semakin banyak. Kalahkan <b>3 Monster</b> dengan menjawab kuis dengan benar.<br><br>Hadiah: <b>+100 XP & +60 Gold</b>!";
+                addChat("System", "Misi Baru: Kalahkan 3 Monster!", "text-amber-300");
+            } else if (player.questStage === 1) {
+                if (player.questProgress >= 3) {
+                    player.questStage = 2;
+                    gainReward(100, 60);
+                    text.innerHTML = "Luar biasa! Kamu sangat cerdas dan pemberani! 🎉<br>Ini hadiahmu: <b>+100 XP & +60 Gold</b>.<br>Teruslah berlatih di dunia ini!";
+                    addChat("Guru Aria", `${player.name} telah menyelesaikan misi pertama!`, "text-indigo-300");
+                } else {
+                    text.innerHTML = `Kamu sudah mengalahkan <b>${player.questProgress} / 3</b> monster. Ayo semangat kalahkan sisanya di luar desa!`;
+                }
+            } else {
+                text.innerHTML = "Kamu adalah pahlawan terhebat di Aethelgard! Teruslah belajar dan tingkatkan levelmu!";
+            }
+            updateHUD();
+            modal.classList.remove('hidden');
+        }
+
+        function startCombat(monster) {
+            currentEnemy = monster;
+            quizLocked = false;
+            document.getElementById('enemyEmoji').textContent = monster.emoji;
+            document.getElementById('enemyName').textContent = monster.name;
+            updateEnemyHpBar();
+            loadNewQuestion();
+            document.getElementById('quizModal').classList.remove('hidden');
+        }
+
+        function loadNewQuestion() {
+            let category = selectedSubject;
+            if (category === "Campuran") {
+                const cats = Object.keys(questionBank);
+                category = cats[Math.floor(Math.random() * cats.length)];
+            }
+            const list = questionBank[category];
+            const item = list[Math.floor(Math.random() * list.length)];
+
+            document.getElementById('quizCategory').textContent = category;
+            document.getElementById('quizQuestion').textContent = item.q;
+            document.getElementById('quizFeedback').classList.add('hidden');
+
+            const optsDiv = document.getElementById('quizOptions');
+            optsDiv.innerHTML = "";
+            // Shuffle options
+            const shuffled = [...item.o].sort(() => Math.random() - 0.5);
+            shuffled.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "py-3 px-4 rounded-xl bg-slate-700 hover:bg-indigo-600 border border-slate-500 text-sm sm:text-base font-bold transition active:scale-95";
+                btn.textContent = opt;
+                btn.onclick = () => checkAnswer(opt, item.a, category, btn);
+                optsDiv.appendChild(btn);
+            });
+            quizLocked = false;
+        }
+
+        function checkAnswer(selected, correct, category, btn) {
+            if (quizLocked || !currentEnemy) return;
+            quizLocked = true;
+            const fb = document.getElementById('quizFeedback');
+            fb.classList.remove('hidden');
+
+            if (selected === correct) {
+                btn.classList.replace('bg-slate-700', 'bg-emerald-500');
+                const dmg = player.atk + Math.floor(Math.random() * 8);
+                currentEnemy.hp -= dmg;
+                player.questionsAnswered++;
+                fb.className = "mt-3 p-2.5 rounded-xl text-center text-sm font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/50";
+                fb.textContent = `🎯 Benar! Critical Hit -${dmg} HP ke monster!`;
+                addFloatingText(currentEnemy.x, currentEnemy.y - 25, `-${dmg}`, "#4ade80");
+                updateEnemyHpBar();
+
+                setTimeout(() => {
+                    if (currentEnemy.hp <= 0) {
+                        winCombat();
+                    } else {
+                        loadNewQuestion();
+                    }
+                }, 900);
+            } else {
+                btn.classList.replace('bg-slate-700', 'bg-rose-500');
+                const dmg = currentEnemy.atk;
+                player.hp -= dmg;
+                fb.className = "mt-3 p-2.5 rounded-xl text-center text-sm font-bold bg-rose-500/20 text-rose-300 border border-rose-400/50";
+                fb.textContent = `❌ Salah! Jawaban: ${correct}. Kamu kena -${dmg} HP!`;
+                addFloatingText(player.x, player.y - 25, `-${dmg}`, "#fb7185");
+                updateHUD();
+
+                setTimeout(() => {
+                    if (player.hp <= 0) {
+                        player.hp = player.maxHp;
+                        player.x = 900; player.y = 700;
+                        closeModals();
+                        currentEnemy = null;
+                        showToast("Kamu pingsan dan kembali ke Desa dengan HP penuh!");
+                        addChat("System", `${player.name} kembali ke desa untuk memulihkan diri.`, "text-rose-300");
+                        updateHUD();
+                    } else {
+                        loadNewQuestion();
+                    }
+                }, 1300);
+            }
+        }
+
+        function winCombat() {
+            const m = currentEnemy;
+            addChat("System", `${player.name} mengalahkan ${m.name}! (+${m.xp} XP, +${m.gold} G)`, "text-emerald-300");
+            gainReward(m.xp, m.gold);
+            player.monstersKilled++;
+            if (player.questStage === 1 && player.questProgress < 3) {
+                player.questProgress++;
+                if (player.questProgress >= 3) {
+                    showToast("Misi Selesai! Kembali ke Guru Aria di Desa.");
+                }
+            }
+            const idx = monsters.indexOf(m);
+            if (idx > -1) monsters.splice(idx, 1);
+            spawnMonster(); // Respawn new monster somewhere else
+            currentEnemy = null;
+            closeModals();
+            updateHUD();
+        }
+
+        function fleeCombat() {
+            currentEnemy = null;
+            closeModals();
+            showToast("Kamu berhasil kabur dari pertarungan.");
+        }
+
+        function gainReward(xp, gold) {
+            player.xp += xp;
+            player.gold += gold;
+            while (player.xp >= player.maxXp) {
+                player.xp -= player.maxXp;
+                player.level++;
+                player.maxXp = Math.floor(player.maxXp * 1.35);
+                player.maxHp += 20;
+                player.hp = player.maxHp;
+                player.atk += 5;
+                showToast(`🎉 LEVEL UP! Kamu sekarang Level ${player.level}!`);
+                addChat("System", `${player.name} naik ke Level ${player.level}!`, "text-amber-300");
+            }
+            updateHUD();
+        }
+
+        function buyItem(type) {
+            if (type === 'potion') {
+                if (player.gold < 20) return showToast("Gold tidak cukup!");
+                player.gold -= 20;
+                player.hp = player.maxHp;
+                showToast("HP pulih 100%!");
+            } else if (type === 'sword') {
+                if (player.gold < 40) return showToast("Gold tidak cukup!");
+                player.gold -= 40;
+                player.atk += 8;
+                showToast("Serangan meningkat +8 ATK!");
+            } else if (type === 'armor') {
+                if (player.gold < 50) return showToast("Gold tidak cukup!");
+                player.gold -= 50;
+                player.maxHp += 25;
+                player.hp = player.maxHp;
+                showToast("Max HP bertambah +25!");
+            }
+            document.getElementById('shopGold').textContent = player.gold;
+            updateHUD();
+        }
+
+        // --- UI HELPERS ---
+        function updateHUD() {
+            document.getElementById('hudLevel').textContent = player.level;
+            document.getElementById('hudGold').textContent = player.gold;
+            document.getElementById('hpText').textContent = `${Math.max(0, player.hp)}/${player.maxHp}`;
+            document.getElementById('hpBar').style.width = `${Math.max(0, (player.hp / player.maxHp) * 100)}%`;
+            document.getElementById('xpBar').style.width = `${(player.xp / player.maxXp) * 100}%`;
+
+            const qDesc = document.getElementById('questDesc');
+            const qProg = document.getElementById('questProgress');
+            if (player.questStage === 0) {
+                qDesc.textContent = "Bicara dengan Guru Aria di Desa.";
+                qProg.classList.add('hidden');
+            } else if (player.questStage === 1) {
+                qDesc.textContent = player.questProgress >= 3 ? "Kembali ke Guru Aria untuk hadiah!" : "Kalahkan 3 Monster di luar desa.";
+                qProg.textContent = `Progres: ${player.questProgress} / 3`;
+                qProg.classList.remove('hidden');
+            } else {
+                qDesc.textContent = "Semua misi selesai! Bebas menjelajah.";
+                qProg.classList.add('hidden');
+            }
+        }
+
+        function updateEnemyHpBar() {
+            if (!currentEnemy) return;
+            const pct = Math.max(0, (currentEnemy.hp / currentEnemy.maxHp) * 100);
+            document.getElementById('enemyHpBar').style.width = `${pct}%`;
+        }
+
+        function openSettings() {
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
+
+        function changeSubject(val) {
+            selectedSubject = val;
+            document.getElementById('currentSubjectBadge').textContent = val;
+            showToast(`Materi diubah ke: ${val}`);
+        }
+
+        function closeModals() {
+            document.getElementById('quizModal').classList.add('hidden');
+            document.getElementById('shopModal').classList.add('hidden');
+            document.getElementById('npcModal').classList.add('hidden');
+            document.getElementById('settingsModal').classList.add('hidden');
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => t.classList.add('hidden'), 2600);
+        }
+
+        function addFloatingText(x, y, text, color, life = 900) {
+            floatingTexts.push({ x, y, text, color, life, maxLife: life });
+        }
+
+        // --- UPDATE LOGIC ---
+        function update() {
+            if (!gameRunning || currentEnemy) return;
+
+            // Player Movement
+            let dx = 0, dy = 0;
+            if (keys['w'] || keys['arrowup'] || touchDir.up) dy -= 1;
+            if (keys['s'] || keys['arrowdown'] || touchDir.down) dy += 1;
+            if (keys['a'] || keys['arrowleft'] || touchDir.left) dx -= 1;
+            if (keys['d'] || keys['arrowright'] || touchDir.right) dx += 1;
+
+            if (dx !== 0 && dy !== 0) {
+                dx *= 0.7071; dy *= 0.7071;
+            }
+
+            const newX = Math.max(25, Math.min(WORLD_W - 25, player.x + dx * player.speed));
+            const newY = Math.max(25, Math.min(WORLD_H - 25, player.y + dy * player.speed));
+
+            // Simple collision with obstacles
+            let collided = false;
+            for (const o of obstacles) {
+                if (Math.hypot(newX - o.x, newY - o.y) < player.radius + o.radius - 4) {
+                    collided = true; break;
+                }
+            }
+            if (!collided) {
+                player.x = newX;
+                player.y = newY;
+            }
+
+            // Camera smoothly follows player
+            camera.x = player.x - canvas.width / 2;
+            camera.y = player.y - canvas.height / 2;
+            camera.x = Math.max(0, Math.min(WORLD_W - canvas.width, camera.x));
+            camera.y = Math.max(0, Math.min(WORLD_H - canvas.height, camera.y));
+
+            // Interact Hint
+            const near = getClosestInteractive();
+            const hint = document.getElementById('interactHint');
+            if (near && window.innerWidth >= 640) {
+                hint.textContent = near.type === 'npc'
+                    ? `Tekan [Spasi] bicara dengan ${near.obj.name}`
+                    : `Tekan [Spasi] lawan ${near.obj.name}!`;
+                hint.classList.remove('hidden');
+            } else {
+                hint.classList.add('hidden');
+            }
+
+            // Update Bots (Walking around MMORPG style)
+            for (const bot of bots) {
+                const dist = Math.hypot(bot.targetX - bot.x, bot.targetY - bot.y);
+                if (dist < 15 || bot.timer <= 0) {
+                    bot.targetX = Math.random() * (WORLD_W - 200) + 100;
+                    bot.targetY = Math.random() * (WORLD_H - 200) + 100;
+                    bot.timer = 180 + Math.random() * 200;
+                } else {
+                    const angle = Math.atan2(bot.targetY - bot.y, bot.targetX - bot.x);
+                    bot.x += Math.cos(angle) * bot.speed;
+                    bot.y += Math.sin(angle) * bot.speed;
+                    bot.timer--;
+                }
+                if (bot.chatTimer > 0) bot.chatTimer--;
+            }
+
+            // Update Monsters wandering
+            for (const m of monsters) {
+                m.moveTimer--;
+                if (m.moveTimer <= 0) {
+                    const angle = Math.random() * Math.PI * 2;
+                    m.vx = Math.cos(angle) * 0.8;
+                    m.vy = Math.sin(angle) * 0.8;
+                    m.moveTimer = 80 + Math.random() * 100;
+                }
+                const mx = m.x + m.vx;
+                const my = m.y + m.vy;
+                // Keep outside village safe zone
+                if (!(mx > villageZone.x - 20 && mx < villageZone.x + villageZone.w + 20 &&
+                      my > villageZone.y - 20 && my < villageZone.y + villageZone.h + 20)) {
+                    m.x = Math.max(40, Math.min(WORLD_W - 40, mx));
+                    m.y = Math.max(40, Math.min(WORLD_H - 40, my));
+                }
+            }
+
+            // Floating texts
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                floatingTexts[i].y -= 0.7;
+                floatingTexts[i].life -= 16;
+                if (floatingTexts[i].life <= 0) floatingTexts.splice(i, 1);
+            }
+        }
+
+        // --- RENDER LOGIC ---
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.save();
+            ctx.translate(-camera.x, -camera.y);
+
+            // Background Grass
+            ctx.fillStyle = "#3f7d4d";
+            ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+            // Subtle Grass Grid Pattern
+            ctx.fillStyle = "#387045";
+            for (let x = 0; x < WORLD_W; x += 80) {
+                for (let y = 0; y < WORLD_H; y += 80) {
+                    if ((x + y) % 160 === 0) ctx.fillRect(x, y, 40, 40);
+                }
+            }
+
+            // Village Safe Zone (Cobblestone Plaza)
+            ctx.fillStyle = "#c2b280";
+            ctx.beginPath();
+            ctx.roundRect(villageZone.x, villageZone.y, villageZone.w, villageZone.h, 30);
+            ctx.fill();
+            ctx.strokeStyle = "#8c7b4c";
+            ctx.lineWidth = 6;
+            ctx.stroke();
+
+            // Village Sign
+            ctx.fillStyle = "rgba(0,0,0,0.4)";
+            ctx.font = "bold 14px Fredoka, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("🏡 ZONA AMAN DESA", villageZone.x + villageZone.w / 2, villageZone.y + 30);
+
+            // Obstacles (Trees & Rocks)
+            for (const o of obstacles) {
+                if (o.type === "tree") {
+                    ctx.fillStyle = "rgba(0,0,0,0.2)";
+                    ctx.beginPath(); ctx.ellipse(o.x, o.y + 18, 22, 10, 0, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = "#78350f";
+                    ctx.fillRect(o.x - 6, o.y, 12, 20);
+                    ctx.fillStyle = "#166534";
+                    ctx.beginPath(); ctx.arc(o.x, o.y - 8, o.radius, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = "#15803d";
+                    ctx.beginPath(); ctx.arc(o.x - 6, o.y - 12, o.radius * 0.65, 0, Math.PI * 2); ctx.fill();
+                } else {
+                    ctx.fillStyle = "rgba(0,0,0,0.2)";
+                    ctx.beginPath(); ctx.ellipse(o.x, o.y + 10, 18, 8, 0, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = "#64748b";
+                    ctx.beginPath(); ctx.arc(o.x, o.y, o.radius, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = "#94a3b8";
+                    ctx.beginPath(); ctx.arc(o.x - 4, o.y - 4, o.radius * 0.5, 0, Math.PI * 2); ctx.fill();
+                }
+            }
+
+            // NPCs
+            for (const npc of npcs) {
+                drawCharacter(npc.x, npc.y, npc.color, npc.name, npc.icon, true);
+            }
+
+            // Bots (Other Players)
+            for (const bot of bots) {
+                drawCharacter(bot.x, bot.y, bot.color, bot.name, "🧑", false);
+                if (bot.chatTimer > 0 && bot.chatBubble) {
+                    ctx.fillStyle = "rgba(255,255,255,0.9)";
+                    ctx.font = "11px Inter, sans-serif";
+                    const w = ctx.measureText(bot.chatBubble).width + 14;
+                    ctx.beginPath();
+                    ctx.roundRect(bot.x - w / 2, bot.y - 62, w, 20, 8);
+                    ctx.fill();
+                    ctx.fillStyle = "#1e293b";
+                    ctx.fillText(bot.chatBubble, bot.x, bot.y - 48);
+                }
+            }
+
+            // Monsters
+            for (const m of monsters) {
+                ctx.fillStyle = "rgba(0,0,0,0.25)";
+                ctx.beginPath(); ctx.ellipse(m.x, m.y + 16, 18, 7, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.font = "28px Arial";
+                ctx.textAlign = "center";
+                ctx.fillText(m.emoji, m.x, m.y + 10);
+                // Name tag
+                ctx.fillStyle = "#fecaca";
+                ctx.font = "bold 11px Inter, sans-serif";
+                ctx.fillText(m.name, m.x, m.y - 22);
+                // Mini HP Bar
+                ctx.fillStyle = "#1e293b";
+                ctx.fillRect(m.x - 18, m.y - 18, 36, 4);
+                ctx.fillStyle = "#22c55e";
+                ctx.fillRect(m.x - 18, m.y - 18, 36 * (m.hp / m.maxHp), 4);
+            }
+
+            // Main Player
+            drawCharacter(player.x, player.y, player.color, `${player.name} (Lv.${player.level})`, "⚔️", false, true);
+
+            // Floating Damage / Chat Texts
+            for (const ft of floatingTexts) {
+                ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+                ctx.font = "bold 16px Fredoka, sans-serif";
+                ctx.fillStyle = ft.color;
+                ctx.strokeStyle = "#000";
+                ctx.lineWidth = 3;
+                ctx.strokeText(ft.text, ft.x, ft.y);
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.globalAlpha = 1;
+            }
+
+            ctx.restore();
+        }
+
+        function drawCharacter(x, y, color, name, icon, isNpc = false, isPlayer = false) {
+            // Shadow
+            ctx.fillStyle = "rgba(0,0,0,0.25)";
+            ctx.beginPath(); ctx.ellipse(x, y + 16, 15, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+            // Body Circle
+            ctx.fillStyle = color;
+            ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI * 2); ctx.fill();
+            ctx.lineWidth = isPlayer ? 3 : 2;
+            ctx.strokeStyle = isPlayer ? "#fde047" : "#ffffff";
+            ctx.stroke();
+
+            // Icon inside
+            ctx.font = "16px Arial";
+            ctx.textAlign = "center";
+            ctx.fillText(icon, x, y + 6);
+
+            // Name tag background
+            ctx.font = "bold 11px Inter, sans-serif";
+            const tw = ctx.measureText(name).width + 10;
+            ctx.fillStyle = isNpc ? "rgba(79,70,229,0.85)" : "rgba(15,23,42,0.75)";
+            ctx.beginPath();
+            ctx.roundRect(x - tw / 2, y - 38, tw, 16, 6);
+            ctx.fill();
+            ctx.fillStyle = isPlayer ? "#fde047" : "#ffffff";
+            ctx.fillText(name, x, y - 26);
+        }
+
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+    </script>
+</body>
+</html>
