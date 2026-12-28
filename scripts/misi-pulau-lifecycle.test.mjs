@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { shouldQueueMissionResultSave } from "../lib/games/misi-pulau-result-save.mjs";
 
 const migration = readFileSync(new URL("../supabase/migrations/20261227020830_misi_pulau_run_lifecycle_consistency.sql", import.meta.url), "utf8");
 const universeGames = readFileSync(new URL("../supabase/functions/universe-games/index.ts", import.meta.url), "utf8");
@@ -71,4 +72,14 @@ test("Misi Pulau host room close resets its lock after thrown request failures",
   assert.match(finishRoom, /catch\(e\)/);
   assert.match(finishRoom, /finishRoomStarted\.current=false/);
   assert.match(finishRoom, /setFinishRoomError/);
+});
+
+
+test("a newer completed solo run waits for the in-flight result write, but saved or same-run results do not queue", () => {
+  const completed = { matchId: "new-run", status: "won" };
+  assert.equal(shouldQueueMissionResultSave(completed, "old-run", ""), true);
+  assert.equal(shouldQueueMissionResultSave(completed, "new-run", ""), false);
+  assert.equal(shouldQueueMissionResultSave(completed, "old-run", "new-run"), false);
+  assert.equal(shouldQueueMissionResultSave({ ...completed, status: "playing" }, "old-run", ""), false);
+  assert.equal(shouldQueueMissionResultSave(null, "old-run", ""), false);
 });
