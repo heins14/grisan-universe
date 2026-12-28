@@ -172,6 +172,26 @@ export default function LoungeRoom() {
   }, [supabase, lobbyAction, refreshRooms]);
 
   useEffect(() => {
+    if (loading || room || signedOut) return;
+    let lastRefreshAt = 0;
+    const refreshWhenVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      const now = Date.now();
+      if (now - lastRefreshAt < 1500) return;
+      lastRefreshAt = now;
+      void refreshRooms();
+    };
+    window.addEventListener("focus", refreshWhenVisible);
+    window.addEventListener("pageshow", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    return () => {
+      window.removeEventListener("focus", refreshWhenVisible);
+      window.removeEventListener("pageshow", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
+  }, [loading, room?.id, signedOut, refreshRooms]);
+
+  useEffect(() => {
     activeRoomIdRef.current = room?.id ?? null;
     const state = roomRefreshRef.current;
     if (state.timer) clearTimeout(state.timer);

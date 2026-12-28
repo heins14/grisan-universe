@@ -268,3 +268,22 @@ test("expiry deletion preserves attempt history by detaching room context and ca
   assert.match(attemptContext, /room_id uuid references public\.racing_rooms\(id\) on delete set null/i);
   assert.match(roomSchema, /room_id uuid not null references public\.racing_rooms\(id\) on delete cascade/i);
 });
+
+
+test("lounge room list refreshes when returning to a visible tab without background polling", () => {
+  const start = lounge.indexOf('if (loading || room || signedOut) return;');
+  const end = lounge.indexOf('activeRoomIdRef.current = room?.id ?? null;', start);
+  assert.ok(start >= 0 && end > start, "room-list visibility refresh effect remains isolated");
+  const effect = lounge.slice(start, end);
+  assert.match(effect, /document\.visibilityState !== "visible"/);
+  assert.match(effect, /window\.addEventListener\("focus", refreshWhenVisible\)/);
+  assert.match(effect, /window\.addEventListener\("pageshow", refreshWhenVisible\)/);
+  assert.match(effect, /document\.addEventListener\("visibilitychange", refreshWhenVisible\)/);
+  assert.match(effect, /now - lastRefreshAt < 1500/);
+  assert.match(effect, /void refreshRooms\(\)/);
+  assert.doesNotMatch(effect, /setInterval/);
+});
+
+test("room list endpoint keeps the agreed 15-room maximum", () => {
+  assert.match(lobby, /\.order\("created_at", \{ ascending: false \}\)\.limit\(15\)/);
+});
