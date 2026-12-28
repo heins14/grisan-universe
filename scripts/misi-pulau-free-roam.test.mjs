@@ -221,7 +221,7 @@ test("solo mission stores a durable local resume snapshot and can recover when a
  const solo = await readFile(new URL("../app/games/misi-pulau/solo-client.tsx", import.meta.url), "utf8");
  assert.match(solo, /localStorage\.setItem\("misi-pulau-solo:/);
  assert.match(solo, /restoreLocal\(JSON\.parse\(localStorage\.getItem/);
- assert.match(solo, /if\(localCurrent&&\(!current\|\|localCurrent\.matchId===current\.matchId\|\|localCurrent\.completedQuestionIds\.length>=current\.completedQuestionIds\.length\)\)current=localCurrent/);
+ assert.match(solo, /localCurrent\.matchId===current\.matchId&&localCurrent\.completedQuestionIds\.length>=current\.completedQuestionIds\.length/);
  assert.match(solo, /Checkpoint akun belum tersimpan\. Progres lokal tetap dicadangkan/);
  assert.match(solo, /COBA SIMPAN LAGI/);
  assert.match(solo, /const latest=runRef\.current;if\(!latest\|\|latest\.matchId!==requested\.matchId/);
