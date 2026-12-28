@@ -195,7 +195,10 @@ test("exit guide appears only after every question and points camera toward the 
 
 test("camera settings popup exposes live distance, angle, sensitivity and FOV controls",()=>{
  assert.ok(world.includes("DEFAULT_CAMERA_SETTINGS:CameraSettings={distance:17,angle:32,sensitivity:1.8,fov:52}"));
- assert.ok(world.includes("cameraZoomTarget=useRef(DEFAULT_CAMERA_SETTINGS.distance)"));\n assert.ok(world.includes("const cameraSettingsRef=useRef<CameraSettings>(DEFAULT_CAMERA_SETTINGS)"));\n assert.ok(world.includes("const updateCameraSetting=(key:keyof CameraSettings,value:number)=>"));\n assert.ok(world.includes("cameraZoomTarget.current=value"));
+ assert.ok(world.includes("cameraZoomTarget=useRef(DEFAULT_CAMERA_SETTINGS.distance)"));
+ assert.ok(world.includes("const cameraSettingsRef=useRef<CameraSettings>(DEFAULT_CAMERA_SETTINGS)"));
+ assert.ok(world.includes("const updateCameraSetting=(key:keyof CameraSettings,value:number)=>"));
+ assert.ok(world.includes("cameraZoomTarget.current=value"));
  assert.ok(world.includes('min="6" max="28"'));
  assert.ok(world.includes('min="15" max="65"'));
  assert.ok(world.includes('min="0.5" max="3.5"'));
