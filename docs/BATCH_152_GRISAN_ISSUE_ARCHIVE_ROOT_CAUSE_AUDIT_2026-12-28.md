@@ -78,3 +78,10 @@ Status: Batch #152 Lounge merged to main; PR #151; final PR-head CI passed. Prod
 - The Lounge code archive for commit `8284d8ac776b25d97559948feb79cb3dcac7bc71` was generated as artifact `18027265990`, size 926,530 bytes, SHA-256 `13942913cb9e861dfc9b7300def11fc60e15352f791be746d572c47494706f87`.
 - Post-merge CI run #1281 and code archive run #1829 were queued for commit `eedc5eec5cdaa9e1724039441bbc39240d2417ab` when this update was prepared.
 - No real-device browser E2E is claimed. Production status must be verified independently; merging to main is not itself evidence that Vercel deployment is READY.
+
+## Final verification — 2026-12-28
+
+- Post-merge main CI run #1281 (run ID `52237570926`) passed all configured tests, content validation, TypeScript, and production build on the combined Misi Pulau + Lounge + Tantangan Ingatan code at commit `eedc5eec5cdaa9e1724039441bbc39240d2417ab`.
+- Final documentation snapshot archive run #1832 (run ID `52237611865`) produced artifact `18027430220`, 930,712 bytes, SHA-256 `6da06049928cb750ffbf103093593a7fef76cd5cd2a27a3e8353a3a988ee38ff`.
+- A Vercel production deployment lookup filtered to commit `eedc5eec5cdaa9e1724039441bbc39240d2417ab` returned no matching deployment at the time of this check. Deployment is therefore not marked complete.
+- Browser/device visual checks and real offline/online reload tests remain outstanding and are explicitly not claimed.
