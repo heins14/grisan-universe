@@ -67,8 +67,8 @@ test("win threshold is bounded and game cannot restart after finish via round he
   let s = createTugState();
   for (let i = 0; i < WIN_POSITION; i++) {
     s = startTugRound(s);
-    s = buzzIn(s, "red");
-    s = submitTugAnswer(s, "red", s.question.answer);
+    s = buzzIn(s, "blue");
+    s = submitTugAnswer(s, "blue", s.question.answer);
   }
   assert.equal(s.phase, "finished");
   assert.equal(s.winner, "blue");
@@ -100,8 +100,8 @@ test("3D arena is a detailed Indonesian schoolyard diorama rather than a blank w
   assert.match(html, /const shorts=new THREE\.MeshStandardMaterial\(\{color:teamColor\.color/);
   assert.match(html, /addSchool\(\)/);
   assert.match(html, /\[\[-11,-5,1\.1\],\[-9,4,\.9\]/);
-  assert.match(html, /color:0x4f9b55/);
-  assert.match(html, /color:0xd7b477/);
+  assert.match(html, /makeSurfaceTexture\("#559b50","#b7d17b",5,4\)/);
+  assert.match(html, /makeSurfaceTexture\("#d7b477","#f5e1b4",4,2\)/);
   assert.match(html, /THREE\.ACESFilmicToneMapping/);
   assert.match(html, /toneMappingExposure=1\.05/);
   assert.match(html, /new THREE\.HemisphereLight\(0xe8f7ff,0x66845a,1\.05\)/);
@@ -145,7 +145,7 @@ test("rope direction and winner match the physical side of each team", () => {
 test("3D participants reach the rope with two hands and ground textures are generated locally", async () => {
   const html = await readFile(new URL("../public/games/tarik-tambang-3d.html", import.meta.url), "utf8");
   assert.match(html, /function makeSurfaceTexture\(/);
-  assert.match(html, /new THREE\.CanvasTexture\(canvas\)/);
+  assert.match(html, /new THREE\.CanvasTexture\(canvas\)/);\n  assert.match(html, /texture\.encoding=THREE\.sRGBEncoding/);\n  assert.doesNotMatch(html, /SRGBColorSpace/);
   assert.match(html, /const zCorrection=teamColor===redMat\?zOffset:-zOffset/);
   assert.match(html, /hand\.position\.set\(zCorrection\+side\*\.1,1\.16,\.78\)/);
   assert.match(html, /arm\.rotation\.x=Math\.PI\/2/);
