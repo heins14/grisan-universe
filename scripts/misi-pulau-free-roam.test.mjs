@@ -242,3 +242,10 @@ test("an unanswered checkpoint can be postponed and the player can trigger anoth
  const next=getMissionCheckpointTrigger(dismissed,{x:run.questions[1].x,z:run.questions[1].z},null);
  assert.equal(next.questionId,run.questions[1].id);
 });
+
+test("local resume validator preserves TKA choice questions and rejects malformed answer keys",async()=>{
+ const source=await readFile(new URL("../app/games/misi-pulau/solo-client.tsx",import.meta.url),"utf8");
+ assert.match(source,/q\.source==="tka"\)return Array\.isArray\(q\.options\)/);
+ assert.match(source,/Number\.isInteger\(q\.answerIndex\)/);
+ assert.match(source,/q\.source===undefined&&Number\.isInteger\(q\.answer\)/);
+});
