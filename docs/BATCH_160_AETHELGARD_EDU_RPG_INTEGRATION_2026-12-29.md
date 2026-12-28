@@ -32,5 +32,6 @@ Tanggal: 2026-12-29
 - PR #159 merged ke `main` melalui squash commit `c0eaecfcfa1bd9a9c6ac17a32d998067f4cfb843`.
 - GitHub Actions CI #1302 lulus seluruh tahapan: dependency install, Content Pack tests, game/core/room/regression tests, content validation, TypeScript, dan production build.
 - Sumber asli, runtime copy, katalog, tes, dan dokumen integrasi tersimpan di Git pada commit merge ini.
-- Menunggu Code Archive workflow dan deployment Production.
+- Code Archive #1859 berhasil dibuat: artifact ID `18096912527`, ukuran 967,913 bytes, SHA-256 `55fd6f0628d69ebc4dbdd161e1d3a23430d438b6cde418dafae2fbae61eb1bc0`.
+- Deployment Production menunggu CI main untuk commit final dokumentasi.
 - Browser desktop/HP E2E serta uji login siswa/hasil leaderboard tidak termasuk karena game ini sengaja local-only; verifikasi visual tetap perlu dilakukan di perangkat.
