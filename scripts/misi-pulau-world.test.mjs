@@ -84,8 +84,8 @@ test("camera follow is frame-rate bounded and ignores invalid negative delta tim
 });
 test("3D camera uses the smoothed anchor and bounded yaw, not raw avatar position",()=>{
  assert.match(world,/stepCameraFollow\(cameraFollow/);
- assert.match(world,/cameraFollow\.x-forwardX\*cameraDistance/);
- assert.match(world,/camera\.position\.lerp\(camTarget,Math\.min\(1,dt\*2\.8\)\)/);
+ assert.match(world,/cameraFollow\.x-forwardX\*liveHorizontal/);
+ assert.match(world,/camera\.position\.lerp\(camTarget,Math\.min\(1,dt\*3\.5\*settings\.sensitivity\)\)/);
 });
 
 test("WASD movement is camera-relative and cardinal directions remain stable",()=>{
@@ -162,10 +162,10 @@ test("checkpoint trigger does not retrigger on wrong answer or completed station
 
 
 test("manual camera buttons rotate in 45-degree steps, reset, and ease without changing avatar movement",()=>{
- assert.match(world,/cameraOrbitTarget\.current-Math\.PI\/4/);
- assert.match(world,/cameraOrbitTarget\.current\+Math\.PI\/4/);
+ assert.match(world,/cameraOrbitTarget\.current-=Math\.PI\/12/);
+ assert.match(world,/cameraOrbitTarget\.current\+=Math\.PI\/12/);
  assert.match(world,/cameraOrbitTarget\.current=0/);
- assert.match(world,/cameraOrbit\+=clamp\(orbitDelta,-2\.2\*dt,2\.2\*dt\)/);
+ assert.match(world,/cameraOrbit\+=clamp\(orbitDelta,-3\.2\*cameraSettingsRef\.current\.sensitivity\*dt,3\.2\*cameraSettingsRef\.current\.sensitivity\*dt\)/);
  assert.match(world,/const viewYaw=cameraFollow\.yaw\+cameraOrbit/);
  assert.match(world,/Putar kamera ke kiri/);assert.match(world,/Putar kamera ke kanan/);
 });
@@ -193,16 +193,30 @@ test("exit guide appears only after every question and points camera toward the 
 });
 
 
-test("mobile camera exposes bounded zoom controls and reset while preserving orbit",()=>{
- assert.ok(world.includes("cameraZoomTarget=useRef(8)"));
- assert.ok(world.includes("cameraZoomTarget.current=clamp(cameraZoomTarget.current+1.5,5,14)"));
- assert.ok(world.includes("cameraZoomTarget.current=clamp(cameraZoomTarget.current-1.5,5,14)"));
- assert.ok(world.includes("cameraDistance+=clamp(cameraZoomTarget.current-cameraDistance,-12*dt,12*dt)"));
- assert.ok(world.includes("cameraZoomTarget.current=8"));
- assert.ok(world.includes('aria-label="Perjauh kamera"'));
- assert.ok(world.includes('aria-label="Perdekat kamera"'));
- assert.ok(world.includes("cameraOrbitTarget.current-Math.PI/4"));
- assert.ok(world.includes("cameraOrbitTarget.current+Math.PI/4"));
+test("camera settings popup exposes live distance, angle, sensitivity and FOV controls",()=>{
+ assert.ok(world.includes("DEFAULT_CAMERA_SETTINGS:CameraSettings={distance:17,angle:32,sensitivity:1.8,fov:52}"));
+ assert.ok(world.includes("cameraZoomTarget=useRef(DEFAULT_CAMERA_SETTINGS.distance)"));
+ assert.ok(world.includes('min="6" max="28"'));
+ assert.ok(world.includes('min="15" max="65"'));
+ assert.ok(world.includes('min="0.5" max="3.5"'));
+ assert.ok(world.includes('min="40" max="75"'));
+ assert.ok(world.includes('aria-label="Buka pengaturan kamera"'));
+ assert.ok(world.includes('role="dialog" aria-label="Pengaturan kamera"'));
+ assert.ok(world.includes("cameraSettingsRef.current=next"));
+ assert.ok(world.includes("cameraSettingsRef.current=DEFAULT_CAMERA_SETTINGS"));
+ assert.ok(world.includes("camera.fov!==settings.fov"));
+ assert.ok(world.includes("Math.cos(angle)*cameraDistance"));
+ assert.ok(world.includes("Math.sin(angle)*cameraDistance"));
+ assert.ok(world.includes("3.2*cameraSettingsRef.current.sensitivity*dt"));
+ assert.ok(world.includes("Reset default"));
+});
+
+test("camera settings popup stays compact and touch-operable on mobile",()=>{
+ assert.ok(css.includes(".misi-pulau-camera-settings{"));
+ assert.ok(css.includes("max-height:min(76dvh,560px)"));
+ assert.ok(css.includes("overflow:auto;overscroll-behavior:contain"));
+ assert.ok(css.includes("width:min(292px,calc(100vw - 76px))"));
+ assert.ok(css.includes("min-height:30px"));
 });
 
 test("mobile question card has a separate lane above touch controls and remains scrollable",()=>{
