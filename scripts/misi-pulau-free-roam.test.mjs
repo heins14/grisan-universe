@@ -255,3 +255,10 @@ test("restored local question packs are not replaced by a newly fetched pack dur
  assert.match(source,/current\.questionPackageId\?\{run:current,notice:/);
  assert.match(source,/await attachQuestionPack\(current\)/);
 });
+
+test("account checkpoint restore never infers completed island activities from question count",async()=>{
+ const source=await readFile(new URL("../app/games/misi-pulau/solo-client.tsx",import.meta.url),"utf8");
+ assert.match(source,/run\.completedActivityStages=\[\];/);
+ assert.doesNotMatch(source,/run\.completedActivityStages=\[0,1,2\]\.filter/);
+ assert.match(source,/restoreMissionActivitySnapshot\(current,JSON\.parse\(raw\)\)/);
+});
