@@ -26,3 +26,13 @@ Regression tests ditambahkan untuk rentang zoom, reset kamera, panel soal yang m
 - Browser E2E pada lebar 360px/390px dengan keyboard numerik aktif dan soal pilihan ganda panjang.
 - Perangkat Android fisik untuk menekan dan menahan keempat arah sambil mengatur kamera.
 - Tes pinch zoom tidak ditambahkan; zoom memakai tombol eksplisit agar tidak bertabrakan dengan navigasi browser.
+
+## Status rilis
+- PR [#147](https://github.com/heins14/grisan-universe/pull/147) merged ke main; merge commit bdc54394ad4ecbade48df86704b0d375d5b3c68e.
+- PR CI [#52202670547](https://github.com/heins14/grisan-universe/actions/runs/52202670547) SUCCESS dan Main CI [#52202795780](https://github.com/heins14/grisan-universe/actions/runs/52202795780) SUCCESS.
+- Game/regression tests 360/360; Content Pack tests 4/4; Content Pack validation, TypeScript check, dan Production build lulus.
+- Vercel Production deployment dpl_DffBPTeLQvasBiqQreLYGDTTqeeG READY untuk commit yang sama; alias https://mini-universe.vercel.app aktif. Tidak ada Preview deployment untuk SHA ini.
+- Smoke request https://mini-universe.vercel.app/games/misi-pulau mengembalikan HTTP 200. Ini hanya memastikan route merespons; bukan bukti rendering visual atau interaksi Android.
+- Code Archive run [#52202795826](https://github.com/heins14/grisan-universe/actions/runs/52202795826) SUCCESS; artifact 18013346193, 919,595 bytes, SHA-256 4ee313824304e3289f13df1e1dcd8c70ffecc0d99a431831cef817d0c429ad5a, expires 2027-03-28.
+- Tidak ada perubahan schema, migration, RLS, Edge Function, RPC, atau data Production.
+- Browser E2E 360px/390px, perangkat Android fisik, dan validasi D-pad/zoom saat keyboard aktif belum dilakukan. CI dan HTTP 200 tidak menggantikannya.
