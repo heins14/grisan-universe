@@ -107,3 +107,23 @@ test("3D arena is a detailed Indonesian schoolyard diorama rather than a blank w
   assert.match(html, /TARIK TAMBANG 3D/);
   assert.doesNotMatch(html, /background:#fff;|color:0xffffff\}\)\);const floor/);
 });
+
+
+test("rope body, reinforcement and winding fibers move as one assembly with the center marker", async () => {
+  const html = await readFile(new URL("../public/games/tarik-tambang-3d.html", import.meta.url), "utf8");
+  assert.match(html, /ropeAssembly=new THREE\.Group\(\)/);
+  assert.match(html, /ropeAssembly\.add\(ropeBase\)/);
+  assert.match(html, /ropeAssembly\.add\(rope\)/);
+  assert.match(html, /ropeAssembly\.add\(fiber\)/);
+  assert.match(html, /ropeAssembly\.position\.x=ropeX/);
+  assert.match(html, /marker\.position\.x=ropeX/);
+  assert.doesNotMatch(html, /rope\.position\.x=ropeX/);
+});
+
+test("schoolyard is mounted on one solid circular diorama pedestal and window frames remain visible", async () => {
+  const html = await readFile(new URL("../public/games/tarik-tambang-3d.html", import.meta.url), "utf8");
+  assert.match(html, /new THREE\.CylinderGeometry\(13\.5,13\.5,\.7,72\)/);
+  assert.match(html, /pedestal\.position\.set\(0,-\.52,-\.1\)/);
+  assert.match(html, /frame\.position\.set\(x,2\.1,-6\.94\)/);
+  assert.match(html, /scene\.add\(pedestal\)/);
+});
