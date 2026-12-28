@@ -51,3 +51,24 @@ test("Misi Pulau room closes only when all current members are finished", () => 
   assert.doesNotMatch(roomClient, /finishedIds\.length>=room\.players\.length/);
   assert.doesNotMatch(roomClient, /getFinishedRoomPlayerIds/);
 });
+
+
+test("Misi Pulau finish broadcasts require acknowledgement and retry after reconnect", () => {
+  assert.match(roomClient, /broadcast:\{self:false,ack:true\}/);
+  assert.match(roomClient, /const sendFinishSignal=useCallback\(async\(userId:string,force=false\)/);
+  assert.match(roomClient, /if\(status==="ok"\)\{finishSent\.current=true/);
+  assert.match(roomClient, /sendFinishSignal\(userId,true\)/);
+  assert.match(roomClient, /void refreshRoomSnapshot\(\)/);
+  assert.match(roomClient, /void sendFinishSignal\(current\.playerId,true\)/);
+  assert.doesNotMatch(roomClient, /finishSent\.current=true;void channel\.send/);
+});
+
+test("Misi Pulau host room close resets its lock after thrown request failures", () => {
+  const start = roomClient.indexOf("const finishRoom=useCallback");
+  const end = roomClient.indexOf("const refreshRoomSnapshot", start);
+  const finishRoom = roomClient.slice(start, end);
+  assert.match(finishRoom, /try\{/);
+  assert.match(finishRoom, /catch\(e\)/);
+  assert.match(finishRoom, /finishRoomStarted\.current=false/);
+  assert.match(finishRoom, /setFinishRoomError/);
+});

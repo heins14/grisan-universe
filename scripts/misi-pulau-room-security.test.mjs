@@ -74,7 +74,8 @@ test("Misi Pulau finished roster reconciles from durable result records",()=>{
 test("temporary room-close failure keeps victory screen usable and offers one manual retry",()=>{
  const client=read("../app/games/misi-pulau/client.tsx");
  assert.ok(client.includes("const [finishRoomError,setFinishRoomError]=useState(\"\")"));
- assert.ok(client.includes("setFinishRoomError(data?.error||error?.message||\"Room belum dapat ditutup. Coba lagi.\")"));
+ assert.ok(client.includes("if(error||data?.error)throw new Error(data?.error||error?.message||\"Room belum dapat ditutup. Coba lagi.\")"));
+ assert.ok(client.includes("catch(e){finishRoomStarted.current=false;setFinishRoomError(e instanceof Error?e.message:\"Room belum dapat ditutup. Coba lagi.\");}"));
  assert.ok(client.includes("onClick={()=>void finishRoom()}>COBA TUTUP ROOM LAGI</button>"));
  assert.ok(!client.includes("setError(data?.error||error?.message||\"Status room belum dapat ditutup.\")"));
  assert.ok(client.includes("roomRef.current=next;return next;"));
