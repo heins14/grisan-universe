@@ -2214,3 +2214,25 @@ html:has(.buto-playing),body:has(.buto-playing){height:100%;overflow:hidden}
  .misi-pulau-camera-pad{top:auto;bottom:calc(50% - 120px);right:7px;gap:3px}
  .misi-pulau-camera-pad button{width:36px;height:36px;min-width:36px;min-height:36px;font-size:1rem}
 }
+
+/* Batch #152 — room-first Lounge hierarchy and native collapsed game disclosure. */
+.room-browser .room-browser-main>.room-browser-heading{margin:0 0 14px;text-align:left}
+.room-browser .room-browser-heading h1{margin:8px 0 4px}
+.room-browser .room-browser-actions{justify-content:flex-start;margin:0 0 16px}
+.room-browser .room-list-heading{margin-top:10px}
+.room-browser .room-list-grid{margin-bottom:18px}
+.room-browser .lounge-world-dropdown{margin:22px 0 0}
+.room-browser .lounge-world-dropdown>.lounge-world-summary{cursor:pointer;user-select:none}
+.room-browser .lounge-world-dropdown>.lounge-world-summary:focus-visible{outline:3px solid #ff9d43;outline-offset:4px}
+.room-browser .lounge-world-dropdown>.lounge-world-summary b{display:inline-block;margin-left:4px;font-size:18px;transition:transform .18s}
+.room-browser .lounge-world-dropdown[open]>.lounge-world-summary b{transform:rotate(180deg)}
+.room-browser .lounge-world-dropdown:not([open])>.lounge-world-portals{display:none}
+.room-browser .lounge-world-dropdown[open]>.lounge-world-portals{display:block}
+.room-browser .lounge-world-portals{margin:12px 0 0}
+@media(max-width:600px){
+ .room-browser .room-browser-heading{padding:4px 2px 8px}
+ .room-browser .room-browser-actions{gap:8px}
+ .room-browser .room-list-heading{gap:8px}
+ .room-browser .lounge-world-summary{gap:7px;padding:12px 13px;font-size:11px}
+ .room-browser .lounge-world-summary span{font-size:8px}
+}
