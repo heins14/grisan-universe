@@ -104,3 +104,24 @@ test("catalogue artwork is lightweight CSS geometry without per-card image downl
   assert.match(art, /backdrop-filter:blur\(5px\)/);
   assert.doesNotMatch(art, /backdrop-filter:blur\(12px\)/);
 });
+
+
+const leaderboard = readFileSync(new URL("../app/lounge/leaderboard.tsx", import.meta.url), "utf8");
+
+test("Hall of Fame uses one client and never leaves failed or stale requests loading", () => {
+  assert.match(leaderboard, /useMemo\(\(\) => createClient\(\), \[\]\)/);
+  assert.match(leaderboard, /const requestSequence = useRef\(0\)/);
+  assert.match(leaderboard, /requestId !== requestSequence\.current/);
+  assert.match(leaderboard, /catch \{/);
+  assert.match(leaderboard, /finally \{/);
+  assert.match(leaderboard, /requestId === requestSequence\.current\) setBusy\(false\)/);
+  assert.match(leaderboard, /requestSequence\.current \+= 1/);
+});
+
+test("Hall of Fame tabs expose selected state and accessible loading/error feedback", () => {
+  assert.match(leaderboard, /aria-pressed=\{mode === "overall"\}/);
+  assert.match(leaderboard, /aria-pressed=\{scope === item\.id\}/);
+  assert.match(leaderboard, /role="status">Memuat klasemen/);
+  assert.match(leaderboard, /role="alert"/);
+  assert.match(leaderboard, /aria-label="Hall of Fame Grisan Universe"/);
+});
