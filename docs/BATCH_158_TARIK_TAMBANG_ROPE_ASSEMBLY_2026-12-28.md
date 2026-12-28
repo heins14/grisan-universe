@@ -30,4 +30,7 @@ Audit source menemukan satu masalah sinkronisasi visual: penanda tengah dan tali
 - Pengujian source-level tidak menggantikan visual E2E pada browser desktop/HP; pengujian perangkat fisik belum dilakukan.
 
 ## Status
-Branch: `fix/tarik-tambang-rope-assembly-batch-158`.
+- PR #157 merged to `main` as commit `1a8ab0b7bc93acdaabcc237ae7630409e86ac7dc`.
+- GitHub Actions CI #1295 passed: content pack tests, game/room/regression tests, content validation, TypeScript, and production build.
+- Physical browser/HP visual E2E remains pending; no claim of device verification.
+- Archive record: this batch's source and test changes are preserved in the Git repository at the merge commit above. A separate downloadable workflow artifact has not yet been confirmed.
