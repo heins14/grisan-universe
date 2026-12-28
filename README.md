@@ -1,3 +1,13 @@
+## Batch #144 — Ketahanan Panel Hall of Fame (28 Desember 2026)
+
+- Memperbaiki penanganan error leaderboard agar exception jaringan, respons error Supabase, dan respons kosong selalu menghasilkan pesan yang jelas serta melepas status loading.
+- Memakai satu instance Supabase client stabil untuk panel, bukan membuat client baru pada setiap pemanggilan refresh.
+- Menambahkan request sequence guard: respons dari tab/lingkup lama diabaikan; request aktif dibatalkan secara logis saat pilihan berubah atau panel unmount.
+- Tab mode dan lingkup sekarang mengekspos state terpilih melalui `aria-pressed`; loading memakai status live dan kegagalan memakai alert.
+- Tidak mengubah endpoint, kontrak payload, sumber data poin/attempt/rekor, aturan ranking, scope, maupun alur game.
+- Regression tests ditambahkan ke `scripts/lounge-visual-blueprint.test.mjs`; hasil CI dan Code Archive dicatat setelah merge.
+- Detail: [Batch #144](docs/BATCH_144_HALL_OF_FAME_RESILIENCE_2026-12-28.md).
+
 ## Batch #143 — Detail Katalog Game Lounge (28 Desember 2026)
 
 - Katalog game memakai satu sumber data `universeGames`; setiap item menampilkan kategori, judul, subtitle, deskripsi, mode main, kebijakan hasil, dan aksi solo/room sesuai kemampuan item.
