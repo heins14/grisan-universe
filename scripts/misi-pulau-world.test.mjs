@@ -328,3 +328,26 @@ test("two-finger touch gesture pinches camera distance and rotates camera orbit"
  assert.match(world,/pointercancel",cameraPointerEnd/);
  assert.match(world,/removeEventListener\("pointermove",cameraPointerMove\)/);
 });
+
+
+test("camera gesture and joystick remain isolated across pointer ownership, pause, and teardown",()=>{
+ const cameraDown=world.slice(world.indexOf("const cameraPointerDown="),world.indexOf("const cameraPointerMove="));
+ const cameraMove=world.slice(world.indexOf("const cameraPointerMove="),world.indexOf("const cameraPointerEnd="));
+ const cameraEnd=world.slice(world.indexOf("const cameraPointerEnd="),world.indexOf("const onWorldTap="));
+ const joystickDown=world.slice(world.indexOf("const joystickDown="),world.indexOf("const joystickMove="));
+ const joystickEnd=world.slice(world.indexOf("const joystickEnd="),world.indexOf("window.addEventListener(\"keydown\",keyDown)"));
+ assert.match(cameraDown,/e\.pointerType!=="touch"/);
+ assert.match(cameraDown,/cameraPointers\.size>=2/);
+ assert.match(cameraDown,/tapTarget=null;held\.clear\(\)/);
+ assert.match(cameraMove,/cameraPointers\.size<2/);
+ assert.match(cameraMove,/cameraZoomTarget\.current=clamp/);
+ assert.match(cameraMove,/cameraOrbitTarget\.current\+=/);
+ assert.match(cameraEnd,/cameraPointers\.delete\(e\.pointerId\)/);
+ assert.match(cameraEnd,/updateCameraGesture\(\)/);
+ assert.match(joystickDown,/disabledRef\.current\|\|!joystickZone\|\|joystickPointerId!==null/);
+ assert.match(joystickEnd,/joystickPointerId=null/);
+ assert.match(world,/if\(disabledRef\.current&&\(joystickPointerId!==null\|\|held\.size>0\)\)clearHeld\(\)/);
+ assert.match(world,/removeEventListener\("pointercancel",cameraPointerEnd\)/);
+ assert.match(world,/removeEventListener\("pointercancel",joystickEnd\)/);
+ assert.match(world,/cameraPointers\.clear\(\)/);
+});

@@ -1,3 +1,9 @@
+## Batch #180 — Misi Pulau: regresi gesture kamera dan joystick (29 Desember 2026)
+
+- Tambah tes integrasi sumber untuk pointer ownership, pinch/orbit, tap-to-move cancellation, joystick disabled guard, pause cleanup, pointercancel, dan teardown listeners.
+- Tidak mengubah runtime gameplay, progres, maupun backend.
+- Uji browser/WebGL dan HP fisik masih diperlukan; CI dan arsip final menunggu hasil PR.
+
 ## Batch #179 — Misi Pulau: rapikan notifikasi checkpoint (29 Desember 2026)
 
 - Hilangkan instruksi retry yang berulang di teks status; tombol retry tetap menjadi satu-satunya instruksi tindakan.
