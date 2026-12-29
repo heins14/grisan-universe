@@ -592,3 +592,9 @@ Tanggal pembaruan: 24 Desember 2026. Backend Production sudah tersinkron dengan 
 - [x] Cadangan lokal dan retry manual tetap dipertahankan tanpa perubahan mekanisme.
 - [ ] CI, arsip final, dan uji HP fisik menunggu hasil batch.
 - [ ] Penyebab kegagalan RPC memerlukan bukti error backend yang sebenarnya.
+
+
+## Misi Pulau — integrasi gesture kamera dan joystick (Batch #180)
+- [x] Regression source tests untuk kepemilikan pointer, pause/disabled, pembatalan sentuhan, dan teardown.
+- [ ] CI lengkap, merge, dan Code Archive final.
+- [ ] Verifikasi browser/WebGL dan HP fisik.
