@@ -12,6 +12,25 @@ test("creates a deterministic expanded island and twenty math checkpoints",()=>{
  assert.equal(new Set(a.questions.map(q=>q.id)).size,20);assert.equal(new Set(a.questions.map(q=>q.expression)).size,20);
 });
 
+test("question IDs match solo/room restore and database checkpoint validation, including wrong-then-correct answers",()=>{
+ const run=createMissionRun("checkpoint-id-contract","player-a");
+ assert.deepEqual(run.questions.map(q=>q.id),Array.from({length:20},(_,index)=>"soal-"+String(index+1).padStart(2,"0")));
+ let current=run;
+ for(const question of current.questions.slice(0,5)){
+  const opened=activateMissionQuestion(current,question.id);
+  assert.equal(opened.ok,true);
+  const wrong=answerMissionQuestion(opened.run,(question.answer+1)%101);
+  assert.equal(wrong.correct,false);
+  assert.equal(wrong.run.wrongAnswers,current.wrongAnswers+1);
+  const correct=answerMissionQuestion(wrong.run,question.answer);
+  assert.equal(correct.correct,true);
+  current=correct.run;
+ }
+ assert.deepEqual(current.completedQuestionIds,["soal-01","soal-02","soal-03","soal-04","soal-05"]);
+ const checkpointPattern=/^soal-(0[1-9]|1[0-9]|20)$/;
+ assert.ok(current.completedQuestionIds.every(id=>checkpointPattern.test(id)));
+});
+
 test("each player answers independently without a turn index or shared movement lock",()=>{
  const a=createMissionRun("room-run","player-a"),b=createMissionRun("room-run","player-b");
  assert.equal(a.playerId,"player-a");assert.equal(b.playerId,"player-b");
