@@ -118,7 +118,7 @@ Deno.serve(async (req: Request) => {
     if (!assignment) return reply({ mode: "builtin", questions: [] });
     const { data: questionPackage, error: packageError } = await admin
       .from("universe_question_packages")
-      .select("id,title,subtest")
+      .select("id,title")
       .eq("id", assignment.package_id)
       .eq("source_key", "tka-platform")
       .eq("is_active", true)
@@ -160,7 +160,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: questionPackage, error: packageError } = await admin
       .from("universe_question_packages")
-      .select("id,title")
+      .select("id,title,subtest")
       .eq("id", assignment.package_id)
       .eq("source_key", "tka-platform")
       .eq("is_active", true)
