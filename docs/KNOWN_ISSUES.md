@@ -1,3 +1,12 @@
+## Status verifikasi — Batch #181 Misi Pulau local-first (29 Desember 2026)
+
+- [x] Solo gameplay tidak lagi membaca/menulis RPC checkpoint; progres dan aktivitas dipulihkan dari snapshot browser lokal.
+- [x] Lookup profil (2 detik) dan paket TKA (2,5 detik) memiliki batas waktu dan fallback.
+- [x] Pencatatan hasil akhir tetap melalui RPC idempoten setelah misi selesai; retry tetap tersedia bila koneksi gagal.
+- [ ] PR CI, Main CI, arsip final, dan status deployment menunggu verifikasi pipeline.
+- [ ] QA browser/WebGL desktop dan HP fisik belum dilakukan.
+- Catatan batas: pemulihan sesi solo kini khusus browser/perangkat yang sama; lintas perangkat tidak dijanjikan tanpa checkpoint akun.
+
 ## Status verifikasi terkini — 29 Desember 2026 (Batch #173)
 
 - [x] Batch #173 WebGL recovery state tests merged: `21850f54ccf2d57bfa5ef6efeea713b90ab84a35`; PR CI #1342 SUCCESS. Main CI #1343 sedang berjalan; Code Archive #1913 artifact `18103206397`, 985.971 byte, SHA-256 `1ad0f475318a6c59736ad8ebc4f90cb73446b4e79ac738666be898c30e96f172`.
