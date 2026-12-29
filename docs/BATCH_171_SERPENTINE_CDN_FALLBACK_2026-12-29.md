@@ -15,4 +15,7 @@ Pembuatan material Three.js dilakukan pada top-level module. Saat CDN Three.js t
 - Regression test memastikan tidak ada pembuatan material Three.js di top-level dan material dibuat di dalam `init3D()`.
 - CI PR [#1336](https://github.com/heins14/grisan-universe/actions/runs/52420890141) SUCCESS: Content Pack tests, game core/room protocol/regression tests, validator, TypeScript, dan Production build.
 - Uji browser dengan CDN diblokir, WebGL nyata, dan HP belum dilakukan.
-- Main CI, Code Archive, serta Vercel deployment untuk merge commit masih menunggu pemeriksaan.
+- Main CI [#1337](https://github.com/heins14/grisan-universe/actions/runs/52421004715) SUCCESS: seluruh suite, validator, TypeScript, dan Production build lulus.
+- Code Archive #1896: artifact `18102097432`, 983.289 byte, SHA-256 `e07193402c3ef194750cc55258f455fa7a7db1e8142259cd5039d9b2f9875e06`.
+- Code Archive #1899 untuk dokumentasi terbaru: artifact `18103340304`, 983.817 byte, SHA-256 `9e25db589e0dd0d19477749c15273d93b959c60fa841d3c62c33d413031b8ab2`.
+- Vercel tidak menunjukkan deployment untuk merge commit ini. Uji browser dengan CDN diblokir dan uji perangkat nyata belum dilakukan.
