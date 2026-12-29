@@ -130,7 +130,7 @@
         <button onclick="openSettings()" class="glass-panel px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-700/80 transition flex items-center gap-1 shadow">
             📚 <span id="currentSubjectBadge" class="hidden sm:inline">Campuran</span>
         </button>
-        <a id="hubExit" href="/games" class="glass-panel px-3 py-2 rounded-xl text-xs font-bold text-amber-200 hover:bg-slate-700/80 transition shadow" aria-label="Kembali ke Hub Game">← Hub Game</a>
+        <a id="hubExit" href="/games" target="_top" class="glass-panel px-3 py-2 rounded-xl text-xs font-bold text-amber-200 hover:bg-slate-700/80 transition shadow" aria-label="Kembali ke Hub Game">← Hub Game</a>
     </div>
 
     <!-- Bottom-Left Chatbox -->
@@ -311,6 +311,36 @@
                 { q: "Tanggal proklamasi kemerdekaan Indonesia adalah...", a: "17 Agustus 1945", o: ["1 Juni 1945", "17 Agustus 1945", "28 Oktober 1928", "10 November 1945"] }
             ]
         };
+
+        // Bank soal TKA hanya diterima dari halaman Hub yang memuat game ini.
+        let activeQuestionBank = questionBank;
+        window.addEventListener("message", (event) => {
+            if (event.origin !== window.location.origin || event.source !== window.parent) return;
+            const payload = event.data;
+            if (!payload || payload.type !== "grisan-universe:aethelgard-question-bank" ||
+                !payload.questionBank || typeof payload.questionBank !== "object" || Array.isArray(payload.questionBank)) return;
+
+            const nextBank = { ...questionBank };
+            for (const [category, items] of Object.entries(payload.questionBank)) {
+                if (!["Matematika", "Sains", "Bahasa Inggris", "Umum", "Campuran"].includes(category) ||
+                    !Array.isArray(items) || items.length > 30) continue;
+                const validItems = items.filter((item) =>
+                    item && typeof item.q === "string" && item.q.trim().length > 0 &&
+                    typeof item.a === "string" && Array.isArray(item.o) &&
+                    item.o.length >= 2 && item.o.length <= 6 &&
+                    item.o.every((option) => typeof option === "string" && option.trim().length > 0) &&
+                    item.o.includes(item.a)
+                );
+                if (validItems.length) nextBank[category] = validItems;
+            }
+            activeQuestionBank = nextBank;
+            const subject = document.getElementById("subjectSelect")?.value || "Campuran";
+            if (subject !== "Campuran" && !activeQuestionBank[subject]?.length) {
+                document.getElementById("subjectSelect").value = "Campuran";
+                selectedSubject = "Campuran";
+                showToast("Paket tidak memiliki materi ini. Materi Campuran digunakan.");
+            }
+        });
 
         // --- KONFIGURASI DUNIA & GAME ---
         const canvas = document.getElementById('gameCanvas');
@@ -610,10 +640,10 @@
         function loadNewQuestion() {
             let category = selectedSubject;
             if (category === "Campuran") {
-                const cats = Object.keys(questionBank);
+                const cats = Object.keys(activeQuestionBank).filter(key => Array.isArray(activeQuestionBank[key]) && activeQuestionBank[key].length > 0);
                 category = cats[Math.floor(Math.random() * cats.length)];
             }
-            const list = questionBank[category];
+            const list = activeQuestionBank[category]?.length ? activeQuestionBank[category] : questionBank[category];
             const item = list[Math.floor(Math.random() * list.length)];
 
             document.getElementById('quizCategory').textContent = category;

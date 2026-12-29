@@ -1,0 +1,37 @@
+# Batch #161 — Aethelgard Edu-RPG: koneksi bank soal TKA
+
+Tanggal: 2026-12-29
+
+## Tujuan
+Menghubungkan Aethelgard ke mekanisme paket soal yang sudah dipakai Grisan Universe, tanpa menulis ulang game, mengubah RPG menjadi kuis ber-round, atau menambah polling/database write selama gameplay.
+
+## Perubahan
+- Kartu Aethelgard tetap memakai katalog bersama, tetapi sekarang diluncurkan melalui `/games/play/[slug]` agar pemanggilan Edge Function memakai sesi login siswa yang sudah ada.
+- `universe-games` mendapat action `aethelgard-question-pack`. Action ini hanya tersedia setelah autentikasi Supabase dan pemeriksaan profil player/admin yang sudah menjadi gerbang seluruh endpoint.
+- Action membaca assignment dengan `game_id = aethelgard-edu-rpg`, mengambil paket TKA aktif, lalu mengirim maksimal 30 soal pilihan ganda yang sudah dinormalisasi.
+- Adapter `aethelgard-tka.mjs` menjaga pasangan opsi/kunci, menolak UUID/opsi/kunci yang tidak valid, mengelompokkan materi dari subtest paket, dan memilih kumpulan soal secara deterministik per pemain.
+- Wrapper mengirim bank soal ke iframe melalui pesan same-origin. Runtime memeriksa origin dan sumber window, memvalidasi bentuk soal, lalu mengganti hanya kategori yang memiliki soal valid.
+- Bank bawaan tetap menjadi fallback untuk kategori yang tidak tersedia, paket kosong, atau kegagalan pemanggilan endpoint.
+- Tombol kembali ke Hub memakai target top-level agar tidak membuka Hub di dalam iframe.
+- Panel pengelolaan paket otomatis menampilkan Aethelgard dari katalog dan kini menjelaskan bahwa integrasi paket saat ini hanya mendukung pilihan ganda.
+
+## Batasan yang dipertahankan
+- Aethelgard tetap solo, standalone, dan `local-only` untuk hasil/leaderboard. Game ini masih RPG eksplorasi tanpa kondisi akhir ronde yang disepakati; tidak dibuat-buat sebagai skor sesi Universe.
+- NPC, pemain bot, dan chat dalam game tetap simulasi lokal, bukan multiplayer online.
+- Jenis soal selain pilihan ganda tetap memakai bank bawaan.
+- Jika belum ada assignment aktif, Aethelgard langsung memakai bank bawaan.
+- Sinkronisasi sumber TKA tetap membutuhkan konfigurasi secret server-to-server yang sudah didokumentasikan pada integrasi TKA; fitur ini tidak membaca secret dari browser dan tidak mengaktifkan secret secara otomatis.
+- Soal dan kunci jawaban paket pilihan ganda dikirim ke klien game terautentikasi agar mekanisme combat lokal tetap responsif. Ini mengikuti pola game Misi Pulau yang sudah ada; bukan mekanisme ujian berpengawasan atau anti-kecurangan.
+
+## Pengujian kode yang ditambahkan
+- Normalisasi soal, UUID, tipe soal, opsi, kunci jawaban, dan penolakan data cacat.
+- Pemetaan label materi dan fallback subtest dari metadata paket.
+- Batas jumlah soal dan pemilihan deterministik.
+- Kesesuaian opsi dengan jawaban benar.
+- Katalog, wrapper, autentikasi endpoint, assignment paket, pesan same-origin, fallback bank bawaan, serta parse sintaks JavaScript inline.
+- Kedua file tes Aethelgard ditambahkan ke perintah `npm run test:games`.
+
+## Status verifikasi
+- Implementasi berada di branch `feat/aethelgard-question-bank-bridge-batch-161`.
+- Menunggu CI PR untuk typecheck, seluruh test:games, validasi konten, dan production build.
+- Belum di-merge atau di-deploy. Browser E2E login siswa dan pemeriksaan perangkat nyata tetap menjadi verifikasi lanjutan, bukan alasan menghentikan pengujian kode.

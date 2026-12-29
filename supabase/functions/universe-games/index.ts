@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { selectTkaMissionQuestionPack, toPublicTkaMissionQuestion } from "./misi-pulau-tka.mjs";
+import { buildAethelgardQuestionBank } from "./aethelgard-tka.mjs";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -145,6 +146,58 @@ Deno.serve(async (req: Request) => {
       packageId: questionPackage.id,
       packageTitle: questionPackage.title,
       questions: selected.map(toPublicTkaMissionQuestion),
+    });
+  }
+
+  if (action === "aethelgard-question-pack") {
+    const { data: assignment, error: assignmentError } = await admin
+      .from("universe_game_question_assignments")
+      .select("package_id")
+      .eq("game_id", "aethelgard-edu-rpg")
+      .maybeSingle();
+    if (assignmentError) return reply({ error: "Pengaturan paket Aethelgard belum dapat dibaca." }, 500);
+    if (!assignment) return reply({ mode: "builtin", questionBank: {} });
+
+    const { data: questionPackage, error: packageError } = await admin
+      .from("universe_question_packages")
+      .select("id,title,subtest")
+      .eq("id", assignment.package_id)
+      .eq("source_key", "tka-platform")
+      .eq("is_active", true)
+      .maybeSingle();
+    if (packageError || !questionPackage) {
+      return reply({ error: "Paket soal Aethelgard tidak tersedia. Periksa pengaturan paket di halaman admin." }, 409);
+    }
+    const { data: rows, error: questionError } = await admin
+      .from("universe_questions")
+      .select("payload")
+      .eq("package_id", questionPackage.id)
+      .eq("is_active", true)
+      .eq("question_type", "multiple_choice")
+      .order("sort_order", { ascending: true })
+      .range(0, 4999);
+    if (questionError) return reply({ error: "Soal pilihan ganda Aethelgard belum dapat dimuat." }, 500);
+
+    const questionBank = buildAethelgardQuestionBank(
+      (rows ?? []).map((row) => row.payload),
+      userData.user.id,
+      30,
+      questionPackage.subtest ?? "",
+    );
+    const questionCount = Object.values(questionBank as Record<string, { q: string; a: string; o: string[] }[]>).reduce((total, items) => total + items.length, 0);
+    if (!questionCount) {
+      return reply({
+        mode: "builtin",
+        questionBank: {},
+        notice: "Paket ini belum memiliki soal pilihan ganda yang cocok. Aethelgard memakai soal bawaannya.",
+      });
+    }
+    return reply({
+      mode: "tka",
+      packageId: questionPackage.id,
+      packageTitle: questionPackage.title,
+      questionCount,
+      questionBank,
     });
   }
 
