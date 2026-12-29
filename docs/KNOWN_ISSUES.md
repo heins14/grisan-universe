@@ -1,6 +1,6 @@
 ## Status verifikasi terkini — 29 Desember 2026 (Batch #173)
 
-- [x] Batch #173 WebGL recovery state tests merged: `21850f54ccf2d57bfa5ef6efeea713b90ab84a35`; PR CI #1342 SUCCESS. Main CI #1343 dan Code Archive #1913 menunggu verifikasi.
+- [x] Batch #173 WebGL recovery state tests merged: `21850f54ccf2d57bfa5ef6efeea713b90ab84a35`; PR CI #1342 SUCCESS. Main CI #1343 sedang berjalan; Code Archive #1913 artifact `18103206397`, 985.971 byte, SHA-256 `1ad0f475318a6c59736ad8ebc4f90cb73446b4e79ac738666be898c30e96f172`.
 - [x] Batch #172 WebGL context recovery merged: `9b4ffcadeec649bc7b5ed958af9a0beb4eafcbb7`; PR CI #1340 dan main CI #1341 SUCCESS; Code Archive #1904 artifact `18103250881`, SHA-256 `0483bd24058d200f78d2d27caec1a6073fc18569edca152e9c34afab4c9919b0`.
 - [ ] Deployment Vercel untuk merge commit Batch #172 belum ditemukan; uji browser/WebGL nyata dan perangkat HP belum dilakukan.
 - [x] Batch #170 Serpentine kuis merged: `409a59153bc471a0c6e3587b3f66ce66b4323af8`; PR CI #1334 dan main CI #1335 SUCCESS; Code Archive #1891 artifact `18102512266`, 982.675 byte, SHA-256 `679b6d2368f4c006d7d178a44eb66d47ab4deb61da6b4ca7adc5f30f811bd898`.
