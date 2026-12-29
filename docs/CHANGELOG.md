@@ -1,3 +1,11 @@
+## Batch #168 — Pengaman Sintaks Game HTML Mandiri (29 Desember 2026)
+
+- PR [#166](https://github.com/heins14/grisan-universe/pull/166) merged ke `main`; merge commit `d12e6f7431c2d39cea7035e9670951819a7f9390`.
+- GitHub Actions [CI #1327](https://github.com/heins14/grisan-universe/actions/runs/52419090997) SUCCESS: Content Pack tests, game core/room protocol/regression tests, Content Pack validator, TypeScript, dan Production build lulus.
+- Tes baru mengekstrak inline ES module dari `public/games/tarik-tambang-3d.html` dan memvalidasi sintaks langsung dengan Node.js `--input-type=module --check`.
+- Tidak ada perubahan runtime, gameplay, backend, database, Supabase, atau integrasi hasil.
+- Uji browser/perangkat nyata belum dilakukan; tidak diklaim lulus.
+
 ## Hasil CI, integrasi, dan arsip Batch #167 — 29 Desember 2026
 
 - PR [#163](https://github.com/heins14/grisan-universe/pull/163) merged ke `main`; merge commit `d2fca11dcc3c0e53b2372461029a5f50ae1b09d0`.
