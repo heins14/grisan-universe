@@ -1901,5 +1901,7 @@ Arah alternatif paling ringan bila kelak diminta: tambahkan konteks room/match o
 - Panel tombol arah sentuh diganti joystick virtual radial dengan dead zone dan kontrol analog.
 - Joystick memakai arah kamera aktual; WASD, panah keyboard, dan tap-to-move tetap tersedia.
 - Pointer capture, cancel/release, blur, pause, dan cleanup menetralkan input agar karakter tidak terus bergerak.
-- Regression tests ditambahkan pada suite Misi Pulau. Tidak ada perubahan alur soal, batas pulau, checkpoint, multiplayer, Supabase, atau data pemain.
+- Regression tests ditambahkan pada suite Misi Pulau. PR CI #1349 dan Main CI #1350 SUCCESS: 413 tes game/core/regresi, Content Pack tests, validasi, TypeScript, dan Production build lulus.
+- PR #174 merged ke `main`, commit `cc5d0742698834590e59dd26db24510c420194a8`. Code Archive #1929 SUCCESS; artifact `18113996461`, 1.032.687 byte, SHA-256 `0d6ebca283c8df864887636fdef70f0960a7123c4a2c32bbfe87da68ebac91a8`, retensi sampai 29 Maret 2027.
+- Tidak ada perubahan Supabase/database/Realtime; visual QA WebGL/HP tetap pending.
 - Detail: `docs/BATCH_175_MISI_PULAU_VIRTUAL_JOYSTICK_2026-12-29.md`.

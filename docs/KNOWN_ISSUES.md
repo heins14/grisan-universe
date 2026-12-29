@@ -568,4 +568,5 @@ Tanggal pembaruan: 24 Desember 2026. Backend Production sudah tersinkron dengan 
 
 ## Misi Pulau — virtual joystick (29 Desember 2026)
 - [x] Panel arah sentuh diganti joystick virtual radial; WASD, panah keyboard, dan tap-to-move tetap menjadi alternatif.
+- [x] PR CI dan Main CI lulus; 413 tes game/core/regresi serta Production build lulus; Code Archive tersimpan.
 - [ ] Visual QA joystick, safe-area, dan kontrol kamera di browser WebGL HP nyata masih menunggu.
