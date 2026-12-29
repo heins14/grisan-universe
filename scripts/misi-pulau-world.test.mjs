@@ -335,7 +335,7 @@ test("camera gesture and joystick remain isolated across pointer ownership, paus
  const cameraMove=world.slice(world.indexOf("const cameraPointerMove="),world.indexOf("const cameraPointerEnd="));
  const cameraEnd=world.slice(world.indexOf("const cameraPointerEnd="),world.indexOf("const onWorldTap="));
  const joystickDown=world.slice(world.indexOf("const joystickDown="),world.indexOf("const joystickMove="));
- const joystickEnd=world.slice(world.indexOf("const joystickEnd="),world.indexOf("const keyDown="));
+ const joystickEnd=world.slice(world.indexOf("const joystickEnd="),world.indexOf("window.addEventListener(\"keydown\",keyDown)"));
  assert.match(cameraDown,/e\.pointerType!=="touch"/);
  assert.match(cameraDown,/cameraPointers\.size>=2/);
  assert.match(cameraDown,/tapTarget=null;held\.clear\(\)/);
