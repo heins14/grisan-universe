@@ -20,7 +20,7 @@ function restoreLocal(saved:unknown,playerId:string):MissionRun|null{
  const base=restore({version:2,matchId:data.matchId,position:data.position,completedQuestionIds:data.completedQuestionIds,wrongAnswers:data.wrongAnswers,startedAt:data.startedAt},playerId);
  if(!base)return null;
  const validQuestion=(q:MissionRun["questions"][number],index:number)=>{
-  if(!q||q.id!=="soal-"+(index+1)||!Number.isFinite(q.x)||!Number.isFinite(q.z)||typeof q.question!=="string"||q.question.length>8000)return false;
+  if(!q||q.id!=="soal-"+(index+1)||!Number.isFinite(q.x)||!Number.isFinite(q.z)||q.x!==base.questions[index].x||q.z!==base.questions[index].z||typeof q.question!=="string"||q.question.length===0||q.question.length>8000)return false;
   if(q.source==="tka")return Array.isArray(q.options)&&q.options.length>=2&&q.options.length<=6&&q.options.every(option=>typeof option==="string"&&option.length>0&&option.length<=2000)&&Number.isInteger(q.answerIndex)&&q.answerIndex!>=0&&q.answerIndex!<q.options.length&&typeof q.sourceQuestionId==="string"&&UUID.test(q.sourceQuestionId);
   return q.source===undefined&&Number.isInteger(q.answer)&&q.answer!>=0&&q.answer!<=100;
  };
