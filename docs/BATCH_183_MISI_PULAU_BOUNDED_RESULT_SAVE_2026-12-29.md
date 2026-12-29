@@ -17,7 +17,11 @@ Pencatatan hasil solo memanggil RPC `record_misi_pulau_result` tanpa batas waktu
 - Respons sukses tetap diteruskan.
 - Error RPC tetap diteruskan ke handler retry.
 - Regression test memastikan RPC solo memiliki batas 8 detik dan retry tidak membuat pemain mengulang run.
-- CI PR/Main harus memvalidasi Content Pack, game core/room/regression, validator, TypeScript, dan Production build.
+- PR #183 merged ke `main`; merge commit `8ee9dd1db7c6788eafcfbde63f0016efdf475c2b`.
+- PR CI #1388 / run `52506575061`: SUCCESS; Content Pack 4/4 dan game/regression 425/425, tanpa gagal; TypeScript dan Production build lulus.
+- Main CI #1389 / run `52506713160`: SUCCESS; Content Pack 4/4 dan game/regression 425/425, tanpa gagal; TypeScript dan Production build lulus.
+- Code Archive #1960 / run `52506713313`: SUCCESS; artifact `18136889751`, 1.044.784 byte, SHA-256 `f75492fb001f8b54c88cd628614fb1b3ef7368cb0475e832b7019ac5a984d23a`, retensi sampai 29 Maret 2027.
+- Production deployment `dpl_Ewxv4ULhjQLdWn7iXiTnHn9NKS4i` dari commit yang sama sedang dibangun; READY belum dikonfirmasi.
 
 ## Batas verifikasi
 Tes otomatis memvalidasi alur timeout dan retry pada kode. Kondisi jaringan nyata yang terputus/latensi tinggi dan QA browser/WebGL/HP fisik tetap perlu pengujian perangkat.
