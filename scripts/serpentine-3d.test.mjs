@@ -364,9 +364,9 @@ test("Serpentine preserves active, paused, quiz, and ended state across WebGL co
  assert.ok(html.includes("contextLost=false,contextRecoveryState=null"));
  assert.ok(html.includes("function handleWebGLContextLost(event)"));
  assert.ok(html.includes("event.preventDefault();contextLost=true"));
- assert.ok(html.includes("contextWasRunning=running&&!paused&&!quizOpen&&!ended"));
+ assert.ok(html.includes("contextRecoveryState=captureWebGLRecoveryState({running,paused,quizOpen,ended})"));
  assert.ok(html.includes("function handleWebGLContextRestored()"));
- assert.ok(html.includes("running=contextWasRunning&&!contextWasPaused&&!quizOpen"));
+ assert.ok(html.includes("const restored=restoreWebGLRecoveryState(contextRecoveryState,{quizOpen,ended})"));
  assert.ok(html.includes("canvas.addEventListener(\"webglcontextlost\",handleWebGLContextLost,false)"));
  assert.ok(html.includes("canvas.addEventListener(\"webglcontextrestored\",handleWebGLContextRestored,false)"));
  assert.ok(html.includes("if(!contextLost)renderer.render(scene,camera)"));
