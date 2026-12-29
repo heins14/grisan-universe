@@ -1905,3 +1905,5 @@ Arah alternatif paling ringan bila kelak diminta: tambahkan konteks room/match o
 - PR #174 merged ke `main`, commit `cc5d0742698834590e59dd26db24510c420194a8`. Code Archive #1929 SUCCESS; artifact `18113996461`, 1.032.687 byte, SHA-256 `0d6ebca283c8df864887636fdef70f0960a7123c4a2c32bbfe87da68ebac91a8`, retensi sampai 29 Maret 2027.
 - Tidak ada perubahan Supabase/database/Realtime; visual QA WebGL/HP tetap pending.
 - Detail: `docs/BATCH_175_MISI_PULAU_VIRTUAL_JOYSTICK_2026-12-29.md`.
+
+- Sinkronisasi dokumentasi Batch #175: commit `f1446dca301e39d667fbe5be4218a42d1d95975f`.
