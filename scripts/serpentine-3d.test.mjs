@@ -4,7 +4,7 @@ import { readFile, mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
-import { createQuestion, createInitialSnake, isOppositeDirection, nextHeadPosition, isInsideGrid, hitsSnake, applySnakeStep, isCorrectAnswer, getBestScore, getAvailableAppleCells, resolveSnakeStep, getNextQueuedDirection, resolveAnswerOutcome, GRID_SIZE } from "../public/games/serpentine-3d-core.mjs";
+import { createQuestion, createInitialSnake, isOppositeDirection, nextHeadPosition, isInsideGrid, hitsSnake, applySnakeStep, isCorrectAnswer, getBestScore, getAvailableAppleCells, resolveSnakeStep, getNextQueuedDirection,captureWebGLRecoveryState,restoreWebGLRecoveryState, resolveAnswerOutcome, GRID_SIZE } from "../public/games/serpentine-3d-core.mjs";
 
 test("question bank has valid arithmetic and three distinct choices", () => {
   for (let i = 0; i < 24; i++) {
@@ -361,13 +361,26 @@ test("Serpentine reports missing Three.js CDN inside the guarded renderer initia
 
 test("Serpentine preserves active, paused, quiz, and ended state across WebGL context recovery", async () => {
  const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
- assert.ok(html.includes("contextLost=false,contextWasRunning=false,contextWasPaused=false"));
+ assert.ok(html.includes("contextLost=false,contextRecoveryState=null"));
  assert.ok(html.includes("function handleWebGLContextLost(event)"));
  assert.ok(html.includes("event.preventDefault();contextLost=true"));
- assert.ok(html.includes("contextWasRunning=running&&!paused&&!quizOpen&&!ended"));
+ assert.ok(html.includes("contextRecoveryState=captureWebGLRecoveryState({running,paused,quizOpen,ended})"));
  assert.ok(html.includes("function handleWebGLContextRestored()"));
- assert.ok(html.includes("running=contextWasRunning&&!contextWasPaused&&!quizOpen"));
+ assert.ok(html.includes("const restored=restoreWebGLRecoveryState(contextRecoveryState,{quizOpen,ended})"));
  assert.ok(html.includes("canvas.addEventListener(\"webglcontextlost\",handleWebGLContextLost,false)"));
  assert.ok(html.includes("canvas.addEventListener(\"webglcontextrestored\",handleWebGLContextRestored,false)"));
  assert.ok(html.includes("if(!contextLost)renderer.render(scene,camera)"));
+});
+
+test("WebGL recovery state machine restores active, paused, quiz, start, and ended states", () => {
+ const active=captureWebGLRecoveryState({running:true,paused:false,quizOpen:false,ended:false});
+ assert.deepEqual(active,{wasRunning:true,wasPaused:false});
+ assert.deepEqual(restoreWebGLRecoveryState(active,{quizOpen:false,ended:false}),{running:true,paused:false});
+ const paused=captureWebGLRecoveryState({running:false,paused:true,quizOpen:false,ended:false});
+ assert.deepEqual(restoreWebGLRecoveryState(paused,{quizOpen:false,ended:false}),{running:false,paused:true});
+ const quiz=captureWebGLRecoveryState({running:false,paused:false,quizOpen:true,ended:false});
+ assert.deepEqual(restoreWebGLRecoveryState(quiz,{quizOpen:true,ended:false}),{running:false,paused:false});
+ const start=captureWebGLRecoveryState({running:false,paused:false,quizOpen:false,ended:false});
+ assert.deepEqual(restoreWebGLRecoveryState(start,{quizOpen:false,ended:false}),{running:false,paused:false});
+ assert.deepEqual(restoreWebGLRecoveryState(active,{quizOpen:false,ended:true}),{running:false,paused:false});
 });
