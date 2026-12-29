@@ -11,7 +11,7 @@ test("Aethelgard original source is preserved and public runtime includes the co
   assert.ok(original.includes("Aethelgard Edu-RPG"));
   assert.ok(published.includes("Aethelgard Edu-RPG"));
   assert.match(published, /id="gameCanvas"/);
-  assert.match(published, /id="hubExit" href="\/games"/);
+  assert.match(published, /id="hubExit" href="\/games" target="_top"/);
   assert.match(published, /function startGame\(\)/);
   assert.match(published, /function gameLoop\(\)/);
   assert.match(published, /function startCombat\(monster\)/);
