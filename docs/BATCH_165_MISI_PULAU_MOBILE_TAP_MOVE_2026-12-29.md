@@ -24,3 +24,9 @@ Masuk Misi Pulau → jelajah bebas → dekati kristal/aktivitas → jawab soal �
 
 ## Arsip
 Catatan batch ini disimpan bersama perubahan source dan test pada PR Batch #165. Tidak ada perubahan skema Supabase atau backend.
+
+## Catatan pemeriksaan CI (pembaruan)
+- Run pertama menjalankan 393 tes: 392 lulus dan 1 gagal.
+- Kegagalan bukan pada perhitungan gerak; assertion lama masih mengharapkan bentuk kode kontrol kamera sebelum tap-to-move. Assertion diperbarui agar memeriksa pemanggilan helper pada alur baru.
+- Commit koreksi tes: `06e8c2fad3c4bdcfa00188c7fe6dd6b10e8eb6e1`.
+- Push koreksi belum menghasilkan run CI baru yang terdeteksi. Karena itu typecheck/build setelah koreksi belum terverifikasi dan PR belum layak di-merge.
