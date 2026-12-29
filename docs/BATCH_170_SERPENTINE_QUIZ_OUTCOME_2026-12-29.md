@@ -1,7 +1,7 @@
 # Batch #170 — Serpentine 3D: Konsistensi Hasil Kuis
 
 Tanggal: 29 Desember 2026
-Status: PR #169 terbuka; CI sedang berjalan.
+Status: PR #169 terbuka; CI #1333 SUCCESS. Putaran awal #1331 gagal karena assertion lama yang mencari pola implementasi sebelum refaktor; tes diperbarui agar memeriksa helper baru yang dipakai runtime, lalu semua gerbang lulus.
 
 ## Tujuan
 Memastikan aturan jawaban kuis benar/salah hanya memiliki satu implementasi yang bisa diuji langsung, sehingga hasil skor dan pertumbuhan ular tidak bergantung pada duplikasi logika di HTML.
@@ -20,6 +20,6 @@ Memastikan aturan jawaban kuis benar/salah hanya memiliki satu implementasi yang
 Tidak ada perubahan API, backend, database, Supabase, room protocol, atau dependency.
 
 ## Verifikasi
-- Unit tests baru ditambahkan; CI PR #169 sedang berjalan.
+- Unit tests baru ditambahkan. CI [#1333](https://github.com/heins14/grisan-universe/actions/runs/52420405246) SUCCESS: Content Pack tests, game core/room protocol/regression tests, validator, TypeScript, dan Production build lulus.
 - Uji browser/WebGL desktop dan HP belum dilakukan dan tidak diklaim lulus.
 - Deployment Production dan Code Archive untuk Batch #170 belum diverifikasi.
