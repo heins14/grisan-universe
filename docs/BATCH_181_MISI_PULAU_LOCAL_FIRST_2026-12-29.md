@@ -20,4 +20,5 @@
 ## Batas verifikasi
 - Snapshot lokal hanya tersedia pada browser/perangkat yang sama dan dapat hilang jika data situs dibersihkan. Sinkronisasi akun untuk pemulihan lintas perangkat sengaja tidak menjadi prasyarat gameplay.
 - Penyimpanan hasil akhir dan poin akun tetap membutuhkan koneksi. Kegagalan penyimpanan hasil tidak boleh mengunci permainan atau memaksa pengulangan misi.
+- Production deployment Vercel `dpl_9LiZrazz74m6VYXipWNMnhzZfPnN` sedang dibangun; status READY dan alias produksi harus diverifikasi sebelum dinyatakan aktif.
 - Uji WebGL dan HP fisik masih diperlukan; CI bukan pengganti QA perangkat nyata.
