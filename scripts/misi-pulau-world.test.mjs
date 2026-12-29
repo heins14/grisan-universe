@@ -297,6 +297,18 @@ test("Misi Pulau world accepts tap destinations on the walkable ground and keeps
  assert.match(world,/removeEventListener\("pointerdown",onWorldTap\)/);
 });
 
+
+test("activity title, progress, package notice and answer feedback stack without HUD overlap",()=>{
+ assert.match(view,/misi-pulau-hud-notices/);
+ assert.match(view,/misi-pulau-activity-banner/);
+ assert.match(view,/misi-pulau-feedback-toast/);
+ assert.match(view,/misi-pulau-question-info/);
+ assert.doesNotMatch(view,/\{!active&&answerFeedback\?/);
+ assert.match(css,/\.misi-pulau-hud-notices\{position:absolute;top:76px;left:50%;[^}]*display:flex;flex-direction:column/);
+ assert.match(css,/\.misi-pulau-question-notice\{position:static/);
+ assert.match(css,/\.misi-pulau-hud-notices\{top:66px/);
+});
+
 test("full solo mission completes all twenty questions, all three activities, and the exit result",()=>{
  let run=createMissionRun("full-solo-journey","solo",1700000000000);
  for(const question of run.questions){
