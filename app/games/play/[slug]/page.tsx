@@ -68,9 +68,9 @@ export default function UniverseGamePlayerPage() {
           });
           if (error || !data || data.error) throw new Error(data?.error || error?.message || "Bank soal Aethelgard belum dapat dimuat.");
           if (data.questionBank && typeof data.questionBank === "object" && !Array.isArray(data.questionBank)) {
-            setAethelgardQuestionBank(data.questionBank);
+            if (active) setAethelgardQuestionBank(data.questionBank);
           } else {
-            setAethelgardQuestionBank({});
+            if (active) setAethelgardQuestionBank({});
           }
           return;
         }
