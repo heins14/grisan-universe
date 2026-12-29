@@ -3,11 +3,30 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {CAMERA_FOLLOW_CONFIG,stepCameraFollow} from "../lib/games/misi-pulau-camera.mjs";
+import {withMissionResultTimeout} from "../lib/games/misi-pulau-result-save.mjs";
 import {cameraRelativeMovement,cameraViewYaw,normalizeJoystickInput,resumeStartedAt,stepCameraOrbit,stepTapMovement} from "../lib/games/misi-pulau-controls.mjs";
 import {getMissionCheckpointTrigger,getMissionExitBearing,calculateMissionScore,createMissionRun,activateMissionQuestion,answerMissionQuestion,getActiveMissionActivity,advanceMissionActivity,finishMissionRun} from "../lib/games/misi-pulau-free-roam.mjs";
 const read=p=>readFileSync(fileURLToPath(new URL(p,import.meta.url)),"utf8");
 const world=read("../app/games/misi-pulau/world.tsx"),room=read("../app/games/misi-pulau/client.tsx"),solo=read("../app/games/misi-pulau/solo-client.tsx"),view=read("../app/games/misi-pulau/game-view.tsx"),css=read("../app/globals.css"),sql=read("../supabase/migrations/20261224094247_misi_pulau_free_roam_records.sql"),roomPolicy=read("../supabase/migrations/20261226043754_misi_pulau_room_broadcast_game_scope.sql");
 
+
+
+test("result save timeout releases the UI path when the network promise never settles",async()=>{
+ const started=Date.now();
+ const result=await withMissionResultTimeout(new Promise(()=>{}),12);
+ assert.equal(result,null);
+ assert.ok(Date.now()-started<500);
+});
+test("result save timeout preserves successful responses and propagates RPC errors",async()=>{
+ const response={data:{pointsAwarded:25},error:null};
+ assert.equal(await withMissionResultTimeout(Promise.resolve(response),100),response);
+ await assert.rejects(()=>withMissionResultTimeout(Promise.reject(new Error("network")),100),/network/);
+});
+test("solo result RPC is bounded and failed saves remain retryable without restarting the run",()=>{
+ assert.match(solo,/record_misi_pulau_result[\s\S]{0,500}8000/);
+ assert.match(solo,/Hasil belum tersimpan\. Tekan COBA SIMPAN LAGI; petualangan tidak perlu diulang\./);
+ assert.match(solo,/const retrySave=\(\)=>\{savedRun\.current="";void saveResult\(\);\}/);
+});
 
 test("touch camera supports one-finger orbit, two-finger pinch zoom, and safe yaw wrapping",()=>{
  const start=0;
