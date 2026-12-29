@@ -594,7 +594,4 @@ Tanggal pembaruan: 24 Desember 2026. Backend Production sudah tersinkron dengan 
 - [ ] Penyebab kegagalan RPC memerlukan bukti error backend yang sebenarnya.
 
 
-## Misi Pulau — integrasi gesture kamera dan joystick (Batch #180)
-- [x] Regression source tests untuk kepemilikan pointer, pause/disabled, pembatalan sentuhan, dan teardown.
-- [ ] CI lengkap, merge, dan Code Archive final.
-- [ ] Verifikasi browser/WebGL dan HP fisik.
+## Misi Pulau — integrasi gesture kamera dan joystick (Batch #180)\n- [x] Regression source tests untuk kepemilikan pointer, pause/disabled, pembatalan sentuhan, dan teardown.\n- [x] Main CI run `52457051315` SUCCESS; Code Archive run `52457051358` SUCCESS, artifact `18117269175`.\n- [ ] Verifikasi browser/WebGL dan HP fisik.\n\n\n## Misi Pulau — checkpoint gagal pada validasi ID soal (Batch #181)\n- [x] Root cause ditemukan dari log Supabase: `invalid_checkpoint_questions` karena ID runtime satu digit tidak cocok dengan kontrak validator dua digit.\n- [x] Perbaikan menyelaraskan ID soal menjadi `soal-01` hingga `soal-20` dan menambah regresi salah-lalu-benar.\n- [ ] PR CI, Main CI, arsip final, dan status Production menunggu verifikasi.\n- [ ] Konfirmasi checkpoint akun tersimpan setelah rilis dan QA HP fisik masih pending.\n
