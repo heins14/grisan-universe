@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
 import { createMemoryDeck, formatElapsed, isMatchingPair } from "../public/games/tantangan-ingatan-core.mjs";
 test("easy memory deck contains six simple multiplication/division equation-answer pairs",()=>{const deck=createMemoryDeck(12345);assert.equal(deck.length,12);assert.equal(new Set(deck.map(card=>card.id)).size,12);assert.equal(new Set(deck.map(card=>card.pairId)).size,6);for(const pairId of new Set(deck.map(card=>card.pairId))){const pair=deck.filter(card=>card.pairId===pairId);assert.equal(pair.length,2);assert.deepEqual(pair.map(card=>card.kind).sort(),["answer","equation"]);const equation=pair.find(card=>card.kind==="equation"),answer=pair.find(card=>card.kind==="answer");const [left,right]=equation.text.split(/[×÷]/).map(value=>Number(value.trim()));const expected=equation.text.includes("×")?left*right:left/right;assert.equal(Number(answer.text),expected);assert.ok(expected>=1&&expected<=10);if(equation.text.includes("×")){assert.ok(left>=1&&left<=4&&right>=1&&right<=4);}else{assert.ok(left>=1&&left<=20&&right>=1&&right<=5&&expected>=1&&expected<=10);assert.equal(left,right*expected);}}});
 test("memory deck shuffle is deterministic for a seed and changes with another seed",()=>{assert.deepEqual(createMemoryDeck(77),createMemoryDeck(77));assert.notDeepEqual(createMemoryDeck(77).map(card=>card.id),createMemoryDeck(78).map(card=>card.id));});
@@ -74,4 +75,13 @@ test("WebGL context loss pauses the round, clears delayed mismatch work, and res
  assert.match(html,/function onContextLost\(event\)\{event\.preventDefault\(\);active=false;locked=true;stopClock\(\)/);
  assert.match(html,/if\(mismatchTimer!==null\)\{clearTimeout\(mismatchTimer\);mismatchTimer=null\}opened=\[\]/);
  assert.match(html,/function onContextRestored\(\)\{\$\("renderError"\)\.classList\.add\("hidden"\);reset\(\)/);
+});
+
+
+test("memory game inline module parses as JavaScript after lifecycle changes", async () => {
+ const html=await readFile(new URL("../public/games/tantangan-ingatan.html",import.meta.url),"utf8");
+ const moduleSource=html.match(/<script type="module">([\\s\\S]*?)<\\/script>/)?.[1];
+ assert.ok(moduleSource,"module script must exist");
+ const checked=spawnSync(process.execPath,["--input-type=module","--check"],{input:moduleSource,encoding:"utf8"});
+ assert.equal(checked.status,0,checked.stderr||checked.stdout||"inline module syntax check failed");
 });
