@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {CAMERA_FOLLOW_CONFIG,stepCameraFollow} from "../lib/games/misi-pulau-camera.mjs";
-import {cameraRelativeMovement,cameraViewYaw,resumeStartedAt} from "../lib/games/misi-pulau-controls.mjs";
+import {cameraRelativeMovement,cameraViewYaw,resumeStartedAt,stepTapMovement} from "../lib/games/misi-pulau-controls.mjs";
 import {getMissionCheckpointTrigger,getMissionExitBearing,calculateMissionScore,createMissionRun,activateMissionQuestion,answerMissionQuestion} from "../lib/games/misi-pulau-free-roam.mjs";
 const read=p=>readFileSync(fileURLToPath(new URL(p,import.meta.url)),"utf8");
 const world=read("../app/games/misi-pulau/world.tsx"),room=read("../app/games/misi-pulau/client.tsx"),solo=read("../app/games/misi-pulau/solo-client.tsx"),view=read("../app/games/misi-pulau/game-view.tsx"),css=read("../app/globals.css"),sql=read("../supabase/migrations/20261224094247_misi_pulau_free_roam_records.sql"),roomPolicy=read("../supabase/migrations/20261226043754_misi_pulau_room_broadcast_game_scope.sql");
@@ -125,7 +125,7 @@ test("movement uses the actual camera view yaw and never reads avatar yaw",()=>{
  assert.ok(Math.abs(forward.z-0.8)<1e-9);
  const right=cameraRelativeMovement({x:1,y:0},cameraViewYaw({x:0,y:0,z:1}));
  assert.equal(right.x,-1);assert.ok(Math.abs(right.z)<1e-9);
- assert.match(world,/camera\.getWorldDirection\(viewDirection\);const direction=cameraRelativeMovement/);
+ assert.match(world,/camera\.getWorldDirection\(viewDirection\);direction=cameraRelativeMovement/);
  assert.ok(Math.abs(cameraRelativeMovement({x:-1,y:0},0).x-1)<1e-9);
  assert.ok(Math.abs(cameraRelativeMovement({x:1,y:0},0).x+1)<1e-9);
  assert.doesNotMatch(world,/cameraRelativeMovement\(\{x:mx,y:mz\},local\.rotation\.y\)/);
@@ -230,4 +230,27 @@ test("mobile question card has a separate lane above touch controls and remains 
  assert.ok(css.includes("width:min(184px,calc(100vw - 20px))"));
  assert.ok(css.includes("height:100dvh"));
  assert.ok(css.includes("env(safe-area-inset-bottom,0px)"));
+});
+
+test("tap-to-move advances toward a destination without overshooting and safely handles invalid timing",()=>{
+ const first=stepTapMovement({x:0,z:0},{x:10,z:0},1/60);
+ assert.ok(first.x>0&&first.x<10);assert.equal(first.z,0);assert.equal(first.reached,false);
+ const arrived=stepTapMovement({x:9.8,z:0},{x:10,z:0},1/60);
+ assert.equal(arrived.reached,true);
+ const capped=stepTapMovement({x:0,z:0},{x:10,z:0},1);
+ assert.ok(capped.x<=7.2*.05+1e-9);
+ assert.equal(stepTapMovement({x:1,z:2},{x:4,z:6},-1).reached,true);
+});
+test("Misi Pulau world accepts tap destinations on the walkable ground and keeps held controls authoritative",()=>{
+ assert.match(world,/renderer\.domElement\.addEventListener\("pointerdown",onWorldTap\)/);
+ assert.match(world,/tapRaycaster\.ray\.intersectPlane\(tapGround/);
+ assert.match(world,/tapTarget=\{x:point\.x\*scale,z:point\.z\*scale\}/);
+ assert.match(world,/if\(moving\)\{tapTarget=null;/);
+ assert.match(world,/stepTapMovement\(\{x:local\.position\.x,z:local\.position\.z\},tapTarget,dt\)/);
+ assert.match(world,/removeEventListener\("pointerdown",onWorldTap\)/);
+});
+test("mobile movement and camera pads remain translucent but readable",()=>{
+ assert.match(css,/\.misi-pulau-touch-pad button\{[^}]*background:#173f5d[0-9a-f]{2}/);
+ assert.match(css,/\.misi-pulau-touch-pad button\{[^}]*opacity:\.7/);
+ assert.match(css,/\.misi-pulau-touch-pad button:active\{[^}]*opacity:1/);
 });
