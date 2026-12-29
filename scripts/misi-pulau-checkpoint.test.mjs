@@ -220,9 +220,8 @@ test("solo result callback suppresses stale errors and drains the latest complet
 });
 
 
-test("checkpoint failure notice leaves retry instruction to the single retry button", () => {
+test("solo gameplay has no checkpoint failure toast or retry gate", () => {
   const soloClient = readFileSync(fileURLToPath(new URL("../app/games/misi-pulau/solo-client.tsx", import.meta.url)), "utf8");
-  assert.match(soloClient, /localSaved\?"Checkpoint akun belum tersimpan\. Progres lokal tetap dicadangkan\."/);
-  assert.doesNotMatch(soloClient, /Progres lokal tetap dicadangkan; tekan COBA SIMPAN LAGI/);
-  assert.match(soloClient, /onClick=\{retryCheckpoint\}>COBA SIMPAN LAGI<\/button>/);
+  assert.doesNotMatch(soloClient, /checkpointError|retryCheckpoint|get_misi_pulau_checkpoint|save_misi_pulau_checkpoint/);
+  assert.match(soloClient, /record_misi_pulau_result/);
 });
