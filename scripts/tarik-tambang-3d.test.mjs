@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
 import { createTugState, getTugQuestion, startTugRound, buzzIn, submitTugAnswer, WIN_POSITION } from "../public/games/tarik-tambang-3d-core.mjs";
 
 test("question bank arithmetic and choices are valid", () => {
@@ -163,4 +164,13 @@ test("finish screen reports the same team score orientation as the live scoreboa
   assert.match(html, /Skor tarikan akhir: Merah "\+Math\.max\(0,-state\.rope\)\+" — Biru "\+Math\.max\(0,state\.rope\)/);
   assert.match(html, /\$\("redScore"\)\.textContent=Math\.max\(0,-state\.rope\)/);
   assert.match(html, /\$\("blueScore"\)\.textContent=Math\.max\(0,state\.rope\)/);
+});
+
+
+test("Tarik Tambang inline ES module passes Node syntax validation", async () => {
+  const html = await readFile(new URL("../public/games/tarik-tambang-3d.html", import.meta.url), "utf8");
+  const match = html.match(/<script type="module">([\s\S]*?)<\/script>/);
+  assert.ok(match, "inline ES module must exist");
+  const checked = spawnSync(process.execPath, ["--input-type=module", "--check"], { input: match[1], encoding: "utf8" });
+  assert.equal(checked.status, 0, checked.stderr || checked.stdout || "inline module syntax check failed");
 });
