@@ -39,7 +39,15 @@ test("Misi Pulau uses lightweight PBR-style procedural ground detail, warm light
  assert.match(world,/new THREE\.HemisphereLight\("#eafaff","#55734f",1\.35\)/);
  assert.match(world,/new THREE\.CircleGeometry\(1\.15\*s,20\)/);
  assert.match(world,/waterGlint\.material\.opacity=/);
- assert.match(world,/renderer\.setPixelRatio\(Math\.min\(window\.devicePixelRatio\|\|1,1\)\)/);\n assert.match(world,/antialias:false/);\n assert.match(world,/preset==="maximum"\?1\.5:graphics\.preset==="high"\?1\.25:1/);\n assert.match(world,/graphicsSettingsRef\.current=next/);\n assert.match(world,/localStorage\.setItem\("misi-pulau-graphics-v1"/);\n assert.match(world,/decor\.visible=graphics\.detail/);\n assert.match(world,/meadowMat\.map=graphics\.textures\?noiseTexture:null/);\n assert.match(world,/waterGlint\.visible=graphics\.water/);\n assert.match(world,/scene\.fog=graphics\.fog\?/);
+ assert.match(world,/renderer\.setPixelRatio\(Math\.min\(window\.devicePixelRatio\|\|1,1\)\)/);
+ assert.match(world,/antialias:false/);
+ assert.match(world,/preset==="maximum"\?1\.5:graphics\.preset==="high"\?1\.25:1/);
+ assert.match(world,/graphicsSettingsRef\.current=next/);
+ assert.match(world,/localStorage\.setItem\("misi-pulau-graphics-v1"/);
+ assert.match(world,/decor\.visible=graphics\.detail/);
+ assert.match(world,/meadowMat\.map=graphics\.textures\?noiseTexture:null/);
+ assert.match(world,/waterGlint\.visible=graphics\.water/);
+ assert.match(world,/scene\.fog=graphics\.fog\?/);
 });
 
 test("touch camera supports one-finger orbit, two-finger pinch zoom, and safe yaw wrapping",()=>{
