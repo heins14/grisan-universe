@@ -94,7 +94,7 @@ export const universeGames: UniverseGame[] = [
     theme: "jungle",
     tag: "RPG EDUKASI",
     playMode: "solo",
-    launchMode: "standalone",
+    launchMode: "both",
     resultPolicy: "local-only",
     enabled: true,
   },
