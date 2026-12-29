@@ -3,7 +3,7 @@
 - [x] Batch #169 Misi Pulau merged: `6dae088532c7cd6e32c46da08374d7fdcc94795c`; CI #1330 SUCCESS (Content Pack, game core/room protocol/regression, validator, TypeScript, Production build).
 - [x] Code Archive #1887 untuk source #169: artifact `18100079787`, 980.258 byte, SHA-256 `bbabd85a94d4b3c25a6e5a56f5efc9c5d6fe56674eeb461efe457179d906f0f1`.
 - [x] Code Archive #1890 untuk dokumentasi terbaru: artifact `18102665860`, 980.258 byte, SHA-256 `be96efc6e917d86ad41973cd612c88c58fae4e79f6958f873d555916d7dd1487`; source docs commit `152021a184a94d6d5a34723cfdc4db4e913bbc6d`, retensi sampai 29 Maret 2027.
-- [ ] Batch #170 Serpentine 3D: PR [#169](https://github.com/heins14/grisan-universe/pull/169) terbuka; CI sedang berjalan. Perubahan memusatkan aturan hasil kuis benar/salah ke helper teruji tanpa mengubah aturan permainan.
+- [x] Batch #170 Serpentine 3D: PR [#169](https://github.com/heins14/grisan-universe/pull/169), tes regresi termasuk alur jawaban lulus pada CI #1333 (run [52420405246](https://github.com/heins14/grisan-universe/actions/runs/52420405246)); TypeScript dan Production build juga SUCCESS. PR masih terbuka menunggu verifikasi akhir setelah sinkronisasi dokumen.
 - [ ] Deployment Vercel untuk merge commit #169 belum terdeteksi; jangan menganggap Production sudah diperbarui.
 - [ ] Uji browser/WebGL desktop dan HP serta E2E nyata belum dilakukan. CI bukan pengganti pengujian perangkat.
 
