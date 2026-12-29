@@ -585,3 +585,4 @@ Tanggal pembaruan: 24 Desember 2026. Backend Production sudah tersinkron dengan 
 - [x] Portal trigger now checks all three activity stages and no active activity before setting its one-shot completion flag.
 - [ ] CI, final archive, and Production status are pending until the PR pipeline completes.
 - [ ] Real-device WebGL and full mobile playthrough remain unverified.
+\n\n## Misi Pulau — gesture kamera dua jari (Batch #178)\n- [x] Pinch mengubah jarak kamera dengan batas 6–28; geser dua jari horizontal memutar orbit.\n- [x] Tombol kamera tetap tersedia; dua jari membatalkan tap-to-move agar tidak memicu gerak tak sengaja.\n- [ ] CI, arsip final, dan uji HP fisik menunggu hasil PR.\n

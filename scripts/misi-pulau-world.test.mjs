@@ -300,7 +300,7 @@ test("exit completion is gated by enabled gameplay so pause/question overlays ca
  assert.match(world,/if\(!disabledRef\.current&&current\.completedQuestionIds\.length===current\.questions\.length&&current\.completedActivityStages\.length===3&&!getActiveMissionActivity\(current\)&&!finished&&Math\.hypot\(local\.position\.x,local\.position\.z-27\)<2\.4\)\{finished=true;finishCallback\.current\(\);\}/);
  assert.match(world,/if\(disabledRef\.current&&\(joystickPointerId!==null\|\|held\.size>0\)\)clearHeld\(\)/);
  assert.match(world,/if\(disabledRef\.current\|\|!joystickZone\|\|joystickPointerId!==null\)return/);
- assert.match(world,/if\(disabledRef\.current\|\|e\.pointerType==="mouse"&&e\.button!==0\)return;const rect=renderer\.domElement\.getBoundingClientRect\(\)/);
+ assert.match(world,/if\(disabledRef\.current\|\|e\.pointerType==="mouse"&&e\.button!==0\|\|e\.pointerType==="touch"&&cameraPointers\.size>1\)return;const rect=renderer\.domElement\.getBoundingClientRect\(\)/);
  assert.match(view,/disabled=\{disabled\|\|Boolean\(active\)\|\|paused\}/);
 });
 test("mobile joystick remains translucent, visible, and large enough for touch",()=>{
@@ -316,4 +316,15 @@ test("world portal requires all three activity stages in addition to all questio
  assert.match(world,/current\.completedActivityStages\.length===3/);
  assert.match(world,/!getActiveMissionActivity\(current\)/);
  assert.match(world,/finished=true;finishCallback\.current\(\)/);
+});
+
+
+test("two-finger touch gesture pinches camera distance and rotates camera orbit",()=>{
+ assert.match(world,/cameraPointers=new Map<number,\{x:number;y:number\}>\(\)/);
+ assert.match(world,/cameraZoomTarget\.current=clamp\(cameraZoomTarget\.current-\(distance-cameraGesture\.distance\)\*\.035,6,28\)/);
+ assert.match(world,/cameraOrbitTarget\.current\+=\s*\(centerX-cameraGesture\.centerX\)\*\.008/);
+ assert.match(world,/cameraPointers\.size>=2/);
+ assert.match(world,/tapTarget=null;held\.clear\(\);updateCameraGesture\(\)/);
+ assert.match(world,/pointercancel",cameraPointerEnd/);
+ assert.match(world,/removeEventListener\("pointermove",cameraPointerMove\)/);
 });
