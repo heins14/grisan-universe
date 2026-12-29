@@ -5,7 +5,9 @@
 - [x] Drag satu jari lebih dari 3 piksel membatalkan tap-to-move agar tidak meninggalkan target gerak yang tak disengaja.
 - [x] Helper orbit menguji sudut wrap, sensitivitas, dan input non-finite.
 - [x] HUD notice stack menguji pemisahan informasi paket, aktivitas/progres, dan feedback jawaban tanpa posisi absolut bertumpuk.
-- [ ] PR CI, Main CI, arsip kode, dan status deployment menunggu verifikasi pipeline.
+- [x] PR #182 merged; Main CI #1386 / run `52474226204` SUCCESS (Content Pack, game core/room/regression, validator, TypeScript, Production build).
+- [x] Code Archive #1955 artifact `18124382674`, 1.043.365 byte, SHA-256 `239e45406699024b6a733c1ab059b7d0b70514eb7c9d4dc5ff53a2b65591953b`, retensi sampai 29 Maret 2027.
+- [x] Production deployment `dpl_27Y9SUmhp2yzsqmywz89HtELGxT8` READY; alias `https://mini-universe.vercel.app` aktif.
 - [ ] Uji browser/WebGL desktop dan HP fisik belum dilakukan.
 
 ## Status verifikasi — Batch #181 Misi Pulau local-first (29 Desember 2026)
