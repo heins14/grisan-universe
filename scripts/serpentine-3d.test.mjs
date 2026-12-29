@@ -358,3 +358,15 @@ test("Serpentine reports missing Three.js CDN inside the guarded renderer initia
  assert.match(html,/function init3D\(\)\{materials=\{body:new THREE\.MeshStandardMaterial/);
  assert.match(html,/try\{init3D\(\)\}catch\(error\)\{[^}]*Tampilan 3D tidak dapat dimuat/);
 });
+
+test("Serpentine preserves active, paused, quiz, and ended state across WebGL context recovery", async () => {
+ const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
+ assert.ok(html.includes("function handleWebGLContextLost(event)"));
+ assert.ok(html.includes("event.preventDefault();contextLost=true"));
+ assert.ok(html.includes("contextWasRunning=running&&!paused&&!quizOpen&&!ended"));
+ assert.ok(html.includes("function handleWebGLContextRestored()"));
+ assert.ok(html.includes("running=contextWasRunning&&!contextWasPaused&&!quizOpen"));
+ assert.ok(html.includes("canvas.addEventListener(\"webglcontextlost\",handleWebGLContextLost,false)"));
+ assert.ok(html.includes("canvas.addEventListener(\"webglcontextrestored\",handleWebGLContextRestored,false)"));
+ assert.ok(html.includes("if(!contextLost)renderer.render(scene,camera)"));
+});
