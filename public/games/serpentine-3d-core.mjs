@@ -28,11 +28,17 @@ export function isOppositeDirection(current, next) {
 
 
 export function getNextQueuedDirection(current, queued, next) {
-  const isCardinal = (direction) => direction && Number.isInteger(direction.x) && Number.isInteger(direction.z) && Math.abs(direction.x) + Math.abs(direction.z) === 1;
-  const active = queued || current;
-  if (!isCardinal(next)) return active;
-  if (queued && current && (queued.x !== current.x || queued.z !== current.z)) return queued;
-  if (isOppositeDirection(current, next)) return active;
+  const isCardinal = (direction) => Boolean(
+    direction &&
+    Number.isInteger(direction.x) &&
+    Number.isInteger(direction.z) &&
+    Math.abs(direction.x) + Math.abs(direction.z) === 1
+  );
+  const safeCurrent = isCardinal(current) ? current : null;
+  const safeQueued = isCardinal(queued) ? queued : safeCurrent;
+  if (!isCardinal(next)) return safeQueued;
+  if (safeQueued && safeCurrent && (safeQueued.x !== safeCurrent.x || safeQueued.z !== safeCurrent.z)) return safeQueued;
+  if (isOppositeDirection(safeCurrent, next)) return safeQueued || safeCurrent;
   return next;
 }
 
