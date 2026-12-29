@@ -32,6 +32,9 @@ Menghubungkan Aethelgard ke mekanisme paket soal yang sudah dipakai Grisan Unive
 - Kedua file tes Aethelgard ditambahkan ke perintah `npm run test:games`.
 
 ## Status verifikasi
-- Implementasi berada di branch `feat/aethelgard-question-bank-bridge-batch-161`.
-- Menunggu CI PR untuk typecheck, seluruh test:games, validasi konten, dan production build.
-- Belum di-merge atau di-deploy. Browser E2E login siswa dan pemeriksaan perangkat nyata tetap menjadi verifikasi lanjutan, bukan alasan menghentikan pengujian kode.
+- PR #160 merged ke `main` melalui squash commit `c202d5e7b48100facb0e71b844d9e58cb3900d93`.
+- Mini Universe CI #1307 lulus: Content Pack tests, 389 game/regression tests, content validation, TypeScript check, dan production build.
+- Supabase Functions CI #270 lulus: seluruh type-check Edge Functions termasuk `universe-games` dan adapter Aethelgard.
+- CI pertama menemukan satu kegagalan klasifikasi `Tematik` yang salah terbaca sebagai Matematika; aturan diperbaiki dan seluruh tes lulus pada run berikutnya.
+- Belum ada klaim uji browser/perangkat nyata. Browser E2E login siswa dan pemeriksaan perangkat tetap menjadi verifikasi lanjutan.
+- Code Archive otomatis dijalankan untuk commit `main` setelah CI sukses; ID artifact dan checksum dicatat setelah artifact tersedia.
