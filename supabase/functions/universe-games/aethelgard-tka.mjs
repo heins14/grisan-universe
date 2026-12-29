@@ -3,7 +3,7 @@ const LETTERS="ABCDEF";
 function hash(value){let h=2166136261;for(const c of String(value)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
 function categoryFor(value){
  const text=String(value??"").toLowerCase();
- if(/mat|math|numer|aljabar/.test(text))return "Matematika";
+ if(/matematika|math|numerik|aljabar/.test(text))return "Matematika";
  if(/sains|ipa|science|biologi|fisika|kimia/.test(text))return "Sains";
  if(/inggris|english/.test(text))return "Bahasa Inggris";
  if(/umum|general|ppkn|pancasila|sejarah|geografi|bahasa/.test(text))return "Umum";
