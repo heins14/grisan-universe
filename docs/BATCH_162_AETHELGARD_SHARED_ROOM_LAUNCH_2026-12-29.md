@@ -13,6 +13,7 @@ Menambahkan Aethelgard ke pilihan room Lounge dengan memanfaatkan room, membersh
 - Anggota room menerima sinyal dan diarahkan ke route Aethelgard. Tombol MAIN SEKARANG tetap menjadi fallback bila Broadcast terlewat.
 - Route player tetap memakai autentikasi dan adapter paket soal Batch #161. Link kembali mengarah ke Lounge bila route dibuka dari room.
 - Migration menambahkan slug Aethelgard pada constraint room dan validasi create_racing_room, tetap membatasi akses RPC ke service_role.
+- Fungsi create_racing_room mempertahankan guard Production untuk menolak host yang masih memiliki attempt practice solo aktif (active_solo_attempt), selain pemeriksaan membership yang sudah ada.
 - Label room membedakan Aethelgard dari game HTML yang sudah punya hasil poin otomatis.
 
 ## Batas multiplayer yang sengaja dinyatakan
