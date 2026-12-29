@@ -343,7 +343,7 @@ test("two-finger touch gesture pinches camera distance and rotates camera orbit"
  assert.match(world,/cameraZoomTarget\.current=clamp\(cameraZoomTarget\.current-\(distance-cameraGesture\.distance\)\*\.035,6,28\)/);
  assert.match(world,/cameraOrbitTarget\.current=stepCameraOrbit\(cameraOrbitTarget\.current,centerX-cameraGesture\.centerX,cameraSettingsRef\.current\.sensitivity\*\.008\)/);
  assert.match(world,/cameraPointers\.size>=2/);
- assert.match(world,/tapTarget=null;held\.clear\(\);updateCameraGesture\(\)/);
+ assert.match(world,/tapTarget=null;held\.clear\(\)\}updateCameraGesture\(\)/);
  assert.match(world,/pointercancel",cameraPointerEnd/);
  assert.match(world,/removeEventListener\("pointermove",cameraPointerMove\)/);
 });
