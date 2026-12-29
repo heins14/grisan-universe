@@ -15,5 +15,6 @@ Batch #172 sudah menambahkan event handler pemulihan WebGL. Audit kualitas lanju
 
 ## Pengujian
 - CI PR [#1342](https://github.com/heins14/grisan-universe/actions/runs/52421991377) SUCCESS: Content Pack, game core/room protocol/regression, validator, TypeScript, dan Production build.
-- Main CI #1343 dan Code Archive #1913 menunggu verifikasi.
+- Main CI #1343 sedang berjalan.
+- Code Archive #1913 artifact `18103206397`, 985.971 byte, SHA-256 `1ad0f475318a6c59736ad8ebc4f90cb73446b4e79ac738666be898c30e96f172`.
 - Uji browser/WebGL nyata dan perangkat HP belum dilakukan.
