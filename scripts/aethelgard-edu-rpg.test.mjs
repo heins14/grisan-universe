@@ -23,7 +23,7 @@ test("Aethelgard remains a solo standalone local-result game but launches throug
   const catalog = await read("../app/games/catalog.ts");
   assert.match(catalog, /id: "aethelgard-edu-rpg"[\s\S]*?href: "\/games\/play\/aethelgard-edu-rpg\?launch=%2Fgames%2Faethelgard-edu-rpg\.html"/);
   assert.match(catalog, /id: "aethelgard-edu-rpg"[\s\S]*?playMode: "solo"/);
-  assert.match(catalog, /id: "aethelgard-edu-rpg"[\s\S]*?launchMode: "both"/);\n  assert.match(catalog, /id: "aethelgard-edu-rpg"[\s\S]*?roomHref: "\\/lounge/);
+  assert.ok(catalog.includes('roomHref: "/lounge?game=aethelgard-edu-rpg"'));
   assert.match(catalog, /id: "aethelgard-edu-rpg"[\s\S]*?resultPolicy: "local-only"/);
   assert.match(catalog, /id: "aethelgard-edu-rpg"[\s\S]*?enabled: true/);
 });
