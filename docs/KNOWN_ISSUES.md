@@ -579,3 +579,9 @@ Tanggal pembaruan: 24 Desember 2026. Backend Production sudah tersinkron dengan 
 - [x] PR CI #1352 dan Main CI #1353 lulus; tes alur 20 soal + 3 aktivitas, TypeScript, dan Production build lulus.
 - [x] Code Archive #1935 tersimpan; Vercel Production deployment berstatus READY.
 - [ ] QA visual WebGL, kontrol joystick, dan safe-area pada HP fisik masih pending.
+
+
+## Misi Pulau — portal activity consistency guard (Batch #177)
+- [x] Portal trigger now checks all three activity stages and no active activity before setting its one-shot completion flag.
+- [ ] CI, final archive, and Production status are pending until the PR pipeline completes.
+- [ ] Real-device WebGL and full mobile playthrough remain unverified.
