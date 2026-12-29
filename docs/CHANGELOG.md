@@ -1,3 +1,12 @@
+## Batch #173 — Serpentine: Tes transisi pemulihan WebGL (29 Desember 2026)
+
+- PR [#172](https://github.com/heins14/grisan-universe/pull/172) merged ke `main`; commit `21850f54ccf2d57bfa5ef6efeea713b90ab84a35`.
+- Mengekstrak `captureWebGLRecoveryState` dan `restoreWebGLRecoveryState` ke core module, lalu runtime menggunakan helper yang sama.
+- Unit test kini benar-benar menjalankan transisi state untuk ronde aktif, jeda, kuis terbuka, layar mulai, dan ronde selesai (bukan hanya memeriksa keberadaan string/event listener).
+- CI PR [#1342](https://github.com/heins14/grisan-universe/actions/runs/52421991377) SUCCESS: Content Pack, game core/room protocol/regression, validator, TypeScript, dan Production build.
+- Main CI #1343 dan Code Archive #1913 menunggu verifikasi.
+- Tidak mengubah gameplay, skor, kontrol, Hub, backend, atau Supabase. Uji browser/WebGL nyata dan HP tetap belum dilakukan.
+
 ## Batch #172 — Serpentine 3D: Pemulihan WebGL (29 Desember 2026)
 
 - PR [#171](https://github.com/heins14/grisan-universe/pull/171) merged ke `main`; commit `9b4ffcadeec649bc7b5ed958af9a0beb4eafcbb7`.
