@@ -1650,9 +1650,8 @@ html:has(.buto-playing),body:has(.buto-playing){height:100%;overflow:hidden}
 .misi-pulau-hud-challenge>small[role=status]{margin-top:5px;color:#8c6125}
 .misi-pulau-waiting-friends{position:absolute;z-index:16;left:50%;bottom:12px;transform:translateX(-50%);max-width:calc(100% - 24px);padding:9px 14px;border:1px solid #ffffff80;border-radius:999px;background:#173f5de8;color:#fff;font-size:.72rem;font-weight:900;text-align:center}
 @media(max-width:700px){
- .misi-pulau-touch-pad{left:9px;bottom:12px;gap:4px}
- .misi-pulau-touch-pad>div{gap:4px}
- .misi-pulau-touch-pad button{width:42px;height:42px;border-radius:13px;font-size:1.2rem}
+ .misi-pulau-joystick{left:10px;bottom:12px;width:116px;height:116px}
+ .misi-pulau-joystick-knob{width:50px;height:50px}
  .misi-pulau-world-caption{left:116px!important;bottom:16px!important}
  .misi-pulau-popup{top:108px;right:10px;width:min(370px,calc(100% - 20px));padding:16px}
  .misi-pulau-minimap-large{gap:2px;padding:5px}
