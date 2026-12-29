@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {CAMERA_FOLLOW_CONFIG,stepCameraFollow} from "../lib/games/misi-pulau-camera.mjs";
-import {cameraRelativeMovement,cameraViewYaw,resumeStartedAt,stepTapMovement} from "../lib/games/misi-pulau-controls.mjs";
+import {cameraRelativeMovement,cameraViewYaw,normalizeJoystickInput,resumeStartedAt,stepTapMovement} from "../lib/games/misi-pulau-controls.mjs";
 import {getMissionCheckpointTrigger,getMissionExitBearing,calculateMissionScore,createMissionRun,activateMissionQuestion,answerMissionQuestion} from "../lib/games/misi-pulau-free-roam.mjs";
 const read=p=>readFileSync(fileURLToPath(new URL(p,import.meta.url)),"utf8");
 const world=read("../app/games/misi-pulau/world.tsx"),room=read("../app/games/misi-pulau/client.tsx"),solo=read("../app/games/misi-pulau/solo-client.tsx"),view=read("../app/games/misi-pulau/game-view.tsx"),css=read("../app/globals.css"),sql=read("../supabase/migrations/20261224094247_misi_pulau_free_roam_records.sql"),roomPolicy=read("../supabase/migrations/20261226043754_misi_pulau_room_broadcast_game_scope.sql");
@@ -16,8 +16,35 @@ test("Misi Pulau uses continuous Lounge-style held-key movement and animated ava
  assert.doesNotMatch(world,/onMove|turnIndex|worldPoint/);
 });
 
-test("mobile D-pad supports press-and-hold, pointer capture, and cancellation",()=>{
- assert.match(world,/misi-pulau-touch-pad/);assert.match(world,/pointerdown/);assert.match(world,/pointerup/);assert.match(world,/pointercancel/);assert.match(world,/setPointerCapture/);
+test("virtual joystick maps touch displacement through a radial dead zone and preserves analog strength",()=>{
+ assert.deepEqual(normalizeJoystickInput(0,0),{x:0,y:0});
+ assert.deepEqual(normalizeJoystickInput(.08,0),{x:0,y:0});
+ const half=normalizeJoystickInput(.57,0);
+ assert.ok(half.x>0&&half.x<.5);assert.equal(half.y,0);
+ const right=normalizeJoystickInput(1,0);
+ assert.deepEqual(right,{x:1,y:0});
+ const diagonal=normalizeJoystickInput(1,1);
+ assert.ok(Math.abs(Math.hypot(diagonal.x,diagonal.y)-1)<1e-9);
+ assert.deepEqual(normalizeJoystickInput(NaN,Infinity),{x:0,y:0});
+ assert.deepEqual(normalizeJoystickInput(1,1,1),{x:0,y:0});
+});
+test("mobile joystick supports pointer capture, continuous drag, cancellation, and release reset",()=>{
+ assert.match(world,/data-misi-joystick/);assert.match(world,/data-misi-joystick-knob/);
+ assert.match(world,/joystickZone\?\.addEventListener\("pointerdown",joystickDown\)/);
+ assert.match(world,/joystickZone\?\.addEventListener\("pointermove",joystickMove\)/);
+ assert.match(world,/joystickZone\?\.addEventListener\("pointerup",joystickEnd\)/);
+ assert.match(world,/joystickZone\?\.addEventListener\("pointercancel",joystickEnd\)/);
+ assert.match(world,/joystickZone\.setPointerCapture\(e\.pointerId\)/);
+ assert.match(world,/releasePointerCapture\(activePointer\)/);
+ assert.match(world,/resetJoystick\(\)/);
+ assert.match(world,/removeEventListener\("pointermove",joystickMove\)/);
+});
+test("joystick movement stays camera-relative, cancels tap-to-move, and preserves keyboard alternatives",()=>{
+ assert.match(world,/mx\+=joystickInput\.x;mz\+=joystickInput\.y/);
+ assert.match(world,/tapTarget=null;const l=Math\.hypot\(mx,mz\),strength=Math\.min\(1,l\)/);
+ assert.match(world,/cameraRelativeMovement\(\{x:mx,y:mz\},cameraViewYaw\(viewDirection\)\)/);
+ assert.match(world,/keyMap:Record<string,string>=\{arrowup:"w",arrowdown:"s",arrowleft:"a",arrowright:"d"\}/);
+ assert.match(world,/const moving=held\.size>0\|\|Math\.hypot\(joystickInput\.x,joystickInput\.y\)>1e-4\|\|tapTarget!==null/);
 });
 
 test("world is expanded and displays question stations, an exit, and room roster support",()=>{
@@ -125,7 +152,8 @@ test("movement uses the actual camera view yaw and never reads avatar yaw",()=>{
  assert.ok(Math.abs(forward.z-0.8)<1e-9);
  const right=cameraRelativeMovement({x:1,y:0},cameraViewYaw({x:0,y:0,z:1}));
  assert.equal(right.x,-1);assert.ok(Math.abs(right.z)<1e-9);
- assert.match(world,/camera\.getWorldDirection\(viewDirection\);direction=cameraRelativeMovement/);
+  assert.match(world,/camera\.getWorldDirection\(viewDirection\);const relative=cameraRelativeMovement/);
+  assert.match(world,/direction=\{x:relative\.x\*strength,z:relative\.z\*strength\}/);
  assert.ok(Math.abs(cameraRelativeMovement({x:-1,y:0},0).x-1)<1e-9);
  assert.ok(Math.abs(cameraRelativeMovement({x:1,y:0},0).x+1)<1e-9);
  assert.doesNotMatch(world,/cameraRelativeMovement\(\{x:mx,y:mz\},local\.rotation\.y\)/);
@@ -224,7 +252,7 @@ test("camera settings popup stays compact and touch-operable on mobile",()=>{
 
 test("mobile question card has a separate lane above touch controls and remains scrollable",()=>{
  assert.ok(css.includes(".misi-pulau-hud-challenge{left:10px;right:10px;bottom:calc(108px + env(safe-area-inset-bottom,0px))"));
- assert.ok(css.includes(".misi-pulau-touch-pad{left:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px))"));
+ assert.ok(css.includes(".misi-pulau-joystick{left:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:112px;height:112px}"));
  assert.ok(css.includes("max-height:min(36dvh,280px)"));
  assert.ok(css.includes("overflow-y:auto;overscroll-behavior:contain"));
  assert.ok(css.includes("width:min(184px,calc(100vw - 20px))"));
@@ -249,8 +277,10 @@ test("Misi Pulau world accepts tap destinations on the walkable ground and keeps
  assert.match(world,/stepTapMovement\(\{x:local\.position\.x,z:local\.position\.z\},tapTarget,dt\)/);
  assert.match(world,/removeEventListener\("pointerdown",onWorldTap\)/);
 });
-test("mobile movement and camera pads remain translucent but readable",()=>{
- assert.match(css,/\.misi-pulau-touch-pad button\{[^}]*background:#173f5d[0-9a-f]{2}/);
- assert.match(css,/\.misi-pulau-touch-pad button\{[^}]*opacity:\.7/);
- assert.match(css,/\.misi-pulau-touch-pad button:active\{[^}]*opacity:1/);
+test("mobile joystick remains translucent, visible, and large enough for touch",()=>{
+ assert.match(css,/\.misi-pulau-joystick\{[^}]*background:radial-gradient/);
+ assert.match(css,/\.misi-pulau-joystick-knob\{[^}]*width:54px/);
+ assert.match(css,/\.misi-pulau-joystick\{left:10px;bottom:calc\(12px \+ env\(safe-area-inset-bottom,0px\)\);width:112px;height:112px\}/);
+ assert.doesNotMatch(css,/misi-pulau-touch-pad/);
+ assert.match(world,/Joystick gerak penjelajah/);
 });
