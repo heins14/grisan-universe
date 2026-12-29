@@ -594,4 +594,15 @@ Tanggal pembaruan: 24 Desember 2026. Backend Production sudah tersinkron dengan 
 - [ ] Penyebab kegagalan RPC memerlukan bukti error backend yang sebenarnya.
 
 
-## Misi Pulau — integrasi gesture kamera dan joystick (Batch #180)\n- [x] Regression source tests untuk kepemilikan pointer, pause/disabled, pembatalan sentuhan, dan teardown.\n- [x] Main CI run `52457051315` SUCCESS; Code Archive run `52457051358` SUCCESS, artifact `18117269175`.\n- [ ] Verifikasi browser/WebGL dan HP fisik.\n\n\n## Misi Pulau — checkpoint gagal pada validasi ID soal (Batch #181)\n- [x] Root cause ditemukan dari log Supabase: `invalid_checkpoint_questions` karena ID runtime satu digit tidak cocok dengan kontrak validator dua digit.\n- [x] Perbaikan menyelaraskan ID soal menjadi `soal-01` hingga `soal-20` dan menambah regresi salah-lalu-benar.\n- [ ] PR CI, Main CI, arsip final, dan status Production menunggu verifikasi.\n- [ ] Konfirmasi checkpoint akun tersimpan setelah rilis dan QA HP fisik masih pending.\n
+## Misi Pulau — integrasi gesture kamera dan joystick (Batch #180)
+- [x] Regression source tests untuk kepemilikan pointer, pause/disabled, pembatalan sentuhan, dan teardown.
+- [x] Main CI run `52457051315` SUCCESS; Code Archive run `52457051358` SUCCESS, artifact `18117269175`.
+- [ ] Verifikasi browser/WebGL dan HP fisik.
+
+
+## Misi Pulau — checkpoint gagal pada validasi ID soal (Batch #181)
+- [x] Root cause ditemukan dari log Supabase dan diverifikasi terhadap definisi fungsi RPC Production: runtime ID satu digit tidak cocok dengan pola SQL dua digit.
+- [x] Runtime ID diselaraskan menjadi `soal-01` hingga `soal-20`; regresi salah-lalu-benar ditambahkan.
+- [x] PR CI #52457524991 dan Main CI #52457644737 SUCCESS; Content Pack, game/regression, validator, TypeScript, dan Production build lulus.
+- [x] Code Archive artifact `18117883717` tersimpan; Vercel Production deployment `dpl_21CJMn34AyYTA9eaW9pNJbnE4e9n` READY; homepage dan halaman Misi Pulau HTTP 200.
+- [ ] Konfirmasi checkpoint akun tersimpan dari sesi pemain setelah rilis dan QA HP fisik tetap pending.

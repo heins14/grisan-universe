@@ -1945,3 +1945,11 @@ Arah alternatif paling ringan bila kelak diminta: tambahkan konteks room/match o
 - Log Supabase menunjukkan `invalid_checkpoint_questions` pada RPC simpan checkpoint; penyebabnya ID soal runtime satu digit tidak sesuai dengan kontrak validator dua digit.
 - ID soal kini dinormalisasi menjadi `soal-01` sampai `soal-20`; ditambah tes regresi alur lima jawaban salah-lalu-benar sampai checkpoint.
 - Detail bukti, batas perubahan, dan status rilis: `docs/BATCH_181_MISI_PULAU_CHECKPOINT_QUESTION_ID_2026-12-29.md`.
+
+
+## Batch #181 — hasil CI, arsip, dan Production (29 Desember 2026)
+- PR [#180](https://github.com/heins14/grisan-universe/pull/180) merged, commit `c872f0de3a366d4e012dde124372a0a2fec5fa84`.
+- PR CI [#52457524991](https://github.com/heins14/grisan-universe/actions/runs/52457524991) dan Main CI [#52457644737](https://github.com/heins14/grisan-universe/actions/runs/52457644737) SUCCESS: Content Pack, game/regression, validator, TypeScript, dan Production build lulus.
+- Code Archive artifact `18117883717`, 1,039,767 byte, SHA-256 `4b26452514eece5f34476a7ac2d84152e5615f10fb6b73f2ee3fdfcd39524d59`, retensi sampai 29 Maret 2027.
+- Vercel Production READY: `dpl_21CJMn34AyYTA9eaW9pNJbnE4e9n`; alias utama aktif dan HTTP smoke check homepage + Misi Pulau 200 OK.
+- Detail: `docs/BATCH_181_MISI_PULAU_CHECKPOINT_QUESTION_ID_2026-12-29.md`. Konfirmasi checkpoint akun dari sesi pemain dan QA fisik masih pending.
