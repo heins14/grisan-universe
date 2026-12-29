@@ -564,3 +564,8 @@ Tanggal pembaruan: 24 Desember 2026. Backend Production sudah tersinkron dengan 
 - [x] Resource geometry/material dibersihkan saat replay/restart dan pergantian karakter preview.
 - [x] PR CI dan Main CI lulus; Code Archive final untuk merge commit tersimpan.
 - [ ] Verifikasi visual browser/WebGL dan siklus replay berulang pada desktop/HP tetap menunggu pemeriksaan nyata.
+
+
+## Misi Pulau — virtual joystick (29 Desember 2026)
+- [x] Panel arah sentuh diganti joystick virtual radial; WASD, panah keyboard, dan tap-to-move tetap menjadi alternatif.
+- [ ] Visual QA joystick, safe-area, dan kontrol kamera di browser WebGL HP nyata masih menunggu.
