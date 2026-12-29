@@ -20,7 +20,7 @@
 <script type="module">
 import {GRID_SIZE,createQuestion,createInitialSnake,isOppositeDirection,resolveAnswerOutcome,getBestScore,getAvailableAppleCells,resolveSnakeStep,getNextQueuedDirection} from "./serpentine-3d-core.mjs";
 const $=id=>document.getElementById(id), canvas=$("scene");
-let scene,camera,renderer,clock,environmentGroup,snake=[],segments=[],apple=null,appleLabel=null,score=0,best=0,questionIndex=0,direction={x:1,z:0},queuedDirection={x:1,z:0},running=false,paused=false,quizOpen=false,ended=false,stepClock=0,stepDelay=.22,growNext=false,particles=[],theme="garden",cameraFollowDistance=13;
+let scene,camera,renderer,clock,environmentGroup,snake=[],segments=[],apple=null,appleLabel=null,score=0,best=0,questionIndex=0,direction={x:1,z:0},queuedDirection={x:1,z:0},running=false,paused=false,quizOpen=false,ended=false,stepClock=0,stepDelay=.22,growNext=false,particles=[],theme="garden",cameraFollowDistance=13,contextLost=false,contextWasRunning=false,contextWasPaused=false;
 const cell=1, half=(GRID_SIZE-1)/2;
 let materials;
 function handleWebGLContextLost(event){event.preventDefault();contextLost=true;contextWasRunning=running&&!paused&&!quizOpen&&!ended;contextWasPaused=paused;running=false;if(contextWasRunning)paused=true;$("hint").textContent="Tampilan 3D sedang dipulihkan. Progres permainan dipertahankan.";}
