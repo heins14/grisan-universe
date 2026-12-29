@@ -117,7 +117,7 @@ test("3D world, HUD, solo and room clients all use the same local activity flow"
  assert.match(world,/TorusGeometry\(\.9/);assert.match(world,/OctahedronGeometry\(\.38/);
  assert.match(view,/activity\.title/);assert.match(view,/onActivityStep=\{onActivityStep\}/);
  for(const source of [solo,room]){assert.match(source,/advanceMissionActivity\(current,itemId\)/);assert.match(source,/onActivityStep=\{onActivityStep\}/);}
- assert.match(solo,/const payload:Checkpoint=\{version:2,matchId:latest\.matchId,position:latest\.position,completedQuestionIds:latest\.completedQuestionIds,wrongAnswers:latest\.wrongAnswers,startedAt:latest\.startedAt\}/);
+ assert.match(solo,/localStorage\.setItem\("misi-pulau-solo:"\+current\.playerId\+":latest"/);assert.doesNotMatch(solo,/get_misi_pulau_checkpoint|save_misi_pulau_checkpoint/);
  assert.match(room,/restoreMissionActivitySnapshot\(run,\{version:1,matchId,playerId,startedAt:saved\.startedAt!/);assert.match(room,/new Set\(saved\.completedQuestionIds\)/);assert.match(room,/saved\.elapsedMs!<=7200000/);
  assert.doesNotMatch(solo,/completedActivityStages:current\.completedActivityStages/);
 });
@@ -183,7 +183,7 @@ test("solo client persists activity-only snapshots in sessionStorage, separate f
  assert.match(source,/sessionStorage\.setItem\(activitySnapshotKey\.current/);
  assert.match(source,/restoreMissionActivitySnapshot\(current,JSON\.parse\(raw\)\)/);
  assert.match(source,/createMissionActivitySnapshot\(result\.run\)/);
- assert.match(source,/save_misi_pulau_checkpoint/);
+ assert.doesNotMatch(source,/save_misi_pulau_checkpoint|get_misi_pulau_checkpoint/);
 });
 
 test("room activity restoration uses the same validated stage and pickup rules as solo",()=>{
@@ -236,16 +236,15 @@ test("finish rejects an active activity even when all question IDs are present i
  assert.equal(result.reason,"activities_incomplete");
 });
 
-test("solo mission stores a durable local resume snapshot and can recover when account checkpoint loading fails", async () => {
+test("solo mission stores and restores a local-first resume snapshot without account checkpoint RPC", async () => {
  const solo = await readFile(new URL("../app/games/misi-pulau/solo-client.tsx", import.meta.url), "utf8");
  assert.match(solo, /localStorage\.setItem\("misi-pulau-solo:/);
  assert.match(solo, /restoreLocal\(JSON\.parse\(localStorage\.getItem/);
- assert.match(solo, /Promise\.resolve\(rpc\("get_misi_pulau_checkpoint"\)\)\.catch/);
- assert.match(solo, /localCurrent\.matchId===current\.matchId&&localCurrent\.completedQuestionIds\.length>=current\.completedQuestionIds\.length/);
- assert.match(solo, /Checkpoint akun belum tersimpan\. Progres lokal tetap dicadangkan/);
- assert.match(solo, /COBA SIMPAN LAGI/);
- assert.match(solo, /const latest=runRef\.current;if\(!latest\|\|latest\.matchId!==requested\.matchId/);
- assert.match(solo, /localStorage\.setItem\("misi-pulau-solo:"\+current\.playerId\+":latest"/);
+ assert.match(solo, /restoreMissionActivitySnapshot\(current,JSON\.parse\(raw\)\)/);
+ assert.match(solo, /withTimeout\(supabase\.from\("game_profiles"/);
+ assert.match(solo, /withTimeout\(supabase\.functions\.invoke\("universe-games"/);
+ assert.doesNotMatch(solo, /get_misi_pulau_checkpoint|save_misi_pulau_checkpoint|checkpoint\(/);
+ assert.match(solo, /record_misi_pulau_result/);
 });
 
 test("an unanswered checkpoint can be postponed and the player can trigger another checkpoint after leaving its radius",()=>{
