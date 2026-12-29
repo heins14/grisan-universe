@@ -6,7 +6,7 @@ function categoryFor(value){
  if(/mat|math|numer|aljabar/.test(text))return "Matematika";
  if(/sains|ipa|science|biologi|fisika|kimia/.test(text))return "Sains";
  if(/inggris|english/.test(text))return "Bahasa Inggris";
- if(/umum|general|ppkn|sejarah|geografi/.test(text))return "Umum";
+ if(/umum|general|ppkn|pancasila|sejarah|geografi|bahasa/.test(text))return "Umum";
  return "Campuran";
 }
 export function normalizeAethelgardQuestion(payload){
