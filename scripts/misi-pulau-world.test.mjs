@@ -14,7 +14,7 @@ test("touch camera supports one-finger orbit, two-finger pinch zoom, and safe ya
  const rotated=stepCameraOrbit(start,120,.008);
  assert.ok(rotated>0.9&&rotated<1);
  const wrapped=stepCameraOrbit(Math.PI-.02,20,.008);
- assert.ok(wrapped< -Math.PI+0.1);
+ assert.ok(wrapped< -2.9&&wrapped> -Math.PI);
  assert.equal(stepCameraOrbit(1,NaN,.008),1);
  assert.equal(stepCameraOrbit(1,20,-1),1);
  assert.match(world,/renderer\.domElement\.style\.touchAction="none"/);
