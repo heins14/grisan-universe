@@ -245,10 +245,9 @@ test("an unanswered checkpoint can be postponed and the player can trigger anoth
 
 test("local resume validator keeps saved checkpoint positions tied to the deterministic island layout",async()=>{
  const source=await readFile(new URL("../app/games/misi-pulau/solo-client.tsx",import.meta.url),"utf8");
- assert.match(source,/q\\.x!==base\\.questions\\[index\\]\\.x\\|\\|q\\.z!==base\\.questions\\[index\\]\\.z/);
- assert.match(source,/q\\.question\\.length===0/);
+ assert.match(source,/q\.x!==base\.questions\[index\]\.x\|\|q\.z!==base\.questions\[index\]\.z/);
+ assert.match(source,/q\.question\.length===0/);
 });
-
 test("local resume validator preserves TKA choice questions and rejects malformed answer keys",async()=>{
  const source=await readFile(new URL("../app/games/misi-pulau/solo-client.tsx",import.meta.url),"utf8");
  assert.match(source,/q\.source==="tka"\)return Array\.isArray\(q\.options\)/);
