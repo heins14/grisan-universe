@@ -28,6 +28,20 @@ test("solo result RPC is bounded and failed saves remain retryable without resta
  assert.match(solo,/const retrySave=\(\)=>\{savedRun\.current="";void saveResult\(\);\}/);
 });
 
+
+test("Misi Pulau uses lightweight PBR-style procedural ground detail, warm lighting, fog, and water highlights",()=>{
+ assert.match(world,/new THREE\.CanvasTexture\(noiseCanvas\)/);
+ assert.match(world,/meadowMat\.map=noiseTexture/);
+ assert.match(world,/meadowMat\.bumpMap=roughTexture/);
+ assert.match(world,/roughnessMap:roughTexture/);
+ assert.match(world,/new THREE\.FogExp2\("#bdeaff",\.012\)/);
+ assert.match(world,/new THREE\.DirectionalLight\("#ffe2b4",2\.55\)/);
+ assert.match(world,/new THREE\.HemisphereLight\("#eafaff","#55734f",1\.85\)/);
+ assert.match(world,/new THREE\.CircleGeometry\(1\.15\*s,20\)/);
+ assert.match(world,/waterGlint\.material\.opacity=/);
+ assert.match(world,/setPixelRatio\(Math\.min\(window\.devicePixelRatio\|\|1,1\.25\)\)/);
+});
+
 test("touch camera supports one-finger orbit, two-finger pinch zoom, and safe yaw wrapping",()=>{
  const start=0;
  const rotated=stepCameraOrbit(start,120,.008);
