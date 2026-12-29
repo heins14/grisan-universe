@@ -1,11 +1,12 @@
 ## Batch #170 — Serpentine 3D: Konsistensi Hasil Kuis (29 Desember 2026)
 
-- PR [#169](https://github.com/heins14/grisan-universe/pull/169) dibuat. CI [#1333](https://github.com/heins14/grisan-universe/actions/runs/52420405246) SUCCESS: Content Pack tests, game core/room protocol/regression tests, validator, TypeScript, dan Production build lulus. Putaran awal #1331 gagal karena satu assertion lama masih mencari pola sebelum refaktor; assertion disesuaikan, lalu seluruh gerbang lulus pada #1333.
+- PR [#169](https://github.com/heins14/grisan-universe/pull/169) merged; merge commit `409a59153bc471a0c6e3587b3f66ce66b4323af8`. PR CI [#1334](https://github.com/heins14/grisan-universe/actions/runs/52420529358) dan main CI [#1335](https://github.com/heins14/grisan-universe/actions/runs/52420642054) SUCCESS: Content Pack tests, game core/room protocol/regression tests, validator, TypeScript, dan Production build lulus. Putaran awal #1331 gagal karena satu assertion lama masih mencari pola sebelum refaktor; assertion diperbarui dan CI final lulus.
 - Aturan hasil jawaban dipusatkan pada `resolveAnswerOutcome` di `public/games/serpentine-3d-core.mjs`, lalu dipakai langsung oleh runtime HTML.
 - Jawaban benar tetap memberi +10 poin, menambah satu segmen, memajukan indeks soal, dan mempercepat langkah hingga batas 0,12 detik. Jawaban salah tidak mengubah skor, panjang, kecepatan, atau indeks soal.
 - Skor/delay malformed dinormalisasi. Tes regresi mencakup benar/salah, batas kecepatan, state malformed, dan wiring runtime.
 - Tidak mengubah kontrol, collision, arena, tema, local-only best score, integrasi Hub, backend, database, atau Supabase.
-- Uji browser/WebGL desktop dan HP belum dilakukan; status deployment dan arsip batch #170 menunggu hasil merge dan verifikasi terpisah.
+- Code Archive #1891 SUCCESS: artifact `18102512266`, 982.675 byte, SHA-256 `679b6d2368f4c006d7d178a44eb66d47ab4deb61da6b4ca7adc5f30f811bd898`, retensi sampai 29 Maret 2027. [Run arsip](https://github.com/heins14/grisan-universe/actions/runs/52420642134).
+- Vercel tidak menunjukkan deployment untuk merge SHA ini. Uji browser/WebGL desktop dan HP belum dilakukan.
 
 ## Batch #169 — Validasi Resume Checkpoint Misi Pulau (29 Desember 2026)
 
