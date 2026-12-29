@@ -1911,3 +1911,9 @@ Arah alternatif paling ringan bila kelak diminta: tambahkan konteks room/match o
 - Production deploy Batch #175 READY: `dpl_SwApe3QBFim3Kwpj7zs938fbZB4Q`, commit `be1ff91631e4a79e86a8b717056b2accab22f398`, alias `https://mini-universe.vercel.app`.
 
 - Sinkronisasi akhir status Production Batch #175 dicatat pada commit `98fbcf3fdd3b977aa48f465f1a26c1ffef7bb5ed`.
+
+
+## Batch #176 — Misi Pulau: portal aman saat jeda (29 Desember 2026)
+- Gate portal akhir kini memeriksa gameplay aktif agar jeda/panel soal tidak bisa menyelesaikan misi dari frame dunia.
+- Tambah regression alur penuh 20 soal + 3 aktivitas + penyelesaian hasil dan tes gate pause/soal.
+- Detail: `docs/BATCH_176_MISI_PULAU_PAUSE_SAFE_EXIT_2026-12-29.md`.
