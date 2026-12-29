@@ -131,9 +131,8 @@ test("Serpentine disposes replaced 3D resources and reports renderer initializat
 test("Serpentine keeps the same local-only question, score, and control flow", async () => {
  const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
  assert.ok(html.includes("showQuiz()"));
- assert.ok(html.includes("isCorrectAnswer(q,choice)"));
- assert.ok(html.includes("score+=10"));
- assert.ok(html.includes("growNext=true"));
+ assert.ok(html.includes("resolveAnswerOutcome(q,choice,score,stepDelay)"));
+ assert.ok(html.includes("growNext=outcome.grow"));
  assert.ok(html.includes("function togglePause"));
  assert.ok(html.includes("function startGame"));
  assert.ok(html.includes("ArrowUp"));
