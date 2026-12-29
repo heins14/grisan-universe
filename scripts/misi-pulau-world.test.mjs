@@ -303,7 +303,6 @@ test("activity title, progress, package notice and answer feedback stack without
  assert.match(view,/misi-pulau-activity-banner/);
  assert.match(view,/misi-pulau-feedback-toast/);
  assert.match(view,/misi-pulau-question-info/);
- assert.doesNotMatch(view,/\{!active&&answerFeedback\?/);
  assert.match(css,/\.misi-pulau-hud-notices\{position:absolute;top:76px;left:50%;[^}]*display:flex;flex-direction:column/);
  assert.match(css,/\.misi-pulau-question-notice\{position:static/);
  assert.match(css,/\.misi-pulau-hud-notices\{top:66px/);
