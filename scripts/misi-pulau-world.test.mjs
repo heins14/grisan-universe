@@ -251,7 +251,7 @@ test("camera settings popup stays compact and touch-operable on mobile",()=>{
 
 test("mobile question card has a separate lane above touch controls and remains scrollable",()=>{
  assert.ok(css.includes(".misi-pulau-hud-challenge{left:10px;right:10px;bottom:calc(108px + env(safe-area-inset-bottom,0px))"));
- assert.ok(css.includes(".misi-pulau-touch-pad{left:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px))"));
+ assert.ok(css.includes(".misi-pulau-joystick{left:10px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:112px;height:112px}"));
  assert.ok(css.includes("max-height:min(36dvh,280px)"));
  assert.ok(css.includes("overflow-y:auto;overscroll-behavior:contain"));
  assert.ok(css.includes("width:min(184px,calc(100vw - 20px))"));
