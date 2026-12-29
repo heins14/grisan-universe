@@ -103,6 +103,7 @@ test("Aethelgard joins the existing shared-start room flow without pretending to
   assert.match(room, /MAIN SEKARANG/);
   assert.ok(migration.includes("check (game_slug in"));
   assert.ok(migration.includes("p_game_slug not in"));
+  assert.match(migration, /from public\.racing_attempts[\s\S]*?status = 'active'[\s\S]*?room_id is null[\s\S]*?attempt_type = 'practice'/);
   assert.match(migration, /aethelgard-edu-rpg/);
   assert.match(page, /action: "aethelgard-question-pack"/);
   assert.match(page, /setRoomReturnUrl\("\/lounge"\)/);
