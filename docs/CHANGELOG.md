@@ -1,3 +1,11 @@
+## Batch #181 — Misi Pulau: gameplay local-first tanpa checkpoint RPC (29 Desember 2026)
+
+- Hapus RPC checkpoint saat startup, setiap lima jawaban, dan saat jeda; snapshot lokal menjadi pemulihan sesi solo.
+- Lookup profil dibatasi 2 detik, paket TKA 2,5 detik; fallback memakai identitas default dan soal bawaan agar gameplay tidak menunggu jaringan.
+- Simpan RPC hasil akhir untuk pencatatan poin/track record; penyimpanan hanya berjalan setelah misi selesai.
+- Tambah regression test untuk memastikan solo-client tidak memiliki dependensi RPC checkpoint.
+- Uji perangkat WebGL/HP fisik tetap terpisah dari CI.
+
 ## Batch #180 — Misi Pulau: regresi gesture kamera dan joystick (29 Desember 2026)
 
 - Tambah tes integrasi sumber untuk pointer ownership, pinch/orbit, tap-to-move cancellation, joystick disabled guard, pause cleanup, pointercancel, dan teardown listeners.
