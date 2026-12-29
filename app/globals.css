@@ -2235,3 +2235,14 @@ html:has(.buto-playing),body:has(.buto-playing){height:100%;overflow:hidden}
  .room-browser .lounge-world-summary{gap:7px;padding:12px 13px;font-size:11px}
  .room-browser .lounge-world-summary span{font-size:8px}
 }
+
+/* Misi Pulau: lightweight graphics quality controls */
+.misi-pulau-graphics-settings{z-index:20}
+.misi-pulau-graphics-settings>p{margin:0;color:#d2eaf2;font-size:.65rem;line-height:1.45}
+.misi-pulau-graphics-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.misi-pulau-graphics-presets button{font-size:.68rem;padding:7px 4px}
+.misi-pulau-graphics-presets button[aria-pressed=true]{background:#ffe16a;color:#26354d;border-color:#ffe16a}
+.misi-pulau-graphics-toggle{display:flex!important;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px;border-bottom:1px solid #ffffff20}
+.misi-pulau-graphics-toggle input{width:20px;height:20px;min-width:20px;accent-color:#ffe16a;touch-action:manipulation}
+.misi-pulau-graphics-settings footer{position:sticky;bottom:-10px;padding-top:7px;background:#123b50}
+.misi-pulau-camera-pad button{touch-action:manipulation}
