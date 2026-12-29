@@ -1,3 +1,11 @@
+## Status verifikasi terkini — 29 Desember 2026 (pembaruan Batch #169)
+
+- [x] #169 Misi Pulau: validasi resume lokal mengikat koordinat checkpoint ke layout deterministik dan menolak teks soal kosong; paket TKA tetap didukung.
+- [x] PR #168 merged: 6dae088532c7cd6e32c46da08374d7fdcc94795c. CI #1329 SUCCESS (Content Pack, game core/room protocol/regression, validator, TypeScript, Production build).
+- [x] Source, regression test, laporan batch, dan changelog tersinkron di main.
+- [ ] Code Archive untuk commit docs terbaru belum diverifikasi; deployment Vercel untuk merge commit #169 belum diverifikasi.
+- [ ] Uji browser/WebGL desktop dan HP serta E2E nyata belum dilakukan. CI bukan pengganti pengujian perangkat.
+
 # Status verifikasi terkini — 29 Desember 2026
 
 Bagian ini merangkum status source/CI terbaru. Catatan historis di bawah tetap dipertahankan sebagai arsip dan tidak boleh dibaca sebagai status runtime hari ini.
