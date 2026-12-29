@@ -1917,3 +1917,12 @@ Arah alternatif paling ringan bila kelak diminta: tambahkan konteks room/match o
 - Gate portal akhir kini memeriksa gameplay aktif agar jeda/panel soal tidak bisa menyelesaikan misi dari frame dunia.
 - Tambah regression alur penuh 20 soal + 3 aktivitas + penyelesaian hasil dan tes gate pause/soal.
 - Detail: `docs/BATCH_176_MISI_PULAU_PAUSE_SAFE_EXIT_2026-12-29.md`.
+
+
+## Batch #176 — Misi Pulau: pause-safe exit (29 Desember 2026)
+- Pemicu portal akhir hanya aktif saat gameplay enabled, sehingga pause/panel soal tidak menyelesaikan misi secara tidak sengaja.
+- Regression alur penuh 20 soal + tiga aktivitas + final scoring ditambahkan.
+- PR #175 merged: `b405f460eb3cdf0359537f3e4795d79279b4887d`; PR CI #1352 dan Main CI #1353 SUCCESS.
+- Code Archive #1935 artifact `18114962467`, 1.034.646 byte, SHA-256 `e65fac4d0a632e4c99b02f202c4690a805d740aca550d7e02b57c23386fdbff0`.
+- Production Vercel deployment `dpl_34yfgWY5RHMutobnMjgFQCuTFGS7` READY; `https://mini-universe.vercel.app`.
+- QA WebGL/HP fisik masih pending.
