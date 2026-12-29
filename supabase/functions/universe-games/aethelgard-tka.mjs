@@ -9,7 +9,7 @@ function categoryFor(value){
  if(/umum|general|ppkn|pancasila|sejarah|geografi|bahasa/.test(text))return "Umum";
  return "Campuran";
 }
-export function normalizeAethelgardQuestion(payload){
+export function normalizeAethelgardQuestion(payload,defaultCategory=""){
  if(!payload||typeof payload!=="object"||payload.question_type!=="multiple_choice"||typeof payload.id!=="string"||!UUID.test(payload.id))return null;
  const question=typeof payload.question_text==="string"?payload.question_text.trim():"";
  if(!question||question.length>8000||!Array.isArray(payload.options)||payload.options.length<2||payload.options.length>6)return null;
@@ -20,12 +20,12 @@ export function normalizeAethelgardQuestion(payload){
  }
  const answerKey=typeof payload.correct_option==="string"?payload.correct_option.trim().toUpperCase():"";
  if(!seen.has(answerKey))return null;
- const category=categoryFor(payload.subtest??payload.subject??payload.category);
+ const category=categoryFor(payload.subtest??payload.subject??payload.category??defaultCategory);
  return {id:payload.id,category,q:question,a:options.find(item=>item.key===answerKey).text,o:options.map(item=>item.text)};
 }
-export function buildAethelgardQuestionBank(rows,seed,limit=20){
+export function buildAethelgardQuestionBank(rows,seed,limit=20,defaultCategory=""){
  if(typeof seed!=="string"||!seed.trim()||!Number.isInteger(limit)||limit<1||limit>100)return {};
- const normalized=(Array.isArray(rows)?rows:[]).map(normalizeAethelgardQuestion).filter(Boolean)
+ const normalized=(Array.isArray(rows)?rows:[]).map((row)=>normalizeAethelgardQuestion(row,defaultCategory)).filter(Boolean)
   .sort((a,b)=>hash(seed+":"+a.id)-hash(seed+":"+b.id)||a.id.localeCompare(b.id)).slice(0,limit);
  const bank={};
  for(const item of normalized){(bank[item.category]??=[]).push({q:item.q,a:item.a,o:item.o});}
