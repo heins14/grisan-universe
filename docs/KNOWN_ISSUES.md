@@ -562,4 +562,5 @@ Tanggal pembaruan: 24 Desember 2026. Backend Production sudah tersinkron dengan 
 ## Kotak Ilmu Racing — audit lifecycle (29 Desember 2026)
 - [x] Koreksi sasaran event Jam Waktu: bot yang dipilih kini menerima perlambatan.
 - [x] Resource geometry/material dibersihkan saat replay/restart dan pergantian karakter preview.
+- [x] PR CI dan Main CI lulus; Code Archive final untuk merge commit tersimpan.
 - [ ] Verifikasi visual browser/WebGL dan siklus replay berulang pada desktop/HP tetap menunggu pemeriksaan nyata.
