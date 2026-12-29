@@ -6,14 +6,14 @@ const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
 test("HTML Hub Game room migration permits only the existing two games plus current room games", async () => {
   const sql = await read("../supabase/migrations/20261226045746_enable_html_hub_games_in_rooms.sql");
-  assert.match(sql, /game_slug in \('grisan-circuit', 'misi-pulau', 'dikejar-macan', 'charlie-sirkus-3d'\)/);
-  assert.match(sql, /p_game_slug not in \('grisan-circuit', 'misi-pulau', 'dikejar-macan', 'charlie-sirkus-3d'\)/);
+  assert.match(sql, /game_slug in \('grisan-circuit', 'misi-pulau', 'dikejar-macan', 'charlie-sirkus-3d', 'aethelgard-edu-rpg'\)/);
+  assert.match(sql, /p_game_slug not in \('grisan-circuit', 'misi-pulau', 'dikejar-macan', 'charlie-sirkus-3d', 'aethelgard-edu-rpg'\)/);
   assert.match(sql, /grant execute on function public\.create_racing_room\(text, uuid, smallint, text\)\s+to service_role/i);
 });
 
 test("lobby starts a shared HTML game with one room match id and broadcasts to members", async () => {
   const lobby = await read("../supabase/functions/racing-lobby/index.ts");
-  assert.match(lobby, /SELECTABLE_ROOM_GAME_SLUGS = new Set\(\["grisan-circuit", "misi-pulau", "dikejar-macan", "charlie-sirkus-3d"\]\)/);
+  assert.match(lobby, /SELECTABLE_ROOM_GAME_SLUGS = new Set\(\["grisan-circuit", "misi-pulau", "dikejar-macan", "charlie-sirkus-3d", "aethelgard-edu-rpg"\]\)/);
   const start = lobby.slice(lobby.indexOf('if (action === "start_hub_game_room")'), lobby.indexOf('if (action === "start_misi_pulau")'));
   assert.match(start, /room\.hostPlayerId !== userId/);
   assert.match(start, /room\.players\.length < 2/);
@@ -44,7 +44,7 @@ test("shared-room game launch reuses the normal one-round result ledger and supp
 
 test("room catalog exposes both HTML games as playable shared-room choices", async () => {
   const catalog = JSON.parse(await read("../lib/games/room-catalog.json"));
-  for (const slug of ["dikejar-macan", "charlie-sirkus-3d"]) {
+  for (const slug of ["dikejar-macan", "charlie-sirkus-3d", "aethelgard-edu-rpg"]) {
     assert.equal(catalog.find((game) => game.slug === slug)?.enabled, true);
   }
 });
@@ -78,4 +78,29 @@ test("partial answer arrays still preserve the five-question denominator and ide
   assert.match(migration, /'universe-game:' \|\| target\.id::text/);
   assert.match(migration, /on conflict \(reference_key\) do nothing/);
   assert.match(migration, /for update/);
+});
+
+
+test("Aethelgard joins the existing shared-start room flow without pretending to sync its solo world", async () => {
+  const [catalog, roomCatalog, room, lobby, migration, page] = await Promise.all([
+    read("../app/games/catalog.ts"),
+    read("../lib/games/room-catalog.json").then(JSON.parse),
+    read("../app/lounge/room.tsx"),
+    read("../supabase/functions/racing-lobby/index.ts"),
+    read("../supabase/migrations/20261229110000_enable_aethelgard_shared_room_launch.sql"),
+    read("../app/games/play/[slug]/page.tsx"),
+  ]);
+  const game = roomCatalog.find((entry) => entry.slug === "aethelgard-edu-rpg");
+  assert.equal(game?.enabled, true);
+  assert.match(catalog, /id: "aethelgard-edu-rpg"[\\s\\S]*?roomHref: "\/lounge\\?game=aethelgard-edu-rpg"/);
+  assert.match(catalog, /id: "aethelgard-edu-rpg"[\\s\\S]*?playMode: "solo"/);
+  assert.match(catalog, /id: "aethelgard-edu-rpg"[\\s\\S]*?resultPolicy: "local-only"/);
+  assert.match(lobby, /"aethelgard-edu-rpg"/);
+  assert.match(lobby, /room\\.players\\.length < 2/);
+  assert.match(room, /payload\\.gameSlug === room\\.gameSlug/);
+  assert.match(room, /aethelgard-edu-rpg\\?roomId=/);
+  assert.match(room, /MAIN SEKARANG/);
+  assert.match(migration, /aethelgard-edu-rpg/);
+  assert.match(page, /action: "aethelgard-question-pack"/);
+  assert.match(page, /setRoomReturnUrl\("\/lounge"\)/);
 });
