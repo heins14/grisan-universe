@@ -4,7 +4,7 @@
 - Mengekstrak `captureWebGLRecoveryState` dan `restoreWebGLRecoveryState` ke core module, lalu runtime menggunakan helper yang sama.
 - Unit test kini benar-benar menjalankan transisi state untuk ronde aktif, jeda, kuis terbuka, layar mulai, dan ronde selesai (bukan hanya memeriksa keberadaan string/event listener).
 - CI PR [#1342](https://github.com/heins14/grisan-universe/actions/runs/52421991377) SUCCESS: Content Pack, game core/room protocol/regression, validator, TypeScript, dan Production build.
-- Main CI #1343 dan Code Archive #1913 menunggu verifikasi.
+- Main CI #1343 sedang berjalan; Code Archive #1913 artifact `18103206397`, 985.971 byte, SHA-256 `1ad0f475318a6c59736ad8ebc4f90cb73446b4e79ac738666be898c30e96f172`.
 - Tidak mengubah gameplay, skor, kontrol, Hub, backend, atau Supabase. Uji browser/WebGL nyata dan HP tetap belum dilakukan.
 
 ## Batch #172 — Serpentine 3D: Pemulihan WebGL (29 Desember 2026)
