@@ -1,3 +1,11 @@
+## Status verifikasi — Batch #183 Misi Pulau bounded result saving (29 Desember 2026)
+
+- [x] RPC hasil akhir solo dibatasi 8 detik; timeout mengembalikan kontrol ke pesan error dan tombol COBA SIMPAN LAGI.
+- [x] Timeout helper membersihkan timer pada resolve/reject/timeout; dipakai juga untuk profil dan paket soal dengan batas sebelumnya.
+- [x] Tes regresi mencakup promise tak selesai, respons sukses, error RPC, dan retry tanpa mengulang petualangan.
+- [ ] PR CI, Main CI, arsip kode, dan status deployment menunggu hasil pipeline.
+- [ ] Uji jaringan nyata/HP fisik belum dilakukan.
+
 ## Status verifikasi — Batch #182 Misi Pulau kamera sentuh (29 Desember 2026)
 
 - [x] Implementasi drag satu jari untuk orbit kamera horizontal.
