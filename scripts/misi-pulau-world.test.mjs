@@ -31,15 +31,15 @@ test("solo result RPC is bounded and failed saves remain retryable without resta
 
 test("Misi Pulau uses lightweight PBR-style procedural ground detail, warm lighting, fog, and water highlights",()=>{
  assert.match(world,/new THREE\.CanvasTexture\(noiseCanvas\)/);
- assert.match(world,/meadowMat\.map=noiseTexture/);
- assert.match(world,/meadowMat\.bumpMap=roughTexture/);
+ assert.match(world,/meadowMat\.map=null/);
+ assert.match(world,/meadowMat\.bumpMap=null/);
  assert.match(world,/roughnessMap:roughTexture/);
- assert.match(world,/new THREE\.FogExp2\("#bdeaff",\.012\)/);
- assert.match(world,/new THREE\.DirectionalLight\("#ffe2b4",2\.55\)/);
- assert.match(world,/new THREE\.HemisphereLight\("#eafaff","#55734f",1\.85\)/);
+ assert.match(world,/graphics\.fog\?new THREE\.FogExp2\("#bdeaff",\.012\):null/);
+ assert.match(world,/new THREE\.DirectionalLight\("#fff1d8",1\.7\)/);
+ assert.match(world,/new THREE\.HemisphereLight\("#eafaff","#55734f",1\.35\)/);
  assert.match(world,/new THREE\.CircleGeometry\(1\.15\*s,20\)/);
  assert.match(world,/waterGlint\.material\.opacity=/);
- assert.match(world,/setPixelRatio\(Math\.min\(window\.devicePixelRatio\|\|1,1\.25\)\)/);
+ assert.match(world,/renderer\.setPixelRatio\(Math\.min\(window\.devicePixelRatio\|\|1,1\)\)/);\n assert.match(world,/antialias:false/);\n assert.match(world,/preset==="maximum"\?1\.5:graphics\.preset==="high"\?1\.25:1/);\n assert.match(world,/graphicsSettingsRef\.current=next/);\n assert.match(world,/localStorage\.setItem\("misi-pulau-graphics-v1"/);\n assert.match(world,/decor\.visible=graphics\.detail/);\n assert.match(world,/meadowMat\.map=graphics\.textures\?noiseTexture:null/);\n assert.match(world,/waterGlint\.visible=graphics\.water/);\n assert.match(world,/scene\.fog=graphics\.fog\?/);
 });
 
 test("touch camera supports one-finger orbit, two-finger pinch zoom, and safe yaw wrapping",()=>{
