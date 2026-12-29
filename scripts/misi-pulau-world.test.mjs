@@ -125,7 +125,7 @@ test("movement uses the actual camera view yaw and never reads avatar yaw",()=>{
  assert.ok(Math.abs(forward.z-0.8)<1e-9);
  const right=cameraRelativeMovement({x:1,y:0},cameraViewYaw({x:0,y:0,z:1}));
  assert.equal(right.x,-1);assert.ok(Math.abs(right.z)<1e-9);
- assert.match(world,/camera\.getWorldDirection\(viewDirection\);const direction=cameraRelativeMovement/);
+ assert.match(world,/camera\.getWorldDirection\(viewDirection\);direction=cameraRelativeMovement/);
  assert.ok(Math.abs(cameraRelativeMovement({x:-1,y:0},0).x-1)<1e-9);
  assert.ok(Math.abs(cameraRelativeMovement({x:1,y:0},0).x+1)<1e-9);
  assert.doesNotMatch(world,/cameraRelativeMovement\(\{x:mx,y:mz\},local\.rotation\.y\)/);
