@@ -5,7 +5,7 @@
 - [x] Tes regresi mencakup promise tak selesai, respons sukses, error RPC, dan retry tanpa mengulang petualangan.
 - [x] PR #183 merged; PR CI #1388 dan Main CI #1389 SUCCESS: Content Pack 4/4, game/regression 425/425, TypeScript, Production build.
 - [x] Code Archive #1960 artifact `18136889751`, 1.044.784 byte, SHA-256 `f75492fb001f8b54c88cd628614fb1b3ef7368cb0475e832b7019ac5a984d23a`, retensi sampai 29 Maret 2027.
-- [ ] Production deployment `dpl_Ewxv4ULhjQLdWn7iXiTnHn9NKS4i` masih BUILDING; tunggu READY.
+- [x] Production deployment `dpl_Ewxv4ULhjQLdWn7iXiTnHn9NKS4i` READY; alias `https://mini-universe.vercel.app` aktif.
 - [ ] Uji jaringan nyata/HP fisik belum dilakukan.
 
 ## Status verifikasi — Batch #182 Misi Pulau kamera sentuh (29 Desember 2026)
