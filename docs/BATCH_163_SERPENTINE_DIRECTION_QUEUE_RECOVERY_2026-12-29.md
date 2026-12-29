@@ -25,10 +25,11 @@ Menutup edge case pada helper input arah Serpentine agar state antrean yang rusa
 Tes lama untuk buffer satu belokan, anti-reversal, collision, pertumbuhan, apel, kamera, tema, dan batas render tetap dijalankan.
 
 ## Verifikasi
-- Jalankan `node --test scripts/serpentine-3d.test.mjs`.
-- Jalankan suite penuh `npm run test:games`, `npm run typecheck`, `npm run validate:content-packs`, dan `npm run build` melalui CI.
-- Uji browser/perangkat nyata belum diklaim; helper core diuji deterministik dengan Node test.
-- Arsip kode final dan checksum dicatat setelah CI selesai, bukan sebelum.
+- GitHub Actions CI run #1314 (`52416441736`) selesai dengan **success**.
+- Lulus: Content Pack tests; Game core, room protocol, and regression tests (termasuk Serpentine); Validate Content Packs; TypeScript check; Production build.
+- Merge squash ke `main`: `439828fa349e374779d7f269b69db6398baa0353`.
+- Uji browser/perangkat nyata belum diklaim; CI membuktikan pengujian otomatis dan build, bukan perilaku visual di perangkat fisik.
+- Arsip sumber dapat direkonstruksi dari commit merge di GitHub; tidak ada workflow artifact ZIP yang dihasilkan oleh CI run ini.
 
 ## Batas lingkup
 Hanya Serpentine 3D. Tidak menyentuh Aethelgard, room, Supabase, Auth, TKA, atau deployment Production.
