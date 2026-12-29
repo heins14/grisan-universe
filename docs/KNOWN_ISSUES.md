@@ -572,3 +572,8 @@ Tanggal pembaruan: 24 Desember 2026. Backend Production sudah tersinkron dengan 
 - [ ] Visual QA joystick, safe-area, dan kontrol kamera di browser WebGL HP nyata masih menunggu.
 
 - [x] Batch #175 telah dideploy ke Production; Vercel deployment `dpl_SwApe3QBFim3Kwpj7zs938fbZB4Q` berstatus READY.
+
+
+## Misi Pulau — portal akhir dan jeda
+- [x] Gate penyelesaian portal memerlukan gameplay aktif; pause/panel soal tidak memicu penyelesaian misi.
+- [ ] Menunggu CI Batch #176 dan QA visual WebGL/HP.
