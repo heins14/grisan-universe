@@ -3,10 +3,26 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {CAMERA_FOLLOW_CONFIG,stepCameraFollow} from "../lib/games/misi-pulau-camera.mjs";
-import {cameraRelativeMovement,cameraViewYaw,normalizeJoystickInput,resumeStartedAt,stepTapMovement} from "../lib/games/misi-pulau-controls.mjs";
+import {cameraRelativeMovement,cameraViewYaw,normalizeJoystickInput,resumeStartedAt,stepCameraOrbit,stepTapMovement} from "../lib/games/misi-pulau-controls.mjs";
 import {getMissionCheckpointTrigger,getMissionExitBearing,calculateMissionScore,createMissionRun,activateMissionQuestion,answerMissionQuestion,getActiveMissionActivity,advanceMissionActivity,finishMissionRun} from "../lib/games/misi-pulau-free-roam.mjs";
 const read=p=>readFileSync(fileURLToPath(new URL(p,import.meta.url)),"utf8");
 const world=read("../app/games/misi-pulau/world.tsx"),room=read("../app/games/misi-pulau/client.tsx"),solo=read("../app/games/misi-pulau/solo-client.tsx"),view=read("../app/games/misi-pulau/game-view.tsx"),css=read("../app/globals.css"),sql=read("../supabase/migrations/20261224094247_misi_pulau_free_roam_records.sql"),roomPolicy=read("../supabase/migrations/20261226043754_misi_pulau_room_broadcast_game_scope.sql");
+
+
+test("touch camera supports one-finger orbit, two-finger pinch zoom, and safe yaw wrapping",()=>{
+ const start=0;
+ const rotated=stepCameraOrbit(start,120,.008);
+ assert.ok(rotated>0.9&&rotated<1);
+ const wrapped=stepCameraOrbit(Math.PI-.02,20,.008);
+ assert.ok(wrapped< -Math.PI+0.1);
+ assert.equal(stepCameraOrbit(1,NaN,.008),1);
+ assert.equal(stepCameraOrbit(1,20,-1),1);
+ assert.match(world,/renderer\.domElement\.style\.touchAction="none"/);
+ assert.match(world,/cameraPointers\.size===1|points\.length===1/);
+ assert.match(world,/cameraOrbitTarget\.current=stepCameraOrbit\(cameraOrbitTarget\.current,dx,cameraSettingsRef\.current\.sensitivity\*\.008\)/);
+ assert.match(world,/cameraZoomTarget\.current=clamp\(cameraZoomTarget\.current-\(distance-cameraGesture\.distance\)\*\.035,6,28\)/);
+ assert.match(world,/Math\.hypot\(dx,dy\)>3\)tapTarget=null/);
+});
 
 test("Misi Pulau uses continuous Lounge-style held-key movement and animated avatar limbs",()=>{
  assert.match(world,/held\.add\(key\)/);assert.match(world,/held\.delete\(key\)/);
