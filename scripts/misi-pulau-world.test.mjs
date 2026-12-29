@@ -297,7 +297,7 @@ test("full solo mission completes all twenty questions, all three activities, an
  const finished=finishMissionRun(run,5000);assert.equal(finished.ok,true);assert.equal(finished.run.status,"won");assert.equal(finished.run.elapsedMs,5000);assert.equal(finished.run.points,399);
 });
 test("exit completion is gated by enabled gameplay so pause/question overlays cannot finish a run",()=>{
- assert.match(world,/if\(!disabledRef\.current&&current\.completedQuestionIds\.length===current\.questions\.length&&!finished&&Math\.hypot\(local\.position\.x,local\.position\.z-27\)<2\.4\)\{finished=true;finishCallback\.current\(\);\}/);
+ assert.match(world,/if\(!disabledRef\.current&&current\.completedQuestionIds\.length===current\.questions\.length&&current\.completedActivityStages\.length===3&&!getActiveMissionActivity\(current\)&&!finished&&Math\.hypot\(local\.position\.x,local\.position\.z-27\)<2\.4\)\{finished=true;finishCallback\.current\(\);\}/);
  assert.match(world,/if\(disabledRef\.current&&\(joystickPointerId!==null\|\|held\.size>0\)\)clearHeld\(\)/);
  assert.match(world,/if\(disabledRef\.current\|\|!joystickZone\|\|joystickPointerId!==null\)return/);
  assert.match(world,/if\(disabledRef\.current\|\|e\.pointerType==="mouse"&&e\.button!==0\)return;const rect=renderer\.domElement\.getBoundingClientRect\(\)/);
@@ -309,4 +309,11 @@ test("mobile joystick remains translucent, visible, and large enough for touch",
  assert.match(css,/\.misi-pulau-joystick\{left:10px;bottom:calc\(12px \+ env\(safe-area-inset-bottom,0px\)\);width:112px;height:112px\}/);
  assert.doesNotMatch(css,/misi-pulau-touch-pad/);
  assert.match(world,/Joystick gerak penjelajah/);
+});
+
+
+test("world portal requires all three activity stages in addition to all questions",()=>{
+ assert.match(world,/current\.completedActivityStages\.length===3/);
+ assert.match(world,/!getActiveMissionActivity\(current\)/);
+ assert.match(world,/finished=true;finishCallback\.current\(\)/);
 });
