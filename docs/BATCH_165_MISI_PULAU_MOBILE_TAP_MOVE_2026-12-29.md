@@ -20,13 +20,16 @@ Masuk Misi Pulau → jelajah bebas → dekati kristal/aktivitas → jawab soal �
 - Unit test helper gerak tujuan: arah, batas langkah per frame, tidak overshoot, arrival, dan waktu invalid.
 - Source regression: raycast ke bidang tanah, pembatasan tujuan, prioritas kontrol manual, cleanup event listener.
 - CSS regression: tombol sentuh transparan dan tetap jelas saat ditekan.
-- CI akan menjadi gate sebelum merge. Uji browser dan perangkat HP nyata tidak diklaim.
+- GitHub Actions run #1320 (52417844570) pada commit PR terakhir selesai dengan SUCCESS. Job Type check and production build lulus; Content Pack tests, game core/room protocol/regression tests, Validate Content Packs, TypeScript check, dan Production build semuanya berhasil.
+- Uji browser dan perangkat HP nyata belum dilakukan dan tidak diklaim.
+
+## Hasil Integrasi
+- PR #164 berhasil di-squash merge ke main.
+- Merge commit: fd287235b691a6ee96a5d1979e799a4809c5ede4.
+- Koreksi assertion tes yang sebelumnya gagal: 06e8c2fad3c4bdcfa00188c7fe6dd6b10e8eb6e1.
 
 ## Arsip
-Catatan batch ini disimpan bersama perubahan source dan test pada PR Batch #165. Tidak ada perubahan skema Supabase atau backend.
+Catatan batch ini disimpan bersama perubahan source dan test. GitHub Actions run tidak menghasilkan artifact ZIP. Snapshot source resmi dapat dibuat dari commit dokumentasi final di GitHub; tautan ZIP tersebut adalah arsip source GitHub, bukan artifact CI dan tidak memiliki checksum SHA-256 yang diverifikasi di sini. Tidak ada perubahan skema Supabase atau backend.
 
-## Catatan pemeriksaan CI (pembaruan)
-- Run pertama menjalankan 393 tes: 392 lulus dan 1 gagal.
-- Kegagalan bukan pada perhitungan gerak; assertion lama masih mengharapkan bentuk kode kontrol kamera sebelum tap-to-move. Assertion diperbarui agar memeriksa pemanggilan helper pada alur baru.
-- Commit koreksi tes: `06e8c2fad3c4bdcfa00188c7fe6dd6b10e8eb6e1`.
-- Push koreksi belum menghasilkan run CI baru yang terdeteksi. Karena itu typecheck/build setelah koreksi belum terverifikasi dan PR belum layak di-merge.
+## Status deployment
+Pencarian Vercel berdasarkan merge commit fd287235b691a6ee96a5d1979e799a4809c5ede4 tidak menemukan deployment. Batch ini belum dinyatakan ter-deploy ke Production.
