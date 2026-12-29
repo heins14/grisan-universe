@@ -29,6 +29,7 @@ test("room UI launches both HTML games for all members and offers a manual fallb
   assert.match(room, /payload\.gameSlug === room\.gameSlug/);
   assert.match(room, /\/games\/play\/" \+ room\.gameSlug/);
   assert.match(room, /MAIN SEKARANG/);
+  assert.match(room, /Dunia, pertarungan, dan progres tetap berjalan sendiri di perangkat masing-masing/);
   assert.match(room, /MULAI GAME BERSAMA \(2–15 PEMAIN\)/);
 });
 
