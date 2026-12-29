@@ -4,6 +4,7 @@
 - [x] Pinch dua jari tetap mengatur zoom; drag multi-touch tetap dapat memutar orbit.
 - [x] Drag satu jari lebih dari 3 piksel membatalkan tap-to-move agar tidak meninggalkan target gerak yang tak disengaja.
 - [x] Helper orbit menguji sudut wrap, sensitivitas, dan input non-finite.
+- [x] HUD notice stack menguji pemisahan informasi paket, aktivitas/progres, dan feedback jawaban tanpa posisi absolut bertumpuk.
 - [ ] PR CI, Main CI, arsip kode, dan status deployment menunggu verifikasi pipeline.
 - [ ] Uji browser/WebGL desktop dan HP fisik belum dilakukan.
 
