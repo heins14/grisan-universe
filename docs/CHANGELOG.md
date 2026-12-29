@@ -1,3 +1,11 @@
+## Batch #169 — Validasi Resume Checkpoint Misi Pulau (29 Desember 2026)
+
+- PR [#168](https://github.com/heins14/grisan-universe/pull/168) merged ke main; merge commit 6dae088532c7cd6e32c46da08374d7fdcc94795c.
+- GitHub Actions [CI #1329](https://github.com/heins14/grisan-universe/actions/runs/52419673020) SUCCESS: Content Pack tests, game core/room protocol/regression tests, validator, TypeScript, dan Production build lulus.
+- Resume lokal kini menolak koordinat checkpoint soal yang tidak sama dengan layout deterministik run serta teks soal kosong. Paket soal TKA tetap didukung.
+- Tidak ada perubahan gameplay, API, Supabase, database, room protocol, skor, atau frekuensi penyimpanan.
+- Uji browser/WebGL/HP belum dilakukan; deployment dan Code Archive artifact menunggu verifikasi terpisah.
+
 ## Batch #168 — Pengaman Sintaks Game HTML Mandiri (29 Desember 2026)
 
 - PR [#166](https://github.com/heins14/grisan-universe/pull/166) merged ke `main`; merge commit `d12e6f7431c2d39cea7035e9670951819a7f9390`.
