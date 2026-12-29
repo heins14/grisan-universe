@@ -80,7 +80,7 @@ test("WebGL context loss pauses the round, clears delayed mismatch work, and res
 
 test("memory game inline module parses as JavaScript after lifecycle changes", async () => {
  const html=await readFile(new URL("../public/games/tantangan-ingatan.html",import.meta.url),"utf8");
- const moduleSource=html.match(/<script type="module">([\\s\\S]*?)<\\/script>/)?.[1];
+ const moduleSource=html.match(/<script type="module">([\s\S]*?)<\/script>/)?.[1];
  assert.ok(moduleSource,"module script must exist");
  const checked=spawnSync(process.execPath,["--input-type=module","--check"],{input:moduleSource,encoding:"utf8"});
  assert.equal(checked.status,0,checked.stderr||checked.stdout||"inline module syntax check failed");
