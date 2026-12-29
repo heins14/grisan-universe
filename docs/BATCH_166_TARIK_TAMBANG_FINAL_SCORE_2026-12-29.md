@@ -10,10 +10,21 @@ Audit alur hasil menemukan label skor pada layar selesai tertukar. Papan skor be
 - Aturan rebutan buzzer, jawaban benar/salah, pergeseran tali, ambang kemenangan, dan urutan ronde tidak diubah.
 - Tidak ada perubahan backend, database, atau layanan eksternal.
 
-## Pengujian
-- Tambahkan regresi source yang membandingkan orientasi skor layar selesai dengan HUD.
-- Tes state yang sudah ada tetap mencakup kemenangan Merah dan Biru serta ambang kemenangan.
-- CI akan dijadikan gerbang sebelum merge; uji browser/perangkat nyata tidak diklaim.
+## Pengujian kode
+- Tes regresi memastikan rumus skor akhir sama dengan rumus HUD untuk Merah dan Biru.
+- Rangkaian tes game core, room protocol, dan regresi lulus.
+- Validasi Content Packs lulus.
+- TypeScript check lulus.
+- Production build lulus.
+- GitHub Actions run #1321 (ID 52418138839) selesai SUCCESS; seluruh 9 langkah job selesai.
+- Uji browser/perangkat nyata belum dilakukan dan tidak diklaim.
+
+## Integrasi
+- PR #165 berhasil di-squash-merge ke main.
+- Merge commit: 83b7632e9dc328d7d6bfd68eb988e275addde664.
 
 ## Arsip
-Dokumentasi batch disimpan bersama source dan test pada PR #165. Snapshot source GitHub tersedia berdasarkan commit dokumentasi final setelah merge; tidak mengklaim ZIP artifact atau checksum yang belum diverifikasi.
+- Catatan batch ini tersimpan di docs/BATCH_166_TARIK_TAMBANG_FINAL_SCORE_2026-12-29.md.
+- Source, tes regresi, dan dokumentasi tercatat bersama dalam riwayat Git main.
+- Snapshot source GitHub: https://github.com/heins14/grisan-universe/archive/83b7632e9dc328d7d6bfd68eb988e275addde664.zip
+- Tautan di atas adalah snapshot source GitHub, bukan artifact CI; checksum arsip belum dihitung.
