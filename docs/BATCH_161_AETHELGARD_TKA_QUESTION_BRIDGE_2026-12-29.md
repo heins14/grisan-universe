@@ -37,4 +37,6 @@ Menghubungkan Aethelgard ke mekanisme paket soal yang sudah dipakai Grisan Unive
 - Supabase Functions CI #270 lulus: seluruh type-check Edge Functions termasuk `universe-games` dan adapter Aethelgard.
 - CI pertama menemukan satu kegagalan klasifikasi `Tematik` yang salah terbaca sebagai Matematika; aturan diperbaiki dan seluruh tes lulus pada run berikutnya.
 - Belum ada klaim uji browser/perangkat nyata. Browser E2E login siswa dan pemeriksaan perangkat tetap menjadi verifikasi lanjutan.
-- Code Archive otomatis dijalankan untuk commit `main` setelah CI sukses; ID artifact dan checksum dicatat setelah artifact tersedia.
+- Supabase Edge Function `universe-games` berhasil diperbarui ke versi 9, status `ACTIVE`, `verify_jwt=true`; checksum bundle `8ab767c6c517399be1610c53edddca79c0706fb7c03daeefa8dd3be42160e9e9`.
+- Code Archive run #1866 berhasil; artifact ID `18098583585`, ukuran 971,704 byte, SHA-256 ZIP `97b79d4e6dfcd156823f6b83d7c0eb9cb2a8ad057e2efb6fe9d8d043d3967489`, berlaku sampai 2027-03-29.
+- Vercel production deployment `dpl_56H6RkuLbjSqdWb3EvA8KeYnmQeW` untuk main commit `ebb00b8a3ef277df0f459d00639426edd6c44d19` telah dimulai; status terakhir yang diverifikasi masih `BUILDING`, belum dinyatakan READY.
