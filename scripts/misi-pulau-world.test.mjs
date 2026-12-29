@@ -300,7 +300,7 @@ test("exit completion is gated by enabled gameplay so pause/question overlays ca
  assert.match(world,/if\(!disabledRef\.current&&current\.completedQuestionIds\.length===current\.questions\.length&&!finished&&Math\.hypot\(local\.position\.x,local\.position\.z-27\)<2\.4\)\{finished=true;finishCallback\.current\(\);\}/);
  assert.match(world,/if\(disabledRef\.current&&\(joystickPointerId!==null\|\|held\.size>0\)\)clearHeld\(\)/);
  assert.match(world,/if\(disabledRef\.current\|\|!joystickZone\|\|joystickPointerId!==null\)return/);
- assert.match(world,/if\(disabledRef\.current\)return;const rect=renderer\.domElement\.getBoundingClientRect\(\)/);
+ assert.match(world,/if\(disabledRef\.current\|\|e\.pointerType==="mouse"&&e\.button!==0\)return;const rect=renderer\.domElement\.getBoundingClientRect\(\)/);
  assert.match(view,/disabled=\{disabled\|\|Boolean\(active\)\|\|paused\}/);
 });
 test("mobile joystick remains translucent, visible, and large enough for touch",()=>{
