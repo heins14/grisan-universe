@@ -76,6 +76,19 @@ export function isCorrectAnswer(question, choice) {
   return Boolean(question && Number.isFinite(question.answer) && Number(choice) === question.answer);
 }
 
+export function resolveAnswerOutcome(question, choice, score = 0, stepDelay = 0.22) {
+  const safeScore = Number.isFinite(score) && score > 0 ? Math.floor(score) : 0;
+  const safeDelay = Number.isFinite(stepDelay) && stepDelay > 0 ? stepDelay : 0.22;
+  const correct = isCorrectAnswer(question, choice);
+  return {
+    correct,
+    score: correct ? safeScore + 10 : safeScore,
+    stepDelay: correct ? Math.max(0.12, safeDelay - 0.004) : safeDelay,
+    grow: correct,
+    advanceQuestion: correct,
+  };
+}
+
 
 export function getAvailableAppleCells(snake, size = GRID_SIZE, margin = 1) {
   if (!Number.isInteger(size) || size < 1 || !Number.isInteger(margin) || margin < 0 || margin * 2 >= size) return [];
