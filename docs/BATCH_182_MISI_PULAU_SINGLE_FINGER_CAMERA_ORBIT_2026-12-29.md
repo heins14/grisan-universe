@@ -9,7 +9,7 @@ Menyederhanakan kontrol kamera HP agar pemain dapat memutar sudut pandang langsu
 - Pergerakan satu jari lebih dari 3 piksel membatalkan tap-to-move agar gesture kamera tidak meninggalkan target jalan yang tidak disengaja.
 - Joystick gerak, keyboard, tap-to-move, tombol kamera aksesibel, pengaturan kamera, dan kontrol jeda tetap dipertahankan.
 - Canvas menggunakan `touch-action: none` dan listener pointer dibersihkan saat teardown.
-- Helper orbit mencegah nilai non-finite dan membungkus sudut agar tetap stabil.
+- Helper orbit mencegah nilai non-finite dan membungkus sudut agar tetap stabil; deklarasi TypeScript `.d.mts` ikut diperbarui agar pemeriksaan tipe mengenali helper baru.
 
 ## Batas perubahan
 Tidak mengubah pertanyaan, sistem aktivitas, poin, penyimpanan, Supabase, multiplayer, atau aturan penyelesaian misi. Tidak mengintegrasikan mekanik pertarungan dari game HTML lain.
