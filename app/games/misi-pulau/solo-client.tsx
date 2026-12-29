@@ -42,8 +42,8 @@ export default function MisiPulauSoloClient(){
   if(!error&&data?.mode==="unavailable")throw new Error(data.notice||"Misi Pulau sedang tidak tersedia untuk petualangan baru.");
   if(error||data?.error)return {run:current,notice:"Paket soal TKA belum dapat dimuat. Misi tetap memakai soal bawaan."};
   const packResponse=data as {mode?:string;packageId?:string;packageTitle?:string;questions?:{sourceQuestionId:string;question:string;options:string[];answerIndex:number;explanation:string}[];notice?:string};
-  if(packResponse.mode==="tka"&&packResponse.packageId&&Array.isArray(packResponse.questions)&&response.questions.length){
-   return {run:applyTkaMissionQuestionPack(current,response.packageId,response.questions),notice:"Paket TKA aktif: "+(packResponse.packageTitle??"Paket pilihan admin")+" · "+response.questions.length+" soal pilihan ganda; sisanya memakai soal bawaan."};
+  if(packResponse.mode==="tka"&&packResponse.packageId&&Array.isArray(packResponse.questions)&&packResponse.questions.length){
+   return {run:applyTkaMissionQuestionPack(current,packResponse.packageId,packResponse.questions),notice:"Paket TKA aktif: "+(packResponse.packageTitle??"Paket pilihan admin")+" · "+packResponse.questions.length+" soal pilihan ganda; sisanya memakai soal bawaan."};
   }
   return {run:current,notice:packResponse.notice??""};
  },[supabase]);
