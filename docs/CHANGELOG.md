@@ -1895,3 +1895,11 @@ Arah alternatif paling ringan bila kelak diminta: tambahkan konteks room/match o
 - Tidak mengubah Grisan Circuit, alur Hub, Supabase, database, atau data pemain. Tidak ada deployment Production atau perubahan Supabase. Visual QA browser/WebGL desktop dan HP tetap pending. Detail: `docs/BATCH_174_KOTAK_ILMU_RACING_LIFECYCLE_2026-12-29.md`.
 
 - Sinkronisasi final catatan batch dan status arsip didokumentasikan pada commit `72140ca711b91f9df002dce20088b3a5d6b293d7`.
+
+
+## Batch #175 — Misi Pulau: joystick virtual kamera-relatif (29 Desember 2026)
+- Panel tombol arah sentuh diganti joystick virtual radial dengan dead zone dan kontrol analog.
+- Joystick memakai arah kamera aktual; WASD, panah keyboard, dan tap-to-move tetap tersedia.
+- Pointer capture, cancel/release, blur, pause, dan cleanup menetralkan input agar karakter tidak terus bergerak.
+- Regression tests ditambahkan pada suite Misi Pulau. Tidak ada perubahan alur soal, batas pulau, checkpoint, multiplayer, Supabase, atau data pemain.
+- Detail: `docs/BATCH_175_MISI_PULAU_VIRTUAL_JOYSTICK_2026-12-29.md`.
