@@ -98,7 +98,7 @@ test("Aethelgard joins the existing shared-start room flow without pretending to
   assert.match(catalog, /id: "aethelgard-edu-rpg"[\s\S]*?launchMode: "both"/);
   assert.match(lobby, /"aethelgard-edu-rpg"/);
   assert.match(lobby, /room\.players\.length < 2/);
-  assert.match(room, /payload\.gameSlug === room\\.gameSlug/);
+  assert.match(room, /payload\.gameSlug === room\.gameSlug/);
   assert.match(room, /"?roomId=" \+ room\.id \+ "&matchId="/);
   assert.match(room, /MAIN SEKARANG/);
   assert.ok(migration.includes("check (game_slug in"));
