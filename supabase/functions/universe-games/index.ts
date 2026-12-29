@@ -184,7 +184,7 @@ Deno.serve(async (req: Request) => {
       30,
       questionPackage.subtest ?? "",
     );
-    const questionCount = Object.values(questionBank).reduce((total, items) => total + items.length, 0);
+    const questionCount = Object.values(questionBank as Record<string, { q: string; a: string; o: string[] }[]>).reduce((total, items) => total + items.length, 0);
     if (!questionCount) {
       return reply({
         mode: "builtin",
