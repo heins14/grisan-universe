@@ -110,3 +110,19 @@ export function getBestScore(storageValue) {
   const score = Number(storageValue);
   return Number.isFinite(score) && score > 0 ? Math.floor(score) : 0;
 }
+
+export function captureWebGLRecoveryState(state = {}) {
+  return {
+    wasRunning: Boolean(state.running && !state.paused && !state.quizOpen && !state.ended),
+    wasPaused: Boolean(state.paused),
+  };
+}
+
+export function restoreWebGLRecoveryState(snapshot, state = {}) {
+  if (state.ended) return { running: false, paused: false };
+  const wasPaused = Boolean(snapshot && snapshot.wasPaused);
+  return {
+    running: Boolean(snapshot && snapshot.wasRunning && !wasPaused && !state.quizOpen),
+    paused: wasPaused,
+  };
+}
