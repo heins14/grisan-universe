@@ -341,7 +341,7 @@ test("world portal requires all three activity stages in addition to all questio
 test("two-finger touch gesture pinches camera distance and rotates camera orbit",()=>{
  assert.match(world,/cameraPointers=new Map<number,\{x:number;y:number\}>\(\)/);
  assert.match(world,/cameraZoomTarget\.current=clamp\(cameraZoomTarget\.current-\(distance-cameraGesture\.distance\)\*\.035,6,28\)/);
- assert.match(world,/cameraOrbitTarget\.current\+=\s*\(centerX-cameraGesture\.centerX\)\*\.008/);
+ assert.match(world,/cameraOrbitTarget\.current=stepCameraOrbit\(cameraOrbitTarget\.current,centerX-cameraGesture\.centerX,cameraSettingsRef\.current\.sensitivity\*\.008\)/);
  assert.match(world,/cameraPointers\.size>=2/);
  assert.match(world,/tapTarget=null;held\.clear\(\);updateCameraGesture\(\)/);
  assert.match(world,/pointercancel",cameraPointerEnd/);
@@ -358,9 +358,10 @@ test("camera gesture and joystick remain isolated across pointer ownership, paus
  assert.match(cameraDown,/e\.pointerType!=="touch"/);
  assert.match(cameraDown,/cameraPointers\.size>=2/);
  assert.match(cameraDown,/tapTarget=null;held\.clear\(\)/);
- assert.match(cameraMove,/cameraPointers\.size<2/);
+ assert.match(cameraMove,/points\.length<2/);
+ assert.match(cameraMove,/points\.length===1/);
  assert.match(cameraMove,/cameraZoomTarget\.current=clamp/);
- assert.match(cameraMove,/cameraOrbitTarget\.current\+=/);
+ assert.match(cameraMove,/cameraOrbitTarget\.current=stepCameraOrbit/);
  assert.match(cameraEnd,/cameraPointers\.delete\(e\.pointerId\)/);
  assert.match(cameraEnd,/updateCameraGesture\(\)/);
  assert.match(joystickDown,/disabledRef\.current\|\|!joystickZone\|\|joystickPointerId!==null/);
