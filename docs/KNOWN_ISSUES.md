@@ -5,7 +5,7 @@
 - [x] Pencatatan hasil akhir tetap melalui RPC idempoten setelah misi selesai; retry tetap tersedia bila koneksi gagal.
 - [x] PR [#181](https://github.com/heins14/grisan-universe/pull/181) merged: `1c297738523dbf2134e03d59db2de4df7865cee3`; PR CI #1370 dan Main CI #1371 SUCCESS (4/4 Content Pack, 420/420 game/regression, validator, TypeScript, Production build).
 - [x] Code Archive #1949 artifact `18123431911`, 1.041.349 byte, SHA-256 `37d0f66d1c21caa0c3a040b87d0c4861e8d8f0b6950ca50621cfb0764381cb1b`, retensi sampai 29 Maret 2027.
-- [ ] Deployment Vercel `dpl_9LiZrazz74m6VYXipWNMnhzZfPnN` masih BUILDING; verifikasi READY dan alias produksi belum selesai.
+- [x] Production deployment Vercel `dpl_9LiZrazz74m6VYXipWNMnhzZfPnN` READY dari source commit `1c297738523dbf2134e03d59db2de4df7865cee3`; alias `https://mini-universe.vercel.app` aktif.
 - [ ] QA browser/WebGL desktop dan HP fisik belum dilakukan.
 - Catatan batas: pemulihan sesi solo kini khusus browser/perangkat yang sama; lintas perangkat tidak dijanjikan tanpa checkpoint akun.
 
