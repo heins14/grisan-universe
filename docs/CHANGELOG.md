@@ -1939,3 +1939,9 @@ Arah alternatif paling ringan bila kelak diminta: tambahkan konteks room/match o
 - Code Archive #1935 artifact `18114962467`, 1.034.646 byte, SHA-256 `e65fac4d0a632e4c99b02f202c4690a805d740aca550d7e02b57c23386fdbff0`.
 - Production Vercel deployment `dpl_34yfgWY5RHMutobnMjgFQCuTFGS7` READY; `https://mini-universe.vercel.app`.
 - QA WebGL/HP fisik masih pending.
+
+
+## Batch #181 — Misi Pulau: perbaiki ID soal checkpoint (29 Desember 2026)
+- Log Supabase menunjukkan `invalid_checkpoint_questions` pada RPC simpan checkpoint; penyebabnya ID soal runtime satu digit tidak sesuai dengan kontrak validator dua digit.
+- ID soal kini dinormalisasi menjadi `soal-01` sampai `soal-20`; ditambah tes regresi alur lima jawaban salah-lalu-benar sampai checkpoint.
+- Detail bukti, batas perubahan, dan status rilis: `docs/BATCH_181_MISI_PULAU_CHECKPOINT_QUESTION_ID_2026-12-29.md`.
