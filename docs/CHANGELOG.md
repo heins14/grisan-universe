@@ -1,3 +1,13 @@
+## Batch #172 — Serpentine 3D: Pemulihan WebGL (29 Desember 2026)
+
+- PR [#171](https://github.com/heins14/grisan-universe/pull/171) merged ke `main`; commit `9b4ffcadeec649bc7b5ed958af9a0beb4eafcbb7`.
+- Menangani `webglcontextlost` dan `webglcontextrestored`: simulasi dijeda saat konteks hilang, render dilewati, lalu status ronde aktif/jeda/kuis dipulihkan saat konteks kembali. Ronde selesai tidak dibuka ulang.
+- Regression test memeriksa inisialisasi status, event handler, guard render, dan alur pemulihan.
+- CI PR [#1340](https://github.com/heins14/grisan-universe/actions/runs/52421469350) SUCCESS: Content Pack, game core/room protocol/regression, validator, TypeScript, dan Production build.
+- Main CI [#1341](https://github.com/heins14/grisan-universe/actions/runs/52421614037) sedang berjalan; Code Archive dan Vercel deployment belum diverifikasi.
+- Uji browser/WebGL nyata dan perangkat HP belum dilakukan.
+- Tidak mengubah gameplay, skor, kontrol, Hub, backend, atau Supabase.
+
 ## Batch #171 — Serpentine 3D: Fallback ketika CDN Three.js gagal (29 Desember 2026)
 
 - PR [#170](https://github.com/heins14/grisan-universe/pull/170) merged ke `main`; merge commit `48687c25f91f1cd5238e9e64393c0a6371c78b67`.
