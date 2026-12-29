@@ -1,6 +1,7 @@
-## Status verifikasi terkini — 29 Desember 2026 (Batch #171)
+## Status verifikasi terkini — 29 Desember 2026 (Batch #172)
 
-- [x] Batch #172 Serpentine WebGL recovery merged: `9b4ffcadeec649bc7b5ed958af9a0beb4eafcbb7`; PR CI #1340 SUCCESS. Main CI #1341 dan arsip menunggu verifikasi; uji browser/perangkat nyata belum dilakukan.
+- [x] Batch #172 Serpentine WebGL recovery merged: `9b4ffcadeec649bc7b5ed958af9a0beb4eafcbb7`; PR CI #1340 dan main CI #1341 SUCCESS. Code Archive #1904 artifact `18103250881`, 984.743 byte, SHA-256 `0483bd24058d200f78d2d27caec1a6073fc18569edca152e9c34afab4c9919b0`.
+- [ ] Deployment Vercel untuk merge commit Batch #172 belum ditemukan; uji browser/WebGL nyata dan perangkat HP belum dilakukan.
 - [x] Batch #170 Serpentine kuis merged: `409a59153bc471a0c6e3587b3f66ce66b4323af8`; PR CI #1334 dan main CI #1335 SUCCESS; Code Archive #1891 artifact `18102512266`, 982.675 byte, SHA-256 `679b6d2368f4c006d7d178a44eb66d47ab4deb61da6b4ca7adc5f30f811bd898`.
 - [x] Batch #171 Serpentine CDN fallback merged melalui PR [#170](https://github.com/heins14/grisan-universe/pull/170), merge commit `48687c25f91f1cd5238e9e64393c0a6371c78b67`. PR CI [#1336](https://github.com/heins14/grisan-universe/actions/runs/52420890141) SUCCESS: Content Pack, game core/room protocol/regression, validator, TypeScript, dan Production build.
 - [x] Main CI [#1337](https://github.com/heins14/grisan-universe/actions/runs/52421004715) SUCCESS: seluruh suite, validator, TypeScript, dan Production build lulus.
