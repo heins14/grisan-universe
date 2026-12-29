@@ -66,3 +66,12 @@ test("3D memory cards use a larger three-column layout and substantially larger 
  assert.ok(html.includes("const columns=3,rowCount=Math.ceil(deck.length/columns),row=Math.floor(index/columns)"));
  assert.ok(!html.includes("index%4-1.5"));
 });
+
+test("WebGL context loss pauses the round, clears delayed mismatch work, and restores a fresh playable board", async () => {
+ const html=await readFile(new URL("../public/games/tantangan-ingatan.html",import.meta.url),"utf8");
+ assert.match(html,/canvas\.addEventListener\("webglcontextlost",onContextLost,false\)/);
+ assert.match(html,/canvas\.addEventListener\("webglcontextrestored",onContextRestored,false\)/);
+ assert.match(html,/function onContextLost\(event\)\{event\.preventDefault\(\);active=false;locked=true;stopClock\(\)/);
+ assert.match(html,/if\(mismatchTimer!==null\)\{clearTimeout\(mismatchTimer\);mismatchTimer=null\}opened=\[\]/);
+ assert.match(html,/function onContextRestored\(\)\{\$\("renderError"\)\.classList\.add\("hidden"\);reset\(\)/);
+});
