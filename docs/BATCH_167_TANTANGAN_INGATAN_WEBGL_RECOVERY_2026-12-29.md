@@ -15,11 +15,19 @@ Audit lifecycle menemukan celah ketika konteks WebGL hilang saat permainan berja
 ## Alur yang dipertahankan
 Mulai → buka dua kartu → cocokkan → temukan enam pasangan → selesai → main lagi. Aturan, bank soal, integrasi hasil, backend, dan Supabase tidak diubah.
 
-## Pengujian
+## Pengujian kode
 - Regresi source-level untuk event kehilangan/pemulihan konteks, jeda timer, pembersihan timeout mismatch, dan reset setelah pemulihan.
-- Tes baru mengekstrak inline module dan menjalankan pemeriksaan sintaks JavaScript Node.js agar kesalahan sintaks pada HTML tidak lolos dari regex source check.
-- CI terbaru akan menjadi gerbang sebelum merge.
-- Uji browser/perangkat fisik tidak diklaim.
+- Tes baru mengekstrak inline module dan menjalankan `node --input-type=module --check`; pemeriksaan sintaks ini lulus pada CI.
+- GitHub Actions run #1325 (ID 52418616194) selesai SUCCESS.
+- Content Pack tests, game core/room protocol/regression tests, Validate Content Packs, TypeScript check, dan Production build seluruhnya lulus.
+- Uji browser/perangkat fisik belum dilakukan dan tidak diklaim.
+
+## Integrasi
+- PR #163 berhasil di-squash-merge ke main.
+- Merge commit: d2fca11dcc3c0e53b2372461029a5f50ae1b09d0.
 
 ## Arsip
-Source, tes regresi, dan catatan batch ini berada dalam branch/PR yang sama. Arsip source final akan ditautkan setelah merge; artifact CI dan checksum hanya akan dicantumkan jika benar-benar tersedia dan diverifikasi.
+- Catatan batch tersimpan di `docs/BATCH_167_TANTANGAN_INGATAN_WEBGL_RECOVERY_2026-12-29.md`.
+- Source, tes regresi, dan dokumentasi tercatat bersama dalam riwayat Git main.
+- Snapshot source GitHub: https://github.com/heins14/grisan-universe/archive/d2fca11dcc3c0e53b2372461029a5f50ae1b09d0.zip
+- Tautan tersebut adalah snapshot source GitHub, bukan artifact CI; checksum belum dihitung.
