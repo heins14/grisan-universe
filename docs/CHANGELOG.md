@@ -1,3 +1,12 @@
+## Batch #171 — Serpentine 3D: Fallback ketika CDN Three.js gagal (29 Desember 2026)
+
+- PR [#170](https://github.com/heins14/grisan-universe/pull/170) merged ke `main`; merge commit `48687c25f91f1cd5238e9e64393c0a6371c78b67`.
+- CI PR [#1336](https://github.com/heins14/grisan-universe/actions/runs/52420890141) SUCCESS: Content Pack tests, game core/room protocol/regression tests, validator, TypeScript, dan Production build lulus.
+- Audit menemukan pembuatan material Three.js di top-level dapat melempar ReferenceError sebelum fallback UI berjalan jika CDN gagal. Pembuatan material dipindahkan ke `init3D()` yang sudah dilindungi try/catch.
+- Menambahkan regression test untuk memastikan material hanya dibuat dalam guarded initialization dan fallback error tetap tersedia.
+- Tidak mengubah gameplay, skor, kontrol, tema, Hub, backend, database, atau Supabase.
+- Uji browser dengan CDN diblokir dan uji perangkat nyata belum dilakukan; main CI, archive, dan deployment menunggu verifikasi terpisah.
+
 ## Batch #170 — Serpentine 3D: Konsistensi Hasil Kuis (29 Desember 2026)
 
 - PR [#169](https://github.com/heins14/grisan-universe/pull/169) merged; merge commit `409a59153bc471a0c6e3587b3f66ce66b4323af8`. PR CI [#1334](https://github.com/heins14/grisan-universe/actions/runs/52420529358) dan main CI [#1335](https://github.com/heins14/grisan-universe/actions/runs/52420642054) SUCCESS: Content Pack tests, game core/room protocol/regression tests, validator, TypeScript, dan Production build lulus. Putaran awal #1331 gagal karena satu assertion lama masih mencari pola sebelum refaktor; assertion diperbarui dan CI final lulus.
