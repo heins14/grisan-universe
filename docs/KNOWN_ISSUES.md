@@ -570,3 +570,5 @@ Tanggal pembaruan: 24 Desember 2026. Backend Production sudah tersinkron dengan 
 - [x] Panel arah sentuh diganti joystick virtual radial; WASD, panah keyboard, dan tap-to-move tetap menjadi alternatif.
 - [x] PR CI dan Main CI lulus; 413 tes game/core/regresi serta Production build lulus; Code Archive tersimpan.
 - [ ] Visual QA joystick, safe-area, dan kontrol kamera di browser WebGL HP nyata masih menunggu.
+
+- [x] Batch #175 telah dideploy ke Production; Vercel deployment `dpl_SwApe3QBFim3Kwpj7zs938fbZB4Q` berstatus READY.

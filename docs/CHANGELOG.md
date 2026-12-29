@@ -1907,3 +1907,5 @@ Arah alternatif paling ringan bila kelak diminta: tambahkan konteks room/match o
 - Detail: `docs/BATCH_175_MISI_PULAU_VIRTUAL_JOYSTICK_2026-12-29.md`.
 
 - Sinkronisasi dokumentasi Batch #175: commit `f1446dca301e39d667fbe5be4218a42d1d95975f`.
+
+- Production deploy Batch #175 READY: `dpl_SwApe3QBFim3Kwpj7zs938fbZB4Q`, commit `be1ff91631e4a79e86a8b717056b2accab22f398`, alias `https://mini-universe.vercel.app`.

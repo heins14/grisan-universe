@@ -33,5 +33,6 @@ Tes otomatis dan hasil CI akan dicatat setelah workflow PR selesai. Pemeriksaan 
 - PR CI [#1349](https://github.com/heins14/grisan-universe/actions/runs/52446416065) SUCCESS; Main CI [#1350](https://github.com/heins14/grisan-universe/actions/runs/52446514333) SUCCESS.
 - Seluruh 413 game/core/regression tests lulus; Content Pack tests, validasi Content Pack, TypeScript check, dan Production build juga lulus.
 - Code Archive [run #1929](https://github.com/heins14/grisan-universe/actions/runs/52446514278) SUCCESS; artifact `18113996461`, ukuran 1.032.687 byte, SHA-256 `0d6ebca283c8df864887636fdef70f0960a7123c4a2c32bbfe87da68ebac91a8`, retensi sampai 29 Maret 2027. Arsip bersumber dari merge commit yang sama.
-- Tidak ada perubahan Supabase/database/Realtime dan tidak ada deployment khusus di luar jalur CI yang sudah diverifikasi.
+- Tidak ada perubahan Supabase/database/Realtime.
+- Production deployment Vercel `dpl_SwApe3QBFim3Kwpj7zs938fbZB4Q` berhasil mencapai READY dari commit `be1ff91631e4a79e86a8b717056b2accab22f398`; alias aktif `https://mini-universe.vercel.app` dan `https://grisan-universe-heins14-6684.vercel.app`.
 - Visual QA WebGL dan joystick di HP nyata masih pending; tidak dianggap lulus oleh CI.
