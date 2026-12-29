@@ -36,16 +36,16 @@ export default function MisiPulauSoloClient(){
  const rpc=(supabase as unknown as {rpc:(name:string,args?:Record<string,unknown>)=>PromiseLike<{data:unknown;error:{message:string}|null}>}).rpc.bind(supabase);
  const commit=useCallback((next:MissionRun)=>{runRef.current=next;setRun(next);},[]);
  const attachQuestionPack=useCallback(async(current:MissionRun)=>{
-  const response=await withTimeout(supabase.functions.invoke("universe-games",{body:{action:"misi-pulau-question-pack",runId:current.matchId}}),2500);
-  if(!response)return {run:current,notice:"Koneksi paket soal lambat. Misi langsung memakai soal bawaan."};
-  const {data,error}=response;
+  const requestResult=await withTimeout(supabase.functions.invoke("universe-games",{body:{action:"misi-pulau-question-pack",runId:current.matchId}}),2500);
+  if(!requestResult)return {run:current,notice:"Koneksi paket soal lambat. Misi langsung memakai soal bawaan."};
+  const {data,error}=requestResult;
   if(!error&&data?.mode==="unavailable")throw new Error(data.notice||"Misi Pulau sedang tidak tersedia untuk petualangan baru.");
   if(error||data?.error)return {run:current,notice:"Paket soal TKA belum dapat dimuat. Misi tetap memakai soal bawaan."};
-  const response=data as {mode?:string;packageId?:string;packageTitle?:string;questions?:{sourceQuestionId:string;question:string;options:string[];answerIndex:number;explanation:string}[];notice?:string};
-  if(response.mode==="tka"&&response.packageId&&Array.isArray(response.questions)&&response.questions.length){
-   return {run:applyTkaMissionQuestionPack(current,response.packageId,response.questions),notice:"Paket TKA aktif: "+(response.packageTitle??"Paket pilihan admin")+" · "+response.questions.length+" soal pilihan ganda; sisanya memakai soal bawaan."};
+  const packResponse=data as {mode?:string;packageId?:string;packageTitle?:string;questions?:{sourceQuestionId:string;question:string;options:string[];answerIndex:number;explanation:string}[];notice?:string};
+  if(packResponse.mode==="tka"&&packResponse.packageId&&Array.isArray(packResponse.questions)&&response.questions.length){
+   return {run:applyTkaMissionQuestionPack(current,response.packageId,response.questions),notice:"Paket TKA aktif: "+(packResponse.packageTitle??"Paket pilihan admin")+" · "+response.questions.length+" soal pilihan ganda; sisanya memakai soal bawaan."};
   }
-  return {run:current,notice:response.notice??""};
+  return {run:current,notice:packResponse.notice??""};
  },[supabase]);
 
  const saveResult=useCallback(async()=>{const current=runRef.current;if(!current||current.status!=="won"||savedRun.current===current.matchId||resultBusy.current)return;resultBusy.current=true;setSaving(true);setResultError("");try{const {data,error}=await rpc("record_misi_pulau_result",{p_run_id:current.matchId,p_elapsed_ms:current.elapsedMs,p_correct_count:current.completedQuestionIds.length,p_total_questions:current.questions.length,p_wrong_answers:current.wrongAnswers,p_mode:"solo"});if(error)throw error;const response=data as {pointsAwarded?:number}|null;savedRun.current=current.matchId;if(alive.current&&runRef.current?.matchId===current.matchId){setResultSaved(true);setResultPoints(Number(response?.pointsAwarded??current.points));}}catch{if(alive.current&&runRef.current?.matchId===current.matchId)setResultError("Hasil belum tersimpan. Tekan COBA SIMPAN LAGI; petualangan tidak perlu diulang.");}finally{resultBusy.current=false;if(alive.current)setSaving(false);if(alive.current&&shouldQueueMissionResultSave(runRef.current,current.matchId,savedRun.current)){void Promise.resolve().then(()=>saveResult());}}},[supabase]);
