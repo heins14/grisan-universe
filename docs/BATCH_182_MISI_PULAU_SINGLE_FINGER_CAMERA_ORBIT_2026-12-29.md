@@ -20,7 +20,7 @@ Tidak mengubah pertanyaan, sistem aktivitas, poin, penyimpanan, Supabase, multip
 - Source regression: pointer satu jari, pinch zoom, touch-action, dan pembatalan tap.
 - HUD regression: paket soal, judul/progres aktivitas, dan feedback jawaban memakai stack vertikal agar tidak tumpang tindih.
 - PR #182 digabungkan ke `main` pada commit `0072768d38c9cd1d24b3c6f52c0c05a734b5033e`.
-- Main CI #1386 / run `52474226204`: SUCCESS; Content Pack tests, game core/room protocol/regression, validator, TypeScript, dan Production build lulus.
+- Main CI #1386 / run `52474226204`: SUCCESS; Content Pack 4/4, game core/room protocol/regression 422/422, validator, TypeScript, dan Production build lulus.
 - Code Archive #1955 / run `52474226174`: SUCCESS; artifact `18124382674`, ukuran 1.043.365 byte, SHA-256 `239e45406699024b6a733c1ab059b7d0b70514eb7c9d4dc5ff53a2b65591953b`, kedaluwarsa 29 Maret 2027.
 - Deployment Production dari commit yang sama dibuat dengan ID `dpl_27Y9SUmhp2yzsqmywz89HtELGxT8`; status terakhir saat dokumentasi ini diperbarui: BUILDING (belum dinyatakan READY).
 - QA browser/WebGL dan HP fisik tetap wajib dilakukan terpisah; belum diklaim selesai.
