@@ -57,8 +57,11 @@ test("movement stays local and UI snapshots are coarse to protect Realtime quota
  assert.match(world,/t\*1000-lastLocalSync>1000/);assert.doesNotMatch(room,/channel\.send\(\{type:"broadcast",event:"player_move"/);assert.match(room,/channel\.send\(\{type:"broadcast",event:"player_finished"/);
 });
 
-test("solo checkpoints are saved every five correct answers, not on movement or every question",()=>{
- assert.match(solo,/completedQuestionIds\.length%5===0/);assert.doesNotMatch(solo,/completedQuestionIds\.length%3===0/);
+test("solo gameplay progress is local-first and never waits for Supabase checkpoint RPC",()=>{
+ assert.match(solo,/localStorage\.setItem\("misi-pulau-solo:"\+current\.playerId\+":latest"/);
+ assert.match(solo,/restoreLocal\(JSON\.parse\(localStorage\.getItem/);
+ assert.doesNotMatch(solo,/get_misi_pulau_checkpoint|save_misi_pulau_checkpoint|checkpoint\(/);
+ assert.doesNotMatch(solo,/completedQuestionIds\.length%5===0/);
 });
 
 test("solo and room use the same shared free-roam HUD with twenty-question progress and timer",()=>{
