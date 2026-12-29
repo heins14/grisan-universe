@@ -5,7 +5,9 @@
 - Audit menemukan pembuatan material Three.js di top-level dapat melempar ReferenceError sebelum fallback UI berjalan jika CDN gagal. Pembuatan material dipindahkan ke `init3D()` yang sudah dilindungi try/catch.
 - Menambahkan regression test untuk memastikan material hanya dibuat dalam guarded initialization dan fallback error tetap tersedia.
 - Tidak mengubah gameplay, skor, kontrol, tema, Hub, backend, database, atau Supabase.
-- Uji browser dengan CDN diblokir dan uji perangkat nyata belum dilakukan; main CI, archive, dan deployment menunggu verifikasi terpisah.
+- Main CI [#1337](https://github.com/heins14/grisan-universe/actions/runs/52421004715) SUCCESS: seluruh suite, validator, TypeScript, dan Production build lulus.
+- Code Archive #1896: artifact `18102097432`, 983.289 byte, SHA-256 `e07193402c3ef194750cc55258f455fa7a7db1e8142259cd5039d9b2f9875e06`. Code Archive #1899 untuk dokumentasi terbaru: artifact `18103340304`, 983.817 byte, SHA-256 `9e25db589e0dd0d19477749c15273d93b959c60fa841d3c62c33d413031b8ab2`.
+- Vercel tidak menunjukkan deployment untuk merge commit ini. Uji browser dengan CDN diblokir dan uji perangkat nyata belum dilakukan.
 
 ## Batch #170 — Serpentine 3D: Konsistensi Hasil Kuis (29 Desember 2026)
 
