@@ -751,6 +751,7 @@
           selectedChar = c;
           previewName.textContent = `${c.emoji} ${c.name.toUpperCase()}`;
           prevScene.remove(prevKart);
+          disposeObject3D(prevKart);
           prevKart = buildRacerMesh(c.id);
           prevScene.add(prevKart);
           prevRotY = Math.PI - 0.45;
@@ -1108,9 +1109,25 @@
       toastEl._t = setTimeout(() => toastEl.classList.add('hidden'), duration);
     }
 
+    function disposeObject3D(root) {
+      if (!root) return;
+      const geometries = new Set();
+      const materials = new Set();
+      root.traverse(object => {
+        if (object.geometry) geometries.add(object.geometry);
+        const attached = Array.isArray(object.material) ? object.material : (object.material ? [object.material] : []);
+        attached.forEach(material => materials.add(material));
+      });
+      geometries.forEach(geometry => geometry.dispose());
+      materials.forEach(material => material.dispose());
+    }
+
     function initRace() {
       sfx.init();
-      racers.forEach(r => scene.remove(r.mesh));
+      racers.forEach(r => {
+        scene.remove(r.mesh);
+        disposeObject3D(r.mesh);
+      });
       botLabelsLayer.innerHTML = '';
       racers = [];
       score = 0; coinCount = 0;
@@ -1424,7 +1441,7 @@
         // Gerakkan semua racer
         racers.forEach(r => {
           if (!r.isPlayer) {
-            if (r.slowTimer > 0) r.slowTimer -= dt;
+            if (r.slowTimer > 0) r.slowTimer = Math.max(0, r.slowTimer - dt);
             const s = r.slowTimer > 0 ? r.baseSpeed * 0.45 : r.baseSpeed;
             r.speed += (s - r.speed) * dt * 2;
           }
@@ -1501,9 +1518,9 @@
         if (botEventTimer > 12) {
           botEventTimer = 0;
           const b = racers[1 + Math.floor(Math.random() * 4)];
-          player.slowTimer = 2.0;
+          b.slowTimer = 2.0;
           sfx.playBomb();
-          showToast(`⏱️ ${b.name} menggunakan Jam Waktu! Kamu melambat`);
+          showToast(`⏱️ ${b.name} terkena Jam Waktu! Kecepatannya turun sementara.`);
         }
 
         // Update HUD

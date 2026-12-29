@@ -1885,3 +1885,10 @@ Arah alternatif paling ringan bila kelak diminta: tambahkan konteks room/match o
 - Tidak ada Supabase deployment, schema/migration/RPC/Auth/RLS, data, atau dependency baru. Game ini lokal-only dan tidak masuk Poin Universe/Hall of Fame.
 - E2E visual/browser pada perangkat nyata belum dilakukan; CI dan build bukan pengganti uji manual. Tidak diklaim lulus.
 - Detail: [laporan Batch #108](docs/TANTANGAN_INGATAN_2026-12-26.md).
+
+
+## Batch #174 — Kotak Ilmu Racing: koreksi bot dan resource 3D (29 Desember 2026)
+- Event Jam Waktu kini memperlambat bot yang dipilih, bukan pemain; timer bot kembali ke nol secara aman.
+- Replay/restart dan pergantian karakter preview membersihkan geometry/material 3D yang sudah tidak dipakai.
+- Regression tests ditambahkan ke suite `test:games`; hasil CI dicatat setelah PR selesai.
+- Tidak mengubah Grisan Circuit, alur Hub, Supabase, database, atau data pemain. Detail: `docs/BATCH_174_KOTAK_ILMU_RACING_LIFECYCLE_2026-12-29.md`.

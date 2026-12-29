@@ -557,3 +557,9 @@ Tanggal pembaruan: 24 Desember 2026. Backend Production sudah tersinkron dengan 
 - Code Archive #1310 SUCCESS: artifact `17760763150`, 569,534 bytes, SHA-256 `ab6383b8a23744a1f56273a4e41d047ee8721cbd18b95ea6e89427082d409c7d`; source SHA sama dengan commit Production; retensi sampai 24 Maret 2027.
 - Tidak ada perubahan Supabase: fitur poin sementara dan panduan gerbang dihitung/dioperasikan di client; tanpa migration, schema, RPC, Edge Function, Realtime, query/write baru, atau dependency.
 - Verifikasi browser WebGL nyata, layout desktop/HP, arah kamera ke gerbang pada posisi berbeda, dan siklus finish lengkap masih menunggu uji perangkat; tidak diklaim lulus dari CI.
+
+
+## Kotak Ilmu Racing — audit lifecycle (29 Desember 2026)
+- [x] Koreksi sasaran event Jam Waktu: bot yang dipilih kini menerima perlambatan.
+- [x] Resource geometry/material dibersihkan saat replay/restart dan pergantian karakter preview.
+- [ ] Verifikasi visual browser/WebGL dan siklus replay berulang pada desktop/HP tetap menunggu pemeriksaan nyata.
