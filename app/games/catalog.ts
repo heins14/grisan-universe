@@ -86,9 +86,10 @@ export const universeGames: UniverseGame[] = [
   {
     id: "aethelgard-edu-rpg",
     href: "/games/play/aethelgard-edu-rpg?launch=%2Fgames%2Faethelgard-edu-rpg.html",
+    roomHref: "/lounge?game=aethelgard-edu-rpg",
     title: "Aethelgard Edu-RPG",
     subtitle: "MMORPG Edukasi & Petualangan",
-    description: "Jelajahi dunia Aethelgard, temui NPC, selesaikan misi desa, dan hadapi monster dengan menjawab kuis.",
+    description: "Jelajahi dunia Aethelgard, temui NPC, selesaikan misi desa, dan hadapi monster dengan menjawab kuis. Bisa mulai serentak bersama teman melalui Lounge.",
     emoji: "⚔️",
     theme: "jungle",
     tag: "RPG EDUKASI",
