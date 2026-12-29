@@ -12,7 +12,7 @@ Bagian ini merangkum status source/CI terbaru. Catatan historis di bawah tetap d
 
 ## Status arsip
 - [x] Code Archive Batch #166/#167 sebelumnya berhasil dibuat dan checksum artifact terverifikasi.
-- [ ] Code Archive untuk commit dokumentasi final Batch #168 sedang menunggu workflow selesai; ukuran, artifact ID, dan SHA-256 dicatat setelah diverifikasi.
+- [x] Code Archive #1884 SUCCESS untuk source commit `0b58c8d2b6f3dba9527a86fe4f021216488b45c2`; artifact `18101432903`, 979.511 byte, SHA-256 `a94c0940263abd09baacf3d06fea5eb8429670d9d94cb35af2f6b3ddb369aecc`, retensi sampai 29 Maret 2027. Snapshot ini memuat source, tes, laporan batch, changelog, dan ringkasan known issues.
 
 ## Catatan cakupan
 - Batch #166–#168 tidak mengubah skema/database, Edge Functions, Supabase, autentikasi, atau kontrak integrasi hasil.
