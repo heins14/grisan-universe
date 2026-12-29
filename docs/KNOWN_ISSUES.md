@@ -1,13 +1,10 @@
-## Status verifikasi terkini — 29 Desember 2026 (Batch #170)
+## Status verifikasi terkini — 29 Desember 2026 (Batch #171)
 
-- [x] Batch #169 Misi Pulau merged: `6dae088532c7cd6e32c46da08374d7fdcc94795c`; CI #1330 SUCCESS (Content Pack, game core/room protocol/regression, validator, TypeScript, Production build).
-- [x] Code Archive #1887 untuk source #169: artifact `18100079787`, 980.258 byte, SHA-256 `bbabd85a94d4b3c25a6e5a56f5efc9c5d6fe56674eeb461efe457179d906f0f1`.
-- [x] Code Archive #1890 untuk dokumentasi terbaru: artifact `18102665860`, 980.258 byte, SHA-256 `be96efc6e917d86ad41973cd612c88c58fae4e79f6958f873d555916d7dd1487`; source docs commit `152021a184a94d6d5a34723cfdc4db4e913bbc6d`, retensi sampai 29 Maret 2027.
-- [x] Batch #170 Serpentine 3D merged melalui PR [#169](https://github.com/heins14/grisan-universe/pull/169), merge commit `409a59153bc471a0c6e3587b3f66ce66b4323af8`.
-- [x] CI PR #1334 dan main CI [#1335](https://github.com/heins14/grisan-universe/actions/runs/52420642054) SUCCESS: Content Pack, game core/room protocol/regression, validator, TypeScript, dan Production build.
-- [x] Code Archive #1891: artifact `18102512266`, 982.675 byte, SHA-256 `679b6d2368f4c006d7d178a44eb66d47ab4deb61da6b4ca7adc5f30f811bd898`, retensi sampai 29 Maret 2027.
-- [ ] Deployment Vercel untuk merge commit Batch #170 tidak ditemukan; Production belum boleh dinyatakan diperbarui.
-- [ ] Uji browser/WebGL desktop dan HP serta E2E nyata belum dilakukan. CI bukan pengganti pengujian perangkat.
+- [x] Batch #170 Serpentine kuis merged: `409a59153bc471a0c6e3587b3f66ce66b4323af8`; PR CI #1334 dan main CI #1335 SUCCESS; Code Archive #1891 artifact `18102512266`, 982.675 byte, SHA-256 `679b6d2368f4c006d7d178a44eb66d47ab4deb61da6b4ca7adc5f30f811bd898`.
+- [x] Batch #171 Serpentine CDN fallback merged melalui PR [#170](https://github.com/heins14/grisan-universe/pull/170), merge commit `48687c25f91f1cd5238e9e64393c0a6371c78b67`. PR CI [#1336](https://github.com/heins14/grisan-universe/actions/runs/52420890141) SUCCESS: Content Pack, game core/room protocol/regression, validator, TypeScript, dan Production build.
+- [ ] Main CI dan Code Archive untuk merge commit #171 menunggu verifikasi.
+- [ ] Vercel belum menunjukkan deployment untuk merge commit #170 maupun #171; jangan menganggap Production sudah diperbarui.
+- [ ] Uji browser/WebGL desktop dan HP, termasuk simulasi CDN Three.js gagal dimuat, belum dilakukan. CI bukan pengganti uji perangkat.
 
 # Status verifikasi terkini — 29 Desember 2026 (pembaruan Batch #169)
 
