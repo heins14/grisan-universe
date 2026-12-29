@@ -169,7 +169,7 @@ test("finish screen reports the same team score orientation as the live scoreboa
 
 test("Tarik Tambang inline ES module passes Node syntax validation", async () => {
   const html = await readFile(new URL("../public/games/tarik-tambang-3d.html", import.meta.url), "utf8");
-  const match = html.match(/<script type="module">([\\s\\S]*?)<\\/script>/);
+  const match = html.match(/<script type="module">([\s\S]*?)<\/script>/);
   assert.ok(match, "inline ES module must exist");
   const checked = spawnSync(process.execPath, ["--input-type=module", "--check"], { input: match[1], encoding: "utf8" });
   assert.equal(checked.status, 0, checked.stderr || checked.stdout || "inline module syntax check failed");
