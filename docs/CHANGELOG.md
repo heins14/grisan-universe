@@ -1,3 +1,29 @@
+## Hasil CI, integrasi, dan arsip Batch #167 — 29 Desember 2026
+
+- PR [#163](https://github.com/heins14/grisan-universe/pull/163) merged ke `main`; merge commit `d2fca11dcc3c0e53b2372461029a5f50ae1b09d0`.
+- GitHub Actions [#1325](https://github.com/heins14/grisan-universe/actions/runs/52418616194) SUCCESS: Content Pack tests, game core/room protocol/regression tests, validasi Content Packs, TypeScript, dan Production build lulus. Tes tambahan mengekstrak inline module HTML dan memeriksa sintaks JavaScript.
+- Audit menemukan pemisah baris literal yang membuat inline module tidak valid; diperbaiki sebelum merge. WebGL context loss kini menjeda permainan, menghentikan timer, membatalkan timeout mismatch, lalu menyiapkan papan baru setelah konteks pulih.
+- Arsip batch: [laporan Batch #167](BATCH_167_TANTANGAN_INGATAN_WEBGL_RECOVERY_2026-12-29.md). Uji browser/perangkat fisik belum dilakukan. Vercel tidak menunjukkan deployment untuk merge commit ini.
+
+## Batch #167 — Tantangan Ingatan 3D: Pemulihan WebGL (29 Desember 2026)
+- Menjaga alur mulai → buka dua kartu → cocokkan → temukan enam pasangan → selesai → main lagi.
+- Tidak mengubah aturan permainan, bank soal, integrasi hasil, backend, atau Supabase.
+- Progres ronde yang sedang berjalan dimulai ulang setelah konteks grafis pulih; progres ronde tidak diklaim tersimpan.
+
+## Hasil CI, integrasi, dan arsip Batch #166 — 29 Desember 2026
+
+- PR [#165](https://github.com/heins14/grisan-universe/pull/165) merged ke `main`; merge commit `83b7632e9dc328d7d6bfd68eb988e275addde664`.
+- GitHub Actions [#1321](https://github.com/heins14/grisan-universe/actions/runs/52418138839) SUCCESS: Content Pack tests, game core/room protocol/regression tests, validasi Content Packs, TypeScript, dan Production build lulus.
+- Memperbaiki orientasi skor akhir Tim Merah/Biru agar sama dengan HUD. Aturan buzzer, jawaban, pergeseran tali, ambang kemenangan, dan urutan ronde tidak diubah.
+- Arsip batch: [laporan Batch #166](BATCH_166_TARIK_TAMBANG_FINAL_SCORE_2026-12-29.md). Vercel tidak menunjukkan deployment untuk merge commit ini.
+
+## Batch #166 — Tarik Tambang 3D: Konsistensi Skor Akhir (29 Desember 2026)
+- Menambahkan tes regresi yang membandingkan rumus skor akhir dengan rumus HUD.
+- Tidak ada perubahan backend, database, Supabase, atau integrasi hasil.
+- Uji browser/perangkat nyata belum dilakukan.
+
+---
+
 - Code Archive snapshot `51939221073` SUCCESS; artifact `17907754056`, size 808,146 bytes, SHA-256 `9baa2216930466ee2a483f7f4129a57e25fb38f7d6cfdd388da882711e1bb1b2`, expires 26 March 2027. [Run arsip](https://github.com/heins14/grisan-universe/actions/runs/51939221073).
 ## Hasil CI, rilis Production & Code Archive Batch #112
 
