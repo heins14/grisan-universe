@@ -1,3 +1,10 @@
+## Status visual — Batch #184 Misi Pulau PBR visual pass (29 Desember 2026)
+
+- [x] Procedural noise/base color/roughness/bump approximation, warm lighting, FogExp2, contact shadows, water glint, pixel-ratio cap.
+- [x] Regression assertions ditambahkan untuk konfigurasi visual.
+- [ ] PR CI, Main CI, arsip kode, dan Production deployment menunggu hasil pipeline.
+- [ ] Planar reflection, SSAO penuh, bloom, dan QA HP/WebGL nyata belum dilakukan.
+
 ## Status verifikasi — Batch #183 Misi Pulau bounded result saving (29 Desember 2026)
 
 - [x] RPC hasil akhir solo dibatasi 8 detik; timeout mengembalikan kontrol ke pesan error dan tombol COBA SIMPAN LAGI.
