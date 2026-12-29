@@ -221,7 +221,7 @@ export default function UniverseGamePlayerPage() {
         <Link href={roomReturnUrl} style={{ color: "#fff", fontWeight: 800, textDecoration: "none" }}>{roomReturnUrl === "/games" ? "← HUB GAME" : "← KEMBALI KE ROOM"}</Link>
         <strong style={{ color: "#fcd34d", letterSpacing: 1 }}>GRISAN UNIVERSE</strong>
       </header>
-      {safeLaunch && (isAethelgard || sessionId) ? (
+      {safeLaunch && (isAethelgard ? !starting : Boolean(sessionId)) ? (
         <iframe
           ref={iframeRef}
           title="Permainan Grisan Universe"
