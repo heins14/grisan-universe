@@ -33,7 +33,7 @@ test("Misi Pulau uses lightweight PBR-style procedural ground detail, warm light
  assert.match(world,/new THREE\.CanvasTexture\(noiseCanvas\)/);
  assert.match(world,/meadowMat\.map=null/);
  assert.match(world,/meadowMat\.bumpMap=null/);
- assert.match(world,/roughnessMap:roughTexture/);
+ assert.match(world,/const mat=\(color:string,roughness=\.86\)=>new THREE\.MeshStandardMaterial\(\{color,roughness\}\)/);
  assert.match(world,/graphics\.fog\?new THREE\.FogExp2\("#bdeaff",\.012\):null/);
  assert.match(world,/new THREE\.DirectionalLight\("#fff1d8",1\.7\)/);
  assert.match(world,/new THREE\.HemisphereLight\("#eafaff","#55734f",1\.35\)/);
