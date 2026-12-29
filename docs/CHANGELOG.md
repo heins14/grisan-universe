@@ -1,6 +1,6 @@
 ## Batch #170 — Serpentine 3D: Konsistensi Hasil Kuis (29 Desember 2026)
 
-- PR [#169](https://github.com/heins14/grisan-universe/pull/169) dibuat; CI dan review otomatis sedang berjalan.
+- PR [#169](https://github.com/heins14/grisan-universe/pull/169) dibuat. CI [#1333](https://github.com/heins14/grisan-universe/actions/runs/52420405246) SUCCESS: Content Pack tests, game core/room protocol/regression tests, validator, TypeScript, dan Production build lulus. Putaran awal #1331 gagal karena satu assertion lama masih mencari pola sebelum refaktor; assertion disesuaikan, lalu seluruh gerbang lulus pada #1333.
 - Aturan hasil jawaban dipusatkan pada `resolveAnswerOutcome` di `public/games/serpentine-3d-core.mjs`, lalu dipakai langsung oleh runtime HTML.
 - Jawaban benar tetap memberi +10 poin, menambah satu segmen, memajukan indeks soal, dan mempercepat langkah hingga batas 0,12 detik. Jawaban salah tidak mengubah skor, panjang, kecepatan, atau indeks soal.
 - Skor/delay malformed dinormalisasi. Tes regresi mencakup benar/salah, batas kecepatan, state malformed, dan wiring runtime.
