@@ -4,7 +4,7 @@
 - Menangani `webglcontextlost` dan `webglcontextrestored`: simulasi dijeda saat konteks hilang, render dilewati, lalu status ronde aktif/jeda/kuis dipulihkan saat konteks kembali. Ronde selesai tidak dibuka ulang.
 - Regression test memeriksa inisialisasi status, event handler, guard render, dan alur pemulihan.
 - CI PR [#1340](https://github.com/heins14/grisan-universe/actions/runs/52421469350) SUCCESS: Content Pack, game core/room protocol/regression, validator, TypeScript, dan Production build.
-- Main CI [#1341](https://github.com/heins14/grisan-universe/actions/runs/52421614037) sedang berjalan; Code Archive dan Vercel deployment belum diverifikasi.
+- Main CI [#1341](https://github.com/heins14/grisan-universe/actions/runs/52421614037) SUCCESS. Code Archive #1904 artifact `18103250881`, 984.743 byte, SHA-256 `0483bd24058d200f78d2d27caec1a6073fc18569edca152e9c34afab4c9919b0`. Vercel tidak menunjukkan deployment untuk merge commit ini.
 - Uji browser/WebGL nyata dan perangkat HP belum dilakukan.
 - Tidak mengubah gameplay, skor, kontrol, Hub, backend, atau Supabase.
 
