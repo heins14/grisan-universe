@@ -2,7 +2,9 @@
 
 - [x] Batch #170 Serpentine kuis merged: `409a59153bc471a0c6e3587b3f66ce66b4323af8`; PR CI #1334 dan main CI #1335 SUCCESS; Code Archive #1891 artifact `18102512266`, 982.675 byte, SHA-256 `679b6d2368f4c006d7d178a44eb66d47ab4deb61da6b4ca7adc5f30f811bd898`.
 - [x] Batch #171 Serpentine CDN fallback merged melalui PR [#170](https://github.com/heins14/grisan-universe/pull/170), merge commit `48687c25f91f1cd5238e9e64393c0a6371c78b67`. PR CI [#1336](https://github.com/heins14/grisan-universe/actions/runs/52420890141) SUCCESS: Content Pack, game core/room protocol/regression, validator, TypeScript, dan Production build.
-- [ ] Main CI dan Code Archive untuk merge commit #171 menunggu verifikasi.
+- [x] Main CI [#1337](https://github.com/heins14/grisan-universe/actions/runs/52421004715) SUCCESS: seluruh suite, validator, TypeScript, dan Production build lulus.
+- [x] Code Archive #1896 untuk merge commit #171: artifact `18102097432`, 983.289 byte, SHA-256 `e07193402c3ef194750cc55258f455fa7a7db1e8142259cd5039d9b2f9875e06`.
+- [x] Code Archive #1899 untuk dokumentasi terkini: artifact `18103340304`, 983.817 byte, SHA-256 `9e25db589e0dd0d19477749c15273d93b959c60fa841d3c62c33d413031b8ab2`, retensi sampai 29 Maret 2027.
 - [ ] Vercel belum menunjukkan deployment untuk merge commit #170 maupun #171; jangan menganggap Production sudah diperbarui.
 - [ ] Uji browser/WebGL desktop dan HP, termasuk simulasi CDN Three.js gagal dimuat, belum dilakukan. CI bukan pengganti uji perangkat.
 
