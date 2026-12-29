@@ -256,6 +256,14 @@ test("direction input buffer ignores malformed directions without corrupting que
  assert.deepEqual(getNextQueuedDirection(right,right,{x:0,z:0}),right);
 });
 
+test("malformed queued state cannot poison the next movement direction", () => {
+ const right={x:1,z:0}, up={x:0,z:-1};
+ assert.deepEqual(getNextQueuedDirection(right,{x:2,z:0},up),up);
+ assert.deepEqual(getNextQueuedDirection(right,{x:2,z:0},null),right);
+ assert.deepEqual(getNextQueuedDirection({x:1,z:1},{x:2,z:0},up),up);
+ assert.deepEqual(getNextQueuedDirection(null,{x:2,z:0},null),null);
+});
+
 
 test("Serpentine garden and snow scenes preserve distinct saturated ground and playfield palettes", async () => {
  const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
