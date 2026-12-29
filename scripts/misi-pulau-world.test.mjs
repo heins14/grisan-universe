@@ -134,7 +134,7 @@ test("pause/resume preserves elapsed time by shifting the run start timestamp",(
  assert.throws(()=>resumeStartedAt(-1,50000),/Invalid pause timing/);
  assert.match(solo,/onPauseSave/);assert.match(room,/onPauseSave/);
  assert.match(view,/PERMAINAN DIJEDA/);assert.match(view,/startMissionMusic/);assert.match(view,/playMissionSound/);
- assert.match(solo,/checkpoint\(pausedRun\)/);
+ assert.match(solo,/localStorage\.setItem\("misi-pulau-solo:"\+current\.playerId\+":latest",JSON\.stringify\(\{version:1,run:pausedRun\}\)\)/);
  assert.match(room,/sessionStorage\.setItem\("misi-pulau-room:/);
 });
 test("audio is generated locally and does not call Supabase or remote media",()=>{
