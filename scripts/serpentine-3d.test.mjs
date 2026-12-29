@@ -349,3 +349,12 @@ test("HTML quiz answer path consumes the shared tested outcome instead of duplic
  assert.match(html,/if\(outcome\.correct\)\{if\(outcome\.advanceQuestion\)questionIndex\+\+;stepDelay=outcome\.stepDelay;growNext=outcome\.grow/);
  assert.doesNotMatch(html,/function answer\([^]*?isCorrectAnswer\(q,choice\)/);
 });
+
+
+test("Serpentine reports missing Three.js CDN inside the guarded renderer initialization path", async () => {
+ const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
+ assert.match(html,/let materials;/);
+ assert.doesNotMatch(html,/const materials=\{body:new THREE\.MeshStandardMaterial/);
+ assert.match(html,/function init3D\(\)\{materials=\{body:new THREE\.MeshStandardMaterial/);
+ assert.match(html,/try\{init3D\(\)\}catch\(error\)\{[^}]*Tampilan 3D tidak dapat dimuat/);
+});
