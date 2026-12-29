@@ -218,3 +218,11 @@ test("solo result callback suppresses stale errors and drains the latest complet
   assert.match(soloClient, /shouldQueueMissionResultSave\(runRef\.current,current\.matchId,savedRun\.current\)/);
   assert.match(soloClient, /Promise\.resolve\(\)\.then\(\(\)=>saveResult\(\)\)/);
 });
+
+
+test("checkpoint failure notice leaves retry instruction to the single retry button", () => {
+  const soloClient = readFileSync(fileURLToPath(new URL("../app/games/misi-pulau/solo-client.tsx", import.meta.url)), "utf8");
+  assert.match(soloClient, /localSaved\?"Checkpoint akun belum tersimpan\. Progres lokal tetap dicadangkan\."/);
+  assert.doesNotMatch(soloClient, /Progres lokal tetap dicadangkan; tekan COBA SIMPAN LAGI/);
+  assert.match(soloClient, /onClick=\{retryCheckpoint\}>COBA SIMPAN LAGI<\/button>/);
+});
