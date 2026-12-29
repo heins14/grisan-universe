@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {CAMERA_FOLLOW_CONFIG,stepCameraFollow} from "../lib/games/misi-pulau-camera.mjs";
 import {cameraRelativeMovement,cameraViewYaw,normalizeJoystickInput,resumeStartedAt,stepTapMovement} from "../lib/games/misi-pulau-controls.mjs";
-import {getMissionCheckpointTrigger,getMissionExitBearing,calculateMissionScore,createMissionRun,activateMissionQuestion,answerMissionQuestion} from "../lib/games/misi-pulau-free-roam.mjs";
+import {getMissionCheckpointTrigger,getMissionExitBearing,calculateMissionScore,createMissionRun,activateMissionQuestion,answerMissionQuestion,getActiveMissionActivity,advanceMissionActivity,finishMissionRun} from "../lib/games/misi-pulau-free-roam.mjs";
 const read=p=>readFileSync(fileURLToPath(new URL(p,import.meta.url)),"utf8");
 const world=read("../app/games/misi-pulau/world.tsx"),room=read("../app/games/misi-pulau/client.tsx"),solo=read("../app/games/misi-pulau/solo-client.tsx"),view=read("../app/games/misi-pulau/game-view.tsx"),css=read("../app/globals.css"),sql=read("../supabase/migrations/20261224094247_misi_pulau_free_roam_records.sql"),roomPolicy=read("../supabase/migrations/20261226043754_misi_pulau_room_broadcast_game_scope.sql");
 
@@ -276,6 +276,32 @@ test("Misi Pulau world accepts tap destinations on the walkable ground and keeps
  assert.match(world,/if\(moving\)\{tapTarget=null;/);
  assert.match(world,/stepTapMovement\(\{x:local\.position\.x,z:local\.position\.z\},tapTarget,dt\)/);
  assert.match(world,/removeEventListener\("pointerdown",onWorldTap\)/);
+});
+
+test("full solo mission completes all twenty questions, all three activities, and the exit result",()=>{
+ let run=createMissionRun("full-solo-journey","solo",1700000000000);
+ for(const question of run.questions){
+  const opened=activateMissionQuestion(run,question.id);assert.equal(opened.ok,true);run=opened.run;
+  const answered=answerMissionQuestion(run,question.answer);assert.equal(answered.ok,true);assert.equal(answered.correct,true);run=answered.run;
+  if(run.completedQuestionIds.length%5===0&&run.completedQuestionIds.length<20){
+   const activity=getActiveMissionActivity(run);assert.ok(activity);
+   for(const item of activity.items){
+    const advanced=advanceMissionActivity(run,item.id);assert.equal(advanced.ok,true);run=advanced.run;
+   }
+   assert.equal(getActiveMissionActivity(run),null);
+  }
+ }
+ assert.equal(run.completedQuestionIds.length,20);
+ assert.equal(run.completedActivityStages.length,3);
+ const premature=finishMissionRun(run,999);assert.equal(premature.ok,false);assert.equal(premature.reason,"invalid_elapsed_time");
+ const finished=finishMissionRun(run,5000);assert.equal(finished.ok,true);assert.equal(finished.run.status,"won");assert.equal(finished.run.elapsedMs,5000);assert.equal(finished.run.points,399);
+});
+test("exit completion is gated by enabled gameplay so pause/question overlays cannot finish a run",()=>{
+ assert.match(world,/if\(!disabledRef\.current&&current\.completedQuestionIds\.length===current\.questions\.length&&!finished&&Math\.hypot\(local\.position\.x,local\.position\.z-27\)<2\.4\)\{finished=true;finishCallback\.current\(\);\}/);
+ assert.match(world,/if\(disabledRef\.current&&\(joystickPointerId!==null\|\|held\.size>0\)\)clearHeld\(\)/);
+ assert.match(world,/if\(disabledRef\.current\|\|!joystickZone\|\|joystickPointerId!==null\)return/);
+ assert.match(world,/if\(disabledRef\.current\|\|e\.pointerType==="mouse"&&e\.button!==0\)return;const rect=renderer\.domElement\.getBoundingClientRect\(\)/);
+ assert.match(view,/disabled=\{disabled\|\|Boolean\(active\)\|\|paused\}/);
 });
 test("mobile joystick remains translucent, visible, and large enough for touch",()=>{
  assert.match(css,/\.misi-pulau-joystick\{[^}]*background:radial-gradient/);
