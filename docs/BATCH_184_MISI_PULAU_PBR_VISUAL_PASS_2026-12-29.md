@@ -34,9 +34,19 @@ Menaikkan kualitas dunia Misi Pulau menjadi pulau tropis yang lebih kaya detail,
 ## Rationale dan batasan
 Three.js MeshStandardMaterial mendukung PBR map channels; roughness map dan AO/normal maps memakai data linear/non-color. Bloom membutuhkan render-target/post-processing pass; planar reflection memerlukan render target tambahan. Keduanya ditahan dari mobile default untuk menghindari biaya GPU/memori yang tidak sepadan sebelum profiling perangkat. Tidak menambahkan external asset dependency.
 
-## Regression
-- Assert prosedural texture, base-color, bump, roughness, fog, warm light, contact shadow, water glint, dan pixel ratio cap.
-- Seluruh suite Misi Pulau, game core/room protocol, validator, TypeScript, dan Production build harus lulus di CI.
+## Regression dan verifikasi CI
+- Regression assertions mencakup procedural texture, base-color, bump, roughness, fog, warm light, contact shadow, water glint, dan pixel ratio cap.
+- PR #184 merged ke main, merge commit: `35a99a88865650161cb8f1717ea76240123ded6d`.
+- PR CI #1390 / run [52508562801](https://github.com/heins14/grisan-universe/actions/runs/52508562801) SUCCESS: Content Pack 4/4; game/core/room/regression 426/426; TypeScript dan Production build lulus.
+- Main CI #1391 / run [52508726747](https://github.com/heins14/grisan-universe/actions/runs/52508726747) SUCCESS: seluruh job selesai sukses, termasuk Content Pack, game/regression, validator, TypeScript, dan Production build.
 
-## Verifikasi lapangan
-Belum ada QA browser/WebGL dan HP fisik pada batch ini. Kinerja GPU dan tampilan visual harus ditinjau pada perangkat nyata sebelum menyalakan planar reflection/bloom/AO penuh.
+## Arsip kode
+- Code Archive #1966 / run [52508726749](https://github.com/heins14/grisan-universe/actions/runs/52508726749) SUCCESS.
+- Artifact ID: `18139670762`; ukuran 1.047.465 byte.
+- SHA-256: `ce59b2772a343d0994f4d554fde1e12aa25f405eb11a77366a30e4ea4f4330f0`.
+- Retensi sampai 29 Maret 2027. Arsip ini mencakup merge commit #184 dan dokumen batch sebelum status final CI/deployment diperbarui.
+
+## Verifikasi lapangan dan batas klaim
+- Tes otomatis dan production build lulus; ini memverifikasi kontrak kode dan build, bukan rendering WebGL pada perangkat fisik.
+- QA browser/WebGL desktop dan HP fisik belum dilakukan.
+- Planar reflection, SSAO penuh, bloom, normal map tangent-space, dan detail foliage/model tambahan tetap pekerjaan lanjutan; tidak diklaim selesai pada batch ini.
