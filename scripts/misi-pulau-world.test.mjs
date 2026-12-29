@@ -3,10 +3,26 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {CAMERA_FOLLOW_CONFIG,stepCameraFollow} from "../lib/games/misi-pulau-camera.mjs";
-import {cameraRelativeMovement,cameraViewYaw,normalizeJoystickInput,resumeStartedAt,stepTapMovement} from "../lib/games/misi-pulau-controls.mjs";
+import {cameraRelativeMovement,cameraViewYaw,normalizeJoystickInput,resumeStartedAt,stepCameraOrbit,stepTapMovement} from "../lib/games/misi-pulau-controls.mjs";
 import {getMissionCheckpointTrigger,getMissionExitBearing,calculateMissionScore,createMissionRun,activateMissionQuestion,answerMissionQuestion,getActiveMissionActivity,advanceMissionActivity,finishMissionRun} from "../lib/games/misi-pulau-free-roam.mjs";
 const read=p=>readFileSync(fileURLToPath(new URL(p,import.meta.url)),"utf8");
 const world=read("../app/games/misi-pulau/world.tsx"),room=read("../app/games/misi-pulau/client.tsx"),solo=read("../app/games/misi-pulau/solo-client.tsx"),view=read("../app/games/misi-pulau/game-view.tsx"),css=read("../app/globals.css"),sql=read("../supabase/migrations/20261224094247_misi_pulau_free_roam_records.sql"),roomPolicy=read("../supabase/migrations/20261226043754_misi_pulau_room_broadcast_game_scope.sql");
+
+
+test("touch camera supports one-finger orbit, two-finger pinch zoom, and safe yaw wrapping",()=>{
+ const start=0;
+ const rotated=stepCameraOrbit(start,120,.008);
+ assert.ok(rotated>0.9&&rotated<1);
+ const wrapped=stepCameraOrbit(Math.PI-.02,20,.008);
+ assert.ok(wrapped< -2.9&&wrapped> -Math.PI);
+ assert.equal(stepCameraOrbit(1,NaN,.008),1);
+ assert.equal(stepCameraOrbit(1,20,-1),1);
+ assert.match(world,/renderer\.domElement\.style\.touchAction="none"/);
+ assert.match(world,/cameraPointers\.size===1|points\.length===1/);
+ assert.match(world,/cameraOrbitTarget\.current=stepCameraOrbit\(cameraOrbitTarget\.current,dx,cameraSettingsRef\.current\.sensitivity\*\.008\)/);
+ assert.match(world,/cameraZoomTarget\.current=clamp\(cameraZoomTarget\.current-\(distance-cameraGesture\.distance\)\*\.035,6,28\)/);
+ assert.match(world,/Math\.hypot\(dx,dy\)>3\)tapTarget=null/);
+});
 
 test("Misi Pulau uses continuous Lounge-style held-key movement and animated avatar limbs",()=>{
  assert.match(world,/held\.add\(key\)/);assert.match(world,/held\.delete\(key\)/);
@@ -281,6 +297,17 @@ test("Misi Pulau world accepts tap destinations on the walkable ground and keeps
  assert.match(world,/removeEventListener\("pointerdown",onWorldTap\)/);
 });
 
+
+test("activity title, progress, package notice and answer feedback stack without HUD overlap",()=>{
+ assert.match(view,/misi-pulau-hud-notices/);
+ assert.match(view,/misi-pulau-activity-banner/);
+ assert.match(view,/misi-pulau-feedback-toast/);
+ assert.match(view,/misi-pulau-question-info/);
+ assert.match(css,/\.misi-pulau-hud-notices\{position:absolute;top:76px;left:50%;[^}]*display:flex;flex-direction:column/);
+ assert.match(css,/\.misi-pulau-question-notice\{position:static/);
+ assert.match(css,/\.misi-pulau-hud-notices\{top:66px/);
+});
+
 test("full solo mission completes all twenty questions, all three activities, and the exit result",()=>{
  let run=createMissionRun("full-solo-journey","solo",1700000000000);
  for(const question of run.questions){
@@ -325,9 +352,9 @@ test("world portal requires all three activity stages in addition to all questio
 test("two-finger touch gesture pinches camera distance and rotates camera orbit",()=>{
  assert.match(world,/cameraPointers=new Map<number,\{x:number;y:number\}>\(\)/);
  assert.match(world,/cameraZoomTarget\.current=clamp\(cameraZoomTarget\.current-\(distance-cameraGesture\.distance\)\*\.035,6,28\)/);
- assert.match(world,/cameraOrbitTarget\.current\+=\s*\(centerX-cameraGesture\.centerX\)\*\.008/);
+ assert.match(world,/cameraOrbitTarget\.current=stepCameraOrbit\(cameraOrbitTarget\.current,centerX-cameraGesture\.centerX,cameraSettingsRef\.current\.sensitivity\*\.008\)/);
  assert.match(world,/cameraPointers\.size>=2/);
- assert.match(world,/tapTarget=null;held\.clear\(\);updateCameraGesture\(\)/);
+ assert.match(world,/tapTarget=null;held\.clear\(\);\}updateCameraGesture\(\)/);
  assert.match(world,/pointercancel",cameraPointerEnd/);
  assert.match(world,/removeEventListener\("pointermove",cameraPointerMove\)/);
 });
@@ -342,9 +369,10 @@ test("camera gesture and joystick remain isolated across pointer ownership, paus
  assert.match(cameraDown,/e\.pointerType!=="touch"/);
  assert.match(cameraDown,/cameraPointers\.size>=2/);
  assert.match(cameraDown,/tapTarget=null;held\.clear\(\)/);
- assert.match(cameraMove,/cameraPointers\.size<2/);
+ assert.match(cameraMove,/points\.length<2/);
+ assert.match(cameraMove,/points\.length===1/);
  assert.match(cameraMove,/cameraZoomTarget\.current=clamp/);
- assert.match(cameraMove,/cameraOrbitTarget\.current\+=/);
+ assert.match(cameraMove,/cameraOrbitTarget\.current=stepCameraOrbit/);
  assert.match(cameraEnd,/cameraPointers\.delete\(e\.pointerId\)/);
  assert.match(cameraEnd,/updateCameraGesture\(\)/);
  assert.match(joystickDown,/disabledRef\.current\|\|!joystickZone\|\|joystickPointerId!==null/);

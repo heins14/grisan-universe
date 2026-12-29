@@ -1,3 +1,13 @@
+## Status verifikasi — Batch #182 Misi Pulau kamera sentuh (29 Desember 2026)
+
+- [x] Implementasi drag satu jari untuk orbit kamera horizontal.
+- [x] Pinch dua jari tetap mengatur zoom; drag multi-touch tetap dapat memutar orbit.
+- [x] Drag satu jari lebih dari 3 piksel membatalkan tap-to-move agar tidak meninggalkan target gerak yang tak disengaja.
+- [x] Helper orbit menguji sudut wrap, sensitivitas, dan input non-finite.
+- [x] HUD notice stack menguji pemisahan informasi paket, aktivitas/progres, dan feedback jawaban tanpa posisi absolut bertumpuk.
+- [ ] PR CI, Main CI, arsip kode, dan status deployment menunggu verifikasi pipeline.
+- [ ] Uji browser/WebGL desktop dan HP fisik belum dilakukan.
+
 ## Status verifikasi — Batch #181 Misi Pulau local-first (29 Desember 2026)
 
 - [x] Solo gameplay tidak lagi membaca/menulis RPC checkpoint; progres dan aktivitas dipulihkan dari snapshot browser lokal.

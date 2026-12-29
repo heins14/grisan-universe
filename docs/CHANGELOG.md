@@ -1,3 +1,11 @@
+## Batch #182 — Misi Pulau: orbit kamera satu jari (29 Desember 2026)
+
+- Geser satu jari pada area 3D untuk memutar orbit kamera; pinch dua jari tetap mengatur zoom dan orbit.
+- Drag lebih dari 3 piksel membatalkan tap-to-move agar tidak ada target gerak yang tertinggal saat kamera diputar.
+- Joystick, keyboard, tap-to-move, tombol kamera, pengaturan kamera, dan alur permainan tetap dipertahankan.
+- Tambah helper orbit teruji dan source regression untuk pointer gesture serta touch-action.
+- Uji CI dan arsip final menunggu PR; QA WebGL/HP fisik belum dilakukan.
+
 ## Batch #181 — Misi Pulau: gameplay local-first tanpa checkpoint RPC (29 Desember 2026)
 
 - Hapus RPC checkpoint saat startup, setiap lima jawaban, dan saat jeda; snapshot lokal menjadi pemulihan sesi solo.
