@@ -26,5 +26,12 @@
     "subtitle": "Tantangan sirkus bersama",
     "emoji": "🎪",
     "enabled": true
+  },
+  {
+    "slug": "aethelgard-edu-rpg",
+    "title": "Aethelgard Edu-RPG",
+    "subtitle": "Mulai serentak · petualangan solo",
+    "emoji": "⚔️",
+    "enabled": true
   }
 ]
