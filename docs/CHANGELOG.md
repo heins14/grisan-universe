@@ -1893,3 +1893,5 @@ Arah alternatif paling ringan bila kelak diminta: tambahkan konteks room/match o
 - Regression tests ditambahkan ke suite `test:games`; PR CI #1346 dan Main CI #1347 SUCCESS: seluruh Content Pack tests, game/protocol/regression tests, validasi Content Pack, TypeScript, dan Production build lulus.
 - PR #173 merged ke `main`, merge commit `6558f08a115925b9544014fd31fba8c2543cbc72`. Code Archive run #52445537985 SUCCESS; artifact `18111799564`, 1.029.996 byte, SHA-256 `e72ef59acc119d3d166336f81bff11c2d12c9a05c69d48ed81fe5cdd456d5fba`, retensi sampai 29 Maret 2027.
 - Tidak mengubah Grisan Circuit, alur Hub, Supabase, database, atau data pemain. Tidak ada deployment Production atau perubahan Supabase. Visual QA browser/WebGL desktop dan HP tetap pending. Detail: `docs/BATCH_174_KOTAK_ILMU_RACING_LIFECYCLE_2026-12-29.md`.
+
+- Sinkronisasi final catatan batch dan status arsip didokumentasikan pada commit `72140ca711b91f9df002dce20088b3a5d6b293d7`.
