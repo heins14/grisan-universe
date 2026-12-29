@@ -92,14 +92,17 @@ test("Aethelgard joins the existing shared-start room flow without pretending to
   ]);
   const game = roomCatalog.find((entry) => entry.slug === "aethelgard-edu-rpg");
   assert.equal(game?.enabled, true);
-  assert.match(catalog, /id: "aethelgard-edu-rpg"[\s\S]*?roomHref: "\/lounge\\?game=aethelgard-edu-rpg"/);
+  assert.ok(catalog.includes("roomHref: \"/lounge?game=aethelgard-edu-rpg\""));
   assert.match(catalog, /id: "aethelgard-edu-rpg"[\s\S]*?playMode: "solo"/);
   assert.match(catalog, /id: "aethelgard-edu-rpg"[\s\S]*?resultPolicy: "local-only"/);
+  assert.match(catalog, /id: "aethelgard-edu-rpg"[\s\S]*?launchMode: "both"/);
   assert.match(lobby, /"aethelgard-edu-rpg"/);
   assert.match(lobby, /room\.players\.length < 2/);
   assert.match(room, /payload\.gameSlug === room\\.gameSlug/);
   assert.match(room, /"?roomId=" \+ room\.id \+ "&matchId="/);
   assert.match(room, /MAIN SEKARANG/);
+  assert.ok(migration.includes("check (game_slug in"));
+  assert.ok(migration.includes("p_game_slug not in"));
   assert.match(migration, /aethelgard-edu-rpg/);
   assert.match(page, /action: "aethelgard-question-pack"/);
   assert.match(page, /setRoomReturnUrl\("\/lounge"\)/);
