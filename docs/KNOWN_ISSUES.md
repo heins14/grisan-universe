@@ -1,3 +1,27 @@
+# Status verifikasi terkini — 29 Desember 2026
+
+Bagian ini merangkum status source/CI terbaru. Catatan historis di bawah tetap dipertahankan sebagai arsip dan tidak boleh dibaca sebagai status runtime hari ini.
+
+## Batch #166–#168
+- [x] #166 Tarik Tambang 3D: skor akhir Tim Merah/Biru disamakan dengan orientasi HUD; CI #1321 lulus.
+- [x] #167 Tantangan Ingatan 3D: penanganan WebGL context loss/restoration; timer dan mismatch timeout dihentikan ketika konteks hilang; inline module syntax check ditambahkan. CI #1325 lulus.
+- [x] #168 Tarik Tambang 3D: inline ES module kini diuji langsung oleh parser JavaScript Node.js; CI #1327 lulus.
+- [x] Source, regression tests, laporan batch, dan changelog tersinkron di `main`.
+- [ ] Uji browser/WebGL desktop dan HP serta E2E nyata belum dilakukan untuk batch-batch tersebut.
+- [ ] Deployment Vercel untuk merge commit #166, #167, dan #168 belum terdeteksi; jangan menganggap source Production sudah diperbarui.
+
+## Status arsip
+- [x] Code Archive Batch #166/#167 sebelumnya berhasil dibuat dan checksum artifact terverifikasi.
+- [ ] Code Archive untuk commit dokumentasi final Batch #168 sedang menunggu workflow selesai; ukuran, artifact ID, dan SHA-256 dicatat setelah diverifikasi.
+
+## Catatan cakupan
+- Batch #166–#168 tidak mengubah skema/database, Edge Functions, Supabase, autentikasi, atau kontrak integrasi hasil.
+- Tes otomatis dan production build tidak menggantikan uji browser/perangkat nyata atau E2E dua akun/perangkat.
+- TKA question sync masih belum dapat dinyatakan live tanpa konfigurasi kredensial Production yang diperlukan; jangan menaruh token/secret di chat.
+- Catatan Grisan Circuit pada issue arsip #2 tetap mengikuti gerbang audit dan rilis yang tertulis di issue tersebut.
+
+---
+
 
 ## Profil Pemain dan Avatar — audit source 24 Desember 2026
 - [x] Source `main` diperiksa: halaman profil, server action, Avatar Studio, builder 3D bersama, thumbnail SVG, dan helper login.
