@@ -27,6 +27,11 @@ test("selects a deterministic bounded pack and preserves answer-option alignment
  assert.equal(first.Matematika.length,12);
  for(const item of first.Matematika){assert.ok(item.o.includes(item.a));assert.ok(item.q);}
 });
+test("uses the assigned package subject when individual rows omit subtest",()=>{
+ const row=q(40,{subtest:undefined,subject:undefined,category:undefined});
+ const bank=buildAethelgardQuestionBank([row],"player-2",10,"Bahasa Inggris");
+ assert.equal(bank["Bahasa Inggris"].length,1);
+});
 test("invalid seed or limits return an empty bank",()=>{
  assert.deepEqual(buildAethelgardQuestionBank([], "", 20),{});
  assert.deepEqual(buildAethelgardQuestionBank([], "seed", 0),{});
