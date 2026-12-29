@@ -156,3 +156,11 @@ test("3D participants reach the rope with two hands and ground textures are gene
   assert.match(html, /Math\.max\(0,-state\.rope\)/);
   assert.match(html, /Math\.max\(0,state\.rope\)/);
 });
+
+
+test("finish screen reports the same team score orientation as the live scoreboard", async () => {
+  const html = await readFile(new URL("../public/games/tarik-tambang-3d.html", import.meta.url), "utf8");
+  assert.match(html, /Skor tarikan akhir: Merah "\+Math\.max\(0,-state\.rope\)\+" — Biru "\+Math\.max\(0,state\.rope\)/);
+  assert.match(html, /\$\("redScore"\)\.textContent=Math\.max\(0,-state\.rope\)/);
+  assert.match(html, /\$\("blueScore"\)\.textContent=Math\.max\(0,state\.rope\)/);
+});
