@@ -4,7 +4,7 @@ import { readFile, mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
-import { createQuestion, createInitialSnake, isOppositeDirection, nextHeadPosition, isInsideGrid, hitsSnake, applySnakeStep, isCorrectAnswer, getBestScore, getAvailableAppleCells, resolveSnakeStep, getNextQueuedDirection, GRID_SIZE } from "../public/games/serpentine-3d-core.mjs";
+import { createQuestion, createInitialSnake, isOppositeDirection, nextHeadPosition, isInsideGrid, hitsSnake, applySnakeStep, isCorrectAnswer, getBestScore, getAvailableAppleCells, resolveSnakeStep, getNextQueuedDirection, resolveAnswerOutcome, GRID_SIZE } from "../public/games/serpentine-3d-core.mjs";
 
 test("question bank has valid arithmetic and three distinct choices", () => {
   for (let i = 0; i < 24; i++) {
@@ -321,4 +321,32 @@ test("Serpentine uses a mobile-aware render budget and avoids expensive realtime
  assert.match(html,/renderer\.shadowMap\.enabled=false/);
  assert.match(html,/sun\.castShadow=false/);
  assert.match(html,/renderer\.setPixelRatio\(getRenderPixelRatio\(\)\)/);
+});
+
+
+test("correct Serpentine answer awards points, grows once, advances question and speeds up safely", () => {
+ const outcome=resolveAnswerOutcome(createQuestion(0),42,20,.22);
+ assert.deepEqual(outcome,{correct:true,score:30,stepDelay:.216,grow:true,advanceQuestion:true});
+ const capped=resolveAnswerOutcome(createQuestion(0),42,30,.121);
+ assert.equal(capped.stepDelay,.12);
+});
+
+test("incorrect Serpentine answer preserves score, pace, length and question index", () => {
+ const outcome=resolveAnswerOutcome(createQuestion(0),36,20,.18);
+ assert.deepEqual(outcome,{correct:false,score:20,stepDelay:.18,grow:false,advanceQuestion:false});
+});
+
+test("Serpentine answer outcome normalizes malformed score and delay without awarding free points", () => {
+ const wrong=resolveAnswerOutcome(createQuestion(0),"not-an-answer",Number.NaN,Number.NaN);
+ assert.deepEqual(wrong,{correct:false,score:0,stepDelay:.22,grow:false,advanceQuestion:false});
+ const right=resolveAnswerOutcome(createQuestion(0),42,-5,0);
+ assert.deepEqual(right,{correct:true,score:10,stepDelay:.216,grow:true,advanceQuestion:true});
+});
+
+test("HTML quiz answer path consumes the shared tested outcome instead of duplicating scoring rules", async () => {
+ const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
+ assert.match(html,/import \{[^}]*resolveAnswerOutcome[^}]*\} from "\.\/serpentine-3d-core\.mjs"/);
+ assert.match(html,/const outcome=resolveAnswerOutcome\(q,choice,score,stepDelay\);score=outcome\.score/);
+ assert.match(html,/if\(outcome\.correct\)\{if\(outcome\.advanceQuestion\)questionIndex\+\+;stepDelay=outcome\.stepDelay;growNext=outcome\.grow/);
+ assert.doesNotMatch(html,/function answer\([^]*?isCorrectAnswer\(q,choice\)/);
 });
