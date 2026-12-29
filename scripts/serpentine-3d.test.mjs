@@ -361,6 +361,7 @@ test("Serpentine reports missing Three.js CDN inside the guarded renderer initia
 
 test("Serpentine preserves active, paused, quiz, and ended state across WebGL context recovery", async () => {
  const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
+ assert.ok(html.includes("contextLost=false,contextWasRunning=false,contextWasPaused=false"));
  assert.ok(html.includes("function handleWebGLContextLost(event)"));
  assert.ok(html.includes("event.preventDefault();contextLost=true"));
  assert.ok(html.includes("contextWasRunning=running&&!paused&&!quizOpen&&!ended"));
