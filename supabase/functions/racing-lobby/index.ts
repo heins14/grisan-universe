@@ -3,7 +3,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { normalizeMessageText } from "../_shared/message-validation.js";
 
 // Keep this server-side allowlist aligned with lib/games/room-catalog.json.
-const SELECTABLE_ROOM_GAME_SLUGS = new Set(["grisan-circuit", "misi-pulau", "dikejar-macan", "charlie-sirkus-3d"]);
+const SELECTABLE_ROOM_GAME_SLUGS = new Set(["grisan-circuit", "misi-pulau", "dikejar-macan", "charlie-sirkus-3d", "aethelgard-edu-rpg"]);
 function isSelectableRoomGame(slug: string) {
   return SELECTABLE_ROOM_GAME_SLUGS.has(slug);
 }
@@ -225,7 +225,7 @@ Deno.serve(async (req: Request) => {
     const roomId = typeof body.roomId === "string" ? body.roomId : "";
     if (!/^[0-9a-f-]{36}$/i.test(roomId)) return reply({ error: "Room tidak valid." }, 400);
     const room = await getRoom(admin, roomId);
-    if (!room || !["dikejar-macan", "charlie-sirkus-3d"].includes(room.gameSlug)) {
+    if (!room || !["dikejar-macan", "charlie-sirkus-3d", "aethelgard-edu-rpg"].includes(room.gameSlug)) {
       return reply({ error: "Room Hub Game tidak ditemukan." }, 404);
     }
     const inactiveGame = await requireActiveRoomGame(admin, room.gameSlug);
