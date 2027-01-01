@@ -26,6 +26,9 @@ test("normalizer accepts only valid four-option TKA multiple-choice questions", 
   assert.equal(normalizeAssignedQuestion(row(4, 4, { correct_option: "Z" }).payload), null);
   assert.equal(normalizeAssignedQuestion(row(5, 4, { id: "bad-id" }).payload), null);
   assert.equal(normalizeAssignedQuestion(row(6, 4, { options: [{ key: "A", text: "A" }, { key: "A", text: "duplikat" }, { key: "C", text: "C" }, { key: "D", text: "D" }] }).payload), null);
+  assert.equal(normalizeAssignedQuestion(row(7, 4, { question_text: "<p>Soal &amp; pilihan</p>" }).payload).question, "Soal & pilihan");
+  assert.equal(normalizeAssignedQuestion(row(8, 4, { question_text: "<img src=hidden>" }).payload), null);
+  assert.equal(normalizeAssignedQuestion(row(9, 4, { options: [{ key: "A", text: "A", image_url: "https://example.invalid/a.png" }, { key: "B", text: "B" }, { key: "C", text: "C" }, { key: "D", text: "D" }] }).payload), null);
   assert.equal(normalizeAssignedQuestion(row(7, 4, { question_text: "<img src=hidden>" }).payload), null);
   assert.equal(normalizeAssignedQuestion(row(8, 4, { options: [{ key: "A", text: "<p>A</p>" }, { key: "B", text: "B" }, { key: "C", text: "C" }, { key: "D", text: "D" }] }).payload).options[0], "A");
 });
@@ -56,7 +59,7 @@ test("Edge Function reads the assignment and package with no per-question writes
 test("Hub wrapper loads one question snapshot and sends it to the iframe", async () => {
   const wrapper = await readFile(new URL("../app/games/play/[slug]/page.tsx", import.meta.url), "utf8");
   assert.match(wrapper, /"tarik-tambang-3d-v2": "\/games\/tarik-tambang-3d-v2\.html"/);
-  assert.match(wrapper, /functions\.invoke\("game-question-pack"/);
+  assert.equal((wrapper.match(/functions\.invoke\("game-question-pack"/g) ?? []).length, 1);
   assert.match(wrapper, /action: "question-pack"/);
   assert.match(wrapper, /grisan-universe:game-question-pack/);
   assert.match(wrapper, /questionPack/);
