@@ -14,7 +14,7 @@ Source directory: UploadGame/ on main.
 
 | Source file | Classification | Integration note |
 |---|---|---|
-| kotak_ilmu_racing_3d.html | Safe educational kart racer | Similar root-level Kotak Ilmu Racing file exists; preserve both as clearly named editions rather than overwrite. |
+| kotak_ilmu_racing_3d.html | Safe educational kart racer | Imported as Kotak Ilmu Racing 3D — Versi 2 in Batch #188; root-level original retained unchanged. |
 | legenda_pecahan_3d (1).html | Combat-oriented arena/RPG | Excluded from gameplay import. Fraction learning content may be reconsidered only as a separate non-combat activity. |
 | monopoli_edukasi_3d_petualangan_ilmu_kelas_6.html | Safe educational board game | Added to Hub as standalone; local turn-taking is not online multiplayer. |
 | tarik_tambang_3d_lomba_cerdas.html | Safe team quiz game | A Tarik Tambang game is already in the catalogue; retain this source as a separately named Version 2 after checking mechanics and assets. |
