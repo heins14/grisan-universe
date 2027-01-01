@@ -13,8 +13,6 @@ type GameResult = {
   score?: number;
 };
 
-type PublicQuestionPackQuestion = { question: string; options: string[]; answerIndex: number; explanation: string; sourceQuestionId?: string };
-
 type SavedResult = {
   pointsAwarded: number;
   duplicate: boolean;
@@ -23,7 +21,7 @@ type SavedResult = {
 };
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const launchBySlug: Record<string, string> = { "dikejar-macan": "/games/dikejar-macan.html", "charlie-sirkus-3d": "/games/sirkus-3d.html", "aethelgard-edu-rpg": "/games/aethelgard-edu-rpg.html", "tarik-tambang-3d-v2": "/games/tarik-tambang-3d-v2.html" };
+const launchBySlug: Record<string, string> = { "dikejar-macan": "/games/dikejar-macan.html", "charlie-sirkus-3d": "/games/sirkus-3d.html", "aethelgard-edu-rpg": "/games/aethelgard-edu-rpg.html" };
 
 export default function UniverseGamePlayerPage() {
   const params = useParams<{ slug: string }>();
@@ -32,10 +30,7 @@ export default function UniverseGamePlayerPage() {
   const [roomReturnUrl, setRoomReturnUrl] = useState("/games");
   const safeLaunch = launchBySlug[slug] === launch ? launch : "";
   const isAethelgard = slug === "aethelgard-edu-rpg";
-  const isQuestionPackGame = slug === "tarik-tambang-3d-v2";
   const [aethelgardQuestionBank, setAethelgardQuestionBank] = useState<Record<string, { q: string; a: string; o: string[] }[]>>({});
-  const [questionPack, setQuestionPack] = useState<PublicQuestionPackQuestion[]>([]);
-  const [questionPackTitle, setQuestionPackTitle] = useState("");
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -64,27 +59,9 @@ export default function UniverseGamePlayerPage() {
     setStarting(true);
     setSessionError("");
     setSessionId("");
-    setQuestionPack([]);
-    setQuestionPackTitle("");
-    setNotice("");
     const start = async () => {
       try {
         const supabase = createClient();
-        if (isQuestionPackGame) {
-          const { data, error } = await supabase.functions.invoke("game-question-pack", {
-            body: { action: "question-pack", slug, runId: crypto.randomUUID() },
-          });
-          if (error || !data || data.error) {
-            if (active) setNotice("Paket soal belum dapat dimuat. Game tetap memakai bank bawaan.");
-            return;
-          }
-          if (active) {
-            setQuestionPack(Array.isArray(data.questions) ? data.questions : []);
-            setQuestionPackTitle(typeof data.packageTitle === "string" ? data.packageTitle : "");
-            if (typeof data.notice === "string" && data.notice) setNotice(data.notice);
-          }
-          return;
-        }
         if (isAethelgard) {
           const { data, error } = await supabase.functions.invoke("universe-games", {
             body: { action: "aethelgard-question-pack" },
@@ -106,15 +83,14 @@ export default function UniverseGamePlayerPage() {
         }
         if (active) setSessionId(data.sessionId);
       } catch (error) {
-        if (active && isQuestionPackGame) setNotice("Paket soal belum dapat dimuat. Game tetap memakai bank bawaan.");
-        else if (active) setSessionError(error instanceof Error ? error.message : "Sesi game belum dapat dimulai.");
+        if (active) setSessionError(error instanceof Error ? error.message : "Sesi game belum dapat dimulai.");
       } finally {
         if (active) setStarting(false);
       }
     };
     void start();
     return () => { active = false; };
-  }, [safeLaunch, slug, isAethelgard, isQuestionPackGame]);
+  }, [safeLaunch, slug, isAethelgard]);
 
   const saveResult = useCallback(async (result: GameResult): Promise<boolean> => {
     if (savingRef.current) return false;
@@ -226,13 +202,6 @@ export default function UniverseGamePlayerPage() {
   }, [slug, sessionId, trackSave]);
 
   const sendSessionToGame = () => {
-    if (isQuestionPackGame) {
-      iframeRef.current?.contentWindow?.postMessage(
-        { type: "grisan-universe:game-question-pack", slug, packageTitle: questionPackTitle, questions: questionPack },
-        window.location.origin
-      );
-      return;
-    }
     if (isAethelgard) {
       iframeRef.current?.contentWindow?.postMessage(
         { type: "grisan-universe:aethelgard-question-bank", questionBank: aethelgardQuestionBank },
@@ -252,7 +221,7 @@ export default function UniverseGamePlayerPage() {
         <Link href={roomReturnUrl} style={{ color: "#fff", fontWeight: 800, textDecoration: "none" }}>{roomReturnUrl === "/games" ? "← HUB GAME" : "← KEMBALI KE ROOM"}</Link>
         <strong style={{ color: "#fcd34d", letterSpacing: 1 }}>GRISAN UNIVERSE</strong>
       </header>
-      {safeLaunch && (isAethelgard || isQuestionPackGame ? !starting : Boolean(sessionId)) ? (
+      {safeLaunch && (isAethelgard ? !starting : Boolean(sessionId)) ? (
         <iframe
           ref={iframeRef}
           title="Permainan Grisan Universe"
