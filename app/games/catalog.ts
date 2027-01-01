@@ -183,7 +183,7 @@ export const universeGames: UniverseGame[] = [
   },
   {
     id: "serpentine-3d",
-    href: "/games/serpentine-3d.html",
+    href: "/games/serpentine-3d",
     title: "Serpentine 3D",
     subtitle: "Ular Matematika",
     description: "Jelajahi taman 3D, makan apel, dan jawab kuis matematika untuk menambah panjang ular.",
