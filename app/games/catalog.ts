@@ -141,7 +141,7 @@ export const universeGames: UniverseGame[] = [
   },
   {
     id: "tarik-tambang-3d-v2",
-    href: "/games/play/tarik-tambang-3d-v2?launch=%2Fgames%2Ftarik-tambang-3d-v2.html",
+    href: "/games/tarik-tambang-v2",
     title: "Tarik Tambang 3D — Versi 2",
     subtitle: "Lomba Cerdas Dua Tim",
     description: "Bermain melawan AI atau bergantian dua pemain, pilih bank soal kelas, dan tarik tali dengan menjawab tantangan.",
