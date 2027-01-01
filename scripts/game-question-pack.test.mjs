@@ -56,19 +56,19 @@ test("Edge Function reads the assignment and package with no per-question writes
   assert.doesNotMatch(source, /\.(insert|update|upsert)\(/);
 });
 
-test("Hub wrapper loads one question snapshot and sends it to the iframe", async () => {
-  const wrapper = await readFile(new URL("../app/games/play/[slug]/page.tsx", import.meta.url), "utf8");
-  assert.match(wrapper, /"tarik-tambang-3d-v2": "\/games\/tarik-tambang-3d-v2\.html"/);
-  assert.equal((wrapper.match(/functions\.invoke\("game-question-pack"/g) ?? []).length, 1);
-  assert.match(wrapper, /action: "question-pack"/);
-  assert.match(wrapper, /grisan-universe:game-question-pack/);
-  assert.match(wrapper, /questionPack/);
-  assert.match(wrapper, /isAethelgard \|\| isQuestionPackGame \? !starting/);
+test("dedicated Tarik Tambang launch page loads one question snapshot and sends it to the iframe", async () => {
+  const launchPage = await readFile(new URL("../app/games/tarik-tambang-v2/page.tsx", import.meta.url), "utf8");
+  assert.equal((launchPage.match(/functions\.invoke\("game-question-pack"/g) ?? []).length, 1);
+  assert.match(launchPage, /action: "question-pack"/);
+  assert.match(launchPage, /grisan-universe:game-question-pack/);
+  assert.match(launchPage, /postMessage/);
+  assert.match(launchPage, /tarik-tambang-3d-v2/);
+  assert.doesNotMatch(launchPage, /universe-games|sessionId|complete/);
 });
 
 test("admin assignment explains the four-option requirement and catalogue launches through the wrapper", async () => {
   const admin = await readFile(new URL("../app/admin/questions/question-bank.tsx", import.meta.url), "utf8");
   const catalog = await readFile(new URL("../app/games/catalog.ts", import.meta.url), "utf8");
   assert.match(admin, /tarik-tambang-3d-v2.*Didukung saat ini: pilihan ganda dengan tepat 4 opsi teks tanpa gambar/s);
-  assert.match(catalog, /id: "tarik-tambang-3d-v2"[\s\S]*?href: "\/games\/play\/tarik-tambang-3d-v2\?launch=%2Fgames\/tarik-tambang-3d-v2\.html"/);
+  assert.match(catalog, /id: "tarik-tambang-3d-v2"[\s\S]*?href: "\/games\/tarik-tambang-v2"/);
 });
