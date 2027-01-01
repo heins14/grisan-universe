@@ -20,6 +20,13 @@ test("catalog exposes the implemented cooperative room game", () => {
   assert.equal(ROOM_GAME_OPTIONS.filter((game) => game.enabled).length, 4);
 });
 
+test("Lounge room catalogue exactly matches enabled games with explicit room links in the Universe catalogue", () => {
+  const universe = readFileSync(new URL("../app/games/catalog.ts", import.meta.url), "utf8");
+  const roomLinkedGames = [...universe.matchAll(/\{\s*id: "([^"]+)",\s*href: "[^"]+",\s*roomHref: "[^"]+",[\s\S]*?enabled: true,\s*\}/g)].map(match => match[1]).sort();
+  const roomOptions = ROOM_GAME_OPTIONS.filter(game => game.enabled).map(game => game.slug).sort();
+  assert.deepEqual(roomOptions, roomLinkedGames, "room picker and game discovery must share the same explicit room-capable set");
+});
+
 test("catalog uses unique stable slugs", () => {
   const slugs = ROOM_GAME_OPTIONS.map((game) => game.slug);
   assert.equal(new Set(slugs).size, slugs.length);

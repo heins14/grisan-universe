@@ -6,6 +6,7 @@ const fullPage = readFileSync(new URL("../app/leaderboard/page.tsx", import.meta
 const lounge = readFileSync(new URL("../app/lounge/leaderboard.tsx", import.meta.url), "utf8");
 const room = readFileSync(new URL("../app/lounge/room.tsx", import.meta.url), "utf8");
 const catalog = readFileSync(new URL("../app/games/catalog.ts", import.meta.url), "utf8");
+const leaderboardApi = readFileSync(new URL("../supabase/functions/leaderboard/index.ts", import.meta.url), "utf8");
 
 test("standalone Hall of Fame offers only Universe and class scopes", () => {
   assert.ok(fullPage.includes('type Scope = "global" | "class"'));
@@ -40,4 +41,12 @@ test("Lounge discovery follows the enabled Universe catalogue", () => {
 test("only games with an explicit room link advertise MAIN BERSAMA", () => {
   assert.ok(room.includes("{game.roomHref ? <Link className=\"lounge-world-room-link\""));
   assert.ok(room.includes("Tombol MAIN membuka permainan mandiri"));
+});
+
+test("leaderboard API accepts only Universe and class scopes and never returns school-name data", () => {
+  assert.ok(leaderboardApi.includes('const scope=body.scope==="class"?"class":"global"'));
+  assert.ok(!leaderboardApi.includes('body.scope==="school"'));
+  assert.ok(!leaderboardApi.includes("school_name"));
+  assert.ok(!leaderboardApi.includes("schoolName"));
+  assert.ok(leaderboardApi.includes('scopeLabel:scope==="global"?"Global":(myClass?.name??"Kelas")'));
 });
