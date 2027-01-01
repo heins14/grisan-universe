@@ -323,7 +323,7 @@ Deno.serve(async (req: Request) => {
       .eq("player_id", userData.user.id)
       .maybeSingle();
     let nativeScoreSaved = 0;
-    if (session?.game_slug === "aethelgard-edu-rpg-3d" || session?.game_slug === "legenda-pecahan-3d") {
+    if (session?.game_slug) {
       const { error: scoreError } = await admin.from("universe_game_sessions")
         .update({ native_score: nativeScore })
         .eq("id", sessionId)
