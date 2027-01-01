@@ -13,7 +13,7 @@ test("Monopoli import keeps the UploadGame source intact apart from the document
 test("the missing quiz dependencies are defined and all three built-in banks are valid", async () => {
  const html=await read("../public/games/monopoli-edukasi-3d.html");
  assert.match(html,/const QUIZ_DATA = \{/); assert.match(html,/function formatMath\(value\)/);
- const match=html.match(/const QUIZ_DATA = (\{[\s\S]*?\n    \});/);
+ const match=html.match(/const QUIZ_DATA = (\{[\s\S]*?\n    \};)/);
  assert.ok(match,"question bank object exists");
  const banks=vm.runInNewContext("("+match[1]+")");
  assert.equal(banks.pecahan.length,16); assert.equal(banks.bulat.length,8); assert.equal(banks.bangun.length,8);
