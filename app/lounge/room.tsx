@@ -63,10 +63,6 @@ export default function LoungeRoom() {
   const [roomChannelReady, setRoomChannelReady] = useState(false);
   const [onlinePlayerKeys, setOnlinePlayerKeys] = useState<string[]>([]);
   const [roomPresenceReady, setRoomPresenceReady] = useState(false);
-  const [gamePage, setGamePage] = useState(0);
-  const gamesPerPage = 4;
-  const gamePageCount = Math.max(1, Math.ceil(loungeGames.length / gamesPerPage));
-  const visibleGames = loungeGames.slice(gamePage * gamesPerPage, (gamePage + 1) * gamesPerPage);
 
   useEffect(() => {
     const requestedGame = searchParams.get("game");
@@ -517,7 +513,7 @@ export default function LoungeRoom() {
       <details className="lounge-world-dropdown" aria-label="Jelajah permainan">
         <summary className="lounge-world-summary">🎮 JELAJAH GAME <span>{rooms.length} ROOM TERSEDIA · {loungeGames.length} GAME</span><b aria-hidden="true">⌄</b></summary>
         <div className="lounge-world-portals">
-          <div className="lounge-world-grid">{visibleGames.map((game) => <article className={`lounge-world-card lounge-world-${game.theme}`} key={game.id}>
+          <div className="lounge-world-grid">{loungeGames.map((game) => <article className={`lounge-world-card lounge-world-${game.theme}`} key={game.id}>
             <div className="lounge-world-art" data-game={game.id} aria-hidden="true">
               <span>{game.emoji}</span><i className="lounge-art-orbit"/><i className="lounge-art-ground"/><small>{game.tag}</small>
             </div>
@@ -530,7 +526,6 @@ export default function LoungeRoom() {
               <div className="lounge-world-actions"><Link href={game.href}>{game.id === "grisan-circuit" ? "BALAPAN SOLO" : "MAIN"} <b>→</b></Link>{game.roomHref ? <Link className="lounge-world-room-link" href={game.roomHref}>MAIN BERSAMA <b>→</b></Link> : null}</div>
             </div>
           </article>)}</div>
-          {gamePageCount > 1 ? <div className="lounge-game-pagination"><button type="button" disabled={gamePage===0} onClick={()=>setGamePage(page=>Math.max(0,page-1))}>←</button><span>{gamePage+1} / {gamePageCount}</span><button type="button" disabled={gamePage>=gamePageCount-1} onClick={()=>setGamePage(page=>Math.min(gamePageCount-1,page+1))}>→</button></div> : null}
           <p className="lounge-room-mode-note">Tombol MAIN membuka permainan mandiri. MAIN BERSAMA membuka pilihan room untuk game tersebut.</p>
           <Link className="lounge-world-all-games" href="/games">BUKA KATALOG GAME LENGKAP →</Link>
         </div>
