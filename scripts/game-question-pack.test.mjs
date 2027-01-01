@@ -26,6 +26,8 @@ test("normalizer accepts only valid four-option TKA multiple-choice questions", 
   assert.equal(normalizeAssignedQuestion(row(4, 4, { correct_option: "Z" }).payload), null);
   assert.equal(normalizeAssignedQuestion(row(5, 4, { id: "bad-id" }).payload), null);
   assert.equal(normalizeAssignedQuestion(row(6, 4, { options: [{ key: "A", text: "A" }, { key: "A", text: "duplikat" }, { key: "C", text: "C" }, { key: "D", text: "D" }] }).payload), null);
+  assert.equal(normalizeAssignedQuestion(row(7, 4, { question_text: "<img src=hidden>" }).payload), null);
+  assert.equal(normalizeAssignedQuestion(row(8, 4, { options: [{ key: "A", text: "<p>A</p>" }, { key: "B", text: "B" }, { key: "C", text: "C" }, { key: "D", text: "D" }] }).payload).options[0], "A");
 });
 
 test("question-pack selection is deterministic, capped at twenty, and excludes incompatible rows", () => {
@@ -58,12 +60,12 @@ test("Hub wrapper loads one question snapshot and sends it to the iframe", async
   assert.match(wrapper, /action: "question-pack"/);
   assert.match(wrapper, /grisan-universe:game-question-pack/);
   assert.match(wrapper, /questionPack/);
-  assert.match(wrapper, /isQuestionPackGame \? !starting/);
+  assert.match(wrapper, /isAethelgard \|\| isQuestionPackGame \? !starting/);
 });
 
 test("admin assignment explains the four-option requirement and catalogue launches through the wrapper", async () => {
   const admin = await readFile(new URL("../app/admin/questions/question-bank.tsx", import.meta.url), "utf8");
   const catalog = await readFile(new URL("../app/games/catalog.ts", import.meta.url), "utf8");
-  assert.match(admin, /tarik-tambang-3d-v2.*Didukung saat ini: pilihan ganda dengan tepat 4 opsi/s);
+  assert.match(admin, /tarik-tambang-3d-v2.*Didukung saat ini: pilihan ganda dengan tepat 4 opsi teks tanpa gambar/s);
   assert.match(catalog, /id: "tarik-tambang-3d-v2"[\s\S]*?href: "\/games\/play\/tarik-tambang-3d-v2\?launch=%2Fgames\/tarik-tambang-3d-v2\.html"/);
 });
