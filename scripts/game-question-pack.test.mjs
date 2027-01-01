@@ -56,7 +56,7 @@ test("Edge Function reads the assignment and package with no per-question writes
   assert.match(source, /\.from\("universe_questions"\)/);
   assert.match(source, /selectAssignedQuestionPack/);
   assert.match(source, /mode: "builtin"/);
-  assert.doesNotMatch(source, /\.(insert|update|upsert)\(/);
+  assert.ok(!source.includes(".insert(") && !source.includes(".update(") && !source.includes(".upsert("));
 });
 
 test("dedicated Tarik Tambang launch page loads one question snapshot and sends it to the iframe", async () => {
@@ -92,7 +92,7 @@ test("Kotak Racing V1 and V2 are supported by the same read-only game question-p
   const source = await readFile(new URL("../supabase/functions/game-question-pack/index.ts", import.meta.url), "utf8");
   assert.ok(source.includes('"kotak-ilmu-racing-v1"'));
   assert.ok(source.includes('"kotak-ilmu-racing-v2"'));
-  assert.doesNotMatch(source, /\\.(insert|update|upsert)\\(/);
+  assert.ok(!source.includes(".insert(") && !source.includes(".update(") && !source.includes(".upsert("));
   const admin = await readFile(new URL("../app/admin/questions/question-bank.tsx", import.meta.url), "utf8");
   assert.ok(admin.includes('game.id==="kotak-ilmu-racing-v1"||game.id==="kotak-ilmu-racing-v2"'));
   const catalog = await readFile(new URL("../app/games/catalog.ts", import.meta.url), "utf8");
