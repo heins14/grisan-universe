@@ -49,6 +49,8 @@ test("Edge Function reads the assignment and package with no per-question writes
   assert.match(source, /action !== "question-pack"/);
   assert.match(source, /supportedGameSlugs\.has\(slug\)/);
   assert.match(source, /"monopoli-edukasi-3d"/);
+  assert.ok(source.includes('"kotak-ilmu-racing-v1"'));
+  assert.ok(source.includes('"kotak-ilmu-racing-v2"'));
   assert.match(source, /\.from\("universe_game_question_assignments"\)/);
   assert.match(source, /\.from\("universe_question_packages"\)/);
   assert.match(source, /\.from\("universe_questions"\)/);
@@ -84,4 +86,16 @@ test("admin assignment explains the four-option requirement and catalogue launch
   assert.match(admin, /monopoli-edukasi-3d.*Didukung saat ini: pilihan ganda dengan tepat 4 opsi teks tanpa gambar/s);
   assert.match(catalog, /id: "tarik-tambang-3d-v2"[\s\S]*?href: "\/games\/tarik-tambang-v2"/);
   assert.match(catalog, /id: "monopoli-edukasi-3d"[\s\S]*?href: "\/games\/monopoli-edukasi-3d"/);
+});
+
+test("Kotak Racing V1 and V2 are supported by the same read-only game question-pack endpoint", async () => {
+  const source = await readFile(new URL("../supabase/functions/game-question-pack/index.ts", import.meta.url), "utf8");
+  assert.ok(source.includes('"kotak-ilmu-racing-v1"'));
+  assert.ok(source.includes('"kotak-ilmu-racing-v2"'));
+  assert.doesNotMatch(source, /\\.(insert|update|upsert)\\(/);
+  const admin = await readFile(new URL("../app/admin/questions/question-bank.tsx", import.meta.url), "utf8");
+  assert.ok(admin.includes('game.id==="kotak-ilmu-racing-v1"||game.id==="kotak-ilmu-racing-v2"'));
+  const catalog = await readFile(new URL("../app/games/catalog.ts", import.meta.url), "utf8");
+  assert.ok(catalog.includes('href: "/games/kotak-ilmu-racing-v1"'));
+  assert.ok(catalog.includes('href: "/games/kotak-ilmu-racing-v2"'));
 });
