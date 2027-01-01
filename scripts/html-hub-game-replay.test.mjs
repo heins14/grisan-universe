@@ -56,14 +56,28 @@ test("result bridge ignores replay session responses from another origin or wind
   assert.equal(window.GrisanUniverseResult.submit({ slug: "charlie-sirkus-3d", answers: [] }), false);
 });
 
-test("parent waits for the previous result before creating a fresh replay session", async () => {
+test("replay starts a fresh session without waiting for the previous result save", async () => {
   const page = await read("../app/games/play/[slug]/page.tsx");
   assert.match(page, /grisan-universe:game-next-round/);
-  assert.match(page, /if \(previousSave\) await previousSave/);
-  assert.match(page, /handledSessionsRef\.current\.has\(sessionId\)/);
+  assert.match(page, /saveQueueRef\.current\.push\(result\)/);
+  assert.match(page, /queuedSessionsRef\.current\.add\(result\.sessionId\)/);
+  assert.match(page, /while \(saveQueueRef\.current\.length > 0\)/);
+  assert.doesNotMatch(page, /if \(previousSave\) await previousSave/);
+  assert.doesNotMatch(page, /handledSessionsRef\.current\.has\(sessionId\)/);
   assert.match(page, /body: \{ action: "start", slug \}/);
+  assert.match(page, /activeSessionIdRef\.current = data\.sessionId/);
   assert.match(page, /requestId: value\.requestId/);
-  assert.match(page, /trackSave\(pending\)/);
+  assert.match(page, /Coba Simpan Lagi/);
+});
+
+test("a failed save stays queued for retry while the game session can advance", async () => {
+  const page = await read("../app/games/play/[slug]/page.tsx");
+  const replayHandler = page.slice(page.indexOf('if (value.type === "grisan-universe:game-next-round")'), page.indexOf('if (value.type !== "grisan-universe:game-complete")'));
+  assert.match(replayHandler, /Result saving runs independently in the background queue/);
+  assert.match(replayHandler, /body: \{ action: "start", slug \}/);
+  assert.doesNotMatch(replayHandler, /await activeSaveRef\.current/);
+  assert.match(page, /setPending\(saveQueueRef\.current\[0\] \?\? null\)/);
+  assert.match(page, /Hasil belum tersimpan\. Permainan tetap berjalan/);
 });
 
 test("both HTML games wait for a new server session before restarting a completed round", async () => {
