@@ -10,12 +10,29 @@ function hash(value) {
   return result >>> 0;
 }
 
+function plainText(value) {
+  return String(value ?? "")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/p\s*>/gi, "\n")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export function normalizeAssignedQuestion(payload) {
   if (!payload || typeof payload !== "object" ||
       payload.question_type !== "multiple_choice" ||
-      typeof payload.id !== "string" || !UUID.test(payload.id)) return null;
+      typeof payload.id !== "string" || !UUID.test(payload.id) ||
+      /<(?:img|video|audio)\b/i.test(String(payload.question_text ?? "")) ||
+      (typeof payload.image_url === "string" && payload.image_url.trim())) return null;
 
-  const question = typeof payload.question_text === "string" ? payload.question_text.trim() : "";
+  const question = plainText(payload.question_text);
   if (!question || question.length > 8000 ||
       !Array.isArray(payload.options) || payload.options.length !== 4) return null;
 
@@ -25,9 +42,11 @@ export function normalizeAssignedQuestion(payload) {
     if (!option || typeof option !== "object" ||
         typeof option.key !== "string" || !LETTERS.includes(option.key) ||
         seen.has(option.key) || typeof option.text !== "string" ||
-        !option.text.trim() || option.text.length > 2000) return null;
+        (typeof option.image_url === "string" && option.image_url.trim())) return null;
+    const text = plainText(option.text);
+    if (!text || text.length > 2000) return null;
     seen.add(option.key);
-    options.push(option.text.trim());
+    options.push(text);
   }
 
   const answerKey = typeof payload.correct_option === "string"
@@ -41,9 +60,7 @@ export function normalizeAssignedQuestion(payload) {
     question,
     options,
     answerIndex,
-    explanation: typeof payload.explanation === "string"
-      ? payload.explanation.trim().slice(0, 3000)
-      : "",
+    explanation: plainText(payload.explanation ?? "").slice(0, 3000),
   };
 }
 
