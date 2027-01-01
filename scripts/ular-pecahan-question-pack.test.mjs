@@ -91,7 +91,7 @@ test("the wrapper makes one snapshot request, filters fraction-compatible questi
   assert.equal((launcher.match(/functions\.invoke\("game-question-pack"/g) ?? []).length, 1);
   assert.ok(launcher.includes('slug: "ular-pecahan-fraction-io"'));
   assert.ok(launcher.includes("isFractionToken"));
-  assert.ok(launcher.includes("item.options.filter((_, index) => index !== item.answerIndex)"));
+  assert.ok(launcher.includes("item.options.filter((_: string, index: number) => index !== item.answerIndex)"));
   assert.ok(launcher.includes('data.mode === "tka" && fractionPack.length >= 2'));
   assert.ok(launcher.includes("Game tetap memakai bank bawaan."));
   assert.ok(launcher.includes("window.location.origin"));
