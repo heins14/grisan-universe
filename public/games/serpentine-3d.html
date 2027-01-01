@@ -20,7 +20,7 @@
 <script type="module">
 import {GRID_SIZE,createQuestion,createInitialSnake,isOppositeDirection,resolveAnswerOutcome,getBestScore,getAvailableAppleCells,resolveSnakeStep,getNextQueuedDirection,captureWebGLRecoveryState,restoreWebGLRecoveryState} from "./serpentine-3d-core.mjs";
 const $=id=>document.getElementById(id), canvas=$("scene");
-let scene,camera,renderer,clock,environmentGroup,snake=[],segments=[],apple=null,appleLabel=null,score=0,best=0,questionIndex=0,direction={x:1,z:0},queuedDirection={x:1,z:0},running=false,paused=false,quizOpen=false,ended=false,stepClock=0,stepDelay=.22,growNext=false,particles=[],theme="garden",cameraFollowDistance=13,contextLost=false,contextRecoveryState=null;
+let scene,camera,renderer,clock,environmentGroup,snake=[],segments=[],apple=null,appleLabel=null,score=0,best=0,questionIndex=0,direction={x:1,z:0},queuedDirection={x:1,z:0},running=false,paused=false,quizOpen=false,ended=false,stepClock=0,stepDelay=.22,growNext=false,particles=[],theme="garden",cameraFollowDistance=13,contextLost=false,contextRecoveryState=null,externalQuestionPack=[],externalPackageTitle="";
 const cell=1, half=(GRID_SIZE-1)/2;
 let materials;
 function handleWebGLContextLost(event){event.preventDefault();contextLost=true;contextRecoveryState=captureWebGLRecoveryState({running,paused,quizOpen,ended});running=false;if(contextRecoveryState.wasRunning)paused=true;$("hint").textContent="Tampilan 3D sedang dipulihkan. Progres permainan dipertahankan.";}
@@ -141,7 +141,28 @@ function placeApple(){
 function setHud(){$("score").textContent=score;$("best").textContent=best}
 function startGame(){if(!renderer)return;score=0;questionIndex=0;snake=createInitialSnake();direction={x:1,z:0};queuedDirection={x:1,z:0};stepClock=0;stepDelay=.22;growNext=false;paused=false;running=true;quizOpen=false;ended=false;clearSnake();drawSnake();focusCamera();placeApple();$("start").classList.add("hidden");$("end").classList.add("hidden");$("quiz").classList.add("hidden");$("pause").textContent="Ⅱ";$("hint").textContent="Ambil apel untuk membuka soal. Jawaban benar membuat ular bertambah panjang!";setHud()}
 function requestDirection(next){if(!running||paused||quizOpen||ended)return;queuedDirection=getNextQueuedDirection(direction,queuedDirection,next)}
-function showQuiz(){quizOpen=true;running=false;const q=createQuestion(questionIndex);$("question").textContent=q.prompt;$("feedback").textContent="Pilih jawaban yang benar untuk mendapat apel!";$("choices").replaceChildren();q.choices.forEach(choice=>{const b=document.createElement("button");b.className="choice";b.textContent=choice;b.addEventListener("click",()=>answer(choice,q),{once:true});$("choices").append(b)});$("quiz").classList.remove("hidden")}
+function clearUniverseQuestionPack(){externalQuestionPack=[];externalPackageTitle="";if(quizOpen)$("feedback").textContent="Pilih jawaban yang benar untuk mendapat apel!"}
+function applyUniverseQuestionPack(payload,packageTitle){
+ if(!Array.isArray(payload)||payload.length<2||payload.length>20){clearUniverseQuestionPack();return false}
+ const normalized=payload.map(item=>{
+  if(!item||typeof item.question!=="string"||!item.question.trim()||item.question.length>8000||!Array.isArray(item.options)||item.options.length!==4||!Number.isInteger(item.answerIndex)||item.answerIndex<0||item.answerIndex>3)return null;
+  const choices=item.options.map(value=>typeof value==="string"?value.trim():"");
+  if(choices.some(value=>!value||value.length>2000)||new Set(choices).size!==4)return null;
+  return {prompt:item.question.trim(),answer:choices[item.answerIndex],choices};
+ });
+ if(normalized.some(item=>!item)){clearUniverseQuestionPack();return false}
+ externalQuestionPack=normalized;
+ externalPackageTitle=typeof packageTitle==="string"?packageTitle.slice(0,60):"Bank Soal Grisan";
+ questionIndex=0;
+ return true;
+}
+window.addEventListener("message",event=>{
+ if(event.source!==window.parent||event.origin!==window.location.origin)return;
+ const value=event.data;
+ if(!value||value.type!=="grisan-universe:game-question-pack"||value.slug!=="serpentine-3d")return;
+ applyUniverseQuestionPack(value.questions,value.packageTitle);
+});
+function showQuiz(){quizOpen=true;running=false;const q=externalQuestionPack.length?externalQuestionPack[questionIndex%externalQuestionPack.length]:createQuestion(questionIndex);$("question").textContent=q.prompt;$("feedback").textContent=externalQuestionPack.length?"Paket TKA: "+externalPackageTitle+" · Pilih jawaban yang benar.":"Pilih jawaban yang benar untuk mendapat apel!";$("choices").replaceChildren();q.choices.forEach(choice=>{const b=document.createElement("button");b.className="choice";b.textContent=choice;b.addEventListener("click",()=>answer(choice,q),{once:true});$("choices").append(b)});$("quiz").classList.remove("hidden")}
 function answer(choice,q){if(!quizOpen)return;quizOpen=false;$("quiz").classList.add("hidden");const outcome=resolveAnswerOutcome(q,choice,score,stepDelay);score=outcome.score;if(outcome.correct){if(outcome.advanceQuestion)questionIndex++;stepDelay=outcome.stepDelay;growNext=outcome.grow;$("hint").textContent="Hebat! +10 poin dan ular bertambah panjang.";burst(apple?.position)}else{$("hint").textContent="Belum tepat. Coba apel berikutnya!";}setHud();drawSnake();placeApple();running=!ended}
 function step(){direction=queuedDirection;const result=resolveSnakeStep(snake,direction,growNext);if(result.status!=="moved"){finish(false);return}const next=result.nextHead,eats=apple&&next.x===apple.userData.grid.x&&next.z===apple.userData.grid.z;snake=result.snake;growNext=false;drawSnake();if(eats)showQuiz();camera.position.x+=(world(next).x-camera.position.x)*.035;camera.position.z+=(world(next).z+cameraFollowDistance+9-camera.position.z)*.035;camera.lookAt(world(next).x,0,world(next).z)}
 function burst(pos){if(!pos)return;for(let i=0;i<12;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.07,6,5),materials.gold);m.position.copy(pos);m.userData.velocity=new THREE.Vector3((Math.random()-.5)*.16,Math.random()*.15,(Math.random()-.5)*.16);scene.add(m);particles.push({mesh:m,life:1})}}
