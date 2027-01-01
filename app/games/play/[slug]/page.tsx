@@ -97,6 +97,14 @@ export default function UniverseGamePlayerPage() {
     return () => { active = false; };
   }, [safeLaunch, slug, isAethelgard]);
 
+  const persistSaveQueue = useCallback(() => {
+    try {
+      window.localStorage.setItem("grisan-universe:pending-results:v1", JSON.stringify(saveQueueRef.current));
+    } catch {
+      // Storage may be unavailable; in-memory saving still continues.
+    }
+  }, []);
+
   const drainSaveQueue = useCallback(async () => {
     if (processingSaveQueueRef.current) return;
     processingSaveQueueRef.current = true;
@@ -127,6 +135,7 @@ export default function UniverseGamePlayerPage() {
           handledSessionsRef.current.add(result.sessionId);
           queuedSessionsRef.current.delete(result.sessionId);
           saveQueueRef.current.shift();
+          persistSaveQueue();
           setSaved({
             pointsAwarded: Number(response?.pointsAwarded ?? 0),
             duplicate: Boolean(response?.duplicate),
@@ -142,18 +151,49 @@ export default function UniverseGamePlayerPage() {
         }
       }
     } finally {
+      persistSaveQueue();
       setPending(saveQueueRef.current[0] ?? null);
       processingSaveQueueRef.current = false;
       setSaving(false);
     }
-  }, []);
+  }, [persistSaveQueue]);
 
   const trackSave = useCallback((result: GameResult) => {
     if (handledSessionsRef.current.has(result.sessionId) || queuedSessionsRef.current.has(result.sessionId)) return;
     queuedSessionsRef.current.add(result.sessionId);
     saveQueueRef.current.push(result);
+    persistSaveQueue();
     setPending(saveQueueRef.current[0] ?? null);
     void drainSaveQueue();
+  }, [drainSaveQueue, persistSaveQueue]);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem("grisan-universe:pending-results:v1");
+      const stored = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(stored)) {
+        for (const item of stored) {
+          if (!item || typeof item !== "object" || typeof item.slug !== "string" ||
+              typeof item.sessionId !== "string" || !uuidPattern.test(item.sessionId) ||
+              !Array.isArray(item.answers) || item.answers.length > 5 ||
+              item.answers.some((answer: unknown) => !Number.isInteger(answer) || Number(answer) < 0 || Number(answer) > 3) ||
+              queuedSessionsRef.current.has(item.sessionId) || handledSessionsRef.current.has(item.sessionId)) continue;
+          const result: GameResult = { type: "grisan-universe:game-complete", slug: item.slug, sessionId: item.sessionId, answers: item.answers };
+          queuedSessionsRef.current.add(result.sessionId);
+          saveQueueRef.current.push(result);
+        }
+      }
+    } catch {
+      // Ignore malformed or unavailable local storage; current gameplay remains available.
+    }
+
+    if (saveQueueRef.current.length > 0) {
+      setPending(saveQueueRef.current[0]);
+      void drainSaveQueue();
+    }
+    const retryWhenOnline = () => { void drainSaveQueue(); };
+    window.addEventListener("online", retryWhenOnline);
+    return () => window.removeEventListener("online", retryWhenOnline);
   }, [drainSaveQueue]);
 
   useEffect(() => {
