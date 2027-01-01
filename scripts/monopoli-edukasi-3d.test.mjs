@@ -5,7 +5,7 @@ import vm from "node:vm";
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 test("Monopoli import preserves original game functions while allowing documented Hub adapters", async () => {
  const [source, imported] = await Promise.all([read("../UploadGame/monopoli_edukasi_3d_petualangan_ilmu_kelas_6.html"),read("../public/games/monopoli-edukasi-3d.html")]);
- const names = (value) => [...value.matchAll(/\\bfunction\\s+([A-Za-z_$][\\w$]*)\\s*\\(/g)].map(match => match[1]);
+ const names = (value) => [...value.matchAll(/\bfunction\s+([A-Za-z_$][\w$]*)\s*\(/g)].map(match => match[1]);
  const originalFunctions = names(source);
  const importedFunctions = new Set(names(imported));
  assert.ok(originalFunctions.length >= 20, "source contains the original game functions");
