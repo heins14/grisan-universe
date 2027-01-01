@@ -44,7 +44,7 @@ test("clubhouse UI overlays remain readable and collapse to one column on narrow
 });
 
 test("active room scene shares the clubhouse facade and social landmarks", () => {
-  for (const marker of ["const facade =", "const trophyFrame =", "const boardFrame =", "const kioskTop =", "const archTop =", "sideSofa("]) {
+  for (const marker of ["const facade =", "const trophyFrame =", "const boardFrame =", "const kioskTop =", "sideSofa("]) {
     assert.ok(world.includes(marker), "missing active-room landmark: " + marker);
   }
   assert.match(world, /scene\.background = new THREE\.Color\("#8ccfe8"\)/);
@@ -65,6 +65,12 @@ test("active room renderer follows the mobile budget and handles hidden tabs", (
 test("active room keeps avatar movement, portal entry, and participant sync intact", () => {
   assert.match(world, /heldKeys\.has\("arrowup"\)/);
   assert.match(world, /heldKeys\.has\("arrowleft"\)/);
+  assert.match(world, /joystick\.current\.x/);
+  assert.match(world, /joystick\.current\.z/);
+  assert.match(world, /lounge-virtual-joystick/);
+  assert.match(world, /CircleGeometry\(36, 64\)/);
+  assert.match(world, /clamp\(localAvatar\.position\.x, -10\.5, 10\.5\)/);
+  assert.doesNotMatch(world, /archTop/);
   assert.match(world, /onEnter\?\.\(\)/);
   assert.match(world, /localAvatar\.position\.x = THREE\.MathUtils\.clamp/);
   assert.match(world, /current\.slice\(0, 14\)/);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import * as THREE from "three";
 import { buildAvatarModel, DEFAULT_AVATAR_CONFIG } from "./avatar-model";
 import type { AvatarConfig } from "./avatar-model";
@@ -13,7 +13,33 @@ export default function ThreeWorldScene({ players = [], localAvatarKey = "explor
   const [supported, setSupported] = useState(true);
   const playersRef = useRef(players);
   const playerSignatureRef = useRef("");
+  const joystick = useRef({ x: 0, z: 0 });
+  const joystickPointer = useRef<number | null>(null);
   playersRef.current = players;
+
+  function updateJoystick(event: ReactPointerEvent<HTMLDivElement>) {
+    if (joystickPointer.current !== event.pointerId) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const radius = Math.max(1, Math.min(rect.width, rect.height) * 0.34);
+    const dx = event.clientX - (rect.left + rect.width / 2);
+    const dy = event.clientY - (rect.top + rect.height / 2);
+    const length = Math.hypot(dx, dy);
+    const scale = length > radius ? radius / length : 1;
+    const x = dx * scale;
+    const y = dy * scale;
+    joystick.current = { x: x / radius, z: y / radius };
+    event.currentTarget.style.setProperty("--stick-x", x + "px");
+    event.currentTarget.style.setProperty("--stick-y", y + "px");
+  }
+
+  function resetJoystick(event: ReactPointerEvent<HTMLDivElement>) {
+    if (joystickPointer.current !== event.pointerId) return;
+    joystickPointer.current = null;
+    joystick.current = { x: 0, z: 0 };
+    event.currentTarget.style.setProperty("--stick-x", "0px");
+    event.currentTarget.style.setProperty("--stick-y", "0px");
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+  }
 
   useEffect(() => {
     const mount = host.current;
@@ -38,7 +64,7 @@ export default function ThreeWorldScene({ players = [], localAvatarKey = "explor
     scene.background = new THREE.Color("#8ccfe8");
     scene.fog = new THREE.Fog("#b7e5e9", 25, 62);
     const camera = new THREE.PerspectiveCamera(42, initialWidth / initialHeight, 0.1, 100);
-    camera.position.set(0, 12, 22);
+    camera.position.set(0, 14, 28);
     camera.lookAt(0, 2.2, 0);
 
     scene.add(new THREE.HemisphereLight("#f2fbff", "#668b69", 2.1));
@@ -62,18 +88,18 @@ export default function ThreeWorldScene({ players = [], localAvatarKey = "explor
     const glass = new THREE.MeshStandardMaterial({ color: "#b9edf0", roughness: 0.22, metalness: 0.08, transparent: true, opacity: 0.5 });
     const gold = new THREE.MeshStandardMaterial({ color: "#e8b84f", roughness: 0.35, metalness: 0.4 });
 
-    const ground = new THREE.Mesh(new THREE.CircleGeometry(28, 64), mat("#8bd9c0"));
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(36, 64), mat("#8bd9c0"));
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.72;
     scene.add(ground);
 
-    const islandBase = new THREE.Mesh(new THREE.CylinderGeometry(9.2, 9.8, 1.4, 64), sand);
+    const islandBase = new THREE.Mesh(new THREE.CylinderGeometry(12.2, 12.8, 1.4, 64), sand);
     islandBase.position.y = -0.05;
     scene.add(islandBase);
-    const islandTop = new THREE.Mesh(new THREE.CylinderGeometry(9.15, 9.15, 0.65, 64), grass);
+    const islandTop = new THREE.Mesh(new THREE.CylinderGeometry(12.0, 12.0, 0.65, 64), grass);
     islandTop.position.y = 0.78;
     scene.add(islandTop);
-    const islandInner = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 7.5, 0.12, 64), grassLight);
+    const islandInner = new THREE.Mesh(new THREE.CylinderGeometry(10.0, 10.0, 0.12, 64), grassLight);
     islandInner.position.y = 1.17;
     scene.add(islandInner);
 
@@ -150,17 +176,7 @@ export default function ThreeWorldScene({ players = [], localAvatarKey = "explor
     const kioskLamp = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), blue);
     kioskLamp.position.set(5.8, 2.0, 3.1);
     scene.add(kioskLamp);
-    const archLeft = new THREE.Mesh(new THREE.BoxGeometry(0.32, 3.0, 0.38), blue);
-    archLeft.position.set(-2.8, 2.65, 7.45);
-    scene.add(archLeft);
-    const archRight = archLeft.clone();
-    archRight.position.x = 2.8;
-    scene.add(archRight);
-    const archTop = new THREE.Mesh(new THREE.BoxGeometry(5.95, 0.38, 0.46), purple);
-    archTop.position.set(0, 4.2, 7.45);
-    scene.add(archTop);
-
-    const path = new THREE.Mesh(new THREE.TorusGeometry(5.7, 0.48, 8, 80), sand);
+    const path = new THREE.Mesh(new THREE.TorusGeometry(7.8, 0.48, 8, 96), sand);
     path.rotation.x = Math.PI / 2;
     path.position.y = 1.22;
     scene.add(path);
@@ -320,6 +336,8 @@ export default function ThreeWorldScene({ players = [], localAvatarKey = "explor
       if (heldKeys.has("d") || heldKeys.has("arrowright")) moveX += 1;
       if (heldKeys.has("w") || heldKeys.has("arrowup")) moveZ -= 1;
       if (heldKeys.has("s") || heldKeys.has("arrowdown")) moveZ += 1;
+      moveX += joystick.current.x;
+      moveZ += joystick.current.z;
       const moving = moveX !== 0 || moveZ !== 0;
       if (moving) {
         const length = Math.hypot(moveX, moveZ);
@@ -335,8 +353,8 @@ export default function ThreeWorldScene({ players = [], localAvatarKey = "explor
         );
         localAvatar.rotation.y += turnDelta * 0.24;
       }
-      localAvatar.position.x = THREE.MathUtils.clamp(localAvatar.position.x, -7.2, 7.2);
-      localAvatar.position.z = THREE.MathUtils.clamp(localAvatar.position.z, -7.2, 7.2);
+      localAvatar.position.x = THREE.MathUtils.clamp(localAvatar.position.x, -10.5, 10.5);
+      localAvatar.position.z = THREE.MathUtils.clamp(localAvatar.position.z, -10.5, 10.5);
       if (!reducedMotion) {
         avatarLayer.children.forEach((avatar) => {
           const phase = t * 2.8 + Number(avatar.userData.bobOffset || 0);
@@ -390,8 +408,13 @@ export default function ThreeWorldScene({ players = [], localAvatarKey = "explor
     };
   }, []);
 
-  return <div className="three-scene-host three-world-scene" ref={host} role="application" aria-label="Sunny Garden Clubhouse 3D. Gunakan tombol WASD atau panah untuk menggerakkan avatar.">
+  return <div className="three-scene-host three-world-scene" ref={host} role="application" aria-label="Sunny Garden Clubhouse 3D. Gunakan joystick sentuh atau tombol WASD dan panah untuk menggerakkan avatar.">
     {!supported && <div className="three-fallback">Perangkat ini belum mendukung tampilan 3D. Gunakan menu permainan di bawah.</div>}
-    <div className="three-scene-caption"><span>SUNNY GARDEN CLUBHOUSE</span><b>WASD / PANAH · DEKATI PORTAL TURQUOISE + E</b></div>
+    <div className="three-scene-caption"><span>SUNNY GARDEN CLUBHOUSE</span><b>JOYSTICK / WASD · DEKATI PORTAL TURQUOISE + E</b></div>
+    <div className="lounge-virtual-joystick" role="group" aria-label="Joystick untuk menggerakkan avatar"
+      onPointerDown={(event) => { event.preventDefault(); joystickPointer.current = event.pointerId; event.currentTarget.setPointerCapture(event.pointerId); updateJoystick(event); }}
+      onPointerMove={updateJoystick} onPointerUp={resetJoystick} onPointerCancel={resetJoystick} onLostPointerCapture={(event) => { joystickPointer.current = null; joystick.current = { x: 0, z: 0 }; event.currentTarget.style.setProperty("--stick-x", "0px"); event.currentTarget.style.setProperty("--stick-y", "0px"); }}>
+      <span className="lounge-joystick-stick" />
+    </div>
   </div>;
 }
