@@ -7,7 +7,6 @@ type Entry = {
   rank: number;
   displayName: string;
   className: string;
-  schoolName: string;
   points: number;
   correctCount?: number;
   totalQuestions?: number;
@@ -24,7 +23,7 @@ type Result = {
   totalPlayers: number;
   message?: string;
 };
-type Scope = "global" | "school" | "class";
+type Scope = "global" | "class";
 type Mode = "overall" | "racing" | "mission";
 
 export default function LoungeLeaderboard() {
@@ -107,7 +106,6 @@ export default function LoungeLeaderboard() {
       <nav aria-label="Lingkup klasemen">
         {([
           { id: "global", label: "🌐 Universe" },
-          { id: "school", label: "🏫 Sekolah" },
           { id: "class", label: "📚 Kelas" },
         ] as const).map((item) => (
           <button
@@ -155,7 +153,7 @@ export default function LoungeLeaderboard() {
                 </b>
                 <span>
                   <strong>{entry.displayName}</strong>
-                  <small>{entry.className} · {entry.schoolName}</small>
+                  <small>{entry.className}</small>
                 </span>
                 <em>
                   {mode === "racing"
