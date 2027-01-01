@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MONOPOLI EDUKASI 3D - Petualangan Ilmu Kelas 6</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800&display=swap');
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #0f172a;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .font-game { font-family: 'Fredoka', system-ui, sans-serif; }
+    #canvas-container { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
+
+    /* Format Pecahan Bertumpuk Atas-Bawah (Math / Textbook Style) */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-family: 'Georgia', 'Times New Roman', serif;
+      font-weight: 700;
+      line-height: 1.05;
+    }
+    .frac .num {
+      border-bottom: 2px solid currentColor;
+      padding: 0 4px 1px 4px;
+      font-size: 0.92em;
+    }
+    .frac .den {
+      padding: 1px 4px 0 4px;
+      font-size: 0.92em;
+    }
+    .whole {
+      display: inline-block;
+      vertical-align: middle;
+      font-family: 'Georgia', 'Times New Roman', serif;
+      font-weight: 700;
+      margin-right: 1px;
+    }
+
+    .btn-tactile {
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .btn-tactile:active { transform: translateY(2px); }
+
+    @keyframes popIn {
+      0% { transform: scale(0.9); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+    @keyframes pulseBadge {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .animate-badge { animation: pulseBadge 1.4s ease-in-out infinite; }
+  </style>
+</head>
+<body>
+  <!-- 3D Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- START SCREEN -->
+  <div id="start-screen" class="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-slate-950/75 backdrop-blur-sm overflow-y-auto">
+    <div class="w-full max-w-2xl bg-white/95 rounded-3xl border-4 border-amber-400 shadow-2xl p-5 sm:p-7 animate-pop my-auto">
+      <div class="text-center mb-4">
+        <div class="inline-flex items-center gap-2 bg-amber-100 text-amber-900 border border-amber-300 rounded-full px-3.5 py-1 text-xs font-extrabold mb-2">
+          <span>🎓 SD Kelas 6</span>
+          <span>•</span>
+          <span>🎲 Monopoli Edukasi 3D</span>
+        </div>
+        <h1 class="font-game text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">
+          MONOPOLI EDUKASI 3D
+        </h1>
+        <p class="text-slate-600 text-xs sm:text-sm mt-1">
+          Petualangan Ilmu Kelas 6 — Pecahan Bertumpuk, Penjara, Kartu Kesempatan & Kekayaan Bersih!
+        </p>
+      </div>
+
+      <!-- Pengaturan Game -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+          <label class="block text-xs font-extrabold text-slate-700 mb-1.5">📚 Pilih Bank Soal</label>
+          <select id="select-bank" class="w-full rounded-xl border-2 border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:border-amber-400">
+            <option value="pecahan">Pecahan & Desimal (16 Soal)</option>
+            <option value="bulat">Operasi Bilangan Bulat (8 Soal)</option>
+            <option value="bangun">Bangun Ruang & Geometri (8 Soal)</option>
+          </select>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+          <label class="block text-xs font-extrabold text-slate-700 mb-1.5">🎮 Mode Permainan</label>
+          <select id="select-mode" class="w-full rounded-xl border-2 border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:border-amber-400">
+            <option value="ai">1 Pemain vs AI Bot</option>
+            <option value="pvp2">2 Pemain Lokal (Bergantian)</option>
+            <option value="pvp3">3 Pemain Lokal (Bergantian)</option>
+          </select>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+          <label class="block text-xs font-extrabold text-slate-700 mb-1.5">⚡ Mode Grafis</label>
+          <select id="select-detail" class="w-full rounded-xl border-2 border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:border-amber-400">
+            <option value="light">⚡ Ringan (Cepat & Mulus)</option>
+            <option value="shadow">✨ Bayangan (Shadow Map)</option>
+          </select>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+          <label class="block text-xs font-extrabold text-slate-700 mb-1.5">⏱️ Batas Putaran</label>
+          <select id="select-rounds" class="w-full rounded-xl border-2 border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:border-amber-400">
+            <option value="8">8 Putaran (Cepat)</option>
+            <option value="12" selected>12 Putaran (Standar)</option>
+            <option value="20">20 Putaran (Panjang)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Kustomisasi Bidak Pemain 1 -->
+      <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-3 mb-5">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-extrabold text-amber-900">🧩 Kustomisasi Bidak Pemain 1</span>
+          <span id="p1-shape-label" class="text-xs font-bold text-amber-700">Mahkota</span>
+        </div>
+        <div class="flex flex-col sm:flex-row items-center gap-3">
+          <!-- Kotak Preview Bidak 3D -->
+          <div id="token-preview-box" class="w-24 h-24 rounded-2xl bg-gradient-to-b from-sky-200 to-sky-100 border-2 border-amber-400 shadow-inner shrink-0 overflow-hidden"></div>
+          <div class="flex flex-col gap-2 w-full">
+            <div id="shape-picker" class="flex flex-wrap gap-1.5"></div>
+            <div id="color-picker" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tombol Mulai & Muat Save -->
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button id="btn-start" class="btn-tactile flex-1 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white font-game font-bold text-lg py-3.5 rounded-2xl border-b-4 border-orange-700 shadow-lg">
+          🚀 MULAI BERMAIN
+        </button>
+        <button id="btn-load-save" class="hidden btn-tactile bg-sky-500 hover:bg-sky-400 text-white font-bold text-sm px-5 py-3.5 rounded-2xl border-b-4 border-sky-700 shadow-lg">
+          📂 LANJUTKAN SAVE
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HUD OVERLAY (Saat Bermain) -->
+  <div id="hud" class="hidden fixed inset-0 pointer-events-none z-10 p-2.5 sm:p-4 flex flex-col justify-between">
+    <!-- Baris Atas -->
+    <div class="flex items-start justify-between gap-2">
+      <!-- Daftar Pemain (Net Worth Live) -->
+      <div id="players-hud" class="flex flex-col gap-1.5 w-44 sm:w-56"></div>
+
+      <!-- Banner Toast / Tujuan Bidak -->
+      <div class="flex flex-col items-center gap-1.5 max-w-[46vw]">
+        <div id="round-badge" class="bg-slate-900/85 backdrop-blur text-amber-300 border border-amber-400/60 rounded-full px-3.5 py-1 text-xs sm:text-sm font-extrabold shadow-lg">
+          Putaran 1 / 12
+        </div>
+        <div id="toast-banner" class="hidden bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-2xl border-2 border-white shadow-xl text-center animate-pop"></div>
+        <div id="dice-result-badge" class="hidden bg-white text-slate-900 font-game font-bold text-lg sm:text-2xl px-4 py-1 rounded-2xl border-4 border-amber-400 shadow-2xl animate-badge"></div>
+      </div>
+
+      <!-- Kontrol Atas Kanan & Kamera -->
+      <div class="flex flex-col items-end gap-1.5 pointer-events-auto">
+        <div class="flex items-center gap-1.5">
+          <button id="btn-mute" title="Suara" class="btn-tactile bg-white/95 hover:bg-amber-100 text-slate-800 font-bold w-9 h-9 rounded-xl text-sm shadow border border-slate-200">🔊</button>
+          <button id="btn-detail-toggle" title="Mode Ringan / Bayangan" class="btn-tactile bg-white/95 hover:bg-amber-100 text-slate-800 font-bold px-2.5 h-9 rounded-xl text-xs shadow border border-slate-200">⚡ Ringan</button>
+          <button id="btn-save-game" title="Simpan Game" class="btn-tactile bg-emerald-500 hover:bg-emerald-400 text-white font-bold px-2.5 h-9 rounded-xl text-xs shadow border-b-2 border-emerald-700">💾</button>
+          <button id="btn-stop-game" title="Selesai / Berhenti" class="btn-tactile bg-rose-500 hover:bg-rose-400 text-white font-bold px-2.5 h-9 rounded-xl text-xs shadow border-b-2 border-rose-700">⏹️</button>
+        </div>
+
+        <!-- Kontrol Kamera On-Screen -->
+        <div class="grid grid-cols-3 gap-1 mt-1">
+          <button id="cam-rot-left" title="Putar Kiri" class="btn-tactile bg-white/95 hover:bg-sky-100 text-slate-800 font-bold w-9 h-9 rounded-xl text-sm shadow border border-slate-200">↺</button>
+          <button id="cam-zoom-in" title="Perbesar" class="btn-tactile bg-white/95 hover:bg-sky-100 text-slate-800 font-bold w-9 h-9 rounded-xl text-sm shadow border border-slate-200">+</button>
+          <button id="cam-rot-right" title="Putar Kanan" class="btn-tactile bg-white/95 hover:bg-sky-100 text-slate-800 font-bold w-9 h-9 rounded-xl text-sm shadow border border-slate-200">↻</button>
+          <button id="btn-follow" title="Ikuti Bidak" class="btn-tactile bg-white/95 hover:bg-sky-100 text-slate-800 font-bold w-9 h-9 rounded-xl text-sm shadow border border-slate-200">🎯</button>
+          <button id="cam-zoom-out" title="Perkecil" class="btn-tactile bg-white/95 hover:bg-sky-100 text-slate-800 font-bold w-9 h-9 rounded-xl text-sm shadow border border-slate-200">−</button>
+          <button id="cam-reset" title="Reset Kamera" class="btn-tactile bg-white/95 hover:bg-sky-100 text-slate-800 font-bold w-9 h-9 rounded-xl text-sm shadow border border-slate-200">🎥</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Baris Bawah: Tombol Aksi Utama -->
+    <div class="flex items-end justify-between gap-2 sm:gap-3 pointer-events-auto pb-1 w-full">
+      <!-- Log Aktivitas Singkat (Kiri Bawah) -->
+      <div id="activity-log" class="hidden sm:flex flex-col gap-1 bg-slate-900/80 backdrop-blur text-white text-[11px] rounded-2xl px-3 py-2 w-60 border border-white/15 shadow-xl pointer-events-none">
+        <div class="text-amber-300 font-extrabold text-[10px] tracking-wider uppercase">📋 Aktivitas Terakhir</div>
+        <div id="activity-log-items" class="flex flex-col gap-0.5 text-slate-100"></div>
+      </div>
+
+      <div class="flex items-end justify-center gap-2 sm:gap-3 mx-auto sm:mx-0">
+        <button id="btn-manage" class="btn-tactile bg-sky-500 hover:bg-sky-400 text-white font-bold text-xs sm:text-sm px-4 py-3 rounded-2xl border-b-4 border-sky-700 shadow-xl">
+          🏠 Kelola Properti
+        </button>
+        <button id="btn-roll" class="btn-tactile bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-game font-bold text-base sm:text-xl px-6 sm:px-8 py-3 rounded-2xl border-b-4 border-orange-700 shadow-2xl">
+          🎲 LEMPAR DADU
+        </button>
+      </div>
+      <div class="hidden sm:block w-60"></div>
+    </div>
+  </div>
+
+  <!-- MODAL KUIS -->
+  <div id="quiz-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-lg bg-white rounded-3xl border-4 border-sky-400 shadow-2xl p-5 sm:p-6 animate-pop">
+      <div class="flex items-center justify-between mb-2">
+        <span id="quiz-tag" class="bg-sky-100 text-sky-800 font-extrabold text-xs px-3 py-1 rounded-full">KUIS PECAHAN</span>
+        <span id="quiz-player-tag" class="text-xs font-bold text-slate-500">Pemain 1</span>
+      </div>
+      <div id="quiz-question" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed mb-4"></div>
+      <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3"></div>
+      <div id="quiz-feedback" class="hidden rounded-2xl p-3 text-sm mb-3 border-2"></div>
+      <button id="quiz-close-btn" class="hidden btn-tactile w-full bg-emerald-500 hover:bg-emerald-400 text-white font-bold py-2.5 rounded-xl border-b-4 border-emerald-700">
+        Lanjutkan
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL INFO / AKSI -->
+  <div id="info-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="w-full max-w-md bg-white rounded-3xl border-4 border-amber-400 shadow-2xl p-5 sm:p-6 text-center animate-pop">
+      <div id="info-icon" class="text-5xl mb-2">🏠</div>
+      <h2 id="info-title" class="font-game text-2xl font-bold text-slate-900 mb-1.5"></h2>
+      <div id="info-desc" class="text-slate-600 text-sm sm:text-base mb-5 leading-relaxed"></div>
+      <div id="info-actions" class="flex flex-col sm:flex-row flex-wrap justify-center gap-2"></div>
+    </div>
+  </div>
+
+  <!-- PODIUM PEMENANG -->
+  <div id="end-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
+    <div class="w-full max-w-xl bg-white rounded-3xl border-4 border-amber-400 shadow-2xl p-5 sm:p-7 text-center animate-pop">
+      <div class="text-5xl mb-1">🏆🎉</div>
+      <h2 class="font-game text-3xl font-bold text-amber-600 mb-1">PERMAINAN SELESAI!</h2>
+      <p id="winner-subtitle" class="text-slate-600 text-sm font-semibold mb-4"></p>
+      <div class="overflow-x-auto rounded-2xl border border-slate-200 mb-5">
+        <table class="w-full text-xs sm:text-sm text-left">
+          <thead class="bg-slate-100 text-slate-700 font-extrabold">
+            <tr>
+              <th class="p-2.5">#</th>
+              <th class="p-2.5">Pemain</th>
+              <th class="p-2.5 text-right">Tunai</th>
+              <th class="p-2.5 text-right">Aset</th>
+              <th class="p-2.5 text-right">Kekayaan</th>
+            </tr>
+          </thead>
+          <tbody id="end-tbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+      <button id="btn-play-again" class="btn-tactile w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-game font-bold text-lg py-3 rounded-2xl border-b-4 border-emerald-700 shadow-lg">
+        🔁 MAIN LAGI
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 3. DATA PAPAN MONOPOLI (32 PETAK - 9x9 PERIMETER)
+    // =========================================================================
+    const BOARD_TILES = [
+      { id: 0,  name: 'START',          type: 'start',    price: 0,   rent: 0,   group: 'none',   color: '#fef08a' },
+      { id: 1,  name: 'SD Nusantara',   type: 'property', price: 100, rent: 20,  group: 'brown',  color: '#b45309' },
+      { id: 2,  name: 'Dana Umum',      type: 'chest',    price: 0,   rent: 0,   group: 'none',   color: '#38bdf8' },
+      { id: 3,  name: 'Taman Baca',     type: 'property', price: 120, rent: 25,  group: 'brown',  color: '#b45309' },
+      { id: 4,  name: 'Pajak Buku',     type: 'tax',      price: 100, rent: 0,   group: 'none',   color: '#fb7185' },
+      { id: 5,  name: 'Kuis Kilat',     type: 'quiz',     price: 0,   rent: 0,   group: 'none',   color: '#a855f7' },
+      { id: 6,  name: 'Lab Komputer',   type: 'property', price: 150, rent: 32,  group: 'sky',    color: '#0ea5e9' },
+      { id: 7,  name: 'Kesempatan',     type: 'chance',   price: 0,   rent: 0,   group: 'none',   color: '#fb923c' },
+      { id: 8,  name: 'PENJARA',        type: 'jail',     price: 0,   rent: 0,   group: 'none',   color: '#94a3b8' },
+      { id: 9,  name: 'Lab IPA',        type: 'property', price: 170, rent: 36,  group: 'sky',    color: '#0ea5e9' },
+      { id: 10, name: 'Yogyakarta',     type: 'property', price: 190, rent: 42,  group: 'pink',   color: '#ec4899' },
+      { id: 11, name: 'Bandung',        type: 'property', price: 200, rent: 45,  group: 'pink',   color: '#ec4899' },
+      { id: 12, name: 'Dana Umum',      type: 'chest',    price: 0,   rent: 0,   group: 'none',   color: '#38bdf8' },
+      { id: 13, name: 'Planetarium',    type: 'property', price: 220, rent: 50,  group: 'orange', color: '#f97316' },
+      { id: 14, name: 'Museum Seni',    type: 'property', price: 240, rent: 55,  group: 'orange', color: '#f97316' },
+      { id: 15, name: 'Kuis Kilat',     type: 'quiz',     price: 0,   rent: 0,   group: 'none',   color: '#a855f7' },
+      { id: 16, name: 'Parkir Bebas',   type: 'free',     price: 0,   rent: 0,   group: 'none',   color: '#86efac' },
+      { id: 17, name: 'Semarang',       type: 'property', price: 250, rent: 58,  group: 'red',    color: '#ef4444' },
+      { id: 18, name: 'Kesempatan',     type: 'chance',   price: 0,   rent: 0,   group: 'none',   color: '#fb923c' },
+      { id: 19, name: 'Surabaya',       type: 'property', price: 270, rent: 62,  group: 'red',    color: '#ef4444' },
+      { id: 20, name: 'Perpustakaan',   type: 'property', price: 290, rent: 68,  group: 'green',  color: '#10b981' },
+      { id: 21, name: 'Kebun Raya',     type: 'property', price: 300, rent: 72,  group: 'green',  color: '#10b981' },
+      { id: 22, name: 'Pajak Kota',     type: 'tax',      price: 120, rent: 0,   group: 'none',   color: '#fb7185' },
+      { id: 23, name: 'Salatiga',       type: 'property', price: 320, rent: 75,  group: 'teal',   color: '#14b8a6' },
+      { id: 24, name: 'MASUK PENJARA',  type: 'gotojail', price: 0,   rent: 0,   group: 'none',   color: '#f43f5e' },
+      { id: 25, name: 'Observatorium',  type: 'property', price: 340, rent: 80,  group: 'teal',   color: '#14b8a6' },
+      { id: 26, name: 'Balai Sains',    type: 'property', price: 360, rent: 85,  group: 'purple', color: '#8b5cf6' },
+      { id: 27, name: 'Dana Umum',      type: 'chest',    price: 0,   rent: 0,   group: 'none',   color: '#38bdf8' },
+      { id: 28, name: 'Kampus Ilmu',    type: 'property', price: 380, rent: 90,  group: 'purple', color: '#8b5cf6' },
+      { id: 29, name: 'Kesempatan',     type: 'chance',   price: 0,   rent: 0,   group: 'none',   color: '#fb923c' },
+      { id: 30, name: 'Jakarta',        type: 'property', price: 420, rent: 100, group: 'gold',   color: '#eab308' },
+      { id: 31, name: 'Istana Ilmu',    type: 'property', price: 460, rent: 115, group: 'gold',   color: '#eab308' }
+    ];
+
+    const CHANCE_CARDS = [
+      { icon: '🎁', title: 'Beasiswa Prestasi!', desc: 'Kamu mendapat bonus +150 Koin.', money: 150 },
+      { icon: '🎟️', title: 'Kartu Bebas Penjara', desc: 'Simpan kartu ini untuk keluar dari Penjara secara gratis!', jailFree: true },
+      { icon: '🚀', title: 'Maju ke START!', desc: 'Langsung menuju petak START dan terima gaji +200 Koin.', goto: 0, bonus: 200 },
+      { icon: '📚', title: 'Tantangan Kuis Kilat', desc: 'Jawab 1 soal untuk bonus +120 Koin!', quizBonus: 120 },
+      { icon: '💸', title: 'Biaya Perawatan', desc: 'Bayar perawatan buku sebesar 80 Koin.', money: -80 }
+    ];
+
+    const HOUSE_VALUE = 100;
+    const TOKEN_SHAPES = [
+      { id: 'crown', label: 'Mahkota' },
+      { id: 'rocket', label: 'Roket' },
+      { id: 'shield', label: 'Perisai' },
+      { id: 'star', label: 'Bintang' },
+      { id: 'knight', label: 'Ksatria' },
+      { id: 'robot', label: 'Kapsul' }
+    ];
+    const TOKEN_COLORS = ['#ef4444', '#2563eb', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'];
+
+    // =========================================================================
+    // 4. WEB AUDIO API (SFX RINGAN)
+    // =========================================================================
+    const sfx = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      toggleMute() { this.muted = !this.muted; return this.muted; },
+      playTone(freq, dur = 0.12, type = 'triangle', vol = 0.16) {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(vol, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(g); g.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + dur + 0.02);
+      },
+      playDiceRoll() { this.playTone(320, 0.08, 'square', 0.1); setTimeout(() => this.playTone(460, 0.08, 'square', 0.1), 80); },
+      playHop() { this.playTone(520, 0.06, 'sine', 0.1); },
+      playCoin() { this.playTone(987, 0.08, 'sine', 0.15); setTimeout(() => this.playTone(1318, 0.16, 'sine', 0.15), 75); },
+      playCorrect() { this.playTone(523, 0.1, 'triangle', 0.18); setTimeout(() => this.playTone(659, 0.1, 'triangle', 0.18), 90); setTimeout(() => this.playTone(784, 0.22, 'triangle', 0.18), 180); },
+      playWrong() { this.playTone(190, 0.25, 'sawtooth', 0.14); },
+      playSave() { this.playTone(660, 0.12, 'sine', 0.14); },
+      playWin() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.playTone(f, 0.25, 'triangle', 0.2), i * 110)); }
+    };
+
+    // =========================================================================
+    // 5. SETUP THREE.JS SCENE
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xbae6fd);
+    scene.fog = new THREE.FogExp2(0xbae6fd, 0.012);
+
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 140);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.shadowMap.enabled = false;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x3b82f6, 0.9);
+    scene.add(hemiLight);
+    const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.95);
+    dirLight.position.set(16, 28, 18);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 1024;
+    dirLight.shadow.mapSize.height = 1024;
+    scene.add(dirLight);
+
+    // Group dekorasi utama (selalu tampil di mode Ringan & Bayangan)
+    const extraDecorGroup = new THREE.Group();
+    scene.add(extraDecorGroup);
+
+    // Alas Pulau Melayang
+    const islandBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(17.8, 12.2, 4.2, 8),
+      new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.9 })
+    );
+    islandBase.position.y = -2.35;
+    islandBase.rotation.y = Math.PI / 8;
+    islandBase.receiveShadow = true;
+    scene.add(islandBase);
+
+    // Pattern Catur Rumput Ringan (CanvasTexture 256x256)
+    const grassCanvas = document.createElement('canvas');
+    grassCanvas.width = 256; grassCanvas.height = 256;
+    const gctx = grassCanvas.getContext('2d');
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        gctx.fillStyle = (r + c) % 2 === 0 ? '#4ade80' : '#22c55e';
+        gctx.fillRect(c * 32, r * 32, 32, 32);
+      }
+    }
+    const grassTex = new THREE.CanvasTexture(grassCanvas);
+    grassTex.wrapS = grassTex.wrapT = THREE.RepeatWrapping;
+    grassTex.repeat.set(3, 3);
+
+    const boardCenter = new THREE.Mesh(
+      new THREE.BoxGeometry(16.8, 0.4, 16.8),
+      new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.9 })
+    );
+    boardCenter.position.y = -0.1;
+    boardCenter.receiveShadow = true;
+    scene.add(boardCenter);
+
+    // Monumen & Air Mancur di Tengah Papan
+    const fountainBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.2, 2.5, 0.45, 16),
+      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.5 })
+    );
+    fountainBase.position.y = 0.25;
+    extraDecorGroup.add(fountainBase);
+    const waterDisc = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.85, 1.85, 0.5, 16),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.2, metalness: 0.2 })
+    );
+    waterDisc.position.y = 0.28;
+    extraDecorGroup.add(waterDisc);
+    const pillar = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.28, 0.45, 2.2, 8),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 })
+    );
+    pillar.position.y = 1.4;
+    pillar.castShadow = true;
+    extraDecorGroup.add(pillar);
+
+    const orb = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.62, 1),
+      new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 0.55, roughness: 0.25, metalness: 0.3 })
+    );
+    orb.position.y = 3.1;
+    orb.castShadow = true;
+    extraDecorGroup.add(orb);
+
+    // Pohon Mini & Lampu Taman di Sudut Taman Tengah
+    [[-4.2, -4.2], [4.2, -4.2], [-4.2, 4.2], [4.2, 4.2]].forEach(([x, z]) => {
+      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 1.1, 6), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+      tr.position.set(x, 0.65, z);
+      extraDecorGroup.add(tr);
+      const lf = new THREE.Mesh(new THREE.ConeGeometry(0.85, 1.8, 7), new THREE.MeshStandardMaterial({ color: 0x15803d }));
+      lf.position.set(x, 1.85, z);
+      lf.castShadow = true;
+      extraDecorGroup.add(lf);
+    });
+    [[-2.9, -2.9], [2.9, -2.9], [-2.9, 2.9], [2.9, 2.9]].forEach(([x, z]) => {
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 1.4, 6), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+      pole.position.set(x, 0.75, z);
+      extraDecorGroup.add(pole);
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 0.9 }));
+      bulb.position.set(x, 1.5, z);
+      extraDecorGroup.add(bulb);
+    });
+
+    // Awan Semi-Transparan DI BAWAH Papan (tidak pernah menghalangi papan)
+    const clouds = [];
+    for (let i = 0; i < 8; i++) {
+      const cg = new THREE.Group();
+      const cm = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.95,
+        transparent: true,
+        opacity: 0.48,
+        depthWrite: false
+      });
+      for (let j = 0; j < 3; j++) {
+        const s = new THREE.Mesh(new THREE.SphereGeometry(1.6 + Math.random() * 0.9, 10, 8), cm);
+        s.position.set((j - 1) * 1.6, (Math.random() - 0.5) * 0.4, 0);
+        cg.add(s);
+      }
+      cg.position.set(-28 + i * 8, -7.5 + Math.random() * 3.0, -20 + Math.random() * 40);
+      extraDecorGroup.add(cg);
+      clouds.push(cg);
+    }
+
+    // Posisi 32 Petak mengelilingi papan 9x9
+    const TILE_SIZE = 2.4;
+    const tilePositions = [];
+    function computeTilePositions() {
+      const half = 4 * TILE_SIZE; // 9.6
+      for (let i = 0; i <= 8; i++) tilePositions.push(new THREE.Vector3(half - i * TILE_SIZE, 0, half));
+      for (let i = 1; i <= 8; i++) tilePositions.push(new THREE.Vector3(-half, 0, half - i * TILE_SIZE));
+      for (let i = 1; i <= 8; i++) tilePositions.push(new THREE.Vector3(-half + i * TILE_SIZE, 0, -half));
+      for (let i = 1; i <= 7; i++) tilePositions.push(new THREE.Vector3(half, 0, -half + i * TILE_SIZE));
+    }
+    computeTilePositions();
+
+    function createTileTexture(tile) {
+      const c = document.createElement('canvas');
+      c.width = 384; c.height = 384;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fffdf7';
+      ctx.fillRect(0, 0, 384, 384);
+
+      // Header warna grup
+      ctx.fillStyle = tile.color;
+      ctx.fillRect(0, 0, 384, 100);
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(7, 7, 370, 370);
+
+      // Garis tipis di bawah header
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(0, 96, 384, 8);
+
+      // Ikon petak
+      const icons = {
+        start: '🚩', property: '🏠', chance: '🎲', chest: '🎁',
+        tax: '💸', jail: '🔒', gotojail: '🚨', free: '🅿️', quiz: '❓'
+      };
+      ctx.font = '76px serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(icons[tile.type] || '⭐', 192, 54);
+
+      // Nama petak (multi-baris jika panjang)
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 42px Inter, sans-serif';
+      const words = tile.name.split(' ');
+      if (words.length >= 2 && tile.name.length > 10) {
+        ctx.fillText(words[0], 192, 165);
+        ctx.fillText(words.slice(1).join(' '), 192, 215);
+      } else {
+        ctx.fillText(tile.name, 192, 190);
+      }
+
+      // Harga / keterangan bawah
+      ctx.font = 'bold 38px Inter, sans-serif';
+      if (tile.type === 'property') {
+        ctx.fillStyle = '#b45309';
+        ctx.fillText(`💰 ${tile.price}`, 192, 310);
+      } else if (tile.type === 'tax') {
+        ctx.fillStyle = '#be123c';
+        ctx.fillText(`-${tile.price} Koin`, 192, 310);
+      } else if (tile.type === 'start') {
+        ctx.fillStyle = '#15803d';
+        ctx.fillText('+200 Koin', 192, 310);
+      } else if (tile.type === 'chance') {
+        ctx.fillStyle = '#c2410c';
+        ctx.fillText('Kartu Acak', 192, 310);
+      } else if (tile.type === 'chest') {
+        ctx.fillStyle = '#0369a1';
+        ctx.fillText('Bonus / Aksi', 192, 310);
+      } else if (tile.type === 'gotojail') {
+        ctx.fillStyle = '#be123c';
+        ctx.fillText('Ke Penjara!', 192, 310);
+      } else if (tile.type === 'quiz') {
+        ctx.fillStyle = '#7e22ce';
+        ctx.fillText('+150 Bonus', 192, 310);
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    // Bangun 24 Petak 3D di sekeliling papan
+    const tileSideMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.7 });
+    BOARD_TILES.forEach((tile, idx) => {
+      const tex = createTileTexture(tile);
+      const topMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.65 });
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(TILE_SIZE - 0.08, 0.24, TILE_SIZE - 0.08),
+        [tileSideMat, tileSideMat, topMat, tileSideMat, tileSideMat, tileSideMat]
+      );
+      const p = tilePositions[idx];
+      mesh.position.set(p.x, 0.02, p.z);
+      mesh.receiveShadow = true;
+      scene.add(mesh);
+    });
+
+    // Penanda Petak Tujuan (Cincin Emas + Panah Melayang)
+    const targetRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.95, 1.25, 28),
+      new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide })
+    );
+    targetRing.rotation.x = -Math.PI / 2;
+    targetRing.visible = false;
+    scene.add(targetRing);
+
+    const targetArrow = new THREE.Mesh(
+      new THREE.ConeGeometry(0.38, 0.85, 8),
+      new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 0.7 })
+    );
+    targetArrow.rotation.x = Math.PI;
+    targetArrow.visible = false;
+    scene.add(targetArrow);
+
+    // Dadu 3D (6 sisi pips kontras)
+    function createDieFaceTexture(num) {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, 128, 128);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(4, 4, 120, 120);
+      ctx.fillStyle = (num === 1 || num === 4) ? '#dc2626' : '#0f172a';
+      const pips = {
+        1: [[64, 64]],
+        2: [[34, 34], [94, 94]],
+        3: [[34, 34], [64, 64], [94, 94]],
+        4: [[34, 34], [94, 34], [34, 94], [94, 94]],
+        5: [[34, 34], [94, 34], [64, 64], [34, 94], [94, 94]],
+        6: [[34, 30], [94, 30], [34, 64], [94, 64], [34, 98], [94, 98]]
+      };
+      (pips[num] || []).forEach(([px, py]) => {
+        ctx.beginPath();
+        ctx.arc(px, py, 12, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      return new THREE.CanvasTexture(c);
+    }
+
+    const dieFaceMats = [1, 2, 3, 4, 5, 6].map(n =>
+      new THREE.MeshStandardMaterial({ map: createDieFaceTexture(n), roughness: 0.3 })
+    );
+    const dieGeo = new THREE.BoxGeometry(1.15, 1.15, 1.15);
+    const diceMesh1 = new THREE.Mesh(dieGeo, dieFaceMats);
+    diceMesh1.position.set(-1.1, 1.45, 0);
+    diceMesh1.castShadow = true;
+    diceMesh1.visible = false;
+    scene.add(diceMesh1);
+
+    const diceMesh2 = new THREE.Mesh(dieGeo, dieFaceMats);
+    diceMesh2.position.set(1.1, 1.45, 0);
+    diceMesh2.castShadow = true;
+    diceMesh2.visible = false;
+    scene.add(diceMesh2);
+
+    // Pembuat Bidak 3D (Detail Sesuai Nama Ikon)
+    function createTokenMesh(shape, colorHex) {
+      const g = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.35, metalness: 0.25 });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.28, metalness: 0.55 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 });
+      const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 });
+
+      // Alas bidak bundar berundak
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.56, 0.2, 16), darkMat);
+      base.position.y = 0.1;
+      base.castShadow = true;
+      g.add(base);
+      const baseRim = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 0.09, 16), goldMat);
+      baseRim.position.y = 0.22;
+      g.add(baseRim);
+
+      if (shape === 'crown') {
+        // Mahkota: cincin dasar + 5 puncak runcing + permata
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.36, 0.34, 12), goldMat);
+        band.position.y = 0.44;
+        band.castShadow = true;
+        g.add(band);
+        const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.3, 0.32, 10), mat);
+        inner.position.y = 0.48;
+        g.add(inner);
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * Math.PI * 2;
+          const spike = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.34, 6), goldMat);
+          spike.position.set(Math.cos(a) * 0.36, 0.76, Math.sin(a) * 0.36);
+          spike.castShadow = true;
+          g.add(spike);
+          const jewel = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 8), mat);
+          jewel.position.set(Math.cos(a) * 0.36, 0.94, Math.sin(a) * 0.36);
+          g.add(jewel);
+        }
+      } else if (shape === 'rocket') {
+        // Roket: bodi, hidung lancip, jendela bulat, 4 sirip & api bawah
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.78, 12), whiteMat);
+        body.position.y = 0.68;
+        body.castShadow = true;
+        g.add(body);
+        const nose = new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.46, 12), mat);
+        nose.position.y = 1.3;
+        nose.castShadow = true;
+        g.add(nose);
+        const winRing = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.025, 8, 14), goldMat);
+        winRing.position.set(0, 0.8, 0.25);
+        g.add(winRing);
+        const winGlass = new THREE.Mesh(new THREE.CircleGeometry(0.1, 12), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.4 }));
+        winGlass.position.set(0, 0.8, 0.26);
+        g.add(winGlass);
+        for (let i = 0; i < 4; i++) {
+          const a = (i / 4) * Math.PI * 2;
+          const fin = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.34, 0.22), mat);
+          fin.position.set(Math.cos(a) * 0.29, 0.42, Math.sin(a) * 0.29);
+          fin.rotation.y = -a + Math.PI / 2;
+          g.add(fin);
+        }
+      } else if (shape === 'shield') {
+        // Perisai heater shield melengkung + bingkai emas + lambang tengah
+        const shShape = new THREE.Shape();
+        shShape.moveTo(0, 0.48);
+        shShape.lineTo(0.42, 0.32);
+        shShape.quadraticCurveTo(0.44, -0.18, 0, -0.52);
+        shShape.quadraticCurveTo(-0.44, -0.18, -0.42, 0.32);
+        shShape.closePath();
+
+        const outerGeo = new THREE.ExtrudeGeometry(shShape, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 });
+        outerGeo.center();
+        const outer = new THREE.Mesh(outerGeo, goldMat);
+        outer.position.y = 0.78;
+        outer.castShadow = true;
+        g.add(outer);
+
+        const inner = new THREE.Mesh(outerGeo, mat);
+        inner.scale.set(0.8, 0.8, 0.7);
+        inner.position.set(0, 0.78, 0.055);
+        g.add(inner);
+
+        const emblem = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), goldMat);
+        emblem.position.set(0, 0.82, 0.16);
+        emblem.scale.set(1, 1.2, 0.4);
+        g.add(emblem);
+      } else if (shape === 'star') {
+        // Bintang 5 sudut 3D asli (ExtrudeGeometry)
+        const starShape = new THREE.Shape();
+        const spikes = 5, outerR = 0.52, innerR = 0.23;
+        for (let i = 0; i < spikes * 2; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const a = (i / (spikes * 2)) * Math.PI * 2 + Math.PI / 2;
+          const x = Math.cos(a) * r, y = Math.sin(a) * r;
+          if (i === 0) starShape.moveTo(x, y);
+          else starShape.lineTo(x, y);
+        }
+        starShape.closePath();
+        const starGeo = new THREE.ExtrudeGeometry(starShape, { depth: 0.16, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.03, bevelSegments: 2 });
+        starGeo.center();
+        const starMesh = new THREE.Mesh(starGeo, mat);
+        starMesh.position.y = 0.82;
+        starMesh.castShadow = true;
+        g.add(starMesh);
+        const core = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), goldMat);
+        core.position.set(0, 0.82, 0.11);
+        g.add(core);
+      } else if (shape === 'knight') {
+        // Ksatria: bahu zirah, helm bulat, visor emas, jambul merah/warna
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 0.42, 8), mat);
+        torso.position.y = 0.46;
+        g.add(torso);
+        const helm = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12), whiteMat);
+        helm.position.y = 0.88;
+        helm.castShadow = true;
+        g.add(helm);
+        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.18, 0.22), goldMat);
+        visor.position.set(0, 0.86, 0.22);
+        g.add(visor);
+        const slit = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.06, 0.06), darkMat);
+        slit.position.set(0, 0.86, 0.32);
+        g.add(slit);
+        const crest = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.28, 0.56), mat);
+        crest.position.set(0, 1.24, -0.02);
+        crest.rotation.x = -0.18;
+        g.add(crest);
+      } else {
+        // Kapsul / Robot: bodi kapsul, visor biru bercahaya, 2 mata LED, antena
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, 0.54, 14), mat);
+        body.position.y = 0.56;
+        body.castShadow = true;
+        g.add(body);
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), whiteMat);
+        dome.position.y = 0.83;
+        g.add(dome);
+        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.2, 0.18), darkMat);
+        visor.position.set(0, 0.68, 0.26);
+        g.add(visor);
+        const eyeMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.9 });
+        [-0.12, 0.12].forEach(ex => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), eyeMat);
+          eye.position.set(ex, 0.68, 0.35);
+          g.add(eye);
+        });
+        const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.28, 6), goldMat);
+        ant.position.y = 1.22;
+        g.add(ant);
+        const antTip = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 8), eyeMat);
+        antTip.position.y = 1.38;
+        g.add(antTip);
+      }
+      return g;
+    }
+
+    const houseMeshes = {};
+    const ownerBadges = {};
+    function spawnHouse(tileId, ownerColor, count) {
+      if (houseMeshes[tileId]) scene.remove(houseMeshes[tileId]);
+      if (ownerBadges[tileId]) scene.remove(ownerBadges[tileId]);
+
+      const basePos = tilePositions[tileId];
+
+      // Pita / penanda kepemilikan berwarna di tepi petak
+      const badge = new THREE.Mesh(
+        new THREE.BoxGeometry(2.15, 0.14, 0.24),
+        new THREE.MeshStandardMaterial({ color: ownerColor, roughness: 0.35 })
+      );
+      badge.position.set(basePos.x, 0.16, basePos.z + 0.98);
+      scene.add(badge);
+      ownerBadges[tileId] = badge;
+
+      const grp = new THREE.Group();
+      for (let i = 0; i < count; i++) {
+        const h = new THREE.Group();
+        const wall = new THREE.Mesh(
+          new THREE.BoxGeometry(0.42, 0.36, 0.42),
+          new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 })
+        );
+        wall.position.y = 0.18;
+        h.add(wall);
+        const roof = new THREE.Mesh(
+          new THREE.ConeGeometry(0.36, 0.32, 4),
+          new THREE.MeshStandardMaterial({ color: ownerColor, roughness: 0.4 })
+        );
+        roof.rotation.y = Math.PI / 4;
+        roof.position.y = 0.5;
+        roof.castShadow = true;
+        h.add(roof);
+        h.position.set(-0.65 + (i % 2) * 0.65, 0.12, -0.78 + Math.floor(i / 2) * 0.55);
+        grp.add(h);
+      }
+      grp.position.set(basePos.x, 0, basePos.z);
+      scene.add(grp);
+      houseMeshes[tileId] = grp;
+    }
+
+    // =========================================================================
+    // 6. KAMERA ORBIT + IKUTI BIDAK
+    // =========================================================================
+    let camTheta = Math.PI / 4;
+    let camPhi = 0.78;
+    let camRadius = 29.5;
+    let camTarget = new THREE.Vector3(0, 0, 0);
+    let followActive = false;
+    let isDragging = false, lastX = 0, lastY = 0;
+
+    function updateCamera() {
+      camera.position.x = camTarget.x + camRadius * Math.sin(camPhi) * Math.sin(camTheta);
+      camera.position.y = camTarget.y + camRadius * Math.cos(camPhi);
+      camera.position.z = camTarget.z + camRadius * Math.sin(camPhi) * Math.cos(camTheta);
+      camera.lookAt(camTarget);
+    }
+    updateCamera();
+
+    renderer.domElement.addEventListener('pointerdown', e => {
+      isDragging = true; lastX = e.clientX; lastY = e.clientY;
+    });
+    window.addEventListener('pointermove', e => {
+      if (!isDragging) return;
+      camTheta -= (e.clientX - lastX) * 0.007;
+      camPhi = Math.max(0.32, Math.min(1.25, camPhi - (e.clientY - lastY) * 0.006));
+      lastX = e.clientX; lastY = e.clientY;
+      updateCamera();
+    });
+    window.addEventListener('pointerup', () => { isDragging = false; });
+
+    document.getElementById('cam-rot-left').addEventListener('click', () => { camTheta -= 0.35; updateCamera(); });
+    document.getElementById('cam-rot-right').addEventListener('click', () => { camTheta += 0.35; updateCamera(); });
+    document.getElementById('cam-zoom-in').addEventListener('click', () => { camRadius = Math.max(11, camRadius - 3); updateCamera(); });
+    document.getElementById('cam-zoom-out').addEventListener('click', () => { camRadius = Math.min(38, camRadius + 3); updateCamera(); });
+    document.getElementById('btn-follow').addEventListener('click', () => {
+      followActive = !followActive;
+      const fb = document.getElementById('btn-follow');
+      fb.className = followActive
+        ? 'btn-tactile bg-amber-400 text-slate-950 font-bold w-9 h-9 rounded-xl text-sm shadow ring-2 ring-white'
+        : 'btn-tactile bg-white/95 hover:bg-sky-100 text-slate-800 font-bold w-9 h-9 rounded-xl text-sm shadow border border-slate-200';
+      setToast(followActive ? '🎯 Kamera mengikuti bidak aktif.' : '🎥 Kamera bebas.');
+    });
+    document.getElementById('cam-reset').addEventListener('click', () => {
+      followActive = false;
+      camTheta = Math.PI / 4;
+      camPhi = 0.78;
+      camRadius = 29.5;
+      camTarget.set(0, 0, 0);
+      const fb = document.getElementById('btn-follow');
+      fb.className = 'btn-tactile bg-white/95 hover:bg-sky-100 text-slate-800 font-bold w-9 h-9 rounded-xl text-sm shadow border border-slate-200';
+      updateCamera();
+      setToast('🎥 Kamera direset ke tampilan awal.');
+    });
+
+    // =========================================================================
+    // 7. STATE PERMAINAN
+    // =========================================================================
+    let selectedBank = 'pecahan';
+    let detailMode = 'light';
+    let maxRounds = 12;
+    let currentRound = 1;
+    let currentTurn = 0;
+    let isBusy = false;
+    let doublesStreak = 0;
+
+    let players = [];
+    let tokenMeshes = [];
+    let owners = {};
+    let houseCounts = {};
+
+    let p1Shape = 'crown';
+    let p1Color = TOKEN_COLORS[0];
+
+    function applyDetailMode(mode) {
+      detailMode = mode === 'shadow' ? 'shadow' : 'light';
+      renderer.shadowMap.enabled = (detailMode === 'shadow');
+      dirLight.castShadow = (detailMode === 'shadow');
+      const btn = document.getElementById('btn-detail-toggle');
+      if (btn) btn.textContent = detailMode === 'shadow' ? '✨ Bayangan' : '⚡ Ringan';
+      const sel = document.getElementById('select-detail');
+      if (sel) sel.value = detailMode;
+    }
+
+    const activityLog = [];
+    function addLog(msg) {
+      activityLog.unshift(msg);
+      if (activityLog.length > 3) activityLog.pop();
+      const box = document.getElementById('activity-log-items');
+      if (box) {
+        box.innerHTML = activityLog.map((item, i) =>
+          `<div class="${i === 0 ? 'text-white font-bold' : 'text-slate-300 opacity-80'} truncate">• ${item}</div>`
+        ).join('');
+      }
+    }
+
+    function setToast(msg) {
+      const el = document.getElementById('toast-banner');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      addLog(msg);
+      clearTimeout(setToast._t);
+      setToast._t = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function getAssetsValue(pIdx) {
+      let total = 0;
+      Object.keys(owners).forEach(tId => {
+        if (owners[tId] === pIdx) {
+          total += BOARD_TILES[tId].price + (houseCounts[tId] || 0) * HOUSE_VALUE;
+        }
+      });
+      return total;
+    }
+
+    function hasFullColorGroup(pIdx, group) {
+      if (group === 'none') return false;
+      const groupTiles = BOARD_TILES.filter(t => t.group === group);
+      return groupTiles.every(t => owners[t.id] === pIdx);
+    }
+
+    function updateHUD() {
+      document.getElementById('round-badge').textContent = `Putaran ${currentRound} / ${maxRounds}`;
+      const ph = document.getElementById('players-hud');
+      ph.innerHTML = '';
+      players.forEach((p, idx) => {
+        const assets = getAssetsValue(idx);
+        const net = p.money + assets;
+        const active = idx === currentTurn;
+        const card = document.createElement('div');
+        card.className = `rounded-2xl px-3 py-2 shadow-lg border-2 transition ${active ? 'bg-white border-amber-400 scale-[1.03]' : 'bg-white/85 border-slate-200'}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-1">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-3 h-3 rounded-full shrink-0" style="background:${p.color}"></span>
+              <span class="font-extrabold text-xs sm:text-sm text-slate-900 truncate">${p.name}</span>
+              ${p.inJail ? '<span class="text-[10px] bg-slate-800 text-white px-1 rounded">🔒</span>' : ''}
+            </div>
+            <span class="text-[11px] font-bold text-amber-700">${p.isAI ? 'BOT' : 'P' + (idx + 1)}</span>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-600 mt-0.5 font-semibold">
+            <span>💰 ${p.money}</span>
+            <span>🏆 ${net}</span>
+          </div>
+        `;
+        ph.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 8. MODAL KUIS & MODAL INFO
+    // =========================================================================
+    function getRandomQuestion() {
+      const bank = QUIZ_DATA[selectedBank] || QUIZ_DATA.pecahan;
+      return bank[Math.floor(Math.random() * bank.length)];
+    }
+
+    function showQuizModal(player, onResult) {
+      const q = getRandomQuestion();
+      const modal = document.getElementById('quiz-modal');
+      const qEl = document.getElementById('quiz-question');
+      const optBox = document.getElementById('quiz-options');
+      const fb = document.getElementById('quiz-feedback');
+      const closeBtn = document.getElementById('quiz-close-btn');
+
+      document.getElementById('quiz-tag').textContent = selectedBank === 'pecahan' ? 'KUIS PECAHAN' : (selectedBank === 'bulat' ? 'BILANGAN BULAT' : 'BANGUN RUANG');
+      document.getElementById('quiz-player-tag').textContent = player.name;
+      qEl.innerHTML = formatMath(q.q);
+      optBox.innerHTML = '';
+      fb.classList.add('hidden');
+      closeBtn.classList.add('hidden');
+
+      let answeredCorrect = false;
+      const labels = ['A', 'B', 'C', 'D'];
+      q.opts.forEach((opt, idx) => {
+        const b = document.createElement('button');
+        b.className = 'btn-tactile text-left p-3 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-sky-50 hover:border-sky-400 font-bold text-slate-800 flex items-center gap-2 text-sm';
+        b.innerHTML = `<span class="w-7 h-7 rounded-lg bg-sky-500 text-white flex items-center justify-center shrink-0 text-xs">${labels[idx]}</span><span>${formatMath(opt)}</span>`;
+        b.addEventListener('click', () => {
+          Array.from(optBox.children).forEach(el => el.disabled = true);
+          answeredCorrect = idx === q.ans;
+          if (answeredCorrect) {
+            sfx.playCorrect();
+            b.className = 'p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-100 font-bold text-emerald-900 flex items-center gap-2 text-sm';
+            fb.className = 'rounded-2xl p-3 text-sm mb-3 border-2 border-emerald-400 bg-emerald-50 text-emerald-900';
+            fb.innerHTML = `<b>✅ Benar!</b> ${formatMath(q.exp)}`;
+          } else {
+            sfx.playWrong();
+            b.className = 'p-3 rounded-2xl border-2 border-rose-500 bg-rose-100 font-bold text-rose-900 flex items-center gap-2 text-sm';
+            optBox.children[q.ans].className = 'p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-100 font-bold text-emerald-900 flex items-center gap-2 text-sm';
+            fb.className = 'rounded-2xl p-3 text-sm mb-3 border-2 border-rose-400 bg-rose-50 text-rose-900';
+            fb.innerHTML = `<b>❌ Kurang Tepat.</b> ${formatMath(q.exp)}`;
+          }
+          fb.classList.remove('hidden');
+          closeBtn.classList.remove('hidden');
+        });
+        optBox.appendChild(b);
+      });
+
+      closeBtn.onclick = () => {
+        modal.classList.add('hidden');
+        onResult(answeredCorrect);
+      };
+
+      modal.classList.remove('hidden');
+
+      if (player.isAI) {
+        setTimeout(() => {
+          const aiCorrect = Math.random() < 0.6;
+          const pick = aiCorrect ? q.ans : (q.ans + 1) % 4;
+          optBox.children[pick].click();
+          setTimeout(() => closeBtn.click(), 700);
+        }, 700);
+      }
+    }
+
+    function showInfoModal(icon, title, desc, actions) {
+      const modal = document.getElementById('info-modal');
+      document.getElementById('info-icon').textContent = icon;
+      document.getElementById('info-title').textContent = title;
+      document.getElementById('info-desc').innerHTML = desc;
+      const box = document.getElementById('info-actions');
+      box.innerHTML = '';
+      actions.forEach(a => {
+        const b = document.createElement('button');
+        b.className = `btn-tactile px-4 py-2.5 rounded-xl font-bold text-sm border-b-4 shadow ${a.style || 'bg-amber-400 text-slate-950 border-amber-600'}`;
+        b.textContent = a.label;
+        b.addEventListener('click', () => {
+          modal.classList.add('hidden');
+          if (a.action) a.action();
+        });
+        box.appendChild(b);
+      });
+      modal.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 9. ALUR GILIRAN, DADU, PERPINDAHAN & PROPERTI
+    // =========================================================================
+    function finishTurn(gotDoubles = false) {
+      isBusy = false;
+      targetRing.visible = false;
+      targetArrow.visible = false;
+      updateHUD();
+
+      if (gotDoubles && !players[currentTurn].inJail && doublesStreak < 3) {
+        setToast(`🎲 ${players[currentTurn].name} dapat DADU KEMBAR! Lempar lagi!`);
+        if (players[currentTurn].isAI) setTimeout(startRollTurn, 900);
+        return;
+      }
+
+      doublesStreak = 0;
+      currentTurn = (currentTurn + 1) % players.length;
+      if (currentTurn === 0) {
+        currentRound++;
+        if (currentRound > maxRounds) {
+          endGame();
+          return;
+        }
+      }
+      updateHUD();
+      setToast(`Giliran ${players[currentTurn].name}!`);
+      if (players[currentTurn].isAI) setTimeout(startRollTurn, 900);
+    }
+
+    // Pemetaan rotasi sisi atas dadu agar sesuai angka d1 / d2
+    // Urutan BoxGeometry faces: +X(1), -X(2), +Y(3), -Y(4), +Z(5), -Z(6)
+    const DIE_ROT = {
+      1: [0, 0, Math.PI / 2],
+      2: [0, 0, -Math.PI / 2],
+      3: [0, 0, 0],
+      4: [Math.PI, 0, 0],
+      5: [-Math.PI / 2, 0, 0],
+      6: [Math.PI / 2, 0, 0]
+    };
+
+    function animateDiceAndMove(d1, d2, callback) {
+      diceMesh1.visible = true;
+      diceMesh2.visible = true;
+      let frame = 0;
+      const interval = setInterval(() => {
+        frame++;
+        diceMesh1.rotation.x += 0.45; diceMesh1.rotation.y += 0.35;
+        diceMesh2.rotation.x += 0.35; diceMesh2.rotation.y += 0.45;
+        diceMesh1.position.y = 2.0 + Math.abs(Math.sin(frame * 0.4)) * 2.2;
+        diceMesh2.position.y = 2.0 + Math.abs(Math.cos(frame * 0.4)) * 2.2;
+        if (frame >= 14) {
+          clearInterval(interval);
+          const r1 = DIE_ROT[d1] || [0, 0, 0];
+          const r2 = DIE_ROT[d2] || [0, 0, 0];
+          diceMesh1.rotation.set(r1[0], r1[1], r1[2]);
+          diceMesh2.rotation.set(r2[0], r2[1], r2[2]);
+          diceMesh1.position.y = 1.45;
+          diceMesh2.position.y = 1.45;
+          const badge = document.getElementById('dice-result-badge');
+          badge.textContent = `🎲 ${d1} + ${d2} = ${d1 + d2}${d1 === d2 ? ' (KEMBAR!)' : ''}`;
+          badge.classList.remove('hidden');
+          setTimeout(() => badge.classList.add('hidden'), 2200);
+          callback();
+        }
+      }, 45);
+    }
+
+    function movePlayerSteps(pIdx, steps, onArrive) {
+      const player = players[pIdx];
+      const destId = (player.pos + steps) % BOARD_TILES.length;
+      const destPos = tilePositions[destId];
+      targetRing.position.set(destPos.x, 0.16, destPos.z);
+      targetRing.visible = true;
+      targetArrow.position.set(destPos.x, 2.3, destPos.z);
+      targetArrow.visible = true;
+      setToast(`Menuju Petak #${destId}: ${BOARD_TILES[destId].name}`);
+
+      let moved = 0;
+      const stepNext = () => {
+        if (moved >= steps) {
+          setTimeout(onArrive, 250);
+          return;
+        }
+        player.pos = (player.pos + 1) % BOARD_TILES.length;
+        if (player.pos === 0) {
+          player.money += 200;
+          sfx.playCoin();
+          setToast(`${player.name} lewat START (+200 Koin)!`);
+        }
+        const tp = tilePositions[player.pos];
+        const offset = (pIdx - (players.length - 1) / 2) * 0.35;
+        tokenMeshes[pIdx].position.set(tp.x + offset, 0.25, tp.z + offset);
+        sfx.playHop();
+        moved++;
+        updateHUD();
+        setTimeout(stepNext, 220);
+      };
+      stepNext();
+    }
+
+    function handleTileLanding(pIdx, gotDoubles) {
+      const player = players[pIdx];
+      const tile = BOARD_TILES[player.pos];
+
+      if (tile.type === 'start' || tile.type === 'free' || tile.type === 'jail') {
+        finishTurn(gotDoubles);
+        return;
+      }
+
+      if (tile.type === 'gotojail') {
+        player.pos = 8;
+        player.inJail = true;
+        const jp = tilePositions[8];
+        tokenMeshes[pIdx].position.set(jp.x, 0.25, jp.z);
+        sfx.playWrong();
+        setToast(`🚨 ${player.name} masuk Penjara!`);
+        finishTurn(false);
+        return;
+      }
+
+      if (tile.type === 'quiz') {
+        showQuizModal(player, ok => {
+          if (ok) {
+            player.money += 150;
+            sfx.playCoin();
+            setToast(`🎉 ${player.name} benar di Kuis Kilat! +150 Koin!`);
+          } else {
+            setToast(`💪 Tetap semangat belajar, ${player.name}!`);
+          }
+          finishTurn(gotDoubles);
+        });
+        return;
+      }
+
+      if (tile.type === 'tax') {
+        player.money = Math.max(0, player.money - tile.price);
+        sfx.playWrong();
+        showInfoModal('💸', tile.name, `${player.name} membayar pajak sebesar <b>${tile.price} Koin</b>.`, [
+          { label: 'OK', action: () => finishTurn(gotDoubles) }
+        ]);
+        if (player.isAI) setTimeout(() => { document.getElementById('info-modal').classList.add('hidden'); finishTurn(gotDoubles); }, 800);
+        return;
+      }
+
+      if (tile.type === 'chance' || tile.type === 'chest') {
+        const card = CHANCE_CARDS[Math.floor(Math.random() * CHANCE_CARDS.length)];
+        if (card.jailFree) {
+          player.jailFreeCards = (player.jailFreeCards || 0) + 1;
+          showInfoModal(card.icon, card.title, card.desc, [{ label: 'Simpan', action: () => finishTurn(gotDoubles) }]);
+        } else if (card.money) {
+          player.money = Math.max(0, player.money + card.money);
+          card.money > 0 ? sfx.playCoin() : sfx.playWrong();
+          showInfoModal(card.icon, card.title, card.desc, [{ label: 'OK', action: () => finishTurn(gotDoubles) }]);
+        } else if (card.goto === 0) {
+          player.pos = 0;
+          player.money += card.bonus;
+          const sp = tilePositions[0];
+          tokenMeshes[pIdx].position.set(sp.x, 0.25, sp.z);
+          sfx.playCoin();
+          showInfoModal(card.icon, card.title, card.desc, [{ label: 'OK', action: () => finishTurn(gotDoubles) }]);
+        } else if (card.quizBonus) {
+          showQuizModal(player, ok => {
+            if (ok) { player.money += card.quizBonus; sfx.playCoin(); setToast(`Bonus +${card.quizBonus} Koin!`); }
+            finishTurn(gotDoubles);
+          });
+          return;
+        }
+        if (player.isAI) setTimeout(() => { document.getElementById('info-modal').classList.add('hidden'); finishTurn(gotDoubles); }, 800);
+        return;
+      }
+
+      if (tile.type === 'property') {
+        const ownerIdx = owners[tile.id];
+        if (ownerIdx === undefined) {
+          // Belum ada pemilik -> jawab kuis untuk beli
+          if (player.money < tile.price) {
+            setToast(`Koin tidak cukup untuk membeli ${tile.name}.`);
+            finishTurn(gotDoubles);
+            return;
+          }
+          if (player.isAI) {
+            showQuizModal(player, ok => {
+              if (ok && player.money >= tile.price) {
+                player.money -= tile.price;
+                owners[tile.id] = pIdx;
+                houseCounts[tile.id] = 1;
+                spawnHouse(tile.id, player.color, 1);
+                setToast(`${player.name} membeli ${tile.name}!`);
+              }
+              finishTurn(gotDoubles);
+            });
+            return;
+          }
+          showInfoModal('🏠', tile.name, `Harga: <b>${tile.price} Koin</b> • Sewa dasar: <b>${tile.rent} Koin</b>.<br>Jawab 1 soal dengan benar untuk membeli!`, [
+            {
+              label: '📝 Jawab Kuis & Beli',
+              style: 'bg-emerald-500 text-white border-emerald-700',
+              action: () => {
+                showQuizModal(player, ok => {
+                  if (ok) {
+                    player.money -= tile.price;
+                    owners[tile.id] = pIdx;
+                    houseCounts[tile.id] = 1;
+                    spawnHouse(tile.id, player.color, 1);
+                    sfx.playCoin();
+                    setToast(`${player.name} berhasil membeli ${tile.name}!`);
+                  }
+                  finishTurn(gotDoubles);
+                });
+              }
+            },
+            { label: 'Lewati', style: 'bg-slate-400 text-white border-slate-600', action: () => finishTurn(gotDoubles) }
+          ]);
+        } else if (ownerIdx === pIdx) {
+          finishTurn(gotDoubles);
+        } else {
+          const owner = players[ownerIdx];
+          const mult = (houseCounts[tile.id] || 1) * (hasFullColorGroup(ownerIdx, tile.group) ? 2 : 1);
+          const rent = tile.rent * mult;
+          if (player.isAI) {
+            const paid = Math.min(player.money, rent);
+            player.money -= paid;
+            owner.money += paid;
+            setToast(`${player.name} bayar sewa ${paid} Koin ke ${owner.name}.`);
+            finishTurn(gotDoubles);
+            return;
+          }
+          showInfoModal('💸', 'Bayar Sewa!', `${player.name} berhenti di <b>${tile.name}</b> milik <b>${owner.name}</b>.<br>Biaya sewa: <b>${rent} Koin</b>.<br><span class="text-xs text-sky-700 font-bold">Jawab 1 soal dengan benar untuk Diskon Beasiswa 50%!</span>`, [
+            {
+              label: '📝 Kuis Diskon 50%',
+              style: 'bg-sky-500 text-white border-sky-700',
+              action: () => {
+                showQuizModal(player, ok => {
+                  const finalRent = ok ? Math.round(rent * 0.5) : rent;
+                  const paid = Math.min(player.money, finalRent);
+                  player.money -= paid;
+                  owner.money += paid;
+                  if (ok) setToast(`✅ Diskon 50%! Bayar sewa ${paid} Koin.`);
+                  else setToast(`Bayar sewa penuh ${paid} Koin.`);
+                  finishTurn(gotDoubles);
+                });
+              }
+            },
+            {
+              label: `Bayar Penuh (${rent})`,
+              style: 'bg-amber-500 text-white border-amber-700',
+              action: () => {
+                const paid = Math.min(player.money, rent);
+                player.money -= paid;
+                owner.money += paid;
+                sfx.playWrong();
+                finishTurn(gotDoubles);
+              }
+            }
+          ]);
+        }
+      }
+    }
+
+    function startRollTurn() {
+      if (isBusy) return;
+      const player = players[currentTurn];
+      isBusy = true;
+
+      if (player.inJail) {
+        const actions = [
+          {
+            label: '📝 Bebas Gratis (Jawab Kuis)',
+            style: 'bg-sky-500 text-white border-sky-700',
+            action: () => {
+              showQuizModal(player, ok => {
+                if (ok) { player.inJail = false; setToast(`${player.name} bebas dari Penjara!`); }
+                finishTurn(false);
+              });
+            }
+          }
+        ];
+        if (player.money >= 100) {
+          actions.push({
+            label: '💰 Bayar Denda 100 Koin',
+            style: 'bg-amber-500 text-white border-amber-700',
+            action: () => { player.money -= 100; player.inJail = false; setToast(`${player.name} bayar denda & bebas!`); finishTurn(false); }
+          });
+        }
+        if ((player.jailFreeCards || 0) > 0) {
+          actions.push({
+            label: '🎟️ Pakai Kartu Bebas',
+            style: 'bg-emerald-500 text-white border-emerald-700',
+            action: () => { player.jailFreeCards--; player.inJail = false; finishTurn(false); }
+          });
+        }
+        showInfoModal('🔒', `${player.name} di Penjara`, 'Pilih cara untuk keluar dari penjara:', actions);
+        if (player.isAI) setTimeout(() => { document.getElementById('info-modal').classList.add('hidden'); player.inJail = false; finishTurn(false); }, 800);
+        return;
+      }
+
+      sfx.init();
+      sfx.playDiceRoll();
+      const d1 = 1 + Math.floor(Math.random() * 6);
+      const d2 = 1 + Math.floor(Math.random() * 6);
+      const gotDoubles = d1 === d2;
+      if (gotDoubles) doublesStreak++; else doublesStreak = 0;
+
+      animateDiceAndMove(d1, d2, () => {
+        movePlayerSteps(currentTurn, d1 + d2, () => handleTileLanding(currentTurn, gotDoubles));
+      });
+    }
+
+    function openPropertyManager(player, pIdx) {
+      const ownedIds = Object.keys(owners).filter(id => owners[id] === pIdx).map(Number);
+      if (ownedIds.length === 0) {
+        showInfoModal('🏠', 'Belum Ada Properti', 'Kamu belum memiliki properti untuk dijual atau ditingkatkan.', [{ label: 'OK', action: () => {} }]);
+        return;
+      }
+      const actions = [];
+      ownedIds.slice(0, 4).forEach(tId => {
+        const tile = BOARD_TILES[tId];
+        const curH = houseCounts[tId] || 1;
+        const canUpgrade = curH < 4 && hasFullColorGroup(pIdx, tile.group) && player.money >= HOUSE_VALUE;
+        if (canUpgrade) {
+          actions.push({
+            label: `🏗️ Upgrade ${tile.name} (${curH}/4) -${HOUSE_VALUE}`,
+            style: 'bg-emerald-500 text-white border-emerald-700',
+            action: () => {
+              player.money -= HOUSE_VALUE;
+              houseCounts[tId] = curH + 1;
+              spawnHouse(tId, player.color, houseCounts[tId]);
+              sfx.playCoin();
+              setToast(`${tile.name} ditingkatkan menjadi ${houseCounts[tId]} rumah!`);
+              updateHUD();
+            }
+          });
+        }
+        const sellVal = Math.round((tile.price + curH * HOUSE_VALUE) * 0.7);
+        actions.push({
+          label: `Jual ${tile.name} (+${sellVal})`,
+          style: 'bg-rose-500 text-white border-rose-700',
+          action: () => {
+            player.money += sellVal;
+            delete owners[tId];
+            delete houseCounts[tId];
+            if (houseMeshes[tId]) { scene.remove(houseMeshes[tId]); delete houseMeshes[tId]; }
+            if (ownerBadges[tId]) { scene.remove(ownerBadges[tId]); delete ownerBadges[tId]; }
+            sfx.playCoin();
+            setToast(`${player.name} menjual ${tile.name} (+${sellVal} Koin).`);
+            updateHUD();
+          }
+        });
+      });
+      actions.push({ label: 'Tutup', style: 'bg-slate-400 text-white border-slate-600', action: () => {} });
+      showInfoModal('🏠', 'Kelola Properti', `Pilih properti untuk ditingkatkan (jika 1 grup warna lengkap) atau dijual cepat (70% dari nilai aset).`, actions);
+    }
+
+    function endGame() {
+      sfx.playWin();
+      const ranking = players.map((p, idx) => {
+        const assets = getAssetsValue(idx);
+        return { ...p, assets, netWorth: p.money + assets };
+      }).sort((a, b) => b.netWorth - a.netWorth);
+
+      document.getElementById('winner-subtitle').textContent = `Juara: ${ranking[0].name} dengan Total Kekayaan ${ranking[0].netWorth} Koin!`;
+      const tbody = document.getElementById('end-tbody');
+      tbody.innerHTML = '';
+      ranking.forEach((r, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="p-2.5 font-extrabold">${i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉'}</td>
+          <td class="p-2.5 font-bold"><span class="inline-block w-2.5 h-2.5 rounded-full mr-1.5" style="background:${r.color}"></span>${r.name}</td>
+          <td class="p-2.5 text-right">${r.money}</td>
+          <td class="p-2.5 text-right">${r.assets}</td>
+          <td class="p-2.5 text-right font-extrabold text-amber-700">${r.netWorth}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+      document.getElementById('hud').classList.add('hidden');
+      document.getElementById('end-modal').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 10. SAVE / LOAD & INISIALISASI UI
+    // =========================================================================
+    function saveGame() {
+      const data = { selectedBank, detailMode, maxRounds, currentRound, currentTurn, players, owners, houseCounts };
+      localStorage.setItem('monopoli_edukasi_3d_save', JSON.stringify(data));
+      sfx.playSave();
+      setToast('💾 Permainan berhasil disimpan!');
+    }
+
+    function initGame(loaded = null) {
+      // Hapus bidak & rumah lama
+      tokenMeshes.forEach(m => scene.remove(m));
+      tokenMeshes = [];
+      Object.values(houseMeshes).forEach(m => scene.remove(m));
+      Object.keys(houseMeshes).forEach(k => delete houseMeshes[k]);
+      Object.values(ownerBadges).forEach(m => scene.remove(m));
+      Object.keys(ownerBadges).forEach(k => delete ownerBadges[k]);
+      activityLog.length = 0;
+
+      if (loaded) {
+        selectedBank = loaded.selectedBank || 'pecahan';
+        maxRounds = loaded.maxRounds;
+        currentRound = loaded.currentRound;
+        currentTurn = loaded.currentTurn;
+        players = loaded.players;
+        owners = loaded.owners || {};
+        houseCounts = loaded.houseCounts || {};
+        applyDetailMode(loaded.detailMode || 'light');
+      } else {
+        selectedBank = document.getElementById('select-bank').value;
+        const mode = document.getElementById('select-mode').value;
+        maxRounds = Number(document.getElementById('select-rounds').value);
+        currentRound = 1;
+        currentTurn = 0;
+        owners = {};
+        houseCounts = {};
+        applyDetailMode(document.getElementById('select-detail').value);
+
+        if (mode === 'ai') {
+          players = [
+            { name: 'Pemain 1', color: p1Color, shape: p1Shape, money: 1000, pos: 0, isAI: false, inJail: false, jailFreeCards: 0 },
+            { name: 'AI Bot', color: '#2563eb', shape: 'rocket', money: 1000, pos: 0, isAI: true, inJail: false, jailFreeCards: 0 }
+          ];
+        } else if (mode === 'pvp2') {
+          players = [
+            { name: 'Pemain 1', color: p1Color, shape: p1Shape, money: 1000, pos: 0, isAI: false, inJail: false, jailFreeCards: 0 },
+            { name: 'Pemain 2', color: '#2563eb', shape: 'shield', money: 1000, pos: 0, isAI: false, inJail: false, jailFreeCards: 0 }
+          ];
+        } else {
+          players = [
+            { name: 'Pemain 1', color: p1Color, shape: p1Shape, money: 1000, pos: 0, isAI: false, inJail: false, jailFreeCards: 0 },
+            { name: 'Pemain 2', color: '#2563eb', shape: 'shield', money: 1000, pos: 0, isAI: false, inJail: false, jailFreeCards: 0 },
+            { name: 'Pemain 3', color: '#10b981', shape: 'star', money: 1000, pos: 0, isAI: false, inJail: false, jailFreeCards: 0 }
+          ];
+        }
+      }
+
+      // Buat bidak 3D untuk setiap pemain
+      players.forEach((p, idx) => {
+        const mesh = createTokenMesh(p.shape, p.color);
+        const tp = tilePositions[p.pos || 0];
+        const offset = (idx - (players.length - 1) / 2) * 0.35;
+        mesh.position.set(tp.x + offset, 0.25, tp.z + offset);
+        scene.add(mesh);
+        tokenMeshes.push(mesh);
+      });
+
+      // Render ulang rumah & pita kepemilikan jika memuat dari save
+      Object.keys(owners).forEach(tId => {
+        const owner = players[owners[tId]];
+        if (owner) spawnHouse(Number(tId), owner.color, houseCounts[tId] || 1);
+      });
+
+      isBusy = false;
+      doublesStreak = 0;
+      targetRing.visible = false;
+      targetArrow.visible = false;
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('end-modal').classList.add('hidden');
+      document.getElementById('hud').classList.remove('hidden');
+      updateHUD();
+      setToast(`Giliran ${players[currentTurn].name}!`);
+      if (players[currentTurn].isAI) setTimeout(startRollTurn, 900);
+    }
+
+    // Build Shape & Color Pickers + Mini 3D Token Preview
+    const previewBox = document.getElementById('token-preview-box');
+    const previewScene = new THREE.Scene();
+    previewScene.background = new THREE.Color(0xdbeafe);
+    const previewCamera = new THREE.PerspectiveCamera(42, 1, 0.1, 20);
+    previewCamera.position.set(0, 1.35, 3.0);
+    previewCamera.lookAt(0, 0.65, 0);
+
+    const previewRenderer = new THREE.WebGLRenderer({ antialias: true });
+    previewRenderer.setSize(96, 96);
+    previewRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    previewBox.appendChild(previewRenderer.domElement);
+
+    previewScene.add(new THREE.HemisphereLight(0xffffff, 0x3b82f6, 1.0));
+    const prevDir = new THREE.DirectionalLight(0xfffbeb, 0.9);
+    prevDir.position.set(3, 5, 4);
+    previewScene.add(prevDir);
+
+    let previewTokenMesh = null;
+    function updateTokenPreview() {
+      if (previewTokenMesh) previewScene.remove(previewTokenMesh);
+      previewTokenMesh = createTokenMesh(p1Shape, p1Color);
+      previewScene.add(previewTokenMesh);
+    }
+    updateTokenPreview();
+
+    const shapePicker = document.getElementById('shape-picker');
+    TOKEN_SHAPES.forEach(s => {
+      const b = document.createElement('button');
+      b.className = `px-2.5 py-1 rounded-xl text-xs font-bold border-2 ${s.id === p1Shape ? 'bg-amber-400 border-amber-600 text-slate-950' : 'bg-white border-slate-200 text-slate-700'}`;
+      b.textContent = s.label;
+      b.addEventListener('click', () => {
+        p1Shape = s.id;
+        document.getElementById('p1-shape-label').textContent = s.label;
+        Array.from(shapePicker.children).forEach(c => c.className = 'px-2.5 py-1 rounded-xl text-xs font-bold border-2 bg-white border-slate-200 text-slate-700');
+        b.className = 'px-2.5 py-1 rounded-xl text-xs font-bold border-2 bg-amber-400 border-amber-600 text-slate-950';
+        updateTokenPreview();
+      });
+      shapePicker.appendChild(b);
+    });
+
+    const colorPicker = document.getElementById('color-picker');
+    TOKEN_COLORS.forEach(col => {
+      const b = document.createElement('button');
+      b.className = `w-6 h-6 rounded-full border-2 ${col === p1Color ? 'border-slate-900 scale-110' : 'border-white'}`;
+      b.style.background = col;
+      b.addEventListener('click', () => {
+        p1Color = col;
+        Array.from(colorPicker.children).forEach(c => c.className = 'w-6 h-6 rounded-full border-2 border-white');
+        b.className = 'w-6 h-6 rounded-full border-2 border-slate-900 scale-110';
+        updateTokenPreview();
+      });
+      colorPicker.appendChild(b);
+    });
+
+    if (localStorage.getItem('monopoli_edukasi_3d_save')) {
+      document.getElementById('btn-load-save').classList.remove('hidden');
+    }
+
+    // Event Listeners
+    document.getElementById('btn-start').addEventListener('click', () => { sfx.init(); initGame(null); });
+    document.getElementById('btn-load-save').addEventListener('click', () => {
+      sfx.init();
+      const raw = localStorage.getItem('monopoli_edukasi_3d_save');
+      if (raw) initGame(JSON.parse(raw));
+    });
+    document.getElementById('btn-roll').addEventListener('click', startRollTurn);
+    document.getElementById('btn-manage').addEventListener('click', () => {
+      if (isBusy || players.length === 0) return;
+      openPropertyManager(players[currentTurn], currentTurn);
+    });
+    document.getElementById('btn-save-game').addEventListener('click', saveGame);
+    document.getElementById('btn-stop-game').addEventListener('click', () => {
+      showInfoModal('⏹️', 'Akhiri Permainan?', 'Pemenang akan dihitung dari Total Kekayaan (Tunai + Aset Properti) saat ini.', [
+        { label: 'Ya, Selesai', style: 'bg-rose-500 text-white border-rose-700', action: endGame },
+        { label: 'Lanjut Main', style: 'bg-slate-400 text-white border-slate-600', action: () => {} }
+      ]);
+    });
+    document.getElementById('btn-detail-toggle').addEventListener('click', () => {
+      applyDetailMode(detailMode === 'light' ? 'shadow' : 'light');
+      setToast(detailMode === 'shadow' ? '✨ Mode Bayangan aktif.' : '⚡ Mode Ringan aktif.');
+    });
+    document.getElementById('btn-mute').addEventListener('click', e => {
+      const m = sfx.toggleMute();
+      e.target.textContent = m ? '🔇' : '🔊';
+    });
+    document.getElementById('btn-play-again').addEventListener('click', () => {
+      document.getElementById('end-modal').classList.add('hidden');
+      document.getElementById('start-screen').classList.remove('hidden');
+    });
+
+    // =========================================================================
+    // 11. ANIMATION LOOP
+    // =========================================================================
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      orb.rotation.y += 0.015;
+      orb.position.y = 3.1 + Math.sin(t * 2.2) * 0.18;
+
+      clouds.forEach(c => {
+        c.position.x += 0.015;
+        if (c.position.x > 30) c.position.x = -30;
+      });
+
+      if (targetArrow.visible) {
+        targetArrow.position.y = 2.2 + Math.sin(t * 5) * 0.35;
+        targetRing.scale.setScalar(0.95 + Math.sin(t * 5) * 0.08);
+      }
+
+      if (followActive && tokenMeshes[currentTurn]) {
+        const tp = tokenMeshes[currentTurn].position;
+        camTarget.lerp(new THREE.Vector3(tp.x, 0.5, tp.z), 0.08);
+        updateCamera();
+      }
+
+      if (previewTokenMesh && !document.getElementById('start-screen').classList.contains('hidden')) {
+        previewTokenMesh.rotation.y += 0.025;
+        previewRenderer.render(previewScene, previewCamera);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    window.onload = () => animate();
+  </script>
+</body>
+</html>
