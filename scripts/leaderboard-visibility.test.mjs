@@ -8,34 +8,36 @@ const room = readFileSync(new URL("../app/lounge/room.tsx", import.meta.url), "u
 const catalog = readFileSync(new URL("../app/games/catalog.ts", import.meta.url), "utf8");
 
 test("standalone Hall of Fame offers only Universe and class scopes", () => {
-  assert.match(fullPage, /type Scope = "global" \\| "class"/);
-  assert.match(fullPage, /\\["global", "class"\\]/);
-  assert.doesNotMatch(fullPage, /Sekolah saya|entry\\.schoolName/);
+  assert.ok(fullPage.includes('type Scope = "global" | "class"'));
+  assert.ok(fullPage.includes('["global", "class"]'));
+  assert.ok(!fullPage.includes("Sekolah saya"));
+  assert.ok(!fullPage.includes("entry.schoolName"));
 });
 
 test("Lounge Hall of Fame offers only Universe and class scopes", () => {
-  assert.match(lounge, /type Scope = "global" \\| "class"/);
-  assert.doesNotMatch(lounge, /id: "school"|label: "🏫 Sekolah"|entry\\.schoolName/);
+  assert.ok(lounge.includes('type Scope = "global" | "class"'));
+  assert.ok(!lounge.includes('id: "school"'));
+  assert.ok(!lounge.includes('label: "🏫 Sekolah"'));
+  assert.ok(!lounge.includes("entry.schoolName"));
 });
 
-test("both Hall of Fame views omit the school column while preserving class labels", () => {
-  assert.match(fullPage, /<small>\\{entry\\.className\\}<\\/small>/);
-  assert.match(lounge, /<small>\\{entry\\.className\\}<\\/small>/);
-  assert.doesNotMatch(fullPage, /schoolName/);
-  assert.doesNotMatch(lounge, /schoolName/);
+test("both Hall of Fame views omit school name rows while preserving class labels", () => {
+  assert.ok(fullPage.includes("<small>{entry.className}</small>"));
+  assert.ok(lounge.includes("<small>{entry.className}</small>"));
+  assert.ok(!fullPage.includes("schoolName"));
+  assert.ok(!lounge.includes("schoolName"));
 });
 
-test("Lounge discovery is driven by every enabled Universe catalogue entry", () => {
-  assert.match(room, /const loungeGames = universeGames\\.filter\\(\\(game\\) => game\\.enabled\\)/);
-  assert.match(room, /visibleGames\\.map\\(\\(game\\) =>/);
-  assert.match(room, /href=\\{game\\.href\\}/);
-  assert.match(catalog, /id: "kotak-ilmu-racing-v1"/);
-  assert.match(catalog, /id: "ular-pecahan-fraction-io"/);
-  assert.match(catalog, /id: "monopoli-edukasi-3d"/);
-  assert.match(catalog, /id: "tarik-tambang-3d-v2"/);
+test("Lounge discovery follows the enabled Universe catalogue", () => {
+  assert.ok(room.includes("const loungeGames = universeGames.filter((game) => game.enabled)"));
+  assert.ok(room.includes("visibleGames.map((game) =>"));
+  assert.ok(room.includes("href={game.href}"));
+  for (const id of ["kotak-ilmu-racing-v1", "kotak-ilmu-racing-v2", "ular-pecahan-fraction-io", "monopoli-edukasi-3d", "tarik-tambang-3d-v2"]) {
+    assert.ok(catalog.includes('id: "' + id + '"'), "missing catalogue entry: " + id);
+  }
 });
 
-test("only games with an explicit room link advertise the MAIN BERSAMA action", () => {
-  assert.match(room, /\\{game\\.roomHref \\? <Link className="lounge-world-room-link"/);
-  assert.match(room, /Tombol MAIN membuka permainan mandiri/);
+test("only games with an explicit room link advertise MAIN BERSAMA", () => {
+  assert.ok(room.includes("{game.roomHref ? <Link className=\"lounge-world-room-link\""));
+  assert.ok(room.includes("Tombol MAIN membuka permainan mandiri"));
 });
