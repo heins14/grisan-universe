@@ -23,10 +23,10 @@ Menghadirkan dua game 3D sebagai entri mandiri di Hub Game dan Lounge tanpa meni
 ## Pengujian
 - Tes baru `scripts/aethelgard-legenda-3d.test.mjs` memeriksa entri katalog terpisah, struktur Three.js, input sentuh dan keyboard, interaksi NPC, alur jawaban, tombol kembali ke Hub, parse JavaScript, jumlah soal, dan indeks jawaban yang valid.
 - Pemeriksaan lokal berbasis sumber memastikan Aethelgard memiliki 3 soal dan Legenda Pecahan 5 soal; seluruh opsi dan indeks jawaban valid.
-- CI PR #212: Content Pack tests, Game core/room/regression tests, Content Pack validation, TypeScript check, dan production build lulus pada run #53159235478.
+- CI PR #212 final run #53159511286 lulus: 500 tes game/room/regresi (termasuk empat tes baru untuk kedua game 3D), Content Pack tests, validasi Content Pack, TypeScript check, dan production build.
 
 ## Status
 - PR: https://github.com/heins14/grisan-universe/pull/212
 - Branch: `feat/aethelgard-legenda-3d-safe-exploration-batch-200`
 - Commit fitur dan tes sebelum dokumentasi: `9e10d7822afaadb3b8fcdfec58e60f0226dd14ad`.
-- Menunggu pemeriksaan akhir CI setelah dokumentasi ditambahkan, kemudian merge, arsip kode, dan verifikasi deployment produksi.
+- Pemeriksaan akhir CI berhasil pada commit `17b66d002bac6695e829191c4d35263481c286ac`. PR siap digabung, lalu arsip kode dan verifikasi deployment produksi.
