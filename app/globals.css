@@ -2246,3 +2246,10 @@ html:has(.buto-playing),body:has(.buto-playing){height:100%;overflow:hidden}
 .misi-pulau-graphics-toggle input{width:20px;height:20px;min-width:20px;accent-color:#ffe16a;touch-action:manipulation}
 .misi-pulau-graphics-settings footer{position:sticky;bottom:-10px;padding-top:7px;background:#123b50}
 .misi-pulau-camera-pad button{touch-action:manipulation}
+
+
+/* Lounge touch joystick: camera-independent movement, compact and thumb reachable. */
+.lounge-virtual-joystick{position:absolute;z-index:5;left:clamp(14px,3vw,30px);bottom:clamp(58px,8vh,82px);width:116px;height:116px;border:2px solid #ffffff75;border-radius:50%;background:radial-gradient(circle,#ffffff24,#153b4d9c);box-shadow:0 8px 24px #102b3266;touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center;cursor:grab}
+.lounge-virtual-joystick:active{cursor:grabbing}
+.lounge-joystick-stick{width:48px;height:48px;border:2px solid #ffffffb8;border-radius:50%;background:linear-gradient(145deg,#ffffffd9,#28b8b0e8);box-shadow:0 4px 10px #102b3266;transform:translate(var(--stick-x,0px),var(--stick-y,0px));pointer-events:none}
+@media(max-width:700px){.lounge-virtual-joystick{left:14px;bottom:58px;width:104px;height:104px}.lounge-joystick-stick{width:44px;height:44px}}
