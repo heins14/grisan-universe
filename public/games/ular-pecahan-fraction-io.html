@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ular Pecahan — Fraction.io Kelas 6 SD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0b0d10;
+      font-family: 'Chakra Petch', 'Fredoka', sans-serif;
+      color: #ffffff;
+      touch-action: none;
+    }
+
+    /* Fullscreen Game Canvas */
+    #gameCanvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      background-color: #0f1114;
+      cursor: crosshair;
+    }
+
+    /* Stacked Vertical Fraction (Textbook Style) */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.05;
+      font-family: 'Fredoka', 'Chakra Petch', sans-serif;
+      font-weight: 700;
+    }
+    .frac .num {
+      border-bottom: 2px solid currentColor;
+      padding: 0 4px 1px;
+      min-width: 1.15em;
+      text-align: center;
+    }
+    .frac .den {
+      padding: 1px 4px 0;
+      min-width: 1.15em;
+      text-align: center;
+    }
+    .whole {
+      display: inline-block;
+      vertical-align: middle;
+      font-weight: 700;
+      margin-right: 1px;
+    }
+
+    /* Arcade HUD Text Glow */
+    .hud-text {
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9), 0 0 10px rgba(255, 255, 255, 0.15);
+      letter-spacing: 0.04em;
+    }
+
+    /* Vignette Flash on Wrong Answer */
+    #vignetteFlash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease-out;
+      box-shadow: inset 0 0 110px 35px rgba(239, 68, 68, 0.78);
+      z-index: 25;
+    }
+    #vignetteFlash.flash-red {
+      opacity: 1;
+    }
+    #vignetteFlash.flash-green {
+      box-shadow: inset 0 0 90px 25px rgba(132, 204, 22, 0.55);
+      opacity: 1;
+    }
+
+    /* Hexagonal Boost Button */
+    .hex-btn {
+      width: 96px;
+      height: 108px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(16, 48, 48, 0.62);
+      clip-path: polygon(50% 0%, 98% 25%, 98% 75%, 50% 100%, 2% 75%, 2% 25%);
+      border: 2px solid rgba(94, 234, 212, 0.45);
+      transition: transform 0.1s ease, background 0.15s ease;
+      cursor: pointer;
+    }
+    .hex-btn::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      clip-path: polygon(50% 0%, 98% 25%, 98% 75%, 50% 100%, 2% 75%, 2% 25%);
+      background: radial-gradient(circle at 50% 45%, rgba(45, 212, 191, 0.25), rgba(15, 23, 42, 0.65));
+      z-index: 0;
+    }
+    .hex-btn:active, .hex-btn.active {
+      transform: scale(0.92);
+      background: rgba(45, 212, 191, 0.45);
+    }
+    @media (max-width: 640px) {
+      .hex-btn {
+        width: 78px;
+        height: 88px;
+      }
+    }
+
+    /* Power-up Buttons */
+    .power-btn {
+      position: relative;
+      width: 62px;
+      height: 62px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 30, 0.72);
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.05;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      backdrop-filter: blur(4px);
+    }
+    .power-btn:hover {
+      border-color: rgba(163, 217, 56, 0.85);
+      transform: scale(1.05);
+    }
+    .power-btn:active {
+      transform: scale(0.93);
+    }
+    .power-btn.active-effect {
+      border-color: #a3d938;
+      box-shadow: 0 0 18px rgba(163, 217, 56, 0.8);
+    }
+    .power-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #0f1114;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+    }
+
+    /* Joystick Container */
+    #joystickBase {
+      position: relative;
+      width: 122px;
+      height: 122px;
+      border-radius: 9999px;
+      background: rgba(20, 62, 62, 0.42);
+      border: 2px solid rgba(94, 234, 212, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+    #joystickThumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 30%, #99f6e4, #2dd4bf 60%, #0f766e);
+      border: 3px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      transform: translate(0px, 0px);
+      transition: transform 0.04s linear;
+    }
+    @media (max-width: 640px) {
+      #joystickBase {
+        width: 100px;
+        height: 100px;
+      }
+      #joystickThumb {
+        width: 46px;
+        height: 46px;
+      }
+    }
+
+    /* Popup animation */
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.85); }
+      18% { opacity: 1; transform: translate(-50%, -6px) scale(1.06); }
+      80% { opacity: 1; transform: translate(-50%, -26px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -46px) scale(0.95); }
+    }
+    .popup-float {
+      animation: floatUp 1.55s ease-out forwards;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Main Game Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Screen Flash Vignette -->
+  <div id="vignetteFlash"></div>
+
+  <!-- Floating Feedback Popup -->
+  <div id="feedbackContainer" class="fixed inset-x-0 top-36 sm:top-40 pointer-events-none z-30 flex justify-center"></div>
+
+  <!-- ==========================================
+       ACTIVE GAME HUD (Matching Screenshot Layout)
+       ========================================== -->
+  <div id="hudLayer" class="fixed inset-0 pointer-events-none z-20 hidden">
+
+    <!-- Top-Left: LENGTH -->
+    <div class="absolute top-3 left-4 sm:top-4 sm:left-6 flex flex-col items-start">
+      <div class="hud-text text-sm sm:text-xl font-bold text-white/95 leading-tight">LENGTH</div>
+      <div id="hudLength" class="hud-text text-2xl sm:text-4xl font-bold text-lime-300 leading-none">20</div>
+    </div>
+
+    <!-- Top-Center: SCORE + Target Soal Pecahan -->
+    <div class="absolute top-2.5 sm:top-3 left-1/2 -translate-x-1/2 flex flex-col items-center max-w-[66vw] sm:max-w-[460px]">
+      <div class="flex items-baseline gap-2">
+        <span class="hud-text text-sm sm:text-xl font-bold text-white/95">SCORE</span>
+        <span id="hudScore" class="hud-text text-2xl sm:text-3xl font-bold text-white">0</span>
+      </div>
+
+      <!-- Compact Fraction Target Badge -->
+      <div id="targetBadge" class="mt-1 px-3 py-1.5 sm:px-4 sm:py-2 rounded-2xl bg-slate-950/85 border-2 border-lime-400/70 shadow-[0_0_20px_rgba(163,217,56,0.28)] backdrop-blur-md flex flex-col items-center">
+        <div class="flex items-center gap-2 text-[10px] sm:text-xs font-bold tracking-wider text-lime-300 uppercase">
+          <span>🎯 MAKAN JAWABAN</span>
+          <span id="hudQuestionNum" class="text-white/70">• Soal 1/16</span>
+        </div>
+        <div id="hudQuestionText" class="mt-0.5 text-sm sm:text-lg font-bold text-white text-center leading-snug flex items-center justify-center flex-wrap gap-1">
+          <!-- Stacked fraction HTML injected by JS -->
+        </div>
+        <div id="hudHintWrap" class="hidden mt-0.5 text-[11px] text-amber-300 font-semibold">
+          Kunci: <span id="hudHintAns"></span>
+        </div>
+      </div>
+
+      <!-- Active Power-up Status Pills -->
+      <div id="activeEffectsBar" class="mt-1.5 flex items-center gap-2"></div>
+    </div>
+
+    <!-- Top-Right: Leaderboard + Audio Toggle -->
+    <div class="absolute top-3 right-3 sm:top-4 sm:right-5 flex flex-col items-end">
+      <div class="flex items-center gap-1.5 mb-1 pointer-events-auto">
+        <button id="btnToggleHint" title="Tampilkan/Sembunyikan Kunci Jawaban" class="px-2 py-0.5 rounded-lg bg-slate-900/75 border border-white/20 text-[10px] sm:text-xs text-amber-300 hover:bg-slate-800 transition">
+          🔑 Kunci: OFF
+        </button>
+        <button id="btnMute" title="Suara" class="px-2 py-0.5 rounded-lg bg-slate-900/75 border border-white/20 text-[10px] sm:text-xs text-white hover:bg-slate-800 transition">
+          🔊
+        </button>
+      </div>
+      <div id="leaderboardList" class="text-right font-bold text-[11px] sm:text-xs leading-snug hud-text bg-slate-950/35 px-2.5 py-1.5 rounded-xl border border-white/10">
+        <!-- Leaderboard rows injected by JS -->
+      </div>
+    </div>
+
+    <!-- Bottom-Left: Virtual Joystick -->
+    <div class="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 pointer-events-auto">
+      <div id="joystickBase">
+        <div id="joystickThumb"></div>
+      </div>
+      <div class="hidden sm:block text-center text-[10px] text-white/40 mt-1 tracking-wider">WASD / PANAH / DRAG</div>
+    </div>
+
+    <!-- Bottom-Right: Power-ups + Hex Boost Button -->
+    <div class="absolute bottom-4 right-4 sm:bottom-6 sm:right-6 flex items-end gap-3 sm:gap-4 pointer-events-auto">
+      <div class="flex flex-col sm:flex-row gap-2.5 mb-1 sm:mb-3">
+        <!-- 2X GROW -->
+        <button id="btn2xGrow" class="power-btn" title="2X GROW (Tombol 1)">
+          <span id="badge2x" class="power-badge">3</span>
+          <span class="text-lime-300 text-xs font-extrabold">2X</span>
+          <span class="text-[9px] text-white/90">GROW</span>
+          <span class="text-[8px] text-white/45 mt-0.5">[1]</span>
+        </button>
+
+        <!-- GHOST -->
+        <button id="btnGhost" class="power-btn" title="GHOST (Tombol 2)">
+          <span id="badgeGhost" class="power-badge">3</span>
+          <span class="text-cyan-300 text-[10px] font-extrabold">GHOST</span>
+          <span class="text-[8px] text-white/45 mt-0.5">[2]</span>
+        </button>
+      </div>
+
+      <!-- Large Hexagonal Boost Button -->
+      <div class="flex flex-col items-center">
+        <button id="btnBoost" class="hex-btn" title="Boost (Spasi / Tahan)">
+          <svg class="relative z-10 w-12 h-12 sm:w-14 sm:h-14 text-teal-300 drop-shadow-[0_0_8px_rgba(45,212,191,0.8)]" viewBox="0 0 64 64" fill="none">
+            <path d="M12 36L32 14L52 36L45 38L32 24L19 38L12 36Z" fill="currentColor"/>
+            <path d="M19 43Q32 36 45 43" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity="0.85"/>
+            <path d="M23 49Q32 44 41 49" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+            <line x1="27" y1="53" x2="27" y2="59" stroke="currentColor" stroke-width="2" opacity="0.5"/>
+            <line x1="32" y1="52" x2="32" y2="60" stroke="currentColor" stroke-width="2" opacity="0.7"/>
+            <line x1="37" y1="53" x2="37" y2="59" stroke="currentColor" stroke-width="2" opacity="0.5"/>
+          </svg>
+        </button>
+        <div class="hidden sm:block text-[10px] text-teal-200/60 mt-1 tracking-wider">SPASI</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       START SCREEN OVERLAY
+       ========================================== -->
+  <div id="startScreen" class="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-3xl bg-[#12161c]/95 border-2 border-lime-400/50 shadow-[0_0_45px_rgba(163,217,56,0.22)] p-6 text-center">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-lime-400/15 border border-lime-400/40 text-lime-300 text-xs font-bold tracking-wider mb-3">
+        🐍 FRACTION.IO • KELAS 6 SD
+      </div>
+      <h1 class="text-4xl sm:text-5xl font-extrabold tracking-wide text-white hud-text">
+        ULAR <span class="text-lime-400">PECAHAN</span>
+      </h1>
+      <p class="mt-2 text-sm text-slate-300 leading-relaxed">
+        Makan titik warna untuk memanjang &amp; telan <strong class="text-lime-300">ubin pecahan jawaban yang benar</strong>! Hindari ular lawan dan gunakan <strong class="text-amber-300">2X GROW</strong> serta <strong class="text-cyan-300">GHOST</strong>.
+      </p>
+
+      <!-- Sample Stacked Fraction Preview -->
+      <div class="mt-4 py-2 px-4 rounded-xl bg-slate-900/90 border border-white/10 inline-flex items-center gap-2 text-base font-bold text-white">
+        <span class="frac"><span class="num">1</span><span class="den">2</span></span>
+        <span>+</span>
+        <span class="frac"><span class="num">1</span><span class="den">4</span></span>
+        <span>=</span>
+        <span class="text-lime-300 frac"><span class="num">3</span><span class="den">4</span></span>
+      </div>
+
+      <!-- Player Name Input -->
+      <div class="mt-5 text-left">
+        <label for="playerNameInput" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+          Nama Ularmu
+        </label>
+        <input id="playerNameInput" type="text" maxlength="16" value="GREED"
+          class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-white/20 text-white font-bold text-center tracking-wider uppercase focus:outline-none focus:border-lime-400" />
+      </div>
+
+      <!-- Start Button -->
+      <button id="btnStartGame"
+        class="mt-5 w-full py-3.5 rounded-2xl bg-gradient-to-r from-lime-500 to-emerald-500 hover:from-lime-400 hover:to-emerald-400 text-slate-950 font-extrabold text-lg tracking-wider shadow-[0_0_25px_rgba(132,204,22,0.45)] active:scale-95 transition">
+        MULAI MAIN
+      </button>
+
+      <div class="mt-4 text-[11px] text-slate-400 flex flex-wrap justify-center gap-x-3 gap-y-1">
+        <span>🎮 WASD / Panah / Joystick</span>
+        <span>⚡ Spasi: Boost</span>
+        <span>[1] 2X Grow • [2] Ghost</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       GAME OVER OVERLAY
+       ========================================== -->
+  <div id="gameOverScreen" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-950/78 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-3xl bg-[#12161c]/95 border-2 border-red-500/60 shadow-[0_0_45px_rgba(239,68,68,0.28)] p-6 text-center">
+      <div class="text-red-400 font-bold text-xs tracking-widest uppercase mb-1">Permainan Selesai</div>
+      <h2 class="text-3xl sm:text-4xl font-extrabold text-white hud-text">GAME OVER</h2>
+      <p id="deathReason" class="mt-1 text-sm text-slate-300">Kamu menabrak ular lain!</p>
+
+      <div class="mt-5 grid grid-cols-2 gap-3 text-center">
+        <div class="rounded-2xl bg-slate-900/90 border border-white/10 p-3">
+          <div class="text-[11px] text-slate-400 uppercase">Skor Akhir</div>
+          <div id="finalScore" class="text-2xl font-extrabold text-lime-300">0</div>
+        </div>
+        <div class="rounded-2xl bg-slate-900/90 border border-white/10 p-3">
+          <div class="text-[11px] text-slate-400 uppercase">Panjang Akhir</div>
+          <div id="finalLength" class="text-2xl font-extrabold text-cyan-300">0</div>
+        </div>
+        <div class="rounded-2xl bg-emerald-950/40 border border-emerald-500/30 p-3">
+          <div class="text-[11px] text-emerald-300 uppercase">Pecahan Benar</div>
+          <div id="finalCorrect" class="text-2xl font-extrabold text-emerald-400">0</div>
+        </div>
+        <div class="rounded-2xl bg-rose-950/40 border border-rose-500/30 p-3">
+          <div class="text-[11px] text-rose-300 uppercase">Salah</div>
+          <div id="finalWrong" class="text-2xl font-extrabold text-rose-400">0</div>
+        </div>
+      </div>
+
+      <button id="btnPlayAgain"
+        class="mt-6 w-full py-3.5 rounded-2xl bg-gradient-to-r from-lime-500 to-emerald-500 hover:from-lime-400 hover:to-emerald-400 text-slate-950 font-extrabold text-lg tracking-wider shadow-[0_0_25px_rgba(132,204,22,0.45)] active:scale-95 transition">
+        MAIN LAGI
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. BANK SOAL PECAHAN KELAS 6 SD (16 Soal)
+       Format teks menggunakan "a/b" atau pecahan campuran "w a/b"
+       otomatis dirender menjadi pecahan bertumpuk (.frac / .num / .den).
+    ===================================================================== */
+    const QUIZ_DATA = [
+      { q: "1/2 + 1/4 = ?", ans: "3/4", options: ["1/6", "1/3", "2/4", "5/4"] },
+      { q: "2/3 + 1/6 = ?", ans: "5/6", options: ["3/9", "1/2", "4/6", "7/6"] },
+      { q: "3/4 - 1/2 = ?", ans: "1/4", options: ["2/2", "1/2", "3/4", "3/8"] },
+      { q: "5/6 - 1/3 = ?", ans: "1/2", options: ["4/3", "2/6", "1/6", "3/4"] },
+      { q: "2/3 × 3/4 = ?", ans: "1/2", options: ["5/7", "6/7", "1/3", "3/4"] },
+      { q: "4/5 × 1/2 = ?", ans: "2/5", options: ["5/7", "4/7", "3/5", "1/5"] },
+      { q: "1/2 ÷ 1/4 = ?", ans: "2", options: ["1/8", "1/2", "4", "1/4"] },
+      { q: "3/4 ÷ 1/2 = ?", ans: "1 1/2", options: ["3/8", "2/3", "1/2", "2 1/2"] },
+      { q: "Pecahan senilai dengan 2/3?", ans: "4/6", options: ["3/4", "4/9", "2/6", "5/8"] },
+      { q: "Sederhanakan 6/8 =", ans: "3/4", options: ["3/4", "1/2", "3/8", "2/3"] },
+      { q: "Sederhanakan 9/12 =", ans: "3/4", options: ["3/6", "2/3", "5/6", "1/4"] },
+      { q: "Ubah 1 1/2 ke pecahan biasa:", ans: "3/2", options: ["2/2", "4/2", "2/3", "5/2"] },
+      { q: "Ubah 2 1/4 ke pecahan biasa:", ans: "9/4", options: ["8/4", "7/4", "5/4", "6/4"] },
+      { q: "1/3 + 1/2 = ?", ans: "5/6", options: ["2/5", "2/6", "3/5", "4/6"] },
+      { q: "3/5 + 1/5 = ?", ans: "4/5", options: ["4/10", "3/10", "3/5", "1"] },
+      { q: "7/8 - 3/8 = ?", ans: "1/2", options: ["4/16", "3/8", "5/8", "3/4"] }
+    ];
+
+    /* Helper: Ubah string pecahan menjadi HTML bertumpuk */
+    function formatMathHTML(text) {
+      return text.replace(/(\d+)\s+(\d+)\/(\d+)/g, '<span class="whole">$1</span><span class="frac"><span class="num">$2</span><span class="den">$3</span></span>')
+                 .replace(/(\d+)\/(\d+)/g, '<span class="frac"><span class="num">$1</span><span class="den">$2</span></span>');
+    }
+
+    /* Helper: Parse string pecahan untuk digambar di Canvas */
+    function parseFractionToken(str) {
+      const mixed = str.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+      if (mixed) return { whole: mixed[1], num: mixed[2], den: mixed[3] };
+      const simple = str.match(/^(\d+)\/(\d+)$/);
+      if (simple) return { whole: null, num: simple[1], den: simple[2] };
+      return { whole: str, num: null, den: null };
+    }
+
+    /* =====================================================================
+       2. WEB AUDIO API (Efek Suara Prosedural)
+    ===================================================================== */
+    const Sound = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      tone(freq, type, duration, vol = 0.08, delay = 0) {
+        if (this.muted || !this.ctx) return;
+        const t = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(vol, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + duration);
+      },
+      pop() {
+        this.tone(420 + Math.random() * 180, "sine", 0.09, 0.06);
+      },
+      correct() {
+        this.tone(523.25, "triangle", 0.14, 0.12, 0);
+        this.tone(659.25, "triangle", 0.14, 0.12, 0.08);
+        this.tone(783.99, "triangle", 0.16, 0.12, 0.16);
+        this.tone(1046.5, "sine", 0.28, 0.13, 0.24);
+      },
+      wrong() {
+        this.tone(200, "sawtooth", 0.18, 0.09, 0);
+        this.tone(145, "sawtooth", 0.24, 0.09, 0.12);
+      },
+      powerup() {
+        this.tone(330, "sine", 0.1, 0.1, 0);
+        this.tone(554, "sine", 0.12, 0.1, 0.07);
+        this.tone(880, "triangle", 0.22, 0.1, 0.14);
+      },
+      die() {
+        this.tone(320, "sawtooth", 0.18, 0.11, 0);
+        this.tone(220, "sawtooth", 0.22, 0.11, 0.14);
+        this.tone(120, "sawtooth", 0.35, 0.12, 0.28);
+      }
+    };
+
+    /* =====================================================================
+       3. KONFIGURASI DUNIA & VARIABEL GAME
+    ===================================================================== */
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const WORLD_SIZE = 2400;
+    const HALF_WORLD = WORLD_SIZE / 2;
+    const ORB_COLORS = ["#facc15", "#f472b6", "#22d3ee", "#a3e635", "#fb923c", "#c084fc"];
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let gridPattern = null;
+
+    let gameState = "start"; // "start" | "playing" | "gameover"
+    let playerName = "GREED";
+    let showHint = false;
+
+    let currentQIdx = 0;
+    let correctCount = 0;
+    let wrongCount = 0;
+
+    let snakes = [];
+    let player = null;
+    let orbs = [];
+    let fractionTiles = [];
+    let particles = [];
+    let cam = { x: 0, y: 0 };
+
+    // Controls state
+    const keys = {};
+    let joyVec = { x: 0, y: 0, active: false };
+    let boostHeld = false;
+    let lastTime = 0;
+
+    // Bot templates matching the screenshot
+    const BOT_CONFIGS = [
+      { name: "PORSELEN", color: "#ff85c0", pattern: "rings", ringColor: "#f43f8e", crown: false },
+      { name: "DIORAMA", color: "#2563eb", pattern: "solid", ringColor: "#1d4ed8", crown: true },
+      { name: "HIGHFIVE", color: "#06b6d4", pattern: "rings", ringColor: "#67e8f9", crown: false },
+      { name: "MUD", color: "#f59e0b", pattern: "spots", ringColor: "#92400e", crown: false },
+      { name: "GLITTER SMITTER", color: "#a855f7", pattern: "rings", ringColor: "#e879f9", crown: false }
+    ];
+
+    /* Offscreen Diagonal Diamond Pattern (Matching Screenshot Arena) */
+    function createGridPattern() {
+      const tile = document.createElement("canvas");
+      tile.width = 140;
+      tile.height = 140;
+      const tctx = tile.getContext("2d");
+
+      tctx.fillStyle = "#0f1114";
+      tctx.fillRect(0, 0, 140, 140);
+
+      // Subtle dark geometric diagonal maze-like pattern
+      tctx.strokeStyle = "rgba(42, 48, 56, 0.58)";
+      tctx.lineWidth = 3;
+      tctx.beginPath();
+      tctx.moveTo(70, 0);
+      tctx.lineTo(140, 70);
+      tctx.lineTo(70, 140);
+      tctx.lineTo(0, 70);
+      tctx.closePath();
+      tctx.stroke();
+
+      tctx.strokeStyle = "rgba(30, 35, 42, 0.65)";
+      tctx.lineWidth = 2;
+      tctx.beginPath();
+      tctx.moveTo(35, 35);
+      tctx.lineTo(105, 35);
+      tctx.lineTo(105, 105);
+      tctx.lineTo(35, 105);
+      tctx.closePath();
+      tctx.stroke();
+
+      tctx.beginPath();
+      tctx.moveTo(0, 0); tctx.lineTo(35, 35);
+      tctx.moveTo(140, 0); tctx.lineTo(105, 35);
+      tctx.moveTo(140, 140); tctx.lineTo(105, 105);
+      tctx.moveTo(0, 140); tctx.lineTo(35, 105);
+      tctx.stroke();
+
+      gridPattern = ctx.createPattern(tile, "repeat");
+    }
+
+    function resizeCanvas() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
+    }
+    window.addEventListener("resize", resizeCanvas);
+
+    /* =====================================================================
+       4. ENTITAS ULAR (PLAYER & AI BOT)
+    ===================================================================== */
+    function createSnake(name, x, y, color, pattern, ringColor, isPlayer, crown = false, startLen = 22) {
+      const angle = Math.random() * Math.PI * 2;
+      const snake = {
+        name,
+        x,
+        y,
+        angle,
+        targetAngle: angle,
+        color,
+        pattern,
+        ringColor,
+        isPlayer,
+        crown,
+        score: isPlayer ? 0 : Math.floor(140 + Math.random() * 240),
+        length: startLen,
+        speed: isPlayer ? 195 : 155 + Math.random() * 30,
+        radius: 14,
+        history: [],
+        alive: true,
+        // Power-ups (Player)
+        charges2x: 3,
+        chargesGhost: 3,
+        timer2x: 0,
+        timerGhost: 0,
+        // AI state
+        aiTurnTimer: 0
+      };
+      // Pre-fill history so snake spawns with body
+      for (let i = 0; i < startLen * 6; i++) {
+        snake.history.push({
+          x: x - Math.cos(angle) * i * 2.5,
+          y: y - Math.sin(angle) * i * 2.5
+        });
+      }
+      return snake;
+    }
+
+    function spawnOrb(x, y, value = 1, color = null, radius = null) {
+      orbs.push({
+        x: x !== undefined ? x : (Math.random() - 0.5) * (WORLD_SIZE - 120),
+        y: y !== undefined ? y : (Math.random() - 0.5) * (WORLD_SIZE - 120),
+        value,
+        color: color || ORB_COLORS[Math.floor(Math.random() * ORB_COLORS.length)],
+        radius: radius || (value > 1 ? 7.5 : 4.5 + Math.random() * 2),
+        pulse: Math.random() * Math.PI * 2
+      });
+    }
+
+    function spawnBurst(x, y, color, count = 14, speed = 150) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = (0.35 + Math.random() * 0.85) * speed;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(a) * s,
+          vy: Math.sin(a) * s,
+          life: 0.45 + Math.random() * 0.35,
+          maxLife: 0.8,
+          size: 3 + Math.random() * 4,
+          color
+        });
+      }
+    }
+
+    /* Spawn Ubin Pecahan (1-2 Benar + 3-4 Salah di dekat pemain) */
+    function spawnFractionTilesForCurrentQuestion() {
+      fractionTiles = [];
+      const q = QUIZ_DATA[currentQIdx];
+      const baseX = player ? player.x : 0;
+      const baseY = player ? player.y : 0;
+
+      const placeTile = (text, isCorrect, minDist = 170, maxDist = 420) => {
+        let tx = 0, ty = 0;
+        for (let tries = 0; tries < 20; tries++) {
+          const ang = Math.random() * Math.PI * 2;
+          const dist = minDist + Math.random() * (maxDist - minDist);
+          tx = baseX + Math.cos(ang) * dist;
+          ty = baseY + Math.sin(ang) * dist;
+          tx = Math.max(-HALF_WORLD + 120, Math.min(HALF_WORLD - 120, tx));
+          ty = Math.max(-HALF_WORLD + 120, Math.min(HALF_WORLD - 120, ty));
+
+          // Hindari tumpuk dengan ubin lain
+          const overlap = fractionTiles.some(ft => Math.hypot(ft.x - tx, ft.y - ty) < 105);
+          if (!overlap) break;
+        }
+        fractionTiles.push({
+          x: tx,
+          y: ty,
+          text,
+          parsed: parseFractionToken(text),
+          isCorrect,
+          radius: 28,
+          pulse: Math.random() * Math.PI * 2
+        });
+      };
+
+      // Spawn 2 ubin jawaban benar
+      placeTile(q.ans, true, 160, 360);
+      placeTile(q.ans, true, 320, 620);
+
+      // Spawn 3-4 ubin pengecoh (salah)
+      const shuffledWrong = [...q.options].sort(() => Math.random() - 0.5).slice(0, 4);
+      shuffledWrong.forEach(opt => placeTile(opt, false, 150, 460));
+    }
+
+    function updateQuestionHUD() {
+      const q = QUIZ_DATA[currentQIdx];
+      document.getElementById("hudQuestionNum").textContent = `• Soal ${currentQIdx + 1}/${QUIZ_DATA.length}`;
+      document.getElementById("hudQuestionText").innerHTML = formatMathHTML(q.q);
+      document.getElementById("hudHintAns").innerHTML = formatMathHTML(q.ans);
+    }
+
+    function showFeedback(htmlContent, isGood = true) {
+      const container = document.getElementById("feedbackContainer");
+      const el = document.createElement("div");
+      el.className = `popup-float px-4 py-1.5 rounded-full font-extrabold text-sm sm:text-base shadow-lg border-2 ${
+        isGood
+          ? "bg-lime-500/90 text-slate-950 border-lime-200"
+          : "bg-red-600/90 text-white border-red-300"
+      }`;
+      el.innerHTML = htmlContent;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 1600);
+    }
+
+    function flashScreen(type = "red") {
+      const v = document.getElementById("vignetteFlash");
+      v.className = type === "green" ? "flash-green" : "flash-red";
+      setTimeout(() => { v.className = ""; }, 260);
+    }
+
+    /* =====================================================================
+       5. INISIALISASI & RESET PERMAINAN
+    ===================================================================== */
+    function initWorld(isPlayingNow = false) {
+      snakes = [];
+      orbs = [];
+      particles = [];
+      fractionTiles = [];
+      currentQIdx = 0;
+      correctCount = 0;
+      wrongCount = 0;
+
+      player = createSnake(
+        playerName || "GREED",
+        0,
+        0,
+        "#a3d938",
+        "spots",
+        "#4d6b18",
+        true,
+        false,
+        24
+      );
+      snakes.push(player);
+
+      // Spawn AI Bots
+      BOT_CONFIGS.forEach((cfg, idx) => {
+        const ang = (idx / BOT_CONFIGS.length) * Math.PI * 2;
+        const dist = 260 + Math.random() * 260;
+        snakes.push(
+          createSnake(
+            cfg.name,
+            Math.cos(ang) * dist,
+            Math.sin(ang) * dist,
+            cfg.color,
+            cfg.pattern,
+            cfg.ringColor,
+            false,
+            cfg.crown,
+            18 + Math.floor(Math.random() * 14)
+          )
+        );
+      });
+
+      // Spawn colorful glowing dots
+      for (let i = 0; i < 240; i++) {
+        spawnOrb();
+      }
+
+      cam.x = player.x;
+      cam.y = player.y;
+
+      updateQuestionHUD();
+      spawnFractionTilesForCurrentQuestion();
+      updatePowerupBadges();
+
+      if (isPlayingNow) {
+        gameState = "playing";
+        document.getElementById("startScreen").classList.add("hidden");
+        document.getElementById("gameOverScreen").classList.add("hidden");
+        document.getElementById("gameOverScreen").classList.remove("flex");
+        document.getElementById("hudLayer").classList.remove("hidden");
+      }
+    }
+
+    function updatePowerupBadges() {
+      if (!player) return;
+      document.getElementById("badge2x").textContent = player.charges2x;
+      document.getElementById("badgeGhost").textContent = player.chargesGhost;
+      document.getElementById("btn2xGrow").classList.toggle("active-effect", player.timer2x > 0);
+      document.getElementById("btnGhost").classList.toggle("active-effect", player.timerGhost > 0);
+    }
+
+    function activate2XGrow() {
+      if (gameState !== "playing" || !player || !player.alive) return;
+      if (player.charges2x > 0 && player.timer2x <= 0) {
+        player.charges2x--;
+        player.timer2x = 8.0;
+        Sound.powerup();
+        showFeedback("2X GROW AKTIF! (8s)", true);
+        updatePowerupBadges();
+      }
+    }
+
+    function activateGhost() {
+      if (gameState !== "playing" || !player || !player.alive) return;
+      if (player.chargesGhost > 0 && player.timerGhost <= 0) {
+        player.chargesGhost--;
+        player.timerGhost = 6.0;
+        Sound.powerup();
+        showFeedback("👻 GHOST AKTIF! (6s)", true);
+        updatePowerupBadges();
+      }
+    }
+
+    /* =====================================================================
+       6. LOOP UPDATE & FISIKA GAME
+    ===================================================================== */
+    function update(dt) {
+      // Animate orbs & particles
+      orbs.forEach(o => o.pulse += dt * 3.5);
+      fractionTiles.forEach(ft => ft.pulse += dt * 3.2);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vx *= 0.94;
+        p.vy *= 0.94;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      // Respawn small orbs to keep arena lively
+      while (orbs.length < 230) spawnOrb();
+
+      // Update Snakes
+      snakes.forEach(s => {
+        if (!s.alive) return;
+
+        if (s.isPlayer && gameState === "playing") {
+          // Timers
+          if (s.timer2x > 0) {
+            s.timer2x = Math.max(0, s.timer2x - dt);
+            if (s.timer2x === 0) updatePowerupBadges();
+          }
+          if (s.timerGhost > 0) {
+            s.timerGhost = Math.max(0, s.timerGhost - dt);
+            if (s.timerGhost === 0) updatePowerupBadges();
+          }
+
+          // Steering: Joystick OR Keyboard
+          let ix = 0, iy = 0;
+          if (joyVec.active && (Math.abs(joyVec.x) > 0.1 || Math.abs(joyVec.y) > 0.1)) {
+            ix = joyVec.x;
+            iy = joyVec.y;
+          } else {
+            if (keys["ArrowLeft"] || keys["KeyA"]) ix -= 1;
+            if (keys["ArrowRight"] || keys["KeyD"]) ix += 1;
+            if (keys["ArrowUp"] || keys["KeyW"]) iy -= 1;
+            if (keys["ArrowDown"] || keys["KeyS"]) iy += 1;
+          }
+          if (ix !== 0 || iy !== 0) {
+            s.targetAngle = Math.atan2(iy, ix);
+          }
+
+          const boosting = boostHeld || keys["Space"];
+          s.currentSpeed = boosting ? 320 : 200;
+
+          if (boosting && Math.random() < 0.5) {
+            const tail = s.history[Math.min(s.history.length - 1, 20)];
+            if (tail) {
+              particles.push({
+                x: tail.x + (Math.random() - 0.5) * 10,
+                y: tail.y + (Math.random() - 0.5) * 10,
+                vx: -Math.cos(s.angle) * 40,
+                vy: -Math.sin(s.angle) * 40,
+                life: 0.28,
+                maxLife: 0.28,
+                size: 3.5,
+                color: "#2dd4bf"
+              });
+            }
+          }
+        } else {
+          // AI Bot or idle start-screen player
+          s.aiTurnTimer -= dt;
+          if (s.aiTurnTimer <= 0) {
+            s.aiTurnTimer = 0.6 + Math.random() * 1.4;
+            s.targetAngle = s.angle + (Math.random() - 0.5) * 1.8;
+          }
+          // Keep bots away from arena boundary
+          const margin = 190;
+          if (s.x < -HALF_WORLD + margin) s.targetAngle = 0;
+          if (s.x > HALF_WORLD - margin) s.targetAngle = Math.PI;
+          if (s.y < -HALF_WORLD + margin) s.targetAngle = Math.PI / 2;
+          if (s.y > HALF_WORLD - margin) s.targetAngle = -Math.PI / 2;
+          s.currentSpeed = s.speed;
+        }
+
+        // Smooth angle turn
+        let diff = s.targetAngle - s.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        s.angle += diff * Math.min(1, dt * (s.isPlayer ? 9.5 : 4.2));
+
+        // Move forward
+        s.x += Math.cos(s.angle) * s.currentSpeed * dt;
+        s.y += Math.sin(s.angle) * s.currentSpeed * dt;
+
+        // Boundary Collision
+        if (s.x < -HALF_WORLD + 20 || s.x > HALF_WORLD - 20 || s.y < -HALF_WORLD + 20 || s.y > HALF_WORLD - 20) {
+          if (s.isPlayer && gameState === "playing") {
+            killPlayer("Kamu menabrak dinding arena!");
+            return;
+          } else {
+            s.x = Math.max(-HALF_WORLD + 24, Math.min(HALF_WORLD - 24, s.x));
+            s.y = Math.max(-HALF_WORLD + 24, Math.min(HALF_WORLD - 24, s.y));
+            s.targetAngle += Math.PI;
+          }
+        }
+
+        // Record history for segmented body
+        const headHist = s.history[0];
+        if (!headHist || Math.hypot(s.x - headHist.x, s.y - headHist.y) >= 3.2) {
+          s.history.unshift({ x: s.x, y: s.y });
+          const maxHist = Math.floor(s.length * 3.8);
+          if (s.history.length > maxHist) {
+            s.history.length = maxHist;
+          }
+        }
+
+        // Eat small colorful orbs
+        for (let i = orbs.length - 1; i >= 0; i--) {
+          const o = orbs[i];
+          if (Math.hypot(s.x - o.x, s.y - o.y) < s.radius + o.radius + 6) {
+            const mult = (s.isPlayer && s.timer2x > 0) ? 2 : 1;
+            s.score += o.value * mult;
+            s.length = Math.min(260, s.length + o.value * 0.45 * mult);
+            if (s.isPlayer && gameState === "playing") Sound.pop();
+            orbs.splice(i, 1);
+          }
+        }
+      });
+
+      // Player eating Fraction Tiles
+      if (gameState === "playing" && player && player.alive) {
+        for (let i = fractionTiles.length - 1; i >= 0; i--) {
+          const ft = fractionTiles[i];
+          if (Math.hypot(player.x - ft.x, player.y - ft.y) < player.radius + ft.radius) {
+            if (ft.isCorrect) {
+              const mult = player.timer2x > 0 ? 2 : 1;
+              const gain = 25 * mult;
+              player.score += gain;
+              player.length = Math.min(260, player.length + 12 * mult);
+              correctCount++;
+              Sound.correct();
+              flashScreen("green");
+              spawnBurst(ft.x, ft.y, "#a3e635", 22, 220);
+
+              // Chance to refill 1 power-up charge
+              if (correctCount % 3 === 0) {
+                if (Math.random() < 0.5) player.charges2x = Math.min(9, player.charges2x + 1);
+                else player.chargesGhost = Math.min(9, player.chargesGhost + 1);
+                updatePowerupBadges();
+              }
+
+              showFeedback(`BENAR! +${gain}`, true);
+              currentQIdx = (currentQIdx + 1) % QUIZ_DATA.length;
+              updateQuestionHUD();
+              spawnFractionTilesForCurrentQuestion();
+            } else {
+              player.score = Math.max(0, player.score - 5);
+              wrongCount++;
+              Sound.wrong();
+              flashScreen("red");
+              spawnBurst(ft.x, ft.y, "#ef4444", 16, 180);
+              const q = QUIZ_DATA[currentQIdx];
+              showFeedback(`KURANG TEPAT! Kunci: ${formatMathHTML(q.ans)}`, false);
+              fractionTiles.splice(i, 1);
+            }
+            break;
+          }
+        }
+      }
+
+      // Snake-vs-Snake Body Collisions
+      if (gameState === "playing") {
+        snakes.forEach(attacker => {
+          if (!attacker.alive) return;
+          if (attacker.isPlayer && attacker.timerGhost > 0) return;
+
+          snakes.forEach(victim => {
+            if (!victim.alive || victim === attacker) return;
+            if (victim.isPlayer && victim.timerGhost > 0) return;
+
+            // Check head of attacker against segments of victim
+            const step = 6;
+            for (let idx = 10; idx < victim.history.length; idx += step) {
+              const seg = victim.history[idx];
+              if (Math.hypot(attacker.x - seg.x, attacker.y - seg.y) < attacker.radius + victim.radius - 4) {
+                if (attacker.isPlayer) {
+                  killPlayer(`Kamu menabrak ${victim.name}!`);
+                } else {
+                  killBot(attacker);
+                }
+                return;
+              }
+            }
+          });
+        });
+      }
+
+      // Smooth Camera Follow
+      if (player) {
+        cam.x += (player.x - cam.x) * Math.min(1, dt * 8);
+        cam.y += (player.y - cam.y) * Math.min(1, dt * 8);
+      }
+
+      if (gameState === "playing") {
+        updateHUD();
+      }
+    }
+
+    function killBot(bot) {
+      bot.alive = false;
+      spawnBurst(bot.x, bot.y, bot.color, 18, 170);
+      // Drop glowing orbs along body
+      for (let i = 0; i < bot.history.length; i += 10) {
+        const pt = bot.history[i];
+        spawnOrb(pt.x + (Math.random() - 0.5) * 14, pt.y + (Math.random() - 0.5) * 14, 3, bot.color, 7);
+      }
+      // Respawn bot after 2.5 seconds
+      setTimeout(() => {
+        if (!bot) return;
+        const cfg = BOT_CONFIGS.find(c => c.name === bot.name) || BOT_CONFIGS[0];
+        const ang = Math.random() * Math.PI * 2;
+        const dist = 380 + Math.random() * 480;
+        const nx = Math.max(-HALF_WORLD + 160, Math.min(HALF_WORLD - 160, (player ? player.x : 0) + Math.cos(ang) * dist));
+        const ny = Math.max(-HALF_WORLD + 160, Math.min(HALF_WORLD - 160, (player ? player.y : 0) + Math.sin(ang) * dist));
+        const idx = snakes.indexOf(bot);
+        if (idx !== -1) {
+          snakes[idx] = createSnake(cfg.name, nx, ny, cfg.color, cfg.pattern, cfg.ringColor, false, cfg.crown, 20);
+        }
+      }, 2500);
+    }
+
+    function killPlayer(reason) {
+      if (!player || !player.alive) return;
+      player.alive = false;
+      gameState = "gameover";
+      Sound.die();
+      flashScreen("red");
+      spawnBurst(player.x, player.y, player.color, 28, 220);
+
+      document.getElementById("deathReason").textContent = reason;
+      document.getElementById("finalScore").textContent = Math.floor(player.score);
+      document.getElementById("finalLength").textContent = Math.floor(player.length);
+      document.getElementById("finalCorrect").textContent = correctCount;
+      document.getElementById("finalWrong").textContent = wrongCount;
+
+      const go = document.getElementById("gameOverScreen");
+      go.classList.remove("hidden");
+      go.classList.add("flex");
+    }
+
+    function updateHUD() {
+      document.getElementById("hudLength").textContent = Math.floor(player.length);
+      document.getElementById("hudScore").textContent = Math.floor(player.score);
+
+      // Active Power-up countdown pills
+      const bar = document.getElementById("activeEffectsBar");
+      let pills = "";
+      if (player.timer2x > 0) {
+        pills += `<span class="px-2.5 py-0.5 rounded-full bg-lime-500/85 text-slate-950 font-bold text-[11px]">2X GROW ${player.timer2x.toFixed(1)}s</span>`;
+      }
+      if (player.timerGhost > 0) {
+        pills += `<span class="px-2.5 py-0.5 rounded-full bg-cyan-400/85 text-slate-950 font-bold text-[11px]">GHOST ${player.timerGhost.toFixed(1)}s</span>`;
+      }
+      bar.innerHTML = pills;
+
+      // Leaderboard (Top 5)
+      const sorted = [...snakes].sort((a, b) => b.score - a.score).slice(0, 5);
+      document.getElementById("leaderboardList").innerHTML = sorted.map(s => {
+        const cls = s.isPlayer ? "text-[#ff5b5b]" : "text-white/90";
+        return `<div class="${cls}">${s.name} ${Math.floor(s.score)}</div>`;
+      }).join("");
+    }
+
+    /* =====================================================================
+       7. RENDERING CANVAS (Arena, Ubin Pecahan, Ular Kartun)
+    ===================================================================== */
+    function drawFractionTile(ft) {
+      const pulse = Math.sin(ft.pulse) * 2.5;
+      const r = ft.radius + pulse * 0.4;
+
+      ctx.save();
+      ctx.translate(ft.x, ft.y);
+
+      // Outer subtle glow (neutral so students actually solve it!)
+      ctx.shadowColor = "rgba(56, 189, 248, 0.7)";
+      ctx.shadowBlur = 16;
+
+      // Rounded pill card
+      const cardW = ft.parsed.whole && ft.parsed.num ? 68 : 54;
+      const cardH = 52;
+      ctx.fillStyle = "rgba(15, 23, 36, 0.92)";
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2.5;
+      roundRect(ctx, -cardW / 2, -cardH / 2, cardW, cardH, 14);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.shadowBlur = 0;
+
+      // Draw Stacked Vertical Fraction inside card
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      const p = ft.parsed;
+      if (p.num && p.den) {
+        const offsetX = p.whole ? 10 : 0;
+        if (p.whole) {
+          ctx.font = "bold 19px 'Fredoka', sans-serif";
+          ctx.fillText(p.whole, -16, 1);
+        }
+        ctx.font = "bold 16px 'Fredoka', sans-serif";
+        ctx.fillText(p.num, offsetX, -11);
+        ctx.fillText(p.den, offsetX, 12);
+
+        // Horizontal fraction bar
+        ctx.strokeStyle = "#a3e635";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(offsetX - 11, 0);
+        ctx.lineTo(offsetX + 11, 0);
+        ctx.stroke();
+      } else {
+        ctx.font = "bold 22px 'Fredoka', sans-serif";
+        ctx.fillText(p.whole, 0, 1);
+      }
+
+      ctx.restore();
+    }
+
+    function roundRect(context, x, y, w, h, r) {
+      context.beginPath();
+      context.moveTo(x + r, y);
+      context.lineTo(x + w - r, y);
+      context.quadraticCurveTo(x + w, y, x + w, y + r);
+      context.lineTo(x + w, y + h - r);
+      context.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      context.lineTo(x + r, y + h);
+      context.quadraticCurveTo(x, y + h, x, y + h - r);
+      context.lineTo(x, y + r);
+      context.quadraticCurveTo(x, y, x + r, y);
+      context.closePath();
+    }
+
+    function drawSnake(s) {
+      if (!s.alive || s.history.length === 0) return;
+
+      ctx.save();
+      if (s.isPlayer && s.timerGhost > 0) {
+        ctx.globalAlpha = 0.45 + Math.sin(performance.now() * 0.015) * 0.12;
+      }
+
+      // Draw body segments from tail to head
+      const segStep = 5;
+      for (let i = s.history.length - 1; i >= 1; i -= segStep) {
+        const pt = s.history[i];
+        const ratio = 1 - i / s.history.length;
+        const r = s.radius * (0.58 + ratio * 0.42);
+
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+
+        if (s.pattern === "rings") {
+          ctx.fillStyle = (Math.floor(i / segStep) % 2 === 0) ? s.color : s.ringColor;
+        } else {
+          ctx.fillStyle = s.color;
+        }
+        ctx.fill();
+
+        // Dark green spots on player snake like the screenshot
+        if (s.pattern === "spots" && Math.floor(i / segStep) % 2 === 0) {
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, r * 0.36, 0, Math.PI * 2);
+          ctx.fillStyle = s.ringColor;
+          ctx.fill();
+        }
+      }
+
+      // Draw cute cartoon head
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.rotate(s.angle);
+
+      // Tiny red tongue flickering (for player)
+      if (s.isPlayer) {
+        const flick = Math.sin(performance.now() * 0.014) > 0.25 ? 7 : 3;
+        ctx.strokeStyle = "#ef4444";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(s.radius + 2, 0);
+        ctx.lineTo(s.radius + 6 + flick, 0);
+        ctx.stroke();
+      }
+
+      // Main head oval
+      ctx.fillStyle = s.color;
+      ctx.beginPath();
+      ctx.ellipse(2, 0, s.radius + 3, s.radius + 1, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Lighter snout face plate (like screenshot)
+      ctx.fillStyle = s.isPlayer ? "#fef3c7" : "rgba(255,255,255,0.28)";
+      ctx.beginPath();
+      ctx.ellipse(7, 0, s.radius * 0.58, s.radius * 0.72, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Eyes
+      [-6.5, 6.5].forEach(ey => {
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(4, ey, 5.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#111827";
+        ctx.beginPath();
+        ctx.arc(5.6, ey, 2.7, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(6.4, ey - 1, 1.1, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Tiny golden crown for "DIORAMA" bot
+      if (s.crown) {
+        ctx.save();
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillStyle = "#facc15";
+        ctx.strokeStyle = "#92400e";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-7, -11);
+        ctx.lineTo(-9, -20);
+        ctx.lineTo(-3, -15);
+        ctx.lineTo(0, -22);
+        ctx.lineTo(3, -15);
+        ctx.lineTo(9, -20);
+        ctx.lineTo(7, -11);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.restore();
+
+      // Name label above snake
+      ctx.globalAlpha = 1;
+      ctx.font = "bold 12px 'Chakra Petch', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = s.isPlayer ? "#ffffff" : "rgba(255,255,255,0.88)";
+      ctx.strokeStyle = "rgba(0,0,0,0.8)";
+      ctx.lineWidth = 3;
+      ctx.strokeText(s.name, s.x, s.y - s.radius - 10);
+      ctx.fillText(s.name, s.x, s.y - s.radius - 10);
+
+      ctx.restore();
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, width, height);
+
+      ctx.save();
+      ctx.translate(width / 2 - cam.x, height / 2 - cam.y);
+
+      // 1. Seamless Dark Geometric Grid Background
+      if (gridPattern) {
+        ctx.fillStyle = gridPattern;
+        ctx.fillRect(-HALF_WORLD, -HALF_WORLD, WORLD_SIZE, WORLD_SIZE);
+      } else {
+        ctx.fillStyle = "#0f1114";
+        ctx.fillRect(-HALF_WORLD, -HALF_WORLD, WORLD_SIZE, WORLD_SIZE);
+      }
+
+      // 2. Glowing Yellow-Lime Arena Boundary Border
+      ctx.strokeStyle = "#a3e635";
+      ctx.lineWidth = 8;
+      ctx.shadowColor = "rgba(163, 230, 53, 0.85)";
+      ctx.shadowBlur = 24;
+      ctx.strokeRect(-HALF_WORLD, -HALF_WORLD, WORLD_SIZE, WORLD_SIZE);
+      ctx.shadowBlur = 0;
+
+      // 3. Glowing Small Food Orbs
+      orbs.forEach(o => {
+        if (Math.abs(o.x - cam.x) > width / 2 + 40 || Math.abs(o.y - cam.y) > height / 2 + 40) return;
+        const r = o.radius + Math.sin(o.pulse) * 0.8;
+        ctx.beginPath();
+        ctx.arc(o.x, o.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = o.color;
+        ctx.shadowColor = o.color;
+        ctx.shadowBlur = 10;
+        ctx.fill();
+      });
+      ctx.shadowBlur = 0;
+
+      // 4. Stacked Fraction Tiles
+      fractionTiles.forEach(ft => drawFractionTile(ft));
+
+      // 5. Snakes
+      snakes.forEach(s => drawSnake(s));
+
+      // 6. Particles
+      particles.forEach(p => {
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      ctx.restore();
+    }
+
+    function gameLoop(ts) {
+      if (!lastTime) lastTime = ts;
+      const dt = Math.min(0.05, (ts - lastTime) / 1000);
+      lastTime = ts;
+
+      update(dt);
+      render();
+      requestAnimationFrame(gameLoop);
+    }
+
+    /* =====================================================================
+       8. KONTROL INPUT (KEYBOARD, JOYSTICK TOUCH/MOUSE, TOMBOL)
+    ===================================================================== */
+    window.addEventListener("keydown", e => {
+      keys[e.code] = true;
+      if (e.code === "Digit1") activate2XGrow();
+      if (e.code === "Digit2") activateGhost();
+    });
+    window.addEventListener("keyup", e => {
+      keys[e.code] = false;
+    });
+
+    // Virtual Joystick
+    const joyBase = document.getElementById("joystickBase");
+    const joyThumb = document.getElementById("joystickThumb");
+
+    function handleJoyMove(clientX, clientY) {
+      const rect = joyBase.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const maxR = rect.width * 0.36;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+      }
+      joyThumb.style.transform = `translate(${dx}px, ${dy}px)`;
+      joyVec.x = dx / maxR;
+      joyVec.y = dy / maxR;
+    }
+
+    function resetJoy() {
+      joyVec.active = false;
+      joyVec.x = 0;
+      joyVec.y = 0;
+      joyThumb.style.transform = "translate(0px, 0px)";
+    }
+
+    joyBase.addEventListener("mousedown", e => {
+      Sound.init();
+      joyVec.active = true;
+      handleJoyMove(e.clientX, e.clientY);
+    });
+    window.addEventListener("mousemove", e => {
+      if (joyVec.active) handleJoyMove(e.clientX, e.clientY);
+    });
+    window.addEventListener("mouseup", () => {
+      if (joyVec.active) resetJoy();
+    });
+
+    joyBase.addEventListener("touchstart", e => {
+      Sound.init();
+      joyVec.active = true;
+      const t = e.touches[0];
+      handleJoyMove(t.clientX, t.clientY);
+    }, { passive: true });
+    joyBase.addEventListener("touchmove", e => {
+      if (!joyVec.active) return;
+      const t = e.touches[0];
+      handleJoyMove(t.clientX, t.clientY);
+    }, { passive: true });
+    joyBase.addEventListener("touchend", resetJoy);
+    joyBase.addEventListener("touchcancel", resetJoy);
+
+    // Boost button (mouse & touch)
+    const btnBoost = document.getElementById("btnBoost");
+    btnBoost.addEventListener("mousedown", () => { Sound.init(); boostHeld = true; btnBoost.classList.add("active"); });
+    btnBoost.addEventListener("mouseup", () => { boostHeld = false; btnBoost.classList.remove("active"); });
+    btnBoost.addEventListener("mouseleave", () => { boostHeld = false; btnBoost.classList.remove("active"); });
+    btnBoost.addEventListener("touchstart", e => { e.preventDefault(); Sound.init(); boostHeld = true; btnBoost.classList.add("active"); }, { passive: false });
+    btnBoost.addEventListener("touchend", () => { boostHeld = false; btnBoost.classList.remove("active"); });
+    btnBoost.addEventListener("touchcancel", () => { boostHeld = false; btnBoost.classList.remove("active"); });
+
+    // Release held controls if the browser loses focus (for example, app switching).
+    window.addEventListener("blur", () => {
+      Object.keys(keys).forEach(key => { keys[key] = false; });
+      boostHeld = false;
+      btnBoost.classList.remove("active");
+      resetJoy();
+    });
+
+    // Power-up buttons
+    document.getElementById("btn2xGrow").addEventListener("click", () => { Sound.init(); activate2XGrow(); });
+    document.getElementById("btnGhost").addEventListener("click", () => { Sound.init(); activateGhost(); });
+
+    // Mute toggle
+    document.getElementById("btnMute").addEventListener("click", () => {
+      Sound.muted = !Sound.muted;
+      document.getElementById("btnMute").textContent = Sound.muted ? "🔇" : "🔊";
+    });
+
+    // Hint toggle
+    document.getElementById("btnToggleHint").addEventListener("click", () => {
+      showHint = !showHint;
+      document.getElementById("btnToggleHint").textContent = showHint ? "🔑 Kunci: ON" : "🔑 Kunci: OFF";
+      document.getElementById("hudHintWrap").classList.toggle("hidden", !showHint);
+    });
+
+    // Start & Play Again buttons
+    document.getElementById("btnStartGame").addEventListener("click", () => {
+      Sound.init();
+      const inputVal = document.getElementById("playerNameInput").value.trim().toUpperCase();
+      playerName = inputVal || "GREED";
+      initWorld(true);
+    });
+
+    document.getElementById("btnPlayAgain").addEventListener("click", () => {
+      Sound.init();
+      initWorld(true);
+    });
+
+    /* Boot on Load */
+    window.onload = function () {
+      resizeCanvas();
+      createGridPattern();
+      initWorld(false);
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
