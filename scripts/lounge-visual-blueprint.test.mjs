@@ -76,6 +76,9 @@ test("active room keeps avatar movement, portal entry, and participant sync inta
   assert.match(world, /CircleGeometry\(42, 64\)/);
   assert.match(world, /CylinderGeometry\(16\.2, 17, 1\.4, 64\)/);
   assert.match(world, /CylinderGeometry\(16, 16, 0\.65, 64\)/);
+  assert.match(world, /PerspectiveCamera\(48, initialWidth/);
+  assert.match(world, /windowPane\.position\.set\(x, 3\.85, -7\.91\)/);
+  assert.match(world, /boardFrame\.position\.set\(5\.2, 3\.15, -7\.95\)/);
   assert.match(world, /portalEntry = \{ x: 6\.5, z: -6\.2 \}/);
   assert.match(world, /localAvatar\.position\.set\(0, 1\.22, 7\)/);
   assert.match(world, /clamp\(localAvatar\.position\.x, -14\.5, 14\.5\)/);
