@@ -431,7 +431,42 @@
       { q: "7/8 - 3/8 = ?", ans: "1/2", options: ["3/16", "3/8", "5/8", "1/4"] }
     ];
 
-    /* Helper: Ubah string pecahan menjadi HTML bertumpuk */
+         let activeQuizData = QUIZ_DATA;
+     let activeQuizPackTitle = "";
+
+     function isFractionToken(value) {
+       const token = String(value ?? "").trim();
+       if (/^\d+$/.test(token)) return true;
+       const simple = token.match(/^(\d+)\/(\d+)$/);
+       if (simple) return Number(simple[2]) > 0;
+       const mixed = token.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+       return Boolean(mixed && Number(mixed[3]) > 0);
+     }
+
+     // The wrapper sends one same-origin fraction snapshot at launch.
+     // Invalid packs leave the built-in fraction bank untouched.
+     window.addEventListener("message", (event) => {
+       if (event.source !== window.parent || event.origin !== window.location.origin) return;
+       const message = event.data;
+       if (!message || message.type !== "grisan-universe:game-question-pack" || message.slug !== "ular-pecahan-fraction-io") return;
+       if (!Array.isArray(message.questions) || message.questions.length < 2) return;
+       const pack = message.questions.filter((item) =>
+         item && typeof item.q === "string" && /(?:\d+\s+\d+\/\d+|\d+\/\d+)/.test(item.q) &&
+         typeof item.ans === "string" && isFractionToken(item.ans) &&
+         Array.isArray(item.options) && item.options.length === 3 &&
+         item.options.every((option) => typeof option === "string" && isFractionToken(option) && option !== item.ans) &&
+         new Set(item.options).size === 3
+       ).map((item) => ({
+         q: item.q.slice(0, 8000),
+         ans: item.ans.slice(0, 80),
+         options: item.options.map((option) => option.slice(0, 80))
+       }));
+       if (pack.length < 2) return;
+       activeQuizData = pack;
+       activeQuizPackTitle = typeof message.packageTitle === "string" ? message.packageTitle.slice(0, 40) : "";
+     });
+
+/* Helper: Ubah string pecahan menjadi HTML bertumpuk */
     function escapeHTML(value) {
       return String(value ?? "").replace(/[&<>"']/g, char => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -671,7 +706,7 @@
     /* Spawn Ubin Pecahan (1-2 Benar + 3-4 Salah di dekat pemain) */
     function spawnFractionTilesForCurrentQuestion() {
       fractionTiles = [];
-      const q = QUIZ_DATA[currentQIdx];
+      const q = activeQuizData[currentQIdx];
       const baseX = player ? player.x : 0;
       const baseY = player ? player.y : 0;
 
@@ -710,8 +745,8 @@
     }
 
     function updateQuestionHUD() {
-      const q = QUIZ_DATA[currentQIdx];
-      document.getElementById("hudQuestionNum").textContent = `• Soal ${currentQIdx + 1}/${QUIZ_DATA.length}`;
+      const q = activeQuizData[currentQIdx];
+      document.getElementById("hudQuestionNum").textContent = `• Soal ${currentQIdx + 1}/${activeQuizData.length}${activeQuizPackTitle ? " · " + activeQuizPackTitle : ""}`;
       document.getElementById("hudQuestionText").innerHTML = formatMathHTML(q.q);
       document.getElementById("hudHintAns").innerHTML = formatMathHTML(q.ans);
     }
@@ -991,7 +1026,7 @@
               }
 
               showFeedback(`BENAR! +${gain}`, true);
-              currentQIdx = (currentQIdx + 1) % QUIZ_DATA.length;
+              currentQIdx = (currentQIdx + 1) % activeQuizData.length;
               updateQuestionHUD();
               spawnFractionTilesForCurrentQuestion();
             } else {
@@ -1000,7 +1035,7 @@
               Sound.wrong();
               flashScreen("red");
               spawnBurst(ft.x, ft.y, "#ef4444", 16, 180);
-              const q = QUIZ_DATA[currentQIdx];
+              const q = activeQuizData[currentQIdx];
               showFeedback(`KURANG TEPAT! Kunci: ${formatMathHTML(q.ans)}`, false);
               fractionTiles.splice(i, 1);
             }
