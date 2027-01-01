@@ -52,13 +52,13 @@ export default function UlarPecahanLaunch() {
           throw new Error(data?.error || error?.message || "Paket soal belum dapat dimuat.");
         }
         if (!active) return;
-        const source = Array.isArray(data.questions) ? data.questions.filter(isSourceQuestion) : [];
-        const fractionPack = source.map(item => ({
+        const source: SourceQuestion[] = Array.isArray(data.questions) ? (data.questions as unknown[]).filter(isSourceQuestion) : [];
+        const fractionPack: FractionQuestion[] = source.map((item: SourceQuestion) => ({
           q: item.question.slice(0, 8000),
           ans: item.options[item.answerIndex],
           // The game creates its own correct tiles; pass only the three distractors.
-          options: item.options.filter((_, index) => index !== item.answerIndex).slice(0, 3),
-        })).filter(item => item.options.length === 3 && item.options.every(isFractionToken));
+          options: item.options.filter((_: string, index: number) => index !== item.answerIndex).slice(0, 3),
+        })).filter((item: FractionQuestion) => item.options.length === 3 && item.options.every(isFractionToken));
         if (data.mode === "tka" && fractionPack.length >= 2) {
           setQuestions(fractionPack);
           setPackageTitle(typeof data.packageTitle === "string" ? data.packageTitle.slice(0, 40) : "");
