@@ -48,6 +48,7 @@ test("Edge Function reads the assignment and package with no per-question writes
   const source = await readFile(new URL("../supabase/functions/game-question-pack/index.ts", import.meta.url), "utf8");
   assert.match(source, /action !== "question-pack"/);
   assert.match(source, /supportedGameSlugs\.has\(slug\)/);
+  assert.match(source, /"monopoli-edukasi-3d"/);
   assert.match(source, /\.from\("universe_game_question_assignments"\)/);
   assert.match(source, /\.from\("universe_question_packages"\)/);
   assert.match(source, /\.from\("universe_questions"\)/);
@@ -66,9 +67,20 @@ test("dedicated Tarik Tambang launch page loads one question snapshot and sends 
   assert.doesNotMatch(launchPage, /universe-games|sessionId|complete/);
 });
 
+test("dedicated Monopoli launch page loads one question snapshot and sends it to the iframe", async () => {
+  const launchPage = await readFile(new URL("../app/games/monopoli-edukasi-3d/page.tsx", import.meta.url), "utf8");
+  assert.equal((launchPage.match(/functions\.invoke\("game-question-pack"/g) ?? []).length, 1);
+  assert.match(launchPage, /action: "question-pack"/);
+  assert.match(launchPage, /grisan-universe:game-question-pack/);
+  assert.match(launchPage, /postMessage/);
+  assert.match(launchPage, /monopoli-edukasi-3d/);
+  assert.doesNotMatch(launchPage, /universe-games|sessionId|complete/);
+});
+
 test("admin assignment explains the four-option requirement and catalogue launches through the wrapper", async () => {
   const admin = await readFile(new URL("../app/admin/questions/question-bank.tsx", import.meta.url), "utf8");
   const catalog = await readFile(new URL("../app/games/catalog.ts", import.meta.url), "utf8");
   assert.match(admin, /tarik-tambang-3d-v2.*Didukung saat ini: pilihan ganda dengan tepat 4 opsi teks tanpa gambar/s);
+  assert.match(admin, /monopoli-edukasi-3d.*Didukung saat ini: pilihan ganda dengan tepat 4 opsi teks tanpa gambar/s);
   assert.match(catalog, /id: "tarik-tambang-3d-v2"[\s\S]*?href: "\/games\/tarik-tambang-v2"/);
 });
