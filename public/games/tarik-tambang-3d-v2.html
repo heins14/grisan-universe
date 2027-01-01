@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tarik Tambang 3D — Versi 2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 65%, #fde68a 100%);
+    }
+    .font-title { font-family: 'Fredoka', sans-serif; }
+    #game-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+
+    /* Format Pecahan Bertumpuk (Math / Integral Style) */
+    .math-expr { display: inline-flex; align-items: center; gap: 0.25em; flex-wrap: wrap; justify-content: center; font-family: 'Cambria Math', Georgia, serif; }
+    .whole { font-size: 1.05em; font-weight: 800; line-height: 1; }
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; margin: 0 0.08em; }
+    .frac .num { border-bottom: 2px solid currentColor; padding: 0 0.22em 0.06em; font-size: 0.88em; font-weight: 800; min-width: 1.1em; text-align: center; }
+    .frac .den { padding: 0.06em 0.22em 0; font-size: 0.88em; font-weight: 800; min-width: 1.1em; text-align: center; }
+
+    .btn-3d { transition: transform 0.08s ease, box-shadow 0.08s ease; box-shadow: 0 3px 0 rgba(15, 23, 42, 0.25); }
+    .btn-3d:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(15, 23, 42, 0.25); }
+
+    .quiz-panel { backdrop-filter: blur(6px); }
+    .opt-btn { transition: transform 0.08s ease, background-color 0.12s ease; }
+    .opt-btn:active { transform: scale(0.97); }
+    .opt-correct { background-color: #22c55e !important; color: #fff !important; border-color: #14532d !important; }
+    .opt-wrong { background-color: #ef4444 !important; color: #fff !important; border-color: #7f1d1d !important; }
+  </style>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- ==================== HUD ATAS (RAMPING 1 BARIS) ==================== -->
+  <div id="hud-top" class="fixed top-0 left-0 right-0 z-20 p-2 md:p-2.5 flex items-center justify-between gap-2 pointer-events-none hidden">
+    <!-- KIRI: Pause/Menu, Bank Soal, Mute, Logo GRISAN -->
+    <div class="flex items-center gap-1 md:gap-1.5 shrink-0 pointer-events-auto">
+      <button onclick="openPauseModal()" title="Pause & Menu" class="btn-3d w-8 h-8 md:w-9 md:h-9 rounded-full bg-amber-300 hover:bg-amber-200 text-amber-950 border-2 border-white flex items-center justify-center text-sm font-black shadow">⚙️</button>
+      <button onclick="openBankModal()" title="Bank Soal & Kustomisasi" class="btn-3d h-8 md:h-9 px-2.5 rounded-full bg-sky-100 hover:bg-white text-sky-900 border-2 border-sky-400 flex items-center gap-1 text-[11px] font-black shadow">
+        <span>📚</span><span class="hidden sm:inline">Soal</span>
+      </button>
+      <button id="btn-mute" onclick="toggleMute()" title="Suara" class="btn-3d w-8 h-8 md:w-9 md:h-9 rounded-full bg-slate-100 hover:bg-white text-slate-900 border-2 border-slate-300 flex items-center justify-center text-sm shadow">🔊</button>
+      <div class="hidden lg:flex items-center gap-1.5 bg-slate-900/90 border border-sky-400 rounded-full px-2 py-0.5 ml-1">
+        <svg viewBox="0 0 120 96" class="w-6 h-5 shrink-0">
+          <polygon points="24,8 96,8 114,32 60,90 6,32" fill="#e0f2fe" stroke="#0284c7" stroke-width="6"/>
+          <polygon points="60,18 63,26 72,26 65,31 67,40 60,35 53,40 55,31 48,26 57,26" fill="#facc15" stroke="#854d0e" stroke-width="1.5"/>
+          <path d="M56 38 L64 38 L62 60 L60 66 L58 60 Z" fill="#facc15" stroke="#1e293b" stroke-width="1.5"/>
+          <path d="M24 44 L48 64 M28 50 L50 68 M96 44 L72 64 M92 50 L70 68" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <span class="text-[10px] font-black text-sky-200 tracking-wider">GRISAN • V2</span>
+      </div>
+    </div>
+
+    <!-- TENGAH: VS Progress Bar -->
+    <div class="flex-1 max-w-md bg-slate-900/80 border-2 border-amber-400 rounded-full px-3 py-1 flex items-center gap-2 shadow-lg pointer-events-auto">
+      <div class="flex items-center gap-1 shrink-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-blue-400"></span>
+        <span id="score-blue" class="text-white font-black text-xs md:text-sm tabular-nums">0</span>
+      </div>
+      <div class="flex-1 relative h-3.5 bg-slate-700 rounded-full overflow-hidden border border-white/40">
+        <div class="absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-blue-600 to-sky-400"></div>
+        <div class="absolute inset-y-0 right-0 w-1/2 bg-gradient-to-l from-red-600 to-orange-400"></div>
+        <div class="absolute inset-y-0 left-1/2 w-0.5 bg-white/80 -translate-x-1/2"></div>
+        <div id="rope-marker" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-amber-300 border-2 border-white shadow-md transition-all duration-300" style="left: 50%;"></div>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <span id="score-red" class="text-white font-black text-xs md:text-sm tabular-nums">0</span>
+        <span class="w-2.5 h-2.5 rounded-full bg-red-400"></span>
+      </div>
+    </div>
+
+    <!-- KANAN: Badge Bank & Reset -->
+    <div class="flex items-center gap-1.5 shrink-0 pointer-events-auto">
+      <span id="hud-bank-badge" class="hidden md:inline-block bg-amber-300 text-amber-950 font-black text-[10px] px-2.5 py-1 rounded-full border-2 border-white shadow">Kelas 6 - Pecahan</span>
+      <button onclick="resetMatch()" title="Ulangi Pertandingan" class="btn-3d w-8 h-8 md:w-9 md:h-9 rounded-full bg-emerald-400 hover:bg-emerald-300 text-emerald-950 border-2 border-white flex items-center justify-center text-sm font-black shadow">↻</button>
+    </div>
+  </div>
+
+  <!-- ==================== PANEL SOAL BAWAH (KIRI & KANAN) ==================== -->
+  <div id="hud-bottom" class="fixed bottom-0 left-0 right-0 z-20 p-2 md:p-3 flex flex-col sm:flex-row items-stretch justify-between gap-2 pointer-events-none hidden">
+    <!-- KUBU BIRU (KIRI BAWAH) -->
+    <div class="quiz-panel pointer-events-auto flex-1 max-w-full sm:max-w-[46%] md:max-w-[400px] bg-blue-950/85 border-[3px] border-sky-400 rounded-2xl p-2 md:p-2.5 shadow-2xl">
+      <div class="flex items-center justify-between mb-1">
+        <span class="bg-sky-500 text-white font-black text-[10px] md:text-xs px-2 py-0.5 rounded-full uppercase tracking-wide">⚡ TIM BIRU</span>
+        <span id="feedback-blue" class="text-[10px] md:text-xs font-extrabold text-amber-300 truncate max-w-[160px]">Pilih jawaban!</span>
+      </div>
+      <div id="q-blue" class="bg-white text-slate-900 rounded-xl px-2 py-1.5 md:py-2 min-h-[48px] flex items-center justify-center text-center text-sm md:text-base font-black shadow-inner mb-1.5">...</div>
+      <div id="opts-blue" class="grid grid-cols-2 gap-1.5"></div>
+    </div>
+
+    <!-- KUBU MERAH (KANAN BAWAH) -->
+    <div id="panel-red" class="quiz-panel pointer-events-auto flex-1 max-w-full sm:max-w-[46%] md:max-w-[400px] bg-red-950/85 border-[3px] border-orange-400 rounded-2xl p-2 md:p-2.5 shadow-2xl">
+      <div class="flex items-center justify-between mb-1">
+        <span id="label-red" class="bg-red-500 text-white font-black text-[10px] md:text-xs px-2 py-0.5 rounded-full uppercase tracking-wide">🔥 TIM MERAH</span>
+        <span id="feedback-red" class="text-[10px] md:text-xs font-extrabold text-amber-300 truncate max-w-[160px]">Pilih jawaban!</span>
+      </div>
+      <div id="q-red" class="bg-white text-slate-900 rounded-xl px-2 py-1.5 md:py-2 min-h-[48px] flex items-center justify-center text-center text-sm md:text-base font-black shadow-inner mb-1.5">...</div>
+      <div id="opts-red" class="grid grid-cols-2 gap-1.5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== LAYAR AWAL (START MENU) ==================== -->
+  <div id="start-screen" class="fixed inset-0 z-30 flex items-center justify-center p-3 bg-sky-900/20 backdrop-blur-[1px]">
+    <div class="bg-white/95 border-4 border-amber-400 rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="h-2.5 w-full bg-red-600"></div>
+      <div class="h-2.5 w-full bg-white border-b border-slate-200"></div>
+      <div class="p-5 text-center">
+        <!-- Logo Diamond Shield SD NEGERI GETASAN (GRISAN 1951) -->
+        <div class="flex flex-col items-center mb-2">
+          <svg viewBox="0 0 240 190" class="w-28 h-22 drop-shadow-md">
+            <defs>
+              <linearGradient id="shieldRim" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="50%" stop-color="#1d4ed8"/>
+                <stop offset="100%" stop-color="#0ea5e9"/>
+              </linearGradient>
+              <linearGradient id="shieldBg" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#f8fafc"/>
+                <stop offset="100%" stop-color="#dbeafe"/>
+              </linearGradient>
+            </defs>
+            <polygon points="48,14 192,14 228,62 120,180 12,62" fill="url(#shieldRim)" stroke="#0f172a" stroke-width="5"/>
+            <polygon points="56,24 184,24 214,64 120,166 26,64" fill="url(#shieldBg)" stroke="#38bdf8" stroke-width="3"/>
+            <rect x="34" y="34" width="172" height="28" rx="6" fill="#0f172a"/>
+            <text x="120" y="54" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="900" font-size="16" letter-spacing="0.5">SD NEGERI GETASAN</text>
+            <polygon points="120,66 125,79 139,79 128,87 132,100 120,92 108,100 112,87 101,79 115,79" fill="#facc15" stroke="#854d0e" stroke-width="2"/>
+            <path d="M112 96 L128 96 L124 126 L120 138 L116 126 Z" fill="#facc15" stroke="#0f172a" stroke-width="2"/>
+            <circle cx="120" cy="116" r="2.5" fill="#0f172a"/>
+            <path d="M60 94 L106 136 M68 88 L108 128 M76 82 L110 118 M180 94 L134 136 M172 88 L132 128 M164 82 L130 118" stroke="#0f172a" stroke-width="6" stroke-linecap="round"/>
+            <text x="120" y="156" text-anchor="middle" fill="#0f172a" font-family="Georgia, serif" font-weight="900" font-style="italic" font-size="16">1951</text>
+          </svg>
+          <span class="bg-blue-900 text-amber-300 font-title text-[11px] tracking-widest px-3 py-0.5 rounded-full border border-sky-400 -mt-1">★ GRISAN ★</span>
+        </div>
+
+        <div class="inline-flex items-center gap-1.5 bg-amber-100 border-2 border-amber-400 text-amber-900 font-extrabold text-xs px-3 py-0.5 rounded-full mb-1.5">
+          <span>🇮🇩 LOMBA CERDAS</span><span>•</span><span id="start-active-bank">Kelas 6 - Pecahan</span>
+        </div>
+        <h1 class="font-title text-3xl md:text-4xl text-amber-500 drop-shadow-[0_3px_0_#1e3a8a] leading-tight">
+          TARIK TAMBANG 3D
+        </h1>
+        <p class="text-slate-600 font-extrabold text-xs md:text-sm mt-1">
+          Hitung Cepat, Tarik Kemenangan!
+        </p>
+
+        <div class="mt-4 space-y-2">
+          <div class="grid grid-cols-2 gap-2">
+            <button id="mode-ai" onclick="setMode('ai')" class="btn-3d py-2 rounded-xl border-2 border-blue-500 bg-blue-600 text-white font-black text-xs">🤖 1 Pemain vs AI</button>
+            <button id="mode-2p" onclick="setMode('2p')" class="btn-3d py-2 rounded-xl border-2 border-slate-300 bg-slate-100 text-slate-700 font-black text-xs">👥 2 Pemain (IFP)</button>
+          </div>
+          <div id="diff-row" class="flex items-center justify-center gap-1.5 pt-1">
+            <span class="text-[11px] font-black text-slate-500">AI:</span>
+            <button onclick="setDiff('easy')" data-diff="easy" class="diff-btn px-2.5 py-1 rounded-full text-[11px] font-black bg-slate-200 text-slate-700">Mudah</button>
+            <button onclick="setDiff('medium')" data-diff="medium" class="diff-btn px-2.5 py-1 rounded-full text-[11px] font-black bg-amber-400 text-amber-950">Sedang</button>
+            <button onclick="setDiff('hard')" data-diff="hard" class="diff-btn px-2.5 py-1 rounded-full text-[11px] font-black bg-slate-200 text-slate-700">Sulit</button>
+          </div>
+          <button onclick="startGame()" class="btn-3d w-full py-3 mt-2 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 text-white font-title text-xl tracking-wide border-2 border-white shadow-lg">
+            ▶ MULAI MAIN!
+          </button>
+          <button onclick="openBankModal()" class="btn-3d w-full py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 border-2 border-sky-400 font-black text-xs">
+            📚 Kelola Bank Soal & Kelas
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PAUSE ==================== -->
+  <div id="pause-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div class="bg-white border-4 border-amber-400 rounded-3xl max-w-xs w-full p-5 text-center shadow-2xl">
+      <h2 class="font-title text-2xl text-slate-800 mb-3">⏸️ PAUSE</h2>
+      <div class="space-y-2">
+        <button onclick="closePauseModal()" class="btn-3d w-full py-2.5 rounded-xl bg-emerald-500 text-white font-black text-sm">Lanjutkan</button>
+        <button onclick="closePauseModal(); resetMatch();" class="btn-3d w-full py-2.5 rounded-xl bg-amber-400 text-amber-950 font-black text-sm">Ulangi Pertandingan</button>
+        <button onclick="backToMenu()" class="btn-3d w-full py-2.5 rounded-xl bg-slate-200 text-slate-800 font-black text-sm">Kembali ke Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LAYAR PEMENANG ==================== -->
+  <div id="win-screen" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-900/65 backdrop-blur-sm">
+    <div class="bg-white border-4 border-amber-400 rounded-3xl max-w-md w-full text-center shadow-2xl overflow-hidden">
+      <div id="win-banner" class="py-4 px-5 bg-blue-600 text-white">
+        <div class="text-4xl mb-1">🏆</div>
+        <h2 id="win-title" class="font-title text-3xl">TIM BIRU JUARA!</h2>
+        <div class="text-xs font-extrabold tracking-widest text-amber-200 mt-1">SD NEGERI GETASAN • GRISAN 1951</div>
+      </div>
+      <div class="p-5">
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <div class="bg-blue-50 border-2 border-blue-200 rounded-2xl p-3">
+            <div class="text-xs font-black text-blue-600">TIM BIRU</div>
+            <div id="win-score-blue" class="font-title text-3xl text-blue-900">0</div>
+          </div>
+          <div class="bg-red-50 border-2 border-red-200 rounded-2xl p-3">
+            <div class="text-xs font-black text-red-600">TIM MERAH</div>
+            <div id="win-score-red" class="font-title text-3xl text-red-900">0</div>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="resetMatch()" class="btn-3d flex-1 py-3 rounded-2xl bg-emerald-500 text-white font-title text-lg">Main Lagi</button>
+          <button onclick="backToMenu()" class="btn-3d flex-1 py-3 rounded-2xl bg-slate-200 text-slate-800 font-title text-lg">Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KELOLA BANK SOAL ==================== -->
+  <div id="bank-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 bg-slate-900/70 backdrop-blur-sm">
+    <div class="bg-white border-4 border-sky-400 rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="bg-sky-600 text-white px-4 py-3 flex items-center justify-between">
+        <h2 class="font-title text-lg">📚 Bank Soal & Kustomisasi Kelas</h2>
+        <button onclick="closeBankModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 font-black">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-4 text-left">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="bank-select" onchange="selectBank(this.value)" class="flex-1 min-w-[200px] border-2 border-slate-300 rounded-xl px-3 py-2 font-bold text-sm"></select>
+          <button onclick="resetBanksDefault()" class="btn-3d px-3 py-2 rounded-xl bg-amber-100 text-amber-900 border border-amber-400 font-black text-xs">Reset Default</button>
+        </div>
+        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 space-y-2">
+          <div class="text-xs font-black text-sky-900">➕ Tambah Soal Baru (Gunakan format <code>3/4</code> atau <code>1 1/2</code> untuk pecahan bertumpuk)</div>
+          <input id="new-q-text" type="text" placeholder="Pertanyaan, contoh: 1/2 + 1/4 = ?" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-bold" />
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <input id="new-opt-0" type="text" placeholder="Opsi A" class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold" />
+            <input id="new-opt-1" type="text" placeholder="Opsi B" class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold" />
+            <input id="new-opt-2" type="text" placeholder="Opsi C" class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold" />
+            <input id="new-opt-3" type="text" placeholder="Opsi D" class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold" />
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="new-correct" class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold">
+              <option value="0">Kunci: A</option><option value="1">Kunci: B</option><option value="2">Kunci: C</option><option value="3">Kunci: D</option>
+            </select>
+            <button onclick="addCustomQuestion()" class="btn-3d px-4 py-1.5 rounded-lg bg-emerald-500 text-white font-black text-xs">Simpan Soal</button>
+          </div>
+        </div>
+        <div id="bank-list" class="space-y-1.5 max-h-56 overflow-y-auto pr-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. BANK SOAL DEFAULT (MULTI-KELAS) & FORMAT PECAHAN BERTUMPUK
+    // =========================================================================
+    const DEFAULT_QUESTION_BANKS = [
+      {
+        id: "k6-pecahan",
+        name: "Kelas 6 - Pecahan",
+        questions: [
+          { q: "1/2 + 1/4 = ?", opts: ["3/4", "2/6", "1/3", "1/2"], a: 0 },
+          { q: "3/4 - 1/2 = ?", opts: ["1/2", "1/4", "2/4", "1/8"], a: 1 },
+          { q: "2/3 + 1/6 = ?", opts: ["3/9", "4/6", "5/6", "1/2"], a: 2 },
+          { q: "5/6 - 1/3 = ?", opts: ["1/2", "4/3", "2/6", "3/5"], a: 0 },
+          { q: "1/2 × 2/3 = ?", opts: ["3/5", "1/3", "2/5", "3/6"], a: 1 },
+          { q: "3/4 × 4/5 = ?", opts: ["7/9", "12/9", "3/5", "1/5"], a: 2 },
+          { q: "1/2 ÷ 1/4 = ?", opts: ["2", "1/8", "1/2", "4"], a: 0 },
+          { q: "1 1/2 + 1/2 = ?", opts: ["1", "2", "2 1/2", "3"], a: 1 },
+          { q: "3/5 + 1/5 = ?", opts: ["4/10", "3/10", "4/5", "2/5"], a: 2 },
+          { q: "7/8 - 3/8 = ?", opts: ["1/2", "4/16", "1/4", "3/4"], a: 0 },
+          { q: "2/5 × 5/8 = ?", opts: ["7/13", "1/4", "1/2", "1/5"], a: 1 },
+          { q: "2 1/4 - 3/4 = ?", opts: ["2 1/2", "1", "1 1/2", "1 1/4"], a: 2 }
+        ]
+      },
+      {
+        id: "k5-perkalian",
+        name: "Kelas 5 - Perkalian Dasar",
+        questions: [
+          { q: "7 × 6 = ?", opts: ["36", "42", "48", "49"], a: 1 },
+          { q: "8 × 7 = ?", opts: ["54", "56", "64", "48"], a: 1 },
+          { q: "9 × 6 = ?", opts: ["54", "45", "63", "56"], a: 0 },
+          { q: "12 × 4 = ?", opts: ["36", "44", "48", "52"], a: 2 },
+          { q: "15 × 3 = ?", opts: ["35", "40", "45", "50"], a: 2 },
+          { q: "9 × 8 = ?", opts: ["72", "81", "64", "68"], a: 0 }
+        ]
+      }
+    ];
+
+    let questionBanks = [];
+    let activeBankId = "k6-pecahan";
+
+    function cloneDefaultQuestionBanks() {
+      return JSON.parse(JSON.stringify(DEFAULT_QUESTION_BANKS));
+    }
+
+    function isValidQuestion(question) {
+      return Boolean(
+        question && typeof question.q === "string" && question.q.trim() &&
+        Array.isArray(question.opts) && question.opts.length === 4 &&
+        question.opts.every(option => typeof option === "string" && option.trim()) &&
+        new Set(question.opts.map(option => option.trim())).size === 4 &&
+        Number.isInteger(question.a) && question.a >= 0 && question.a < 4
+      );
+    }
+
+    function normalizeQuestionBanks(candidate) {
+      if (!Array.isArray(candidate)) return cloneDefaultQuestionBanks();
+      const ids = new Set();
+      const valid = [];
+      for (const bank of candidate) {
+        if (!bank || typeof bank.id !== "string" || !/^[a-z0-9-]{1,40}$/.test(bank.id) ||
+            ids.has(bank.id) || typeof bank.name !== "string" || !bank.name.trim() ||
+            !Array.isArray(bank.questions) || bank.questions.length < 2 ||
+            bank.questions.length > 200 || !bank.questions.every(isValidQuestion)) continue;
+        ids.add(bank.id);
+        valid.push({
+          id: bank.id,
+          name: bank.name.trim().slice(0, 60),
+          questions: bank.questions.map(question => ({
+            q: question.q.trim().slice(0, 240),
+            opts: question.opts.map(option => option.trim().slice(0, 100)),
+            a: question.a
+          }))
+        });
+      }
+      return valid.length ? valid : cloneDefaultQuestionBanks();
+    }
+
+    function loadBanks() {
+      try {
+        const saved = localStorage.getItem("tt3d_banks_v1");
+        questionBanks = normalizeQuestionBanks(saved ? JSON.parse(saved) : null);
+      } catch (e) {
+        questionBanks = cloneDefaultQuestionBanks();
+      }
+      activeBankId = questionBanks[0].id;
+      updateBankLabels();
+    }
+
+    function saveBanks() {
+      try { localStorage.setItem("tt3d_banks_v1", JSON.stringify(questionBanks)); } catch (e) {}
+      updateBankLabels();
+    }
+
+    function getActiveBank() {
+      return questionBanks.find(b => b.id === activeBankId) || questionBanks[0];
+    }
+
+    function updateBankLabels() {
+      const b = getActiveBank();
+      const s = document.getElementById("start-active-bank");
+      const h = document.getElementById("hud-bank-badge");
+      if (s) s.textContent = b.name;
+      if (h) h.textContent = b.name;
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+    }
+
+    function formatMath(text) {
+      if (text == null) return "";
+      const str = escapeHTML(text);
+      const formatted = str
+        .replace(/(\d+)\s+(\d+)\/(\d+)/g, '<span class="whole">$1</span><span class="frac"><span class="num">$2</span><span class="den">$3</span></span>')
+        .replace(/(\d+)\/(\d+)/g, '<span class="frac"><span class="num">$1</span><span class="den">$2</span></span>');
+      return `<span class="math-expr">${formatted}</span>`;
+    }
+
+    // =========================================================================
+    // 2. AUDIO SINTETIS (WEB AUDIO API)
+    // =========================================================================
+    const sfx = {
+      ctx: null, muted: false,
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
+      },
+      tone(freq, type, dur, vol = 0.12, slide = null, delay = 0) {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = type; o.frequency.setValueAtTime(freq, now);
+        if (slide) o.frequency.exponentialRampToValueAtTime(slide, now + dur);
+        g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(now); o.stop(now + dur);
+      },
+      correct() { this.tone(523, "triangle", 0.12, 0.14); this.tone(659, "triangle", 0.18, 0.14, null, 0.08); },
+      wrong() { this.tone(220, "sawtooth", 0.18, 0.12, 130); },
+      win() { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, "triangle", 0.25, 0.15, null, i * 0.1)); }
+    };
+
+    function toggleMute() {
+      sfx.muted = !sfx.muted;
+      const b = document.getElementById("btn-mute");
+      if (b) b.textContent = sfx.muted ? "🔇" : "🔊";
+    }
+
+    // =========================================================================
+    // 3. THREE.JS SCENE, TEKSTUR PROSEDURAL, ARENA, & KARAKTER
+    // =========================================================================
+    const SKIN_HEX = 0xf5c6a5;
+    let scene, camera, renderer;
+    let ropeGroup, blueTeamGroup, redTeamGroup, ribbonMesh, auraMesh, flagMesh;
+    let spectators = [], capes = [], animTime = 0;
+
+    function createPlasterWallTex() {
+      const c = document.createElement("canvas"); c.width = 256; c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#fef3c7"; ctx.fillRect(0, 0, 256, 128);
+      ctx.fillStyle = "rgba(217, 119, 6, 0.08)";
+      for (let i = 0; i < 120; i++) {
+        ctx.fillRect(Math.random() * 256, Math.random() * 128, 6, 4);
+      }
+      ctx.strokeStyle = "#d97706"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(0, 96); ctx.lineTo(256, 96); ctx.stroke();
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createHeroChestTex(isBlue, symbol, role = 0) {
+      const c = document.createElement("canvas"); c.width = 256; c.height = 256;
+      const ctx = c.getContext("2d");
+      const g = ctx.createLinearGradient(0, 0, 256, 256);
+      if (isBlue) {
+        g.addColorStop(0, role === 1 ? "#0284c7" : "#1d4ed8");
+        g.addColorStop(1, "#1e3a8a");
+      } else {
+        g.addColorStop(0, role === 1 ? "#ea580c" : "#dc2626");
+        g.addColorStop(1, "#7f1d1d");
+      }
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 256, 256);
+
+      ctx.strokeStyle = "rgba(255,255,255,0.28)";
+      ctx.lineWidth = 6;
+      ctx.strokeRect(10, 10, 236, 236);
+      ctx.strokeStyle = "rgba(0,0,0,0.22)";
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(128, 0); ctx.lineTo(128, 256); ctx.stroke();
+
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath();
+      ctx.moveTo(0, 24); ctx.lineTo(128, 92); ctx.lineTo(256, 24);
+      ctx.lineTo(256, 52); ctx.lineTo(128, 120); ctx.lineTo(0, 52);
+      ctx.closePath(); ctx.fill();
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(128, 72); ctx.lineTo(192, 112); ctx.lineTo(128, 212); ctx.lineTo(64, 112);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = isBlue ? "#1e3a8a" : "#991b1b";
+      ctx.font = "900 76px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(symbol, 128, 138);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createSuperheroFaceTex(isBlue, role = 0) {
+      const c = document.createElement("canvas"); c.width = 256; c.height = 256;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#f5c6a5"; ctx.fillRect(0, 0, 256, 256);
+
+      // Poni rambut papercraft di dahi
+      ctx.fillStyle = isBlue ? (role === 0 ? "#2b1d14" : "#1e293b") : (role === 1 ? "#451a03" : "#0f172a");
+      if (!(isBlue && role === 1)) {
+        ctx.beginPath();
+        ctx.moveTo(0, 0); ctx.lineTo(256, 0); ctx.lineTo(256, 54);
+        ctx.lineTo(205, 34); ctx.lineTo(170, 62); ctx.lineTo(128, 30);
+        ctx.lineTo(82, 60); ctx.lineTo(44, 32); ctx.lineTo(0, 56);
+        ctx.closePath(); ctx.fill();
+      } else {
+        // Bingkai hijab papercraft
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillRect(0, 0, 256, 36);
+        ctx.fillRect(0, 0, 26, 256);
+        ctx.fillRect(230, 0, 26, 256);
+      }
+
+      // Garis lipatan kertas (crisp papercraft outline)
+      ctx.strokeStyle = "rgba(15,23,42,0.45)";
+      ctx.lineWidth = 8;
+      ctx.strokeRect(4, 4, 248, 248);
+
+      ctx.fillStyle = "rgba(244,63,94,0.24)";
+      ctx.beginPath(); ctx.ellipse(58, 152, 24, 14, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(198, 152, 24, 14, 0, 0, Math.PI * 2); ctx.fill();
+
+      ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 10; ctx.lineCap = "round";
+      if (role === 0) {
+        ctx.beginPath(); ctx.moveTo(54, 82); ctx.lineTo(106, 98); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(202, 82); ctx.lineTo(150, 98); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.moveTo(56, 90); ctx.quadraticCurveTo(80, 74, 104, 90); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(152, 90); ctx.quadraticCurveTo(176, 74, 200, 90); ctx.stroke();
+      }
+
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath(); ctx.ellipse(82, 122, 18, 24, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(174, 122, 18, 24, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(88, 114, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(180, 114, 7, 0, Math.PI * 2); ctx.fill();
+
+      if (role === 2) {
+        ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 9;
+        ctx.strokeRect(48, 96, 68, 52);
+        ctx.strokeRect(140, 96, 68, 52);
+        ctx.beginPath(); ctx.moveTo(116, 120); ctx.lineTo(140, 120); ctx.stroke();
+      }
+
+      ctx.fillStyle = "#991b1b";
+      ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(128, 172, 30, 0.08 * Math.PI, 0.92 * Math.PI);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(104, 172, 48, 9);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createPapercraftSideTex(isBlue, role = 0, isBack = false) {
+      const c = document.createElement("canvas"); c.width = 256; c.height = 256;
+      const ctx = c.getContext("2d");
+      const hairHex = isBlue ? (role === 0 ? "#2b1d14" : "#1e293b") : (role === 1 ? "#451a03" : "#0f172a");
+      const isHijab = isBlue && role === 1;
+
+      if (isHijab) {
+        ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 0, 256, 256);
+        ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(0, 120); ctx.lineTo(256, 165); ctx.stroke();
+      } else if (isBack) {
+        ctx.fillStyle = hairHex; ctx.fillRect(0, 0, 256, 256);
+        ctx.fillStyle = "#f5c6a5"; ctx.fillRect(0, 200, 256, 56);
+      } else {
+        // Sisi samping kepala (rambut + jambang + telinga papercraft)
+        ctx.fillStyle = "#f5c6a5"; ctx.fillRect(0, 0, 256, 256);
+        ctx.fillStyle = hairHex;
+        ctx.fillRect(0, 0, 256, 86);
+        ctx.beginPath();
+        ctx.moveTo(0, 86); ctx.lineTo(135, 86); ctx.lineTo(110, 175); ctx.lineTo(0, 195);
+        ctx.closePath(); ctx.fill();
+        // Telinga
+        ctx.fillStyle = "#f5c6a5"; ctx.strokeStyle = "#7c2d12"; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.arc(146, 138, 30, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.strokeStyle = "rgba(15,23,42,0.45)";
+      ctx.lineWidth = 8;
+      ctx.strokeRect(4, 4, 248, 248);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createRoofTileTex() {
+      const c = document.createElement("canvas"); c.width = 256; c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#c2410c"; ctx.fillRect(0, 0, 256, 128);
+      ctx.strokeStyle = "#7c2d12"; ctx.lineWidth = 3;
+      for (let y = 0; y < 128; y += 18) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y); ctx.stroke();
+      }
+      for (let x = 0; x < 256; x += 22) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 128); ctx.stroke();
+      }
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createSchoolSignTex() {
+      const c = document.createElement("canvas"); c.width = 512; c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#1e3a8a"; ctx.fillRect(0, 0, 512, 128);
+      ctx.strokeStyle = "#facc15"; ctx.lineWidth = 10; ctx.strokeRect(6, 6, 500, 116);
+      ctx.fillStyle = "#ffffff"; ctx.font = "900 38px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("SD NEGERI GETASAN", 256, 60);
+      ctx.fillStyle = "#fde047"; ctx.font = "800 26px sans-serif";
+      ctx.fillText("★ GRISAN • 1951 ★", 256, 98);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createChalkboardTex() {
+      const c = document.createElement("canvas"); c.width = 256; c.height = 160;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#14532d"; ctx.fillRect(0, 0, 256, 160);
+      ctx.strokeStyle = "#92400e"; ctx.lineWidth = 14; ctx.strokeRect(7, 7, 242, 146);
+      ctx.fillStyle = "#f8fafc"; ctx.font = "bold 20px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("Matematika", 128, 52);
+      ctx.fillText("Membuat Kita", 128, 82);
+      ctx.fillText("Lebih Kuat! :)", 128, 112);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createRopeTex() {
+      const c = document.createElement("canvas"); c.width = 256; c.height = 128;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#a16207"; ctx.fillRect(0, 0, 256, 128);
+      ctx.strokeStyle = "#713f12"; ctx.lineWidth = 10;
+      for (let x = -128; x < 384; x += 26) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 64, 128); ctx.stroke();
+      }
+      ctx.strokeStyle = "#ca8a04"; ctx.lineWidth = 4;
+      for (let x = -120; x < 384; x += 26) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 64, 128); ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(6, 1);
+      return tex;
+    }
+
+    function buildSchoolArena() {
+      // Lapangan tanah hangat + garis tengah putih
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.MeshStandardMaterial({ color: 0xe6a15c, roughness: 0.95 }));
+      ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+      const centerLine = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 18), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      centerLine.rotation.x = -Math.PI / 2; centerLine.position.y = 0.02; scene.add(centerLine);
+
+      const ring = new THREE.Mesh(new THREE.RingGeometry(2.6, 2.82, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
+      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.02; scene.add(ring);
+
+      // Gedung SD Negeri Getasan
+      const schoolWall = new THREE.Mesh(new THREE.BoxGeometry(18, 4.6, 3.2), new THREE.MeshStandardMaterial({ map: createPlasterWallTex(), roughness: 0.85 }));
+      schoolWall.position.set(-2.5, 2.3, -10.5); schoolWall.receiveShadow = true; scene.add(schoolWall);
+
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(12.2, 2.4, 4), new THREE.MeshStandardMaterial({ map: createRoofTileTex(), roughness: 0.8 }));
+      roof.rotation.y = Math.PI / 4; roof.scale.set(1.22, 1, 0.35);
+      roof.position.set(-2.5, 5.75, -10.5); scene.add(roof);
+
+      const signBoard = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.7), new THREE.MeshBasicMaterial({ map: createSchoolSignTex() }));
+      signBoard.position.set(-2.5, 3.6, -8.86); scene.add(signBoard);
+
+      // Jendela sekolah
+      const winMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.25, metalness: 0.3 });
+      [-8.5, -5.5, 0.5, 3.5].forEach(wx => {
+        const w = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), winMat);
+        w.position.set(wx, 1.9, -8.86); scene.add(w);
+      });
+
+      // Tiang Bendera Merah-Putih
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 7.6, 10), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.5, roughness: 0.3 }));
+      pole.position.set(-10.5, 3.8, -6.5); scene.add(pole);
+
+      const flagTexC = document.createElement("canvas"); flagTexC.width = 128; flagTexC.height = 80;
+      const fctx = flagTexC.getContext("2d"); fctx.fillStyle = "#dc2626"; fctx.fillRect(0, 0, 128, 40); fctx.fillStyle = "#ffffff"; fctx.fillRect(0, 40, 128, 40);
+      flagMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.3), new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(flagTexC), side: THREE.DoubleSide }));
+      flagMesh.position.set(-9.45, 6.85, -6.5); scene.add(flagMesh);
+
+      // Papan Tulis Hijau Kanan
+      const board = new THREE.Mesh(new THREE.BoxGeometry(3.8, 2.3, 0.14), new THREE.MeshStandardMaterial({ map: createChalkboardTex(), roughness: 0.8 }));
+      board.position.set(9.2, 2.2, -7.2); board.rotation.y = -0.35; scene.add(board);
+
+      // Pagar kayu & pohon sederhana
+      const fenceMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.85 });
+      for (let x = -14; x <= 14; x += 1.4) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.1, 0.12), fenceMat);
+        post.position.set(x, 0.55, -5.8); scene.add(post);
+      }
+      const treePositions = [-14, 13.5, 6.5];
+      treePositions.forEach(tx => {
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 2.8, 8), fenceMat);
+        trunk.position.set(tx, 1.4, -7.5); scene.add(trunk);
+        const foliage = new THREE.Mesh(new THREE.DodecahedronGeometry(1.75, 0), new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.85 }));
+        foliage.position.set(tx, 3.6, -7.5); scene.add(foliage);
+      });
+
+      // Penonton Ceria di belakang pagar (Seragam Papercraft Tim Biru & Merah)
+      const specData = [
+        { x: -7.5, blue: true, role: 1, p: 0.1 }, { x: -5.5, blue: true, role: 0, p: 1.2 },
+        { x: -3.2, blue: true, role: 2, p: 2.3 }, { x: 3.4, blue: false, role: 0, p: 0.8 },
+        { x: 5.8, blue: false, role: 1, p: 1.9 }, { x: 7.8, blue: false, role: 2, p: 2.9 }
+      ];
+      specData.forEach(sd => {
+        const sp = createCheerStudent(sd.blue, sd.role);
+        sp.position.set(sd.x, 0, -4.6);
+        sp.userData.phase = sd.p;
+        scene.add(sp);
+        spectators.push(sp);
+      });
+    }
+
+    function buildRope() {
+      ropeGroup = new THREE.Group();
+      const ropeTex = createRopeTex();
+      const ropeMat = new THREE.MeshStandardMaterial({ map: ropeTex, roughness: 0.88 });
+
+      // Tali tambang 3-untai berpilin
+      for (let s = 0; s < 3; s++) {
+        const pts = [];
+        const phase = (s * Math.PI * 2) / 3;
+        for (let i = 0; i <= 48; i++) {
+          const x = -11 + (22 * i) / 48;
+          const a = i * 0.9 + phase;
+          pts.push(new THREE.Vector3(x, Math.sin(a) * 0.055, Math.cos(a) * 0.055));
+        }
+        const curve = new THREE.CatmullRomCurve3(pts);
+        const strand = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, 0.095, 8, false), ropeMat);
+        strand.castShadow = true;
+        ropeGroup.add(strand);
+      }
+
+      // Pita merah tengah
+      const ribMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.5 });
+      ribbonMesh = new THREE.Group();
+      const knot = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.065, 10, 16), ribMat);
+      knot.rotation.y = Math.PI / 2; ribbonMesh.add(knot);
+      [-0.12, 0.12].forEach(rz => {
+        const tail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.85, 0.18), ribMat);
+        tail.position.set(0, -0.42, rz); tail.rotation.z = rz * 2.2;
+        ribbonMesh.add(tail);
+      });
+      ropeGroup.add(ribbonMesh);
+
+      auraMesh = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 16), new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0 }));
+      ropeGroup.add(auraMesh);
+
+      ropeGroup.position.y = 1.25;
+      scene.add(ropeGroup);
+    }
+
+    function createCheerStudent(isBlue, role) {
+      const g = new THREE.Group();
+      const bodyMat = new THREE.MeshStandardMaterial({ map: createHeroChestTex(isBlue, isBlue ? "★" : "⚡", role), roughness: 0.65 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: SKIN_HEX, roughness: 0.7 });
+
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.56, 0.34), bodyMat);
+      torso.position.y = 0.82; torso.castShadow = true; g.add(torso);
+      [-0.12, 0.12].forEach(lx => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.5, 0.18), darkMat);
+        leg.position.set(lx, 0.25, 0); g.add(leg);
+      });
+
+      const sideMat = new THREE.MeshBasicMaterial({ map: createPapercraftSideTex(isBlue, role, false) });
+      const backMat = new THREE.MeshBasicMaterial({ map: createPapercraftSideTex(isBlue, role, true) });
+      const frontMat = new THREE.MeshBasicMaterial({ map: createSuperheroFaceTex(isBlue, role) });
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.44, 0.44), [sideMat, sideMat, backMat, skinMat, frontMat, backMat]);
+      head.position.y = 1.34; head.castShadow = true; g.add(head);
+
+      const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.42, 0.14), skinMat);
+      leftArm.position.set(-0.34, 1.15, 0); leftArm.rotation.z = 0.55; g.add(leftArm);
+      const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.42, 0.14), skinMat);
+      rightArm.position.set(0.34, 1.15, 0); rightArm.rotation.z = -0.55; g.add(rightArm);
+
+      g.userData = { leftArm, rightArm, phase: 0 };
+      return g;
+    }
+
+    function createStudentCharacter(role, isBlue) {
+      const char = new THREE.Group();
+      const dir = isBlue ? 1 : -1;
+
+      const primaryMat = new THREE.MeshStandardMaterial({ color: isBlue ? (role === 1 ? 0x0284c7 : 0x1d4ed8) : (role === 1 ? 0xea580c : 0xdc2626), roughness: 0.5, metalness: 0.12 });
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35, metalness: 0.45 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.65 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: SKIN_HEX, roughness: 0.72 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: isBlue ? (role === 0 ? 0x2b1d14 : 0x1e293b) : (role === 1 ? 0x451a03 : 0x0f172a), roughness: 0.75 });
+      const symbols = isBlue ? ["★", "◆", "🛡"] : ["⚡", "🔥", "✦"];
+      const chestSymbol = symbols[role % symbols.length];
+
+      const makeLeg = (offsetX, offsetZ, tiltZ) => {
+        const legG = new THREE.Group();
+        legG.position.set(offsetX, 0.72, offsetZ);
+        legG.rotation.z = tiltZ;
+        const thigh = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.4, 0.32), darkMat);
+        thigh.position.y = -0.2; legG.add(thigh);
+        const boot = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.34, 0.36), primaryMat);
+        boot.position.set(dir * 0.04, -0.54, 0); boot.castShadow = true; legG.add(boot);
+        const cuff = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.08, 0.38), goldMat);
+        cuff.position.set(dir * 0.04, -0.37, 0); legG.add(cuff);
+        return legG;
+      };
+      char.add(makeLeg(dir * 0.18, 0.2, dir * 0.22));
+      char.add(makeLeg(-dir * 0.16, -0.2, -dir * 0.18));
+
+      const pelvis = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.32, 0.76), darkMat);
+      pelvis.position.y = 0.86; char.add(pelvis);
+      const belt = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.12, 0.82), goldMat);
+      belt.position.y = 1.02; char.add(belt);
+
+      const chestMat = new THREE.MeshStandardMaterial({ map: createHeroChestTex(isBlue, chestSymbol, role), roughness: 0.45 });
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.78, 0.86), [
+        isBlue ? chestMat : primaryMat,
+        isBlue ? primaryMat : chestMat,
+        primaryMat, primaryMat, primaryMat, primaryMat
+      ]);
+      torso.position.y = 1.42; torso.castShadow = true; char.add(torso);
+
+      // Pelindung bahu bergaya papercraft berbeda tiap role
+      [-0.52, 0.52].forEach(pz => {
+        const pauldron = role === 0
+          ? new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.26, 0.34), goldMat)
+          : new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), goldMat);
+        pauldron.position.set(0, 1.72, pz);
+        char.add(pauldron);
+      });
+
+      const capeMat = new THREE.MeshStandardMaterial({ color: isBlue ? 0x0ea5e9 : 0xf97316, side: THREE.DoubleSide, roughness: 0.75 });
+      const cape = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 1.28), capeMat);
+      cape.position.set(-dir * 0.44, 1.22, 0);
+      cape.rotation.y = Math.PI / 2; cape.rotation.x = dir * 0.32;
+      char.add(cape); capes.push(cape);
+
+      [-0.52, 0.52].forEach((sideZ, i) => {
+        const armG = new THREE.Group();
+        armG.position.set(dir * 0.08, 1.56, sideZ);
+        const upperArm = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.28, 0.28), primaryMat);
+        upperArm.position.set(dir * 0.14, -0.06, 0); armG.add(upperArm);
+        const forearm = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.24, 0.24), skinMat);
+        forearm.position.set(dir * 0.52, -0.24, -sideZ * 0.42);
+        forearm.rotation.z = dir * -0.35; forearm.castShadow = true; armG.add(forearm);
+
+        // Detail tangan menggenggam tali tambang (manset + telapak + 4 jari + ibu jari)
+        const handG = new THREE.Group();
+        handG.position.set(dir * (i === 0 ? 0.76 : 0.68), -0.38, -sideZ * 0.82);
+
+        // Manset/pelindung pergelangan tangan emas
+        const cuff = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.26, 0.26), goldMat);
+        cuff.position.set(-dir * 0.11, 0.02, 0);
+        handG.add(cuff);
+
+        // Telapak tangan
+        const palm = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.2, 0.22), skinMat);
+        palm.position.set(dir * 0.02, 0, 0);
+        palm.castShadow = true;
+        handG.add(palm);
+
+        // 4 jari melengkung mencengkeram bagian depan/atas tali
+        for (let f = 0; f < 4; f++) {
+          const fingerZ = -0.075 + f * 0.05;
+          const finger = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.09, 0.042), skinMat);
+          finger.position.set(dir * 0.12, 0.04, fingerZ);
+          finger.rotation.z = dir * -0.45;
+          handG.add(finger);
+
+          const tip = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.04), skinMat);
+          tip.position.set(dir * 0.16, -0.04, fingerZ);
+          handG.add(tip);
+        }
+
+        // Ibu jari mengunci dari samping/atas
+        const thumb = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.075, 0.065), skinMat);
+        thumb.position.set(dir * 0.06, 0.11, i === 0 ? 0.08 : -0.08);
+        thumb.rotation.x = i === 0 ? -0.4 : 0.4;
+        handG.add(thumb);
+
+        armG.add(handG);
+        char.add(armG);
+      });
+
+      // Kepala bergaya 3D Papercraft 6-Sisi (Tidak Ada Sisi Polos)
+      const headG = new THREE.Group();
+      headG.position.set(0, 2.1, 0);
+      const faceMat = new THREE.MeshBasicMaterial({ map: createSuperheroFaceTex(isBlue, role) });
+      const sideMat = new THREE.MeshBasicMaterial({ map: createPapercraftSideTex(isBlue, role, false) });
+      const backMat = new THREE.MeshBasicMaterial({ map: createPapercraftSideTex(isBlue, role, true) });
+      const headMats = [
+        isBlue ? faceMat : backMat,
+        isBlue ? backMat : faceMat,
+        backMat, skinMat, sideMat, sideMat
+      ];
+      const headMesh = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.64, 0.68), headMats);
+      headMesh.castShadow = true; headG.add(headMesh);
+
+      // Rambut & Aksesori unik tiap karakter
+      if (role === 0) {
+        // Rambut spiky papercraft + crest emas
+        const hairTop = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.22, 0.72), hairMat);
+        hairTop.position.y = 0.36; headG.add(hairTop);
+        const crest = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.36, 4), goldMat);
+        crest.position.set(dir * 0.08, 0.55, 0); headG.add(crest);
+      } else if (role === 1) {
+        // Hijab / Hood papercraft (Biru) atau Kuncir Kuda + Pita (Merah)
+        if (isBlue) {
+          const hijab = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.68, 0.74), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.75 }));
+          hijab.position.set(-dir * 0.08, 0.06, 0); headG.add(hijab);
+        } else {
+          const hairCap = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.28, 0.72), hairMat);
+          hairCap.position.y = 0.32; headG.add(hairCap);
+          const pony = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.48, 0.28), hairMat);
+          pony.position.set(-dir * 0.46, 0.08, 0); headG.add(pony);
+          const bow = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.2, 0.36), goldMat);
+          bow.position.set(-dir * 0.42, 0.28, 0); headG.add(bow);
+        }
+      } else {
+        // Topi / Helm Papercraft + Visor depan
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.26, 0.74), primaryMat);
+        cap.position.y = 0.34; headG.add(cap);
+        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.08, 0.68), goldMat);
+        visor.position.set(dir * 0.42, 0.22, 0); headG.add(visor);
+      }
+
+      char.add(headG);
+      return char;
+    }
+
+    function initThree() {
+      const canvas = document.getElementById("game-canvas");
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x60a5fa);
+      scene.fog = new THREE.FogExp2(0x93c5fd, 0.018);
+
+      camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(0, 3.8, 12.2);
+      camera.lookAt(0, 1.5, 0);
+
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+
+      scene.add(new THREE.HemisphereLight(0xe0f2fe, 0xf59e0b, 0.95));
+      const sun = new THREE.DirectionalLight(0xffffff, 1.15);
+      sun.position.set(8, 16, 12);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(1024, 1024);
+      scene.add(sun);
+
+      buildSchoolArena();
+      buildRope();
+
+      blueTeamGroup = new THREE.Group();
+      [-2.8, -4.6, -6.4].forEach((x, idx) => {
+        const hero = createStudentCharacter(idx, true);
+        hero.position.set(x, 0, 0);
+        blueTeamGroup.add(hero);
+      });
+      scene.add(blueTeamGroup);
+
+      redTeamGroup = new THREE.Group();
+      [2.8, 4.6, 6.4].forEach((x, idx) => {
+        const hero = createStudentCharacter(idx, false);
+        hero.position.set(x, 0, 0);
+        redTeamGroup.add(hero);
+      });
+      scene.add(redTeamGroup);
+
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    }
+
+    // =========================================================================
+    // 4. LOGIKA GAME, AI BOT, & UI KUIS
+    // =========================================================================
+    let gameState = "menu"; // menu | playing | paused | win
+    let gameMode = "ai";    // ai | 2p
+    let aiDiff = "medium";
+    let ropePos = 0;        // -5 (Biru menang) s.d. +5 (Merah menang)
+    let targetRopePos = 0;
+    let scoreBlue = 0, scoreRed = 0;
+    let curQBlue = null, curQRed = null;
+    let lockBlue = false, lockRed = false;
+    let aiTimer = null;
+    let auraPower = 0;
+    const pendingQuestionTeams = new Set();
+    const questionAdvanceTimers = new Map();
+
+    function clearQuestionAdvanceTimers() {
+      questionAdvanceTimers.forEach(timer => clearTimeout(timer));
+      questionAdvanceTimers.clear();
+    }
+
+    function scheduleQuestionAdvance(team) {
+      pendingQuestionTeams.add(team);
+      clearTimeout(questionAdvanceTimers.get(team));
+      questionAdvanceTimers.set(team, setTimeout(() => {
+        questionAdvanceTimers.delete(team);
+        if (gameState === "playing") {
+          pendingQuestionTeams.delete(team);
+          nextQuestion(team);
+        }
+      }, 650));
+    }
+
+    function resumePendingQuestions() {
+      for (const team of pendingQuestionTeams) {
+        clearTimeout(questionAdvanceTimers.get(team));
+        questionAdvanceTimers.delete(team);
+        nextQuestion(team);
+      }
+      pendingQuestionTeams.clear();
+    }
+
+    function setMode(m) {
+      gameMode = m;
+      document.getElementById("mode-ai").className = m === "ai"
+        ? "btn-3d py-2 rounded-xl border-2 border-blue-500 bg-blue-600 text-white font-black text-xs"
+        : "btn-3d py-2 rounded-xl border-2 border-slate-300 bg-slate-100 text-slate-700 font-black text-xs";
+      document.getElementById("mode-2p").className = m === "2p"
+        ? "btn-3d py-2 rounded-xl border-2 border-red-500 bg-red-600 text-white font-black text-xs"
+        : "btn-3d py-2 rounded-xl border-2 border-slate-300 bg-slate-100 text-slate-700 font-black text-xs";
+      document.getElementById("diff-row").style.display = m === "ai" ? "flex" : "none";
+      document.getElementById("label-red").textContent = m === "ai" ? "🤖 AI MERAH" : "🔥 TIM MERAH";
+    }
+
+    function setDiff(d) {
+      aiDiff = d;
+      document.querySelectorAll(".diff-btn").forEach(btn => {
+        btn.className = btn.dataset.diff === d
+          ? "diff-btn px-2.5 py-1 rounded-full text-[11px] font-black bg-amber-400 text-amber-950"
+          : "diff-btn px-2.5 py-1 rounded-full text-[11px] font-black bg-slate-200 text-slate-700";
+      });
+    }
+
+    function startGame() {
+      sfx.init();
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("hud-top").classList.remove("hidden");
+      document.getElementById("hud-bottom").classList.remove("hidden");
+      resetMatch();
+    }
+
+    function backToMenu() {
+      clearTimeout(aiTimer);
+      clearQuestionAdvanceTimers();
+      pendingQuestionTeams.clear();
+      gameState = "menu";
+      document.getElementById("pause-modal").classList.add("hidden");
+      document.getElementById("win-screen").classList.add("hidden");
+      document.getElementById("hud-top").classList.add("hidden");
+      document.getElementById("hud-bottom").classList.add("hidden");
+      document.getElementById("start-screen").classList.remove("hidden");
+    }
+
+    function openPauseModal() {
+      if (gameState !== "playing") return;
+      gameState = "paused";
+      clearTimeout(aiTimer);
+      document.getElementById("pause-modal").classList.remove("hidden");
+      document.getElementById("pause-modal").classList.add("flex");
+    }
+
+    function closePauseModal() {
+      document.getElementById("pause-modal").classList.add("hidden");
+      document.getElementById("pause-modal").classList.remove("flex");
+      gameState = "playing";
+      if (Math.abs(targetRopePos) >= 5) {
+        showWin(targetRopePos <= -5 ? "blue" : "red");
+        return;
+      }
+      resumePendingQuestions();
+      if (gameMode === "ai") scheduleAI();
+    }
+
+    function resetMatch() {
+      clearTimeout(aiTimer);
+      clearQuestionAdvanceTimers();
+      pendingQuestionTeams.clear();
+      ropePos = 0; targetRopePos = 0;
+      auraPower = 0;
+      scoreBlue = 0; scoreRed = 0;
+      lockBlue = false; lockRed = false;
+      gameState = "playing";
+      document.getElementById("win-screen").classList.add("hidden");
+      document.getElementById("win-screen").classList.remove("flex");
+      updateHUD();
+      nextQuestion("blue");
+      nextQuestion("red");
+      if (gameMode === "ai") scheduleAI();
+    }
+
+    function updateHUD() {
+      document.getElementById("score-blue").textContent = scoreBlue;
+      document.getElementById("score-red").textContent = scoreRed;
+      const pct = 50 + (targetRopePos / 5) * 44;
+      document.getElementById("rope-marker").style.left = Math.max(6, Math.min(94, pct)) + "%";
+    }
+
+    function pickQuestion() {
+      const qs = getActiveBank().questions;
+      return qs[Math.floor(Math.random() * qs.length)];
+    }
+
+    function nextQuestion(team) {
+      const q = pickQuestion();
+      if (team === "blue") {
+        curQBlue = q; lockBlue = false;
+        document.getElementById("q-blue").innerHTML = formatMath(q.q);
+        document.getElementById("feedback-blue").textContent = "Pilih jawaban!";
+        renderOptions("blue", q);
+      } else {
+        curQRed = q; lockRed = false;
+        document.getElementById("q-red").innerHTML = formatMath(q.q);
+        document.getElementById("feedback-red").textContent = gameMode === "ai" ? "AI berpikir..." : "Pilih jawaban!";
+        renderOptions("red", q);
+      }
+    }
+
+    function renderOptions(team, q) {
+      const box = document.getElementById(team === "blue" ? "opts-blue" : "opts-red");
+      box.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+      q.opts.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn btn-3d bg-white/95 hover:bg-amber-100 text-slate-900 border-2 border-slate-300 rounded-xl py-1.5 px-2 text-xs md:text-sm font-black flex items-center justify-center gap-1 min-h-[38px]";
+        btn.innerHTML = `<span class="text-[10px] px-1 rounded bg-slate-200 text-slate-700">${letters[idx]}</span> ${formatMath(opt)}`;
+        btn.onclick = () => {
+          if (team === "red" && gameMode === "ai") return;
+          answerQuestion(team, idx, btn);
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function answerQuestion(team, idx, btnEl) {
+      if (gameState !== "playing") return;
+      if (team === "blue" && lockBlue) return;
+      if (team === "red" && lockRed) return;
+
+      const q = team === "blue" ? curQBlue : curQRed;
+      const fb = document.getElementById(team === "blue" ? "feedback-blue" : "feedback-red");
+
+      if (team === "blue") lockBlue = true; else lockRed = true;
+
+      if (idx === q.a) {
+        if (btnEl) btnEl.classList.add("opt-correct");
+        sfx.correct();
+        auraPower = 1.0;
+        if (team === "blue") { scoreBlue += 10; targetRopePos -= 1; fb.textContent = "Benar! Tarik! ◀"; }
+        else { scoreRed += 10; targetRopePos += 1; fb.textContent = "Benar! Tarik! ▶"; }
+      } else {
+        if (btnEl) btnEl.classList.add("opt-wrong");
+        sfx.wrong();
+        fb.textContent = "Kurang tepat!";
+      }
+
+      updateHUD();
+      if (Math.abs(targetRopePos) >= 5) {
+        setTimeout(() => showWin(targetRopePos <= -5 ? "blue" : "red"), 450);
+        return;
+      }
+      scheduleQuestionAdvance(team);
+    }
+
+    function scheduleAI() {
+      clearTimeout(aiTimer);
+      if (gameState !== "playing" || gameMode !== "ai") return;
+      const delay = aiDiff === "easy" ? 4800 : aiDiff === "hard" ? 2100 : 3400;
+      const acc = aiDiff === "easy" ? 0.55 : aiDiff === "hard" ? 0.88 : 0.72;
+      aiTimer = setTimeout(() => {
+        if (gameState !== "playing" || lockRed) { scheduleAI(); return; }
+        const correct = Math.random() < acc;
+        const pick = correct ? curQRed.a : ((curQRed.a + 1) % 4);
+        answerQuestion("red", pick, null);
+        scheduleAI();
+      }, delay);
+    }
+
+    function showWin(winner) {
+      gameState = "win";
+      clearTimeout(aiTimer);
+      clearQuestionAdvanceTimers();
+      pendingQuestionTeams.clear();
+      sfx.win();
+      const banner = document.getElementById("win-banner");
+      banner.className = winner === "blue" ? "py-4 px-5 bg-blue-600 text-white" : "py-4 px-5 bg-red-600 text-white";
+      document.getElementById("win-title").textContent = winner === "blue" ? "TIM BIRU JUARA!" : "TIM MERAH JUARA!";
+      document.getElementById("win-score-blue").textContent = scoreBlue;
+      document.getElementById("win-score-red").textContent = scoreRed;
+      document.getElementById("win-screen").classList.remove("hidden");
+      document.getElementById("win-screen").classList.add("flex");
+    }
+
+    // =========================================================================
+    // 5. UI KELOLA BANK SOAL
+    // =========================================================================
+    function openBankModal() {
+      renderBankModal();
+      document.getElementById("bank-modal").classList.remove("hidden");
+      document.getElementById("bank-modal").classList.add("flex");
+    }
+    function closeBankModal() {
+      document.getElementById("bank-modal").classList.add("hidden");
+      document.getElementById("bank-modal").classList.remove("flex");
+    }
+    function renderBankModal() {
+      const sel = document.getElementById("bank-select");
+      sel.innerHTML = questionBanks.map(b => `<option value="${escapeHTML(b.id)}" ${b.id === activeBankId ? "selected" : ""}>${escapeHTML(b.name)} (${b.questions.length} soal)</option>`).join("");
+      const list = document.getElementById("bank-list");
+      const b = getActiveBank();
+      list.innerHTML = b.questions.map((q, i) => `
+        <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs">
+          <div class="font-bold text-slate-800">${i + 1}. ${formatMath(q.q)} <span class="text-emerald-700 font-black ml-1">[Jawab: ${formatMath(q.opts[q.a])}]</span></div>
+          <button onclick="deleteQuestion(${i})" class="text-red-500 hover:text-red-700 font-black px-1.5">Hapus</button>
+        </div>
+      `).join("");
+    }
+    function selectBank(id) {
+      if (!questionBanks.some(bank => bank.id === id)) return;
+      activeBankId = id; updateBankLabels(); renderBankModal();
+      if (gameState === "playing") {
+        clearQuestionAdvanceTimers();
+        pendingQuestionTeams.clear();
+        nextQuestion("blue"); nextQuestion("red");
+      }
+    }
+    function addCustomQuestion() {
+      const q = document.getElementById("new-q-text").value.trim();
+      const opts = [0,1,2,3].map(i => document.getElementById("new-opt-" + i).value.trim());
+      const a = parseInt(document.getElementById("new-correct").value, 10) || 0;
+      if (!q || q.length > 240 || opts.some(o => !o || o.length > 100) ||
+          new Set(opts).size !== 4 || getActiveBank().questions.length >= 200 || a < 0 || a > 3) return;
+      getActiveBank().questions.push({ q, opts, a });
+      saveBanks();
+      document.getElementById("new-q-text").value = "";
+      [0,1,2,3].forEach(i => document.getElementById("new-opt-" + i).value = "");
+      renderBankModal();
+    }
+    function deleteQuestion(i) {
+      const b = getActiveBank();
+      if (b.questions.length <= 2) return;
+      b.questions.splice(i, 1); saveBanks(); renderBankModal();
+    }
+    function resetBanksDefault() {
+      questionBanks = JSON.parse(JSON.stringify(DEFAULT_QUESTION_BANKS));
+      activeBankId = questionBanks[0].id;
+      saveBanks(); updateBankLabels(); renderBankModal();
+    }
+
+    // =========================================================================
+    // 6. LOOP ANIMASI UTAMA
+    // =========================================================================
+    function animate() {
+      requestAnimationFrame(animate);
+      animTime += 0.016;
+
+      ropePos += (targetRopePos - ropePos) * 0.09;
+      if (ropeGroup) ropeGroup.position.x = ropePos * 0.55;
+      if (blueTeamGroup) blueTeamGroup.position.x = ropePos * 0.55;
+      if (redTeamGroup) redTeamGroup.position.x = ropePos * 0.55;
+
+      if (flagMesh) flagMesh.rotation.y = Math.sin(animTime * 4) * 0.14;
+      if (auraMesh) {
+        auraPower = Math.max(0, auraPower - 0.025);
+        auraMesh.material.opacity = auraPower * 0.6;
+        const s = 1 + auraPower * 0.8;
+        auraMesh.scale.set(s, s, s);
+      }
+
+      capes.forEach((c, i) => { c.rotation.x = Math.sin(animTime * 7.5 + i * 0.9) * 0.18 + 0.3; });
+
+      // Animasi menarik tali (heave & lean back) untuk ke-6 pemain
+      if (blueTeamGroup) {
+        blueTeamGroup.children.forEach((hero, i) => {
+          const pull = Math.sin(animTime * 6.5 + i * 0.7);
+          hero.rotation.z = 0.08 + pull * 0.07 + auraPower * 0.08;
+          hero.position.y = Math.abs(pull) * 0.05;
+        });
+      }
+      if (redTeamGroup) {
+        redTeamGroup.children.forEach((hero, i) => {
+          const pull = Math.sin(animTime * 6.5 + i * 0.7 + 1.2);
+          hero.rotation.z = -0.08 - pull * 0.07 - auraPower * 0.08;
+          hero.position.y = Math.abs(pull) * 0.05;
+        });
+      }
+
+      spectators.forEach(sp => {
+        const t = animTime * 5.2 + sp.userData.phase;
+        sp.position.y = Math.max(0, Math.sin(t)) * 0.18;
+        sp.userData.leftArm.rotation.z = 0.55 + Math.sin(t * 2) * 0.25;
+        sp.userData.rightArm.rotation.z = -0.55 - Math.sin(t * 2) * 0.25;
+      });
+
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      loadBanks();
+      initThree();
+      animate();
+    };
+  </script>
+</body>
+</html>
