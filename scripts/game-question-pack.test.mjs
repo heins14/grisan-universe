@@ -99,3 +99,13 @@ test("Kotak Racing V1 and V2 are supported by the same read-only game question-p
   assert.ok(catalog.includes('href: "/games/kotak-ilmu-racing-v1"'));
   assert.ok(catalog.includes('href: "/games/kotak-ilmu-racing-v2"'));
 });
+
+test("Ular Pecahan is supported by the read-only question-pack endpoint and admin assignment UI", async () => {
+  const source = await readFile(new URL("../supabase/functions/game-question-pack/index.ts", import.meta.url), "utf8");
+  assert.ok(source.includes('"ular-pecahan-fraction-io"'));
+  assert.ok(!source.includes(".insert(") && !source.includes(".update(") && !source.includes(".upsert("));
+  const admin = await readFile(new URL("../app/admin/questions/question-bank.tsx", import.meta.url), "utf8");
+  assert.ok(admin.includes('game.id==="ular-pecahan-fraction-io"'));
+  const catalog = await readFile(new URL("../app/games/catalog.ts", import.meta.url), "utf8");
+  assert.ok(catalog.includes('href: "/games/ular-pecahan-fraction-io"'));
+});
