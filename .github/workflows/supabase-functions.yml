@@ -44,6 +44,8 @@ jobs:
         run: deno check --node-modules-dir=auto supabase/functions/racing-lobby/index.ts
       - name: Type-check Universe games and Misi Pulau TKA adapter
         run: deno check --node-modules-dir=auto supabase/functions/universe-games/index.ts
+      - name: Type-check game question pack
+        run: deno check --node-modules-dir=auto supabase/functions/game-question-pack/index.ts
       - name: Type-check Universe broadcast
         run: deno check --node-modules-dir=auto supabase/functions/universe-broadcast/index.ts
       - name: Test Circuit attempt recovery safeguards
