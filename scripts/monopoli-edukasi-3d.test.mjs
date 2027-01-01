@@ -35,10 +35,10 @@ test("the import preserves original modes and is discoverable but not advertised
  const html=await read("../public/games/monopoli-edukasi-3d.html");
  for(const marker of ['option value="ai"','option value="pvp2"','option value="pvp3"','option value="pecahan"','option value="bulat"','option value="bangun"']) assert.ok(html.includes(marker));
  const catalog=await read("../app/games/catalog.ts");
- assert.match(catalog,/id:"monopoli-edukasi-3d"[\s\S]*?href:"\/games\/monopoli-edukasi-3d\.html"/);
- assert.match(catalog,/id:"monopoli-edukasi-3d"[\s\S]*?playMode:"turn-based"/);
- assert.match(catalog,/id:"monopoli-edukasi-3d"[\s\S]*?launchMode:"standalone"/);
- assert.match(catalog,/id:"monopoli-edukasi-3d"[\s\S]*?resultPolicy:"local-only"/);
+ assert.match(catalog,/id: "monopoli-edukasi-3d"[\s\S]*?href:"\/games\/monopoli-edukasi-3d\.html"/);
+ assert.match(catalog,/id: "monopoli-edukasi-3d"[\s\S]*?playMode: "turn-based"/);
+ assert.match(catalog,/id: "monopoli-edukasi-3d"[\s\S]*?launchMode: "standalone"/);
+ assert.match(catalog,/id: "monopoli-edukasi-3d"[\s\S]*?resultPolicy: "local-only"/);
  const page=await read("../app/games/page.tsx"); assert.match(page,/universeGames\.filter\(\(game\) => game\.enabled\)/);
 });
 test("full game regression command includes the Monopoli import checks", async () => {
