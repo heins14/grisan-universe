@@ -738,11 +738,16 @@
     /* =====================================================================
        5. INISIALISASI & RESET PERMAINAN
     ===================================================================== */
-    function initWorld(isPlayingNow = false) {
+    function resetControls() {
       Object.keys(keys).forEach(key => delete keys[key]);
       resetJoy();
       boostHeld = false;
-      document.getElementById("btnBoost").classList.remove("active");
+      const boostButton = document.getElementById("btnBoost");
+      if (boostButton) boostButton.classList.remove("active");
+    }
+
+    function initWorld(isPlayingNow = false) {
+      resetControls();
       snakes = [];
       orbs = [];
       particles = [];
@@ -1067,6 +1072,7 @@
 
     function killPlayer(reason) {
       if (!player || !player.alive) return;
+      resetControls();
       player.alive = false;
       gameState = "gameover";
       Sound.die();
@@ -1370,6 +1376,7 @@
     window.addEventListener("keyup", e => {
       keys[e.code] = false;
     });
+    window.addEventListener("blur", resetControls);
 
     // Virtual Joystick
     const joyBase = document.getElementById("joystickBase");
@@ -1423,6 +1430,7 @@
       handleJoyMove(t.clientX, t.clientY);
     }, { passive: true });
     joyBase.addEventListener("touchend", resetJoy);
+    joyBase.addEventListener("touchcancel", resetJoy);
 
     // Boost button (mouse & touch)
     const btnBoost = document.getElementById("btnBoost");
@@ -1431,6 +1439,7 @@
     btnBoost.addEventListener("mouseleave", () => { boostHeld = false; btnBoost.classList.remove("active"); });
     btnBoost.addEventListener("touchstart", e => { e.preventDefault(); Sound.init(); boostHeld = true; btnBoost.classList.add("active"); }, { passive: false });
     btnBoost.addEventListener("touchend", () => { boostHeld = false; btnBoost.classList.remove("active"); });
+    btnBoost.addEventListener("touchcancel", () => { boostHeld = false; btnBoost.classList.remove("active"); });
 
     // Power-up buttons
     document.getElementById("btn2xGrow").addEventListener("click", () => { Sound.init(); activate2XGrow(); });
