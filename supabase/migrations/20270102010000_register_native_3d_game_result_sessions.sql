@@ -1,3 +1,7 @@
+alter table public.universe_game_sessions
+  add column if not exists native_score integer not null default 0
+  check (native_score >= 0);
+
 -- Native game completion sessions: score the original game completion event without rewriting game source.
 insert into public.universe_games
   (slug, title, description, launch_path, icon, sort_order, points_per_correct, question_pack)
