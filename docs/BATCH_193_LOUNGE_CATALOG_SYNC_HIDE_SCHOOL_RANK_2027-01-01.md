@@ -31,4 +31,9 @@ Date: 2027-01-01
 
 ## Status
 - Branch: `fix/lounge-sync-hide-school-rank-batch-193`.
-- Awaiting CI and merge verification.
+- PR [#205](https://github.com/heins14/grisan-universe/pull/205) merged to `main`; merge commit `559a8b69fb1e286478ed6b7a1a1a01dcea778fbc`.
+- PR CI run [#53122397003](https://github.com/heins14/grisan-universe/actions/runs/53122397003) SUCCESS; all jobs passed, including Content Pack tests, game/room/regression tests, Content Pack validation, TypeScript check, and production build.
+- Main push CI run [#53122468097](https://github.com/heins14/grisan-universe/actions/runs/53122468097) SUCCESS; the same verification stages passed.
+- Code Archive run [#53122468055](https://github.com/heins14/grisan-universe/actions/runs/53122468055) SUCCESS; artifact ID `18393718770`, size 1,294,542 bytes, SHA-256 `5af75517bc7a15694060a55441b85a6c2a5f17a45a4891ba6db6f7f5a3f01637`, retained until `2027-04-01T09:58:09Z`.
+- Vercel Production deployment `dpl_18DJQkjsh4rH5iWaVL3HKfFoQ2k3` READY for the exact merge commit; aliases include `https://mini-universe.vercel.app`; aliasError null.
+- Public browser inspection of `/leaderboard` and `/lounge` was unavailable in the web viewer, so this batch does not claim visual browser E2E or physical-device validation.
