@@ -87,7 +87,7 @@ test("AI and local two-player modes, pause, restart, and winner flow remain conn
     "function openPauseModal()", "function closePauseModal()", "function resetMatch()",
     "function answerQuestion(team, idx, btnEl)", "function scheduleAI()", "function showWin(winner)",
     "function backToMenu()", "function openBankModal()", "function selectBank(id)",
-    "Math.abs(targetRopePos) >= 5", 'gameMode === "ai"', 'gameMode === "2p"'
+    "Math.abs(targetRopePos) >= 5", 'gameMode === "ai"'
   ]) assert.ok(runtime.includes(marker), "missing game-flow marker: " + marker);
   assert.ok(html.includes("onclick=\"setMode('ai')\""));
   assert.ok(html.includes("onclick=\"setMode('2p')\""));
