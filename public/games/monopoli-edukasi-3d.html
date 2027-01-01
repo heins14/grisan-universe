@@ -1029,7 +1029,71 @@
       return escaped.replace(/(\d+)\/(\d+)/g, '<span class="frac"><span class="num">$1</span><span class="den">$2</span></span>');
     }
 
+    function clearUniverseQuestionPack() {
+      delete QUIZ_DATA.tka;
+      const select = document.getElementById('select-bank');
+      const option = select?.querySelector('option[value="tka"]');
+      if (option) option.remove();
+      if (selectedBank === 'tka') {
+        selectedBank = 'pecahan';
+        if (select) select.value = 'pecahan';
+      }
+    }
+
+    function applyUniverseQuestionPack(payload, packageTitle) {
+      if (!Array.isArray(payload) || payload.length < 2 || payload.length > 20) {
+        clearUniverseQuestionPack();
+        return false;
+      }
+      const questions = payload.map(item => {
+        if (!item || typeof item.question !== 'string' || !item.question.trim() ||
+            item.question.length > 8000 || !Array.isArray(item.options) ||
+            item.options.length !== 4 || !Number.isInteger(item.answerIndex) ||
+            item.answerIndex < 0 || item.answerIndex > 3) return null;
+        const opts = item.options.map(option => typeof option === 'string' ? option.trim() : '');
+        if (opts.some(option => !option || option.length > 2000) || new Set(opts).size !== 4) return null;
+        return {
+          q: item.question.trim(),
+          opts,
+          ans: item.answerIndex,
+          exp: typeof item.explanation === 'string' ? item.explanation.trim().slice(0, 3000) : ''
+        };
+      });
+      if (questions.some(question => !question)) {
+        clearUniverseQuestionPack();
+        return false;
+      }
+
+      QUIZ_DATA.tka = questions;
+      const select = document.getElementById('select-bank');
+      if (select) {
+        let option = select.querySelector('option[value="tka"]');
+        if (!option) {
+          option = document.createElement('option');
+          option.value = 'tka';
+          select.appendChild(option);
+        }
+        option.textContent = 'Paket TKA: ' + String(packageTitle || 'Bank Soal Grisan').slice(0, 40);
+        select.value = 'tka';
+      }
+      selectedBank = 'tka';
+      return true;
+    }
+
+    window.addEventListener('message', event => {
+      if (event.source !== window.parent || event.origin !== window.location.origin) return;
+      const value = event.data;
+      if (!value || value.type !== 'grisan-universe:game-question-pack' ||
+          value.slug !== 'monopoli-edukasi-3d') return;
+      applyUniverseQuestionPack(value.questions, value.packageTitle);
+    });
+
     function getRandomQuestion() {
+      if (selectedBank === 'tka' && !Array.isArray(QUIZ_DATA.tka)) {
+        selectedBank = 'pecahan';
+        const select = document.getElementById('select-bank');
+        if (select) select.value = 'pecahan';
+      }
       const bank = QUIZ_DATA[selectedBank] || QUIZ_DATA.pecahan;
       return bank[Math.floor(Math.random() * bank.length)];
     }
@@ -1042,7 +1106,7 @@
       const fb = document.getElementById('quiz-feedback');
       const closeBtn = document.getElementById('quiz-close-btn');
 
-      document.getElementById('quiz-tag').textContent = selectedBank === 'pecahan' ? 'KUIS PECAHAN' : (selectedBank === 'bulat' ? 'BILANGAN BULAT' : 'BANGUN RUANG');
+      document.getElementById('quiz-tag').textContent = selectedBank === 'tka' ? 'PAKET SOAL GRISAN' : (selectedBank === 'pecahan' ? 'KUIS PECAHAN' : (selectedBank === 'bulat' ? 'BILANGAN BULAT' : 'BANGUN RUANG'));
       document.getElementById('quiz-player-tag').textContent = player.name;
       qEl.innerHTML = formatMath(q.q);
       optBox.innerHTML = '';
