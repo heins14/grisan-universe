@@ -228,7 +228,7 @@ export default function UniverseGamePlayerPage() {
               sessionId: data.sessionId,
               requestId: value.requestId,
             }, window.location.origin);
-            setNotice("");
+            if (saveQueueRef.current.length === 0) setNotice("");
           } catch {
             iframeRef.current?.contentWindow?.postMessage({
               type: "grisan-universe:game-session-error",
