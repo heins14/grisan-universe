@@ -67,6 +67,8 @@ test("catalog launches both untouched source files through the external adapter"
   const player = await read("../app/games/play/[slug]/page.tsx");
   assert.match(catalog, /games\/play\/aethelgard-edu-rpg-3d\?launch=/);
   assert.match(catalog, /games\/play\/legenda-pecahan-3d\?launch=/);
+  assert.match(catalog, /id: "aethelgard-edu-rpg-3d"[\s\S]*?resultPolicy: "record-on-finish"/);
+  assert.match(catalog, /id: "legenda-pecahan-3d"[\s\S]*?resultPolicy: "record-on-finish"/);
   assert.match(player, /native-game-result-adapter\.js\?slug=/);
   assert.match(player, /universe-result-bridge\.js/);
   assert.match(player, /action: "start", slug/);

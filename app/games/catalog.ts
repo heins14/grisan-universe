@@ -108,7 +108,7 @@ export const universeGames: UniverseGame[] = [
     tag: "RPG 3D",
     playMode: "solo",
     launchMode: "standalone",
-    resultPolicy: "local-only",
+    resultPolicy: "record-on-finish",
     enabled: true,
   },
   {
@@ -122,7 +122,7 @@ export const universeGames: UniverseGame[] = [
     tag: "PECAHAN 3D",
     playMode: "solo",
     launchMode: "standalone",
-    resultPolicy: "local-only",
+    resultPolicy: "record-on-finish",
     enabled: true,
   },
   {
