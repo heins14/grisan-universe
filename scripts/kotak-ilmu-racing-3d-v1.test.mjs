@@ -64,19 +64,19 @@ test("bot slowdown affects the selected bot only; the race no longer has an unfa
  assert.doesNotMatch(html,/Soal Bonus Senjata/);
 });
 
-test("Hub registers V1 separately from V2 and does not claim online rooms or server scoring", async () => {
+test("Hub exposes one canonical Kotak Racing entry and keeps the V1 route only for compatibility", async () => {
  const catalog=await read("../app/games/catalog.ts");
- assert.ok(catalog.includes('href: "/games/kotak-ilmu-racing-v1"'));
- assert.match(catalog,/id: "kotak-ilmu-racing-v1"[\s\S]*?playMode: "solo"/);
- assert.match(catalog,/id: "kotak-ilmu-racing-v1"[\s\S]*?launchMode: "standalone"/);
- assert.match(catalog,/id: "kotak-ilmu-racing-v1"[\s\S]*?resultPolicy: "local-only"/);
- assert.match(catalog,/id: "kotak-ilmu-racing-v2"/);
- const entry=catalog.slice(catalog.indexOf('id: "kotak-ilmu-racing-v1"'),catalog.indexOf('id: "kotak-ilmu-racing-v2"'));
- assert.doesNotMatch(entry,/roomHref/);
+ assert.ok(!catalog.includes('href: "/games/kotak-ilmu-racing-v1"'));
+ assert.doesNotMatch(catalog,/id: "kotak-ilmu-racing-v1"/);
+ assert.match(catalog,/id: "kotak-ilmu-racing-v2"[\\s\\S]*?title: "Kotak Ilmu Racing 3D"/);
+ assert.match(catalog,/id: "kotak-ilmu-racing-v2"[\\s\\S]*?playMode: "solo"/);
+ assert.match(catalog,/id: "kotak-ilmu-racing-v2"[\\s\\S]*?launchMode: "standalone"/);
+ assert.match(catalog,/id: "kotak-ilmu-racing-v2"[\\s\\S]*?resultPolicy: "local-only"/);
+ const legacyPage=await read("../app/games/kotak-ilmu-racing-v1/page.tsx");
+ assert.match(legacyPage,/slug="kotak-ilmu-racing-v1"/);
  const page=await read("../app/games/page.tsx");
- assert.match(page,/universeGames\.filter\(\(game\) => game\.enabled\)/);
+ assert.match(page,/universeGames\\.filter\\(\\(game\\) => game\\.enabled\\)/);
 });
-
 test("standard game regression command includes the V1 test suite", async () => {
  const pkg=JSON.parse(await read("../package.json"));
  assert.match(pkg.scripts["test:games"],/scripts\/kotak-ilmu-racing-3d-v1\.test\.mjs/);

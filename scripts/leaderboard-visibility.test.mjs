@@ -33,9 +33,10 @@ test("Lounge discovery follows the enabled Universe catalogue", () => {
   assert.ok(room.includes("const loungeGames = universeGames.filter((game) => game.enabled)"));
   assert.ok(room.includes("visibleGames.map((game) =>"));
   assert.ok(room.includes("href={game.href}"));
-  for (const id of ["kotak-ilmu-racing-v1", "kotak-ilmu-racing-v2", "ular-pecahan-fraction-io", "monopoli-edukasi-3d", "tarik-tambang-3d-v2"]) {
+  for (const id of ["kotak-ilmu-racing-v2", "ular-pecahan-fraction-io", "monopoli-edukasi-3d", "tarik-tambang-3d-v2"]) {
     assert.ok(catalog.includes('id: "' + id + '"'), "missing catalogue entry: " + id);
   }
+  assert.ok(!catalog.includes('id: "kotak-ilmu-racing-v1"'));
 });
 
 test("only games with an explicit room link advertise MAIN BERSAMA", () => {
