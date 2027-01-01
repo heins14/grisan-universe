@@ -1275,7 +1275,7 @@
             b.className = 'p-3 rounded-2xl bg-rose-600 border-2 border-rose-300 font-bold text-left text-sm sm:text-base';
             optsEl.children[qData.a].className = 'p-3 rounded-2xl bg-emerald-600 border-2 border-emerald-300 font-bold text-left text-sm sm:text-base';
             fbEl.className = 'text-xs sm:text-sm rounded-xl p-3 mb-3 border border-rose-400 bg-rose-950/70 text-rose-200';
-            fbEl.innerHTML = `❌ Kurang tepat. Jawaban benar: <b>${letters[qData.a]}. ${escapeQuizText(qData.opts[qData.a])}</b> (${qData.exp})`;
+            fbEl.innerHTML = `❌ Kurang tepat. Jawaban benar: <b>${letters[qData.a]}. ${escapeQuizText(qData.opts[qData.a])}</b> (${escapeQuizText(qData.exp)})`;
           }
           fbEl.classList.remove('hidden');
           nextBtn.classList.remove('hidden');
