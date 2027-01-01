@@ -40,10 +40,11 @@ export default function UniverseGamePlayerPage() {
   }, [slug]);
 
   const iframeRef = useRef<HTMLIFrameElement>(null);
-  const savingRef = useRef(false);
   const handledSessionsRef = useRef<Set<string>>(new Set());
-  const pendingRef = useRef<GameResult | null>(null);
-  const activeSaveRef = useRef<Promise<boolean> | null>(null);
+  const queuedSessionsRef = useRef<Set<string>>(new Set());
+  const saveQueueRef = useRef<GameResult[]>([]);
+  const processingSaveQueueRef = useRef(false);
+  const activeSessionIdRef = useRef("");
   const roundRequestsRef = useRef<Set<string>>(new Set());
   const [sessionId, setSessionId] = useState("");
   const [starting, setStarting] = useState(true);
@@ -59,6 +60,7 @@ export default function UniverseGamePlayerPage() {
     setStarting(true);
     setSessionError("");
     setSessionId("");
+    activeSessionIdRef.current = "";
     const start = async () => {
       try {
         const supabase = createClient();
@@ -81,7 +83,10 @@ export default function UniverseGamePlayerPage() {
         if (typeof data.sessionId !== "string" || !uuidPattern.test(data.sessionId)) {
           throw new Error("Sesi game dari server tidak valid.");
         }
-        if (active) setSessionId(data.sessionId);
+        if (active) {
+          activeSessionIdRef.current = data.sessionId;
+          setSessionId(data.sessionId);
+        }
       } catch (error) {
         if (active) setSessionError(error instanceof Error ? error.message : "Sesi game belum dapat dimulai.");
       } finally {
@@ -92,55 +97,104 @@ export default function UniverseGamePlayerPage() {
     return () => { active = false; };
   }, [safeLaunch, slug, isAethelgard]);
 
-  const saveResult = useCallback(async (result: GameResult): Promise<boolean> => {
-    if (savingRef.current) return false;
-    if (handledSessionsRef.current.has(result.sessionId)) return true;
-    savingRef.current = true;
-    setSaved(null);
-    pendingRef.current = result;
-    setPending(result);
-    setSaving(true);
-    setNotice("");
-
+  const persistSaveQueue = useCallback(() => {
     try {
-      const supabase = createClient();
-      const { data, error } = await supabase.functions.invoke("universe-games", {
-        body: { action: "complete", sessionId: result.sessionId, answers: result.answers },
-      });
-      if (error || !data || data.error) throw new Error(data?.error || error?.message || "Hasil belum dapat disimpan.");
-      const response = data.result as {
-        pointsAwarded?: number;
-        correctCount?: number;
-        totalQuestions?: number;
-        duplicate?: boolean;
-      } | undefined;
-      handledSessionsRef.current.add(result.sessionId);
-      pendingRef.current = null;
-      setPending(null);
-      setSaved({
-        pointsAwarded: Number(response?.pointsAwarded ?? 0),
-        duplicate: Boolean(response?.duplicate),
-        correctCount: Number(response?.correctCount ?? 0),
-        totalQuestions: Number(response?.totalQuestions ?? result.answers.length),
-      });
-      setNotice("Poin permainan berhasil dicatat! Mau main lagi?");
-      return true;
+      window.localStorage.setItem("grisan-universe:pending-results:v1", JSON.stringify(saveQueueRef.current));
     } catch {
-      setNotice("Hasil belum tersimpan. Tekan Coba Simpan Lagi; permainan tidak perlu diulang.");
-      return false;
-    } finally {
-      savingRef.current = false;
-      setSaving(false);
+      // Storage may be unavailable; in-memory saving still continues.
     }
   }, []);
 
+  const drainSaveQueue = useCallback(async () => {
+    if (processingSaveQueueRef.current) return;
+    processingSaveQueueRef.current = true;
+    setSaving(true);
+
+    try {
+      while (saveQueueRef.current.length > 0) {
+        const result = saveQueueRef.current[0];
+        if (handledSessionsRef.current.has(result.sessionId)) {
+          saveQueueRef.current.shift();
+          queuedSessionsRef.current.delete(result.sessionId);
+          continue;
+        }
+
+        try {
+          const supabase = createClient();
+          const { data, error } = await supabase.functions.invoke("universe-games", {
+            body: { action: "complete", sessionId: result.sessionId, answers: result.answers },
+          });
+          if (error || !data || data.error) throw new Error(data?.error || error?.message || "Hasil belum dapat disimpan.");
+
+          const response = data.result as {
+            pointsAwarded?: number;
+            correctCount?: number;
+            totalQuestions?: number;
+            duplicate?: boolean;
+          } | undefined;
+          handledSessionsRef.current.add(result.sessionId);
+          queuedSessionsRef.current.delete(result.sessionId);
+          saveQueueRef.current.shift();
+          persistSaveQueue();
+          setSaved({
+            pointsAwarded: Number(response?.pointsAwarded ?? 0),
+            duplicate: Boolean(response?.duplicate),
+            correctCount: Number(response?.correctCount ?? 0),
+            totalQuestions: Number(response?.totalQuestions ?? result.answers.length),
+          });
+          setNotice("Poin permainan berhasil dicatat! Mau main lagi?");
+        } catch {
+          setSaved(null);
+          setPending(result);
+          setNotice("Hasil belum tersimpan. Permainan tetap berjalan; tekan Coba Simpan Lagi saat koneksi tersedia.");
+          break;
+        }
+      }
+    } finally {
+      persistSaveQueue();
+      setPending(saveQueueRef.current[0] ?? null);
+      processingSaveQueueRef.current = false;
+      setSaving(false);
+    }
+  }, [persistSaveQueue]);
+
   const trackSave = useCallback((result: GameResult) => {
-    const save = saveResult(result);
-    activeSaveRef.current = save;
-    void save.finally(() => {
-      if (activeSaveRef.current === save) activeSaveRef.current = null;
-    });
-  }, [saveResult]);
+    if (handledSessionsRef.current.has(result.sessionId) || queuedSessionsRef.current.has(result.sessionId)) return;
+    queuedSessionsRef.current.add(result.sessionId);
+    saveQueueRef.current.push(result);
+    persistSaveQueue();
+    setPending(saveQueueRef.current[0] ?? null);
+    void drainSaveQueue();
+  }, [drainSaveQueue, persistSaveQueue]);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem("grisan-universe:pending-results:v1");
+      const stored = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(stored)) {
+        for (const item of stored) {
+          if (!item || typeof item !== "object" || typeof item.slug !== "string" ||
+              typeof item.sessionId !== "string" || !uuidPattern.test(item.sessionId) ||
+              !Array.isArray(item.answers) || item.answers.length > 5 ||
+              item.answers.some((answer: unknown) => !Number.isInteger(answer) || Number(answer) < 0 || Number(answer) > 3) ||
+              queuedSessionsRef.current.has(item.sessionId) || handledSessionsRef.current.has(item.sessionId)) continue;
+          const result: GameResult = { type: "grisan-universe:game-complete", slug: item.slug, sessionId: item.sessionId, answers: item.answers };
+          queuedSessionsRef.current.add(result.sessionId);
+          saveQueueRef.current.push(result);
+        }
+      }
+    } catch {
+      // Ignore malformed or unavailable local storage; current gameplay remains available.
+    }
+
+    if (saveQueueRef.current.length > 0) {
+      setPending(saveQueueRef.current[0]);
+      void drainSaveQueue();
+    }
+    const retryWhenOnline = () => { void drainSaveQueue(); };
+    window.addEventListener("online", retryWhenOnline);
+    return () => window.removeEventListener("online", retryWhenOnline);
+  }, [drainSaveQueue]);
 
   useEffect(() => {
     if (!sessionId) return;
@@ -151,16 +205,13 @@ export default function UniverseGamePlayerPage() {
       if (!value || typeof value !== "object") return;
 
       if (value.type === "grisan-universe:game-next-round") {
-        if (value.slug !== slug || value.sessionId !== sessionId ||
+        if (value.slug !== slug || value.sessionId !== activeSessionIdRef.current ||
             typeof value.requestId !== "string" || value.requestId.length > 100 || roundRequestsRef.current.has(value.requestId)) return;
         roundRequestsRef.current.add(value.requestId);
         void (async () => {
           try {
-            const previousSave = activeSaveRef.current;
-            if (previousSave) await previousSave;
-            if (!handledSessionsRef.current.has(sessionId)) {
-              throw new Error("Hasil ronde sebelumnya belum tersimpan.");
-            }
+            // Result saving runs independently in the background queue.
+            // A new round must never wait for the previous round's network write.
             const supabase = createClient();
             const { data, error } = await supabase.functions.invoke("universe-games", {
               body: { action: "start", slug },
@@ -169,6 +220,7 @@ export default function UniverseGamePlayerPage() {
                 typeof data.sessionId !== "string" || !uuidPattern.test(data.sessionId)) {
               throw new Error(data?.error || error?.message || "Sesi ronde baru belum tersedia.");
             }
+            activeSessionIdRef.current = data.sessionId;
             setSessionId(data.sessionId);
             iframeRef.current?.contentWindow?.postMessage({
               type: "grisan-universe:game-session",
@@ -176,13 +228,13 @@ export default function UniverseGamePlayerPage() {
               sessionId: data.sessionId,
               requestId: value.requestId,
             }, window.location.origin);
-            setNotice("");
+            if (saveQueueRef.current.length === 0) setNotice("");
           } catch {
             iframeRef.current?.contentWindow?.postMessage({
               type: "grisan-universe:game-session-error",
               requestId: value.requestId,
             }, window.location.origin);
-            setNotice("Ronde baru belum tersedia. Pastikan hasil sebelumnya tersimpan, lalu coba lagi.");
+            setNotice("Sesi ronde baru belum tersedia. Hasil ronde sebelumnya tetap berada di antrean penyimpanan.");
           } finally {
             roundRequestsRef.current.delete(value.requestId!);
           }
@@ -191,7 +243,7 @@ export default function UniverseGamePlayerPage() {
       }
 
       if (value.type !== "grisan-universe:game-complete") return;
-      if (value.slug !== slug || value.sessionId !== sessionId) return;
+      if (value.slug !== slug || value.sessionId !== activeSessionIdRef.current) return;
       if (!Array.isArray(value.answers) || value.answers.length > 5 ||
           value.answers.some(answer => !Number.isInteger(answer) || answer < 0 || answer > 3)) return;
       if (value.score !== undefined && !Number.isInteger(value.score)) return;
@@ -243,7 +295,7 @@ export default function UniverseGamePlayerPage() {
           <strong>{notice}</strong>
           {saved && <p style={{ margin: "6px 0 0" }}>+{saved.pointsAwarded} Poin Universe · {saved.correctCount}/{saved.totalQuestions} benar{saved.duplicate ? " · hasil sebelumnya sudah tercatat" : ""}</p>}
           {pending && !saving && !saved && (
-            <button onClick={() => trackSave(pending)} style={{ marginTop: 10, padding: "8px 12px", borderRadius: 10, background: "#fff", color: "#7c2d12", fontWeight: 800 }}>
+            <button onClick={() => void drainSaveQueue()} style={{ marginTop: 10, padding: "8px 12px", borderRadius: 10, background: "#fff", color: "#7c2d12", fontWeight: 800 }}>
               Coba Simpan Lagi
             </button>
           )}

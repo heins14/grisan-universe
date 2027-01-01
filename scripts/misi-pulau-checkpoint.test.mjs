@@ -192,9 +192,11 @@ test("HTML games report one completion and the wrapper retries the identical pen
     assert.equal((game.match(/GrisanUniverseResult\?\.submit\(\{/g) ?? []).length, 1);
   }
   assert.match(bridge, /activeSession = \{ slug: value\.slug, sessionId: value\.sessionId \}/);
-  assert.match(wrapper, /pendingRef\.current = result/);
+  assert.match(wrapper, /saveQueueRef\.current\.push\(result\)/);
   assert.match(wrapper, /handledSessionsRef\.current\.add\(result\.sessionId\)/);
-  assert.match(wrapper, /trackSave\(pending\)/);
+  assert.match(wrapper, /localStorage\.setItem\("grisan-universe:pending-results:v1"/);
+  assert.match(wrapper, /void drainSaveQueue\(\)/);
+  assert.doesNotMatch(wrapper, /pendingRef\.current = result/);
   assert.match(wrapper, /grisan-universe:game-next-round/);
   assert.match(wrapper, /event\.source !== iframeRef\.current\?\.contentWindow/);
   assert.match(wrapper, /event\.origin !== window\.location\.origin/);
