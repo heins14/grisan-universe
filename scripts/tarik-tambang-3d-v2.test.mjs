@@ -93,6 +93,16 @@ test("AI and local two-player modes, pause, restart, and winner flow remain conn
   assert.ok(html.includes("onclick=\"setMode('2p')\""));
 });
 
+test("TKA question snapshot is accepted only from the same-origin parent and stays transient", () => {
+  assert.match(runtime, /window.addEventListener\("message", event =>/);
+  assert.match(runtime, /event.source !== window.parent/);
+  assert.match(runtime, /event.origin !== window.location.origin/);
+  assert.match(runtime, /value.type !== "grisan-universe:game-question-pack"/);
+  assert.match(runtime, /applyUniverseQuestionPack\(value.questions, value.packageTitle\)/);
+  assert.match(runtime, /questionBanks = \[bank\]/);
+  assert.match(runtime, /questionBanks\.filter\(bank => bank.id !== "grisan-tka-snapshot"\)/);
+});
+
 test("local bank editor validates input size, option uniqueness, and answer bounds", () => {
   assert.match(runtime, /getActiveBank\(\)\.questions\.length >= 200/);
   assert.match(runtime, /new Set\(opts\)\.size !== 4/);
