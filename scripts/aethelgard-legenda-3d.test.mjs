@@ -1,54 +1,40 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import vm from "node:vm";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
-test("Aethelgard and Legenda Pecahan 3D remain distinct catalogue entries", async () => {
+const games = [
+  {
+    name: "Aethelgard Edu-RPG 3D",
+    source: "../UploadGame/aethelgard_edu_rpg_3d_roblox_style_mobile.html",
+    publicFile: "../public/games/aethelgard-edu-rpg-3d.html",
+    sourceGitBlob: "32ee4ba573a2200c809421b00792c395763d19e5",
+  },
+  {
+    name: "Legenda Pecahan 3D",
+    source: "../UploadGame/legenda_pecahan_3d (1).html",
+    publicFile: "../public/games/legenda-pecahan-3d.html",
+    sourceGitBlob: "e6bd3506821dea8af08c02fbf4246ae923572be8",
+  },
+];
+
+for (const game of games) {
+  test(game.name + " public game is byte-for-byte the original uploaded source", async () => {
+    const [original, integrated] = await Promise.all([
+      read(game.source),
+      read(game.publicFile),
+    ]);
+    assert.equal(integrated, original, "integration must not rewrite visuals, mechanics, or gameplay flow");
+    assert.ok(original.length > 50000, "full original game source must be retained");
+    assert.match(original, /<script/);
+    assert.match(original, /three\.min\.js/);
+  });
+}
+
+test("both original 3D games remain separate catalogue entries", async () => {
   const catalog = await read("../app/games/catalog.ts");
   assert.match(catalog, /id: "aethelgard-edu-rpg-3d"[\s\S]*?href: "\/games\/aethelgard-edu-rpg-3d\.html"/);
   assert.match(catalog, /id: "legenda-pecahan-3d"[\s\S]*?href: "\/games\/legenda-pecahan-3d\.html"/);
   assert.match(catalog, /id: "aethelgard-edu-rpg",/);
-  assert.match(catalog, /id: "aethelgard-edu-rpg-3d",/);
-});
-
-for (const [name, path, expectedQuestions] of [
-  ["Aethelgard Edu-RPG 3D", "../public/games/aethelgard-edu-rpg-3d.html", 3],
-  ["Legenda Pecahan 3D", "../public/games/legenda-pecahan-3d.html", 5],
-]) {
-  test(name + " includes a complete 3D exploration and quiz flow", async () => {
-    const html = await read(path);
-    assert.match(html, /three\.min\.js/);
-    assert.match(html, /new THREE\.WebGLRenderer/);
-    assert.match(html, /requestAnimationFrame\(animate\)/);
-    assert.match(html, /pointerdown/);
-    assert.match(html, /pointermove/);
-    assert.match(html, /pointerup/);
-    assert.match(html, /addEventListener\('keydown'/);
-    assert.match(html, /function interact\(\)/);
-    assert.match(html, /function answer\(i\)/);
-    assert.match(html, /function nearestNpc\(\)/);
-    assert.match(html, /function resize\(\)/);
-    assert.match(html, /questionIndex>=QUESTIONS\.length/);
-    assert.match(html, /Kembali ke Hub/);
-    assert.doesNotMatch(html, /\b(?:weapon|sword|attack|damage|combat|fight|serang|pedang|musuh|monster)\b/i);
-    const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
-    assert.equal(scripts.length, 1, "one inline game script");
-    assert.doesNotThrow(() => new vm.Script(scripts[0][1]), "inline JavaScript parses");
-    const data = html.match(/const QUESTIONS=(\[[\s\S]*?\]);/);
-    assert.ok(data, "question data exists");
-    const questions = JSON.parse(data[1]);
-    assert.equal(questions.length, expectedQuestions);
-    for (const q of questions) {
-      assert.equal(q.opts.length, 4);
-      assert.ok(Number.isInteger(q.a) && q.a >= 0 && q.a < 4);
-      assert.ok(q.explain.length > 0);
-    }
-  });
-}
-
-test("Legenda Pecahan 3D covers fraction learning objectives", async () => {
-  const html = await read("../public/games/legenda-pecahan-3d.html");
-  for (const term of ["senilai", "1/4", "disederhanakan", "5/8"]) assert.ok(html.includes(term));
 });
