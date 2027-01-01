@@ -64,8 +64,8 @@ export default function ThreeWorldScene({ players = [], localAvatarKey = "explor
     scene.background = new THREE.Color("#8ccfe8");
     scene.fog = new THREE.Fog("#b7e5e9", 25, 62);
     const camera = new THREE.PerspectiveCamera(42, initialWidth / initialHeight, 0.1, 100);
-    camera.position.set(0, 14, 28);
-    camera.lookAt(0, 2.2, 0);
+    camera.position.set(0, 16, 35);
+    camera.lookAt(0, 2.35, 0);
 
     scene.add(new THREE.HemisphereLight("#f2fbff", "#668b69", 2.1));
     const sun = new THREE.DirectionalLight("#fff0ce", 2.2);
@@ -88,38 +88,38 @@ export default function ThreeWorldScene({ players = [], localAvatarKey = "explor
     const glass = new THREE.MeshStandardMaterial({ color: "#b9edf0", roughness: 0.22, metalness: 0.08, transparent: true, opacity: 0.5 });
     const gold = new THREE.MeshStandardMaterial({ color: "#e8b84f", roughness: 0.35, metalness: 0.4 });
 
-    const ground = new THREE.Mesh(new THREE.CircleGeometry(36, 64), mat("#8bd9c0"));
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(42, 64), mat("#8bd9c0"));
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.72;
     scene.add(ground);
 
-    const islandBase = new THREE.Mesh(new THREE.CylinderGeometry(12.2, 12.8, 1.4, 64), sand);
+    const islandBase = new THREE.Mesh(new THREE.CylinderGeometry(16.2, 17, 1.4, 64), sand);
     islandBase.position.y = -0.05;
     scene.add(islandBase);
-    const islandTop = new THREE.Mesh(new THREE.CylinderGeometry(12.0, 12.0, 0.65, 64), grass);
+    const islandTop = new THREE.Mesh(new THREE.CylinderGeometry(16, 16, 0.65, 64), grass);
     islandTop.position.y = 0.78;
     scene.add(islandTop);
-    const islandInner = new THREE.Mesh(new THREE.CylinderGeometry(10.0, 10.0, 0.12, 64), grassLight);
+    const islandInner = new THREE.Mesh(new THREE.CylinderGeometry(13.2, 13.2, 0.12, 64), grassLight);
     islandInner.position.y = 1.17;
     scene.add(islandInner);
 
     // Clubhouse floor trim and rear facade match the Lounge discovery scene.
     // All live labels, room data, and ranks remain in React rather than textures.
-    const plazaTrim = new THREE.Mesh(new THREE.TorusGeometry(6.15, 0.1, 8, 80), blue);
+    const plazaTrim = new THREE.Mesh(new THREE.TorusGeometry(7.8, 0.1, 8, 80), blue);
     plazaTrim.rotation.x = Math.PI / 2;
     plazaTrim.position.y = 1.24;
     scene.add(plazaTrim);
 
-    const facade = new THREE.Mesh(new THREE.BoxGeometry(11.0, 4.25, 0.52), ivory);
-    facade.position.set(0, 3.25, -7.2);
+    const facade = new THREE.Mesh(new THREE.BoxGeometry(14.2, 4.25, 0.52), ivory);
+    facade.position.set(0, 3.25, -8.2);
     scene.add(facade);
-    const roofTrim = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.28, 0.82), wood);
-    roofTrim.position.set(0, 5.45, -7.17);
+    const roofTrim = new THREE.Mesh(new THREE.BoxGeometry(14.6, 0.28, 0.82), wood);
+    roofTrim.position.set(0, 5.45, -8.17);
     scene.add(roofTrim);
-    const roofAccent = new THREE.Mesh(new THREE.BoxGeometry(11.2, 0.12, 0.86), blue);
-    roofAccent.position.set(0, 5.63, -7.17);
+    const roofAccent = new THREE.Mesh(new THREE.BoxGeometry(14.4, 0.12, 0.86), blue);
+    roofAccent.position.set(0, 5.63, -8.17);
     scene.add(roofAccent);
-    for (const x of [-4, -2, 0, 2, 4]) {
+    for (const x of [-5, -2.5, 0, 2.5, 5]) {
       const windowPane = new THREE.Mesh(new THREE.BoxGeometry(2.05, 1.65, 0.08), glass);
       windowPane.position.set(x, 3.85, -6.91);
       scene.add(windowPane);
@@ -206,8 +206,9 @@ export default function ThreeWorldScene({ players = [], localAvatarKey = "explor
       scene.add(inner);
       return ring;
     }
-    const portalA = portal(-3.8, -4.1, purple, "#ffe18b");
-    const portalB = portal(3.8, -4.1, blue, "#8ce7df");
+    const portalA = portal(-6.5, -6.2, purple, "#ffe18b");
+    const portalB = portal(6.5, -6.2, blue, "#8ce7df");
+    const portalEntry = { x: 6.5, z: -6.2 };
 
 
     const bench = new THREE.Group();
@@ -272,27 +273,27 @@ export default function ThreeWorldScene({ players = [], localAvatarKey = "explor
       current.slice(0, 14).forEach((participant, index) => {
         const avatar = makeExplorer(participant.avatar_key, index, participant.avatar_config);
         const angle = (index / Math.max(1, Math.min(current.length, 14))) * Math.PI * 2;
-        avatar.position.set(Math.cos(angle) * 2.65, 1.22, Math.sin(angle) * 2.05);
+        avatar.position.set(Math.cos(angle) * 3.2, 1.22, Math.sin(angle) * 2.7);
         avatarLayer.add(avatar);
       });
     }
 
     // Karakter lokal memakai model 3D yang sama dengan pemain lain.
     const localAvatar = makeExplorer(localAvatarKey, 0, localAvatarConfig);
-    localAvatar.position.set(0, 1.22, 4.8);
+    localAvatar.position.set(0, 1.22, 7);
     scene.add(localAvatar);
     const heldKeys = new Set<string>();
     const onKeyDown = (event: KeyboardEvent) => {
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(event.key)) event.preventDefault();
       heldKeys.add(event.key.toLowerCase());
-      if (event.key.toLowerCase() === "e" && Math.hypot(localAvatar.position.x - 3.8, localAvatar.position.z + 4.1) < 2.6) onEnter?.();
+      if (event.key.toLowerCase() === "e" && Math.hypot(localAvatar.position.x - portalEntry.x, localAvatar.position.z - portalEntry.z) < 2.6) onEnter?.();
     };
     const onKeyUp = (event: KeyboardEvent) => heldKeys.delete(event.key.toLowerCase());
     const onPointerDown = (event: PointerEvent) => {
       const rect = renderer.domElement.getBoundingClientRect();
       const pointer = new THREE.Vector2(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
       const raycaster = new THREE.Raycaster(); raycaster.setFromCamera(pointer, camera);
-      if (raycaster.intersectObjects([portalB], false).length && Math.hypot(localAvatar.position.x - 3.8, localAvatar.position.z + 4.1) < 4.2) onEnter?.();
+      if (raycaster.intersectObjects([portalB], false).length && Math.hypot(localAvatar.position.x - portalEntry.x, localAvatar.position.z - portalEntry.z) < 4.2) onEnter?.();
     };
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
@@ -353,8 +354,8 @@ export default function ThreeWorldScene({ players = [], localAvatarKey = "explor
         );
         localAvatar.rotation.y += turnDelta * 0.24;
       }
-      localAvatar.position.x = THREE.MathUtils.clamp(localAvatar.position.x, -10.5, 10.5);
-      localAvatar.position.z = THREE.MathUtils.clamp(localAvatar.position.z, -10.5, 10.5);
+      localAvatar.position.x = THREE.MathUtils.clamp(localAvatar.position.x, -14.5, 14.5);
+      localAvatar.position.z = THREE.MathUtils.clamp(localAvatar.position.z, -14.5, 14.5);
       if (!reducedMotion) {
         avatarLayer.children.forEach((avatar) => {
           const phase = t * 2.8 + Number(avatar.userData.bobOffset || 0);
