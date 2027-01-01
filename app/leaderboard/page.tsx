@@ -4,13 +4,12 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-type Scope = "global" | "class" | "school";
+type Scope = "global" | "class";
 type Mode = "overall" | "racing";
 type Entry = {
   rank: number;
   displayName: string;
   className: string;
-  schoolName: string;
   points: number;
   correctCount?: number;
   totalQuestions?: number;
@@ -86,9 +85,9 @@ export default function LeaderboardPage() {
           <div><small>{mode === "racing" ? "PEMAIN DENGAN HASIL" : "PESERTA DI DAFTAR"}</small><strong>{result?.totalPlayers ?? "—"}</strong></div>
         </div>
         <nav className="leaderboard-tabs" aria-label="Lingkup peringkat">
-          {(["global", "class", "school"] as Scope[]).map((item) => (
+          {(["global", "class"] as Scope[]).map((item) => (
             <button key={item} className={scope === item ? "active" : ""} onClick={() => setScope(item)}>
-              {item === "global" ? "Global" : item === "class" ? "Kelas saya" : "Sekolah saya"}
+              {item === "global" ? "Global" : "Kelas saya"}
             </button>
           ))}
         </nav>
@@ -101,7 +100,7 @@ export default function LeaderboardPage() {
               {result.entries.map((entry) => (
                 <div className={entry.rank <= 3 ? "leaderboard-row top-three" : "leaderboard-row"} key={entry.rank + "-" + entry.displayName}>
                   <span className="leaderboard-rank">{entry.rank <= 3 ? ["🥇", "🥈", "🥉"][entry.rank - 1] : "#" + entry.rank}</span>
-                  <span className="leaderboard-player"><strong>{entry.displayName}</strong><small>{entry.className} · {entry.schoolName}</small></span>
+                  <span className="leaderboard-player"><strong>{entry.displayName}</strong><small>{entry.className}</small></span>
                   <strong className="leaderboard-points">{entry.points} <small>POIN</small>
                     {mode === "racing" && <small className="leaderboard-racing-meta">{entry.correctCount}/{entry.totalQuestions} benar · {entry.elapsedSeconds?.toFixed(1)} dtk</small>}
                   </strong>
