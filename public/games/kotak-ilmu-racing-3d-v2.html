@@ -751,6 +751,7 @@
           selectedChar = c;
           previewName.textContent = `${c.emoji} ${c.name.toUpperCase()}`;
           prevScene.remove(prevKart);
+          disposeObject3D(prevKart);
           prevKart = buildRacerMesh(c.id);
           prevScene.add(prevKart);
           prevRotY = Math.PI - 0.45;
