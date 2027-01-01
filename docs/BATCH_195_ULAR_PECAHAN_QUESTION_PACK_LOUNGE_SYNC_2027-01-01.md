@@ -31,9 +31,14 @@ Connect Ular Pecahan — Fraction.io to the existing read-only TKA question snap
 - Updated the existing Fraction.io progression assertion to follow the active bank while preserving all original built-in arithmetic checks.
 
 ## Verification status
-- Awaiting CI: full game regression suite, Content Pack tests/validation, TypeScript, production build, and Deno Edge Function type-check.
-- After CI and merge, deploy the updated existing `game-question-pack` function with JWT verification kept enabled.
-- Production browser/device checks are not a blocker for code-level completion, but are not claimed until run.
+- PR [#207](https://github.com/heins14/grisan-universe/pull/207) merged to `main`; merge commit `c3793cbf5bb858fd0fdced495d27eb8f3e644fab`.
+- Main CI run [#53131279552](https://github.com/heins14/grisan-universe/actions/runs/53131279552) SUCCESS: 492 regression tests passed, 0 failed; Content Pack tests/validation, TypeScript check, and production build passed.
+- Supabase Functions CI run [#53131279527](https://github.com/heins14/grisan-universe/actions/runs/53131279527) SUCCESS, including Deno type-check of `game-question-pack`.
+- Code Archive run [#53131279521](https://github.com/heins14/grisan-universe/actions/runs/53131279521) SUCCESS; artifact ID `18398945520`, size 1,304,021 bytes, SHA-256 `d6aaa2eb50b62296a32d50bbf6802b78cf0707a4785d8add25cee1d82e855fed`, retained until `2027-04-01T11:21:14Z`.
+- Supabase Edge Function `game-question-pack` deployed and verified ACTIVE, version 4, `verify_jwt=true`; function ID `930c8c47-b30a-43cf-868a-0a5044a22b7a`.
+- A read-only query confirmed no package assignment exists yet for `ular-pecahan-fraction-io`; it therefore uses the built-in fraction bank until an admin selects a compatible package.
+- Vercel Production deployment `dpl_CTNLyheCCc5vrqNQKiwnLyK2WpH5` READY for the exact merge commit; alias includes `https://mini-universe.vercel.app`; aliasError null.
+- Public browser visual QA and physical-device checks remain unclaimed.
 
 ## Lounge integration
 - Lounge continues to derive game discovery from `universeGames.filter(game => game.enabled)` and each card's catalogue `href`.
