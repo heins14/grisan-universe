@@ -22,5 +22,14 @@ Date: 2027-01-01
 - Dedicated launch page, admin assignment, and shared question-pack Edge Function allowlist.
 - Full `npm run test:games`, TypeScript, Content Pack validation, and production build.
 
+## Verified release
+- PR #203 merged as commit `3d84541dd2a2fe02c38e3d28b3f00aa9c3685239`.
+- Main CI run #1435: 474 tests passed, 0 failed; Content Pack tests/validation, TypeScript and production build passed.
+- Supabase Functions CI run #286: passed, including Deno type-check of `game-question-pack`.
+- Code Archive run #2002: artifact `18394905458`, 1,293,017 bytes, SHA-256 `dc538af0301da63d476a7475e098086b8c58dcec44f3b4c5593cbb3e4d3f4341`.
+- Supabase Edge Function `game-question-pack`: ACTIVE, version 2, verify_jwt=true, function id `930c8c47-b30a-43cf-868a-0a5044a22b7a`.
+- Vercel production deployment `dpl_BxTQTkPAc9zqX5zyU8FTFRiyVd7g`: READY for the merged commit, alias `mini-universe.vercel.app`.
+- No package assignment currently exists for `monopoli-edukasi-3d`; the game therefore keeps its built-in bank until an admin selects a compatible TKA package in Bank Soal.
+
 ## Device QA
 Real-device touch and WebGL QA remain pending after CI and deployment.
