@@ -31,10 +31,10 @@ export default function LoungeClubhouseScene() {
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#8ccfe8");
-    scene.fog = new THREE.Fog("#b7e5e9", 25, 58);
+    scene.fog = new THREE.Fog("#b7e5e9", 28, 72);
     const camera = new THREE.PerspectiveCamera(mobile ? 50 : 42, 1, 0.1, 100);
-    camera.position.set(0, 10.8, 25);
-    camera.lookAt(0, 2.2, 0);
+    camera.position.set(0, 12.2, 29.5);
+    camera.lookAt(0, 2.35, 0);
 
     scene.add(new THREE.HemisphereLight("#f2fbff", "#668b69", 2.15));
     const sun = new THREE.DirectionalLight("#fff0ce", 2.25);
@@ -81,20 +81,20 @@ export default function LoungeClubhouseScene() {
     };
 
     // Floating garden platform, layered lawn and a broad central plaza.
-    cylinder(14.6, 15.2, 1.15, materials.sand, 0, -0.15, 0, 64);
-    cylinder(14.2, 14.2, 0.42, materials.grass, 0, 0.55, 0, 64);
-    cylinder(10.4, 10.4, 0.12, materials.grassLight, 0, 0.83, 0, 64);
-    cylinder(7.7, 7.7, 0.08, materials.ivory, 0, 0.93, 0, 64);
-    const plazaRing = new THREE.Mesh(new THREE.TorusGeometry(6.1, 0.12, 8, 80), materials.turquoise);
+    cylinder(17.2, 17.8, 1.15, materials.sand, 0, -0.15, 0, 64);
+    cylinder(17.1, 17.1, 0.42, materials.grass, 0, 0.55, 0, 64);
+    cylinder(12.8, 12.8, 0.12, materials.grassLight, 0, 0.83, 0, 64);
+    cylinder(9.2, 9.2, 0.08, materials.ivory, 0, 0.93, 0, 64);
+    const plazaRing = new THREE.Mesh(new THREE.TorusGeometry(8.1, 0.12, 8, 80), materials.turquoise);
     plazaRing.rotation.x = Math.PI / 2;
     plazaRing.position.y = 1;
     add(plazaRing);
 
     // Rear clubhouse facade with broad windows and roof trim.
-    box(23, 5.4, 0.65, materials.ivory, 0, 3.5, -9.1);
-    box(23.5, 0.32, 0.95, materials.wood, 0, 6.25, -9.05);
-    box(23.2, 0.18, 0.9, materials.turquoise, 0, 6.48, -9.05);
-    for (const x of [-8.2, -4.1, 0, 4.1, 8.2]) {
+    box(27, 5.4, 0.65, materials.ivory, 0, 3.5, -10.2);
+    box(27.5, 0.32, 0.95, materials.wood, 0, 6.25, -10.15);
+    box(27.2, 0.18, 0.9, materials.turquoise, 0, 6.48, -10.15);
+    for (const x of [-10, -5, 0, 5, 10]) {
       box(2.65, 2.25, 0.12, materials.glass, x, 3.9, -8.72);
       box(2.82, 0.12, 0.22, materials.woodLight, x, 5.08, -8.62);
       box(0.12, 2.35, 0.22, materials.woodLight, x - 1.42, 3.9, -8.62);
@@ -121,9 +121,9 @@ export default function LoungeClubhouseScene() {
       return group;
     };
     const portals = [
-      portal(-8.1, -2.4, materials.yellow, materials.woodLight, 0.95),
-      portal(-8.5, 1.8, materials.turquoise, materials.woodLight, 0.88),
-      portal(-6.1, 5.4, materials.coral, materials.woodLight, 0.78),
+      portal(-10.2, -2.4, materials.yellow, materials.woodLight, 0.95),
+      portal(-10.5, 2.1, materials.turquoise, materials.woodLight, 0.88),
+      portal(-7.8, 6.6, materials.coral, materials.woodLight, 0.78),
     ];
 
     // Central social seating: rounded benches, low tables and planters.
@@ -167,17 +167,17 @@ export default function LoungeClubhouseScene() {
     box(0.18, 0.9, 0.18, materials.wood, 7.6, 0.72, -5.7);
     sphere(0.24, materials.turquoise, 7.6, 1.95, -5.7);
 
-    // Welcome arch in the foreground.
-    box(0.42, 3.6, 0.5, materials.turquoise, -3.1, 1.8, 10.2);
-    box(0.42, 3.6, 0.5, materials.turquoise, 3.1, 1.8, 10.2);
-    box(6.6, 0.48, 0.6, materials.yellow, 0, 3.55, 10.2);
-    box(5.9, 0.18, 0.2, materials.woodLight, 0, 3.2, 10.2);
+    // Welcome arch shifted to the outer-right edge so it never cuts across the central player view.
+    box(0.42, 3.6, 0.5, materials.turquoise, 9.4, 1.8, 9.8);
+    box(0.42, 3.6, 0.5, materials.turquoise, 15.6, 1.8, 9.8);
+    box(6.6, 0.48, 0.6, materials.yellow, 12.5, 3.55, 9.8);
+    box(5.9, 0.18, 0.2, materials.woodLight, 12.5, 3.2, 9.8);
 
     // Garden depth: repeated low-poly trees and flower clusters around the perimeter.
     for (let i = 0; i < 12; i++) {
       const angle = (i / 12) * Math.PI * 2;
-      const x = Math.cos(angle) * 13;
-      const z = Math.sin(angle) * 11;
+      const x = Math.cos(angle) * 15.5;
+      const z = Math.sin(angle) * 14;
       cylinder(0.16, 0.24, 1.35, materials.wood, x, 1.35, z, 8);
       const crown = new THREE.Mesh(new THREE.ConeGeometry(1.05, 2.2, 7), i % 2 ? materials.leaf : materials.leafLight);
       crown.position.set(x, 3.15, z);
@@ -186,8 +186,8 @@ export default function LoungeClubhouseScene() {
     }
     for (let i = 0; i < 16; i++) {
       const angle = (i / 16) * Math.PI * 2;
-      const x = Math.cos(angle) * 10.8;
-      const z = Math.sin(angle) * 9.2;
+      const x = Math.cos(angle) * 13.2;
+      const z = Math.sin(angle) * 11.8;
       sphere(0.16, i % 2 ? materials.yellow : materials.coral, x, 1.12, z);
     }
 
