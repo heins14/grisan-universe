@@ -60,7 +60,7 @@ test("bot slowdown affects the selected bot only; the race no longer has an unfa
  const html=await read("../public/games/kotak-ilmu-racing-3d.html");
  assert.match(html,/const b = racers\[1 \+ Math\.floor\(Math\.random\(\) \* 4\)\];\s*b\.slowTimer = 2\.0;/);
  assert.doesNotMatch(html,/player\.slowTimer = 2\.0/);
- assert.match(html,/Soal Bonus • Perkalian Dasar/);
+ assert.match(html,/activeQuizPackTitle \\|\\| 'Perkalian Dasar'/);
  assert.doesNotMatch(html,/Soal Bonus Senjata/);
 });
 
