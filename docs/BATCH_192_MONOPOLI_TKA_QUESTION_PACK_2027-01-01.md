@@ -6,6 +6,7 @@ Date: 2027-01-01
 - Extend the isolated read-only `game-question-pack` Edge Function to the safe educational board game `monopoli-edukasi-3d`.
 - Add a dedicated launch page that loads one question snapshot on entry and passes it to the HTML game using a same-origin, parent-source-checked message.
 - Add a temporary `Paket Soal Grisan` bank in memory; preserve the three built-in categories and the existing solo-vs-AI / local pass-and-play modes.
+- Regression coverage compares the source and Hub copy at the game-function level rather than requiring byte-for-byte HTML equality, allowing the already documented local UI and question adapters while ensuring all original function declarations remain present.
 - If no package is assigned, the package is invalid, or fewer than two compatible questions exist, remove the temporary bank and fall back to the built-in Pecahan bank.
 - The temporary bank is not stored in localStorage. Only the existing selected-bank preference is persisted; if the temporary bank is absent on direct launch, selection safely falls back to Pecahan.
 - Admin assignment explains the four-option text-only requirement.
