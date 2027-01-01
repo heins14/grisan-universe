@@ -14,13 +14,13 @@ test("Lounge puts room discovery and creation before the game catalogue", () => 
   assert.notEqual(gameSection, -1);
   assert.ok(roomTools < roomList, "room actions must precede the room list");
   assert.ok(roomList < gameSection, "room list must precede game discovery");
-  assert.match(main, /<h1>Room Lounge<\\/h1>/);
+  assert.ok(main.includes("<h1>Room Lounge</h1>"));
 });
 
 test("Lounge game discovery renders every enabled catalogue entry without pagination", () => {
-  assert.match(main, /\\{loungeGames\\.map\\(\\(game\\) =>/);
+  assert.ok(main.includes("{loungeGames.map((game) =>"));
   assert.doesNotMatch(main, /visibleGames|gamePageCount|setGamePage|lounge-game-pagination/);
-  assert.match(main, /\\{loungeGames\\.length\\} GAME/);
+  assert.ok(main.includes("{loungeGames.length} GAME"));
 });
 
 test("game catalogue remains a native collapsed disclosure", () => {
@@ -33,7 +33,7 @@ test("game catalogue remains a native collapsed disclosure", () => {
 });
 
 test("room-capable games retain an explicit MAIN BERSAMA action", () => {
-  assert.match(main, /game\\.roomHref \\? <Link className="lounge-world-room-link" href=\\{game\\.roomHref\\}>MAIN BERSAMA/);
+  assert.ok(main.includes('game.roomHref ? <Link className="lounge-world-room-link" href={game.roomHref}>MAIN BERSAMA'));
 });
 
 test("room toolbar keeps game selection, create, refresh and join-by-code actions", () => {
@@ -42,5 +42,5 @@ test("room toolbar keeps game selection, create, refresh and join-by-code action
   assert.match(main, /BUAT ROOM/);
   assert.match(main, /SEGARKAN/);
   assert.match(main, /placeholder="KODE ROOM"/);
-  assert.match(main, /void joinRoom\\(item\\.roomCode\\)/);
+  assert.ok(main.includes("void joinRoom(item.roomCode)"));
 });
