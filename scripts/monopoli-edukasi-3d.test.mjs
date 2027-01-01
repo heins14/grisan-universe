@@ -10,7 +10,7 @@ test("Monopoli import preserves original game functions while allowing documente
  const importedFunctions = new Set(names(imported));
  assert.ok(originalFunctions.length >= 20, "source contains the original game functions");
  assert.deepEqual(originalFunctions.filter(name => !importedFunctions.has(name)), []);
- assert.match(imported, /const QUIZ_DATA = \\{/);
+ assert.match(imported, /const QUIZ_DATA = \{/);
  assert.match(imported, /grisan-universe:game-question-pack/);
 });
 test("the missing quiz dependencies are defined and all three built-in banks are valid", async () => {
