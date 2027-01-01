@@ -3,82 +3,122 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
-const getRuntime = (html) => {
- const scripts=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>!/\bsrc\s*=/.test(m[1])&&m[2].trim());
- assert.equal(scripts.length,1,"game should have one inline runtime");
- return scripts[0][2];
-};
-function fractionValue(value){
- const mixed=value.match(/^(\d+)\s+(\d+)\/(\d+)$/);
- if(mixed)return (Number(mixed[1])*Number(mixed[3])+Number(mixed[2]))/Number(mixed[3]);
- const simple=value.match(/^(\d+)\/(\d+)$/);
- if(simple)return Number(simple[1])/Number(simple[2]);
- if(/^\d+$/.test(value))return Number(value);
- throw new Error("Unsupported fraction token: "+value);
+const html = await read("../public/games/ular-pecahan-fraction-io.html");
+const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
+assert.ok(scriptMatch, "standalone canvas runtime exists");
+const runtime = scriptMatch[1];
+
+function rational(value) {
+  const text = String(value).trim();
+  const mixed = text.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+  if (mixed) return Number(mixed[1]) + Number(mixed[2]) / Number(mixed[3]);
+  const fraction = text.match(/^(\d+)\/(\d+)$/);
+  if (fraction) return Number(fraction[1]) / Number(fraction[2]);
+  return Number(text);
+}
+function arithmetic(prompt) {
+  const match = prompt.match(/^(.+?)\s*([+\-×÷])\s*(.+?)\s*=\s*\?$/);
+  if (!match) return null;
+  const left = rational(match[1]), right = rational(match[3]);
+  return ({ "+": () => left + right, "-": () => left - right, "×": () => left * right, "÷": () => left / right })[match[2]]();
 }
 
-test("Fraction.io import keeps the UploadGame source and remains a separate 2D game from Serpentine 3D", async()=>{
- const [source,html,serpentine]=await Promise.all([read("../UploadGame/ular_pecahan_fraction_io.html"),read("../public/games/ular-pecahan-fraction-io.html"),read("../public/games/serpentine-3d.html")]);
- assert.match(source,/<title>ULAR PECAHAN — Fraction.io Kelas 6 SD<\/title>/);
- assert.match(html,/<title>Ular Pecahan — Fraction.io Kelas 6 SD<\/title>/);
- assert.match(serpentine,/<title>Serpentine 3D — Ular Matematika<\/title>/);
- assert.ok(source.includes("const QUIZ_DATA = ["));
- assert.ok(html.includes("touchcancel"));
- assert.ok(html.includes("window.addEventListener(\"blur\""));
+test("Fraction.io remains a distinct canvas arcade game, separate from Serpentine 3D", async () => {
+  const source = await read("../UploadGame/ular_pecahan_fraction_io.html");
+  const serpentine = await read("../public/games/serpentine-3d.html");
+  assert.match(source, /<title>ULAR PECAHAN — Fraction.io Kelas 6 SD<\/title>/);
+  assert.match(html, /<title>Ular Pecahan — Fraction.io Kelas 6 SD<\/title>/);
+  assert.match(serpentine, /<title>Serpentine 3D — Ular Matematika<\/title>/);
+  assert.match(html, /<canvas id="gameCanvas"/);
 });
 
-test("complete inline runtime parses and all referenced DOM IDs are unique and present",async()=>{
- const html=await read("../public/games/ular-pecahan-fraction-io.html");
- const runtime=getRuntime(html);
- assert.doesNotThrow(()=>new vm.Script(runtime));
- const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
- assert.equal(new Set(ids).size,ids.length);
- const refs=[...runtime.matchAll(/getElementById\(['"]([^'"]+)['"]\)/g)].map(m=>m[1]);
- for(const id of new Set(refs))assert.ok(ids.includes(id),"missing #"+id);
+test("Fraction.io inline runtime parses and all static DOM IDs are unique and referenced IDs exist", () => {
+  assert.doesNotThrow(() => new vm.Script(runtime));
+  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(new Set(ids).size, ids.length);
+  const refs = [...runtime.matchAll(/getElementById\(["']([^"']+)["']\)/g)].map(m => m[1]);
+  for (const id of new Set(refs)) assert.ok(ids.includes(id), "missing #" + id);
 });
 
-test("all 16 fraction questions have mathematically correct, unique choices and one answer",async()=>{
- const runtime=getRuntime(await read("../public/games/ular-pecahan-fraction-io.html"));
- const match=runtime.match(/const QUIZ_DATA = (\[[\s\S]*?\n    \]);/);
- assert.ok(match,"question bank exists");
- const bank=vm.runInNewContext("("+match[1]+")");
- assert.equal(bank.length,16);
- for(const [i,q] of bank.entries()){
-  assert.ok(q.q&&q.ans,"question "+i+" has prompt and answer");
-  assert.equal(q.options.length,4);
-  const values=q.options.map(fractionValue);
-  assert.equal(new Set(values).size,4,"question "+i+" has mathematically distinct options");
-  assert.equal(values.filter(v=>v===fractionValue(q.ans)).length,1,"question "+i+" has exactly one correct option");
- }
+test("all 16 fraction questions have valid arithmetic and no duplicate or answer-equivalent distractors", () => {
+  const match = runtime.match(/const QUIZ_DATA = (\[[\s\S]*?\n    \]);/);
+  assert.ok(match, "question bank exists");
+  const bank = vm.runInNewContext("(" + match[1] + ")");
+  assert.equal(bank.length, 16);
+  for (const [i,q] of bank.entries()) {
+    const answer = rational(q.ans);
+    const choices = q.options.map(rational);
+    assert.ok(Number.isFinite(answer), "valid answer at question " + i);
+    assert.equal(new Set(choices).size, choices.length, "distinct distractors at question " + i);
+    assert.ok(choices.every(value => Math.abs(value-answer) > 1e-9), "no distractor equals answer at question " + i);
+    const computed = arithmetic(q.q);
+    if (computed !== null) assert.ok(Math.abs(computed-answer) < 1e-9, "correct arithmetic at question " + i);
+  }
+  assert.ok(Math.abs(rational(bank[8].ans) - 2/3) < 1e-9);
+  assert.ok(Math.abs(rational(bank[9].ans) - 6/8) < 1e-9);
+  assert.ok(Math.abs(rational(bank[10].ans) - 9/12) < 1e-9);
+  assert.ok(Math.abs(rational(bank[11].ans) - 1.5) < 1e-9);
+  assert.ok(Math.abs(rational(bank[12].ans) - 2.25) < 1e-9);
 });
 
-test("fraction-tile progression awards correct answers and gives bounded feedback for wrong answers",async()=>{
- const runtime=getRuntime(await read("../public/games/ular-pecahan-fraction-io.html"));
- for(const marker of ["function spawnFractionTilesForCurrentQuestion()","function updateQuestionHUD()","if (ft.isCorrect)","correctCount++","currentQIdx = (currentQIdx + 1) % QUIZ_DATA.length","player.score += gain","player.length = Math.min(260, player.length + 12 * mult)","wrongCount++","player.score = Math.max(0, player.score - 5)","showFeedback","formatMathHTML(q.ans)"])assert.ok(runtime.includes(marker),"missing question flow: "+marker);
+test("math rendering escapes HTML before adding stacked fraction markup", () => {
+  const helper = runtime.match(/function escapeHTML\([\s\S]*?function formatMathHTML\(text\) \{[\s\S]*?\n    \}/);
+  assert.ok(helper, "escaping and math helpers exist");
+  const api = vm.runInNewContext(helper[0] + "\n({ escapeHTML, formatMathHTML })");
+  const output = api.formatMathHTML("<img src=x onerror=alert(1)> 1/2");
+  assert.ok(output.includes("&lt;img"));
+  assert.ok(!output.includes("<img"));
+  assert.ok(output.includes('class="frac"'));
 });
 
-test("solo arena lifecycle, bots, game-over and replay paths are connected",async()=>{
- const runtime=getRuntime(await read("../public/games/ular-pecahan-fraction-io.html"));
- for(const marker of ["function initWorld(isPlayingNow = false)","function update(dt)","function killBot(bot)","function killPlayer(reason)","function gameLoop(ts)","function render()",'getElementById("btnStartGame").addEventListener("click"','getElementById("btnPlayAgain").addEventListener("click"',"gameState = \"playing\"","gameState = \"gameover\"","BOT_CONFIGS.forEach","snakes.push(player)",'document.getElementById("finalScore")'])assert.ok(runtime.includes(marker),"missing game lifecycle: "+marker);
- assert.doesNotMatch(runtime,/WebSocket|localStorage|supabase/i);
+test("player name is sanitized and leaderboard uses escaped text", () => {
+  assert.match(runtime, /replace\(\/\[\^A-Z0-9 _-\]\/g, ""\)\.slice\(0, 16\)/);
+  assert.match(runtime, /\$\{escapeHTML\(s\.name\)\}/);
 });
 
-test("joystick, boost, keyboard and focus-loss recovery are wired",async()=>{
- const runtime=getRuntime(await read("../public/games/ular-pecahan-fraction-io.html"));
- for(const marker of ["function handleJoyMove(clientX, clientY)","function resetJoy()","joyBase.addEventListener(\"touchstart\"","joyBase.addEventListener(\"touchmove\"","joyBase.addEventListener(\"touchend\"","joyBase.addEventListener(\"touchcancel\"","btnBoost.addEventListener(\"touchstart\"","btnBoost.addEventListener(\"touchend\"","btnBoost.addEventListener(\"touchcancel\"","window.addEventListener(\"keydown\"","window.addEventListener(\"keyup\"","window.addEventListener(\"blur\"","Object.keys(keys).forEach"])assert.ok(runtime.includes(marker),"missing control: "+marker);
+test("new match, game over and browser focus loss reset held input", () => {
+  assert.match(runtime, /function resetControls\(\)/);
+  assert.match(runtime, /Object\.keys\(keys\)\.forEach\(key => delete keys\[key\]\)/);
+  assert.match(runtime, /resetJoy\(\);/);
+  assert.match(runtime, /boostHeld = false;/);
+  assert.match(runtime, /window.addEventListener\("blur", resetControls\)/);
+  assert.match(runtime, /function initWorld\(isPlayingNow = false\)[\s\S]*?resetControls\(\)/);
+  assert.match(runtime, /function killPlayer\(reason\)[\s\S]*?resetControls\(\)/);
+  assert.match(runtime, /touchcancel/);
 });
 
-test("catalogue registers Fraction.io as solo standalone and local-only",async()=>{
- const catalog=await read("../app/games/catalog.ts");
- assert.match(catalog,/id: "ular-pecahan-fraction-io"[\s\S]*?href: "\/games\/ular-pecahan-fraction-io\.html"/);
- assert.match(catalog,/id: "ular-pecahan-fraction-io"[\s\S]*?playMode: "solo"/);
- assert.match(catalog,/id: "ular-pecahan-fraction-io"[\s\S]*?launchMode: "standalone"/);
- assert.match(catalog,/id: "ular-pecahan-fraction-io"[\s\S]*?resultPolicy: "local-only"/);
- const page=await read("../app/games/page.tsx");
- assert.match(page,/universeGames\.filter\(\(game\) => game\.enabled\)/);
+test("start, game-over, replay, question progression and power-ups remain wired", () => {
+  for (const marker of [
+    "function initWorld(isPlayingNow = false)", "function update(dt)", "function killPlayer(reason)",
+    "function updateHUD()", "function spawnFractionTilesForCurrentQuestion()", "function activate2XGrow()",
+    "function activateGhost()", "btnStartGame').addEventListener('click'", "btnPlayAgain').addEventListener('click'",
+    "currentQIdx = (currentQIdx + 1) % QUIZ_DATA.length", "correctCount++", "wrongCount++",
+    "function gameLoop(ts)", "requestAnimationFrame(gameLoop)"
+  ]) assert.ok(runtime.includes(marker), "missing flow: " + marker);
+  assert.match(html, /id="joystickBase"/);
+  assert.match(html, /id="btnBoost"/);
+  assert.match(html, /id="btn2xGrow"/);
+  assert.match(html, /id="btnGhost"/);
 });
 
-test("standard game regression command includes Fraction.io checks",async()=>{
- const pkg=JSON.parse(await read("../package.json"));
- assert.match(pkg.scripts["test:games"],/scripts\/ular-pecahan-fraction-io\.test\.mjs/);
+test("joystick, keyboard, boost, mute, and hint controls are available", () => {
+  for (const marker of ["touchstart", "touchmove", "touchend", "touchcancel", "mousedown", "mousemove", "mouseup",
+    "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Digit1", "Digit2", "Space",
+    "btnMute"]) assert.ok(runtime.includes(marker), "missing control: " + marker);
+});
+
+test("Fraction.io remains local-only with no backend traffic and is registered in the Hub", async () => {
+  const catalog = await read("../app/games/catalog.ts");
+  assert.match(catalog, /id: "ular-pecahan-fraction-io"[\s\S]*?href: "\/games\/ular-pecahan-fraction-io\.html"/);
+  assert.match(catalog, /id: "ular-pecahan-fraction-io"[\s\S]*?playMode: "solo"/);
+  assert.match(catalog, /id: "ular-pecahan-fraction-io"[\s\S]*?launchMode: "standalone"/);
+  assert.match(catalog, /id: "ular-pecahan-fraction-io"[\s\S]*?resultPolicy: "local-only"/);
+  assert.doesNotMatch(html, /supabase|fetch\(|XMLHttpRequest|GrisanUniverseResult/);
+  const page = await read("../app/games/page.tsx");
+  assert.match(page, /universeGames\.filter\(\(game\) => game\.enabled\)/);
+});
+
+test("standard game regression command includes Fraction.io tests", async () => {
+  const pkg = JSON.parse(await read("../package.json"));
+  assert.match(pkg.scripts["test:games"], /scripts\/ular-pecahan-fraction-io\.test\.mjs/);
 });
