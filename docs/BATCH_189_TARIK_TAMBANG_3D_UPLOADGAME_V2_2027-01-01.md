@@ -30,5 +30,12 @@ The suite checks:
 - AI and local two-player modes, pause, restart, and win threshold;
 - local bank editor validation and catalogue capability flags.
 
+## CI, archive, and production deployment
+- PR #191 merged into main at commit `b8fce085a80b9e760f31ed4e507926c1c212e06b`.
+- PR CI run #1416: 448 tests passed, 0 failed; Content Pack tests, validation, TypeScript and production build passed.
+- Main CI run #1418: 448 tests passed, 0 failed; all CI gates passed.
+- Code Archive run #1985: artifact `18393550521`, 1,248,040 bytes, SHA-256 `c306e6bb1f747942a35be8f52869222c1046df8cc61448c11fa0c0bd612a306e`.
+- Production deployment `dpl_CjL5iN218MZmvs9or3jDf4qko67K` reached READY for the exact main commit and carries the `mini-universe.vercel.app` alias.
+
 ## Device QA
 Physical touch ergonomics, WebGL performance and external CDN availability still require device QA; CI does not claim these as verified.
