@@ -18,7 +18,7 @@ Source directory: UploadGame/ on main.
 | legenda_pecahan_3d (1).html | Combat-oriented arena/RPG | Excluded from gameplay import. Fraction learning content may be reconsidered only as a separate non-combat activity. |
 | monopoli_edukasi_3d_petualangan_ilmu_kelas_6.html | Safe educational board game | Added to Hub as standalone; local turn-taking is not online multiplayer. |
 | tarik_tambang_3d_lomba_cerdas.html | Safe team quiz game | Imported as Tarik Tambang 3D — Versi 2 in Batch #189; existing game retained unchanged. |
-| ular_pecahan_fraction_io.html | Safe fraction snake game | Different presentation/game loop from current Serpentine 3D; keep distinct unless later review confirms a true duplicate. |
+| ular_pecahan_fraction_io.html | Safe fraction arcade snake game | Imported as Ular Pecahan — Fraction.io; distinct 2D canvas arena and joystick loop, not a replacement for Serpentine 3D. |
 | aethelgard_edu_rpg_3d_roblox_style_mobile.html | Combat-oriented RPG | Not imported or enabled as gameplay. |
 | test | One-byte file | Not treated as a game until its purpose is identified. |
 
