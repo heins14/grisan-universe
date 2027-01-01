@@ -8,7 +8,7 @@ Date: 2027-01-01
 - Keep it as a distinct local solo arcade game; do not replace Serpentine 3D or claim online multiplayer.
 - Correct equivalent fraction distractors and ensure no incorrect tile is mathematically equivalent to the correct answer.
 - Escape user-provided player names and math content before HTML insertion.
-- Sanitize the player name and clear held input/joystick/boost state when a new match starts.
+- Sanitize the player name and clear held input/joystick/boost state when a new match starts or the browser loses focus, including touch cancellation.
 
 ## Boundaries
 - Local solo versus AI only. The game does not yet have a room protocol or server result bridge.
