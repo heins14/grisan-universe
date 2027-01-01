@@ -33,7 +33,7 @@ Menghubungkan hasil akhir Aethelgard Edu-RPG 3D dan Legenda Pecahan 3D ke sesi s
 - Ini adalah integrasi hasil akhir, bukan sinkronisasi dunia realtime lintas perangkat.
 - Legenda sudah memiliki modul online bawaan, tetapi koneksi Firebase bawaan belum otomatis menjadi room Lounge Grisan. Sinkronisasi room lintas platform memerlukan adapter multiplayer terpisah; jangan mengganti atau menonaktifkan mode lokal/solo.
 - Aethelgard tidak memiliki penanda game-over tunggal; adapter menggunakan dialog penyelesaian misi utama yang sudah ada. Tidak mengubah quest atau gameplay loop.
-- Skor Aethelgard yang direkap adalah ringkasan progres (level dan gold) dari HUD, bukan skor kompetitif baru.
+- Metrik Aethelgard yang direkap adalah jumlah Gold aktual dari HUD; tidak dibuat skor komposit baru.
 - Jangan mengklaim multiplayer lintas platform sampai room dan state benar-benar tersinkron pada dua sesi terpisah.
 
 ## Source parity
