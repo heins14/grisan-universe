@@ -9,6 +9,13 @@ const cases = [
   ["kotak-ilmu-racing-v2", "../public/games/kotak-ilmu-racing-3d-v2.html"],
 ];
 
+function getRuntime(html) {
+  const start = html.lastIndexOf("<script>");
+  const end = html.lastIndexOf("</script>");
+  assert.ok(start >= 0 && end > start, "inline game runtime exists");
+  return html.slice(start + "<script>".length, end);
+}
+
 function receiverFor(runtime, slug) {
   const start = runtime.indexOf("let activeQuizData = QUIZ_DATA;");
   const end = runtime.indexOf("// =========================================================================\n    // 2. AUDIO", start);
@@ -30,8 +37,7 @@ function receiverFor(runtime, slug) {
 
 for (const [slug, path] of cases) {
   test(slug + " accepts only same-origin parent question snapshots and maps them to the game bank", async () => {
-    const html = await read(path);
-    const runtime = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)].filter(m => !/\\bsrc\\s*=/.test(m[1]) && m[2].trim())[0][2];
+    const runtime = getRuntime(await read(path));
     const { listener, parent, state } = receiverFor(runtime, slug);
     const valid = {
       type: "grisan-universe:game-question-pack",
@@ -59,15 +65,41 @@ for (const [slug, path] of cases) {
     assert.equal(state().escape('<img src="x"> &'), "&lt;img src=&quot;x&quot;&gt; &amp;");
   });
 
-  test(slug + " uses the assigned snapshot only for quiz selection and escapes feedback markup", async () => {
-    const html = await read(path);
-    const runtime = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)].filter(m => !/\\bsrc\\s*=/.test(m[1]) && m[2].trim())[0][2];
-    assert.match(runtime, /const qData = activeQuizData\\[Math\\.floor\\(Math\\.random\\(\\) \\* activeQuizData\\.length\\)\\]/);
-    assert.match(runtime, /quizBankLabel = activeQuizPackTitle \\|\\| 'Perkalian Dasar'/);
-    assert.match(runtime, /quiz-question'\\)\\.textContent = qData\\.q/);
-    assert.match(runtime, /b\\.textContent = `\\$\\{letters\\[idx\\]\\}\\. \\{opt\\}`/);
-    assert.doesNotMatch(runtime, /\\$\\{qData\\.exp\\}/);
-    assert.doesNotMatch(runtime, /\\$\\{qData\\.opts\\[qData\\.a\\]\\}/);
-    assert.match(runtime, /function escapeQuizText\\(value\\)/);
+  test(slug + " uses the snapshot for quizzes and escapes every dynamic feedback value", async () => {
+    const runtime = getRuntime(await read(path));
+    assert.ok(runtime.includes("const qData = activeQuizData[Math.floor(Math.random() * activeQuizData.length)];"));
+    assert.ok(runtime.includes("quizBankLabel = activeQuizPackTitle || 'Perkalian Dasar'"));
+    assert.ok(runtime.includes("document.getElementById('quiz-question').textContent = qData.q;"));
+    assert.ok(runtime.includes("b.textContent = `${letters[idx]}. ${opt}`;"));
+    assert.ok(runtime.includes("${escapeQuizText(qData.exp)}"));
+    assert.ok(runtime.includes("${escapeQuizText(qData.opts[qData.a])}"));
+    assert.ok(!runtime.includes("${qData.exp}"));
+    assert.ok(!runtime.includes("${qData.opts[qData.a]}"));
   });
 }
+
+test("the shared launch wrapper loads one snapshot, keeps built-in fallback, and sends a same-origin message", async () => {
+  const launcher = await read("../app/games/kotak-ilmu-racing-launch.tsx");
+  assert.equal((launcher.match(/functions\.invoke\("game-question-pack"/g) ?? []).length, 1);
+  assert.ok(launcher.includes('data.mode === "tka" && pack.length >= 2'));
+  assert.ok(launcher.includes('type: "grisan-universe:game-question-pack"'));
+  assert.ok(launcher.includes("window.location.origin"));
+  assert.ok(launcher.includes("crypto.randomUUID()"));
+  assert.ok(launcher.includes("Game tetap memakai bank bawaan."));
+  assert.ok(!launcher.includes("localStorage"));
+  const v1 = await read("../app/games/kotak-ilmu-racing-v1/page.tsx");
+  const v2 = await read("../app/games/kotak-ilmu-racing-v2/page.tsx");
+  assert.ok(v1.includes('slug="kotak-ilmu-racing-v1"'));
+  assert.ok(v1.includes('gameSrc="/games/kotak-ilmu-racing-3d.html"'));
+  assert.ok(v2.includes('slug="kotak-ilmu-racing-v2"'));
+  assert.ok(v2.includes('gameSrc="/games/kotak-ilmu-racing-3d-v2.html"'));
+});
+
+test("Hub and Lounge catalogue links point to the question-pack launch wrappers", async () => {
+  const catalog = await read("../app/games/catalog.ts");
+  const lounge = await read("../app/lounge/room.tsx");
+  assert.ok(catalog.includes('href: "/games/kotak-ilmu-racing-v1"'));
+  assert.ok(catalog.includes('href: "/games/kotak-ilmu-racing-v2"'));
+  assert.ok(lounge.includes("const loungeGames = universeGames.filter((game) => game.enabled)"));
+  assert.ok(lounge.includes("href={game.href}"));
+});
