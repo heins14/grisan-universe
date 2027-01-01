@@ -3,12 +3,15 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
-test("Monopoli import keeps the UploadGame source intact apart from the documented question adapter", async () => {
+test("Monopoli import preserves original game functions while allowing documented Hub adapters", async () => {
  const [source, imported] = await Promise.all([read("../UploadGame/monopoli_edukasi_3d_petualangan_ilmu_kelas_6.html"),read("../public/games/monopoli-edukasi-3d.html")]);
- const adapterStart=imported.indexOf("    // BATCH 187: restore the missing built-in question data");
- const adapterEnd=imported.indexOf("    function getRandomQuestion()",adapterStart);
- assert.ok(adapterStart>=0&&adapterEnd>adapterStart);
- assert.equal(imported.slice(0,adapterStart)+imported.slice(adapterEnd),source);
+ const names = (value) => [...value.matchAll(/\bfunction\s+([A-Za-z_$][\w$]*)\s*\(/g)].map(match => match[1]);
+ const originalFunctions = names(source);
+ const importedFunctions = new Set(names(imported));
+ assert.ok(originalFunctions.length >= 20, "source contains the original game functions");
+ assert.deepEqual(originalFunctions.filter(name => !importedFunctions.has(name)), []);
+ assert.match(imported, /const QUIZ_DATA = \{/);
+ assert.match(imported, /grisan-universe:game-question-pack/);
 });
 test("the missing quiz dependencies are defined and all three built-in banks are valid", async () => {
  const html=await read("../public/games/monopoli-edukasi-3d.html");
@@ -35,12 +38,33 @@ test("the import preserves original modes and is discoverable but not advertised
  const html=await read("../public/games/monopoli-edukasi-3d.html");
  for(const marker of ['option value="ai"','option value="pvp2"','option value="pvp3"','option value="pecahan"','option value="bulat"','option value="bangun"']) assert.ok(html.includes(marker));
  const catalog=await read("../app/games/catalog.ts");
- assert.match(catalog,/id: "monopoli-edukasi-3d"[\s\S]*?href: "\/games\/monopoli-edukasi-3d\.html"/);
+ assert.match(catalog,/id: "monopoli-edukasi-3d"[\s\S]*?href: "\/games\/monopoli-edukasi-3d"/);
  assert.match(catalog,/id: "monopoli-edukasi-3d"[\s\S]*?playMode: "turn-based"/);
  assert.match(catalog,/id: "monopoli-edukasi-3d"[\s\S]*?launchMode: "standalone"/);
  assert.match(catalog,/id: "monopoli-edukasi-3d"[\s\S]*?resultPolicy: "local-only"/);
  const page=await read("../app/games/page.tsx"); assert.match(page,/universeGames\.filter\(\(game\) => game\.enabled\)/);
 });
+test("Monopoli accepts only a same-origin TKA snapshot and falls back to its built-in bank", async () => {
+ const html=await read("../public/games/monopoli-edukasi-3d.html");
+ const script=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].at(-1)?.[1] ?? "";
+ new vm.Script(script);
+ assert.match(script,/function applyUniverseQuestionPack\(payload, packageTitle\)/);
+ assert.match(script,/function clearUniverseQuestionPack\(\)/);
+ assert.match(script,/event.source !== window.parent/);
+ assert.match(script,/event.origin !== window.location.origin/);
+ assert.match(script,/value.slug !== 'monopoli-edukasi-3d'/);
+ assert.match(script,/QUIZ_DATA\.tka = questions/);
+ assert.match(script,/selectedBank = 'tka'/);
+ assert.match(script,/PAKET SOAL GRISAN/);
+ assert.match(script,/selectedBank === 'tka' && !Array.isArray\(QUIZ_DATA\.tka\)/);
+ const saveStart = script.indexOf("function saveGame()");
+ const saveEnd = script.indexOf("function initGame", saveStart);
+ assert.ok(saveStart >= 0 && saveEnd > saveStart);
+ assert.doesNotMatch(script.slice(saveStart, saveEnd), /QUIZ_DATA|questions/);
+ assert.match(script, /option\.textContent = 'Paket TKA: '/);
+
+});
+
 test("full game regression command includes the Monopoli import checks", async () => {
  const pkg=JSON.parse(await read("../package.json")); assert.match(pkg.scripts["test:games"],/scripts\/monopoli-edukasi-3d\.test\.mjs/);
 });

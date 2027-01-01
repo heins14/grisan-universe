@@ -155,7 +155,7 @@ export const universeGames: UniverseGame[] = [
   },
   {
     id: "monopoli-edukasi-3d",
-    href: "/games/monopoli-edukasi-3d.html",
+    href: "/games/monopoli-edukasi-3d",
     title: "Monopoli Edukasi 3D",
     subtitle: "Petualangan Ilmu Kelas 6",
     description: "Jelajahi papan 3D, kelola properti, dan jawab kuis dalam mode solo vs AI atau bergantian di satu perangkat.",
