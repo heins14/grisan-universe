@@ -13,7 +13,7 @@ const reply = (body: Record<string, unknown>, status = 200) =>
     headers: { ...cors, "Content-Type": "application/json" },
   });
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const supportedGameSlugs = new Set(["tarik-tambang-3d-v2", "monopoli-edukasi-3d"]);
+const supportedGameSlugs = new Set(["tarik-tambang-3d-v2", "monopoli-edukasi-3d", "serpentine-3d"]);
 
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: cors });
