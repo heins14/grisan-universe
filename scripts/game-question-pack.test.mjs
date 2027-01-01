@@ -83,4 +83,5 @@ test("admin assignment explains the four-option requirement and catalogue launch
   assert.match(admin, /tarik-tambang-3d-v2.*Didukung saat ini: pilihan ganda dengan tepat 4 opsi teks tanpa gambar/s);
   assert.match(admin, /monopoli-edukasi-3d.*Didukung saat ini: pilihan ganda dengan tepat 4 opsi teks tanpa gambar/s);
   assert.match(catalog, /id: "tarik-tambang-3d-v2"[\s\S]*?href: "\/games\/tarik-tambang-v2"/);
+  assert.match(catalog, /id: "monopoli-edukasi-3d"[\\s\\S]*?href: "\\/games\\/monopoli-edukasi-3d"/);
 });
