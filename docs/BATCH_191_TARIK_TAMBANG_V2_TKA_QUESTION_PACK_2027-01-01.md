@@ -22,5 +22,14 @@ Date: 2027-01-01
 - Game tests verify the snapshot replaces the active bank in memory and is excluded from localStorage persistence.
 - Admin UI and catalogue tests verify assignment and wrapper launch.
 
+## Verified release
+- PR #200 merged the safe game question-pack bridge; PR #201 added Deno type-check coverage for the new Edge Function.
+- Main CI run #1430: all game/regression tests, Content Pack tests/validation, TypeScript and production build passed.
+- Supabase Functions CI run #281: passed, including `deno check --node-modules-dir=auto supabase/functions/game-question-pack/index.ts`.
+- Code Archive run #1998: artifact `18393449505`, 1,290,857 bytes, SHA-256 `f083890881bca7a67fc3e3d6a4c1fd0ff209eb7aad124980472e94410f95ccf9`.
+- Supabase Edge Function `game-question-pack`: ACTIVE, version 1, verify_jwt=true, function id `930c8c47-b30a-43cf-868a-0a5044a22b7a`.
+- Vercel production deployment `dpl_G2SJPKsAThjtMjWFpafhm4ygTwFn`: READY for main commit `a92063114da02bb1b0ce2b1c5624f2c014564941`, alias `mini-universe.vercel.app`.
+- No package assignment currently exists for `tarik-tambang-3d-v2`; therefore it uses the built-in bank until an admin selects a compatible TKA package in the Bank Soal page.
+
 ## Device QA
 Real-device package selection and touch QA remain pending after CI and deployment.
