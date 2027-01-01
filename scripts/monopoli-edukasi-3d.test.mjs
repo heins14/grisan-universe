@@ -34,14 +34,14 @@ test("the full inline game script parses and the original end-to-end game flow r
  new vm.Script(scripts[scripts.length-1][1]);
  for(const marker of ["function startRollTurn()","function movePlayerSteps(pIdx, steps, onArrive)","function handleTileLanding(pIdx, gotDoubles)","function openPropertyManager(player, pIdx)","function endGame()","function saveGame()","function initGame(loaded = null)","monopoli_edukasi_3d_save","tile.type === 'property'","tile.type === 'tax'","tile.type === 'chance' || tile.type === 'chest'","player.inJail = true"]) assert.ok(html.includes(marker),"missing game flow: "+marker);
 });
-test("the import preserves original modes and is discoverable but not advertised as online multiplayer or server-scored", async () => {
+test("the import preserves original modes and is discoverable but not advertised as online multiplayer; result tracking is external", async () => {
  const html=await read("../public/games/monopoli-edukasi-3d.html");
  for(const marker of ['option value="ai"','option value="pvp2"','option value="pvp3"','option value="pecahan"','option value="bulat"','option value="bangun"']) assert.ok(html.includes(marker));
  const catalog=await read("../app/games/catalog.ts");
- assert.match(catalog,/id: "monopoli-edukasi-3d"[\s\S]*?href: "\/games\/monopoli-edukasi-3d"/);
+ assert.match(catalog,/id: "monopoli-edukasi-3d"[\s\S]*?href: "\/games\/play\/monopoli-edukasi-3d\?launch=/);
  assert.match(catalog,/id: "monopoli-edukasi-3d"[\s\S]*?playMode: "turn-based"/);
  assert.match(catalog,/id: "monopoli-edukasi-3d"[\s\S]*?launchMode: "standalone"/);
- assert.match(catalog,/id: "monopoli-edukasi-3d"[\s\S]*?resultPolicy: "local-only"/);
+ assert.match(catalog,/id: "monopoli-edukasi-3d"[\s\S]*?resultPolicy: "record-on-finish"/);
  const page=await read("../app/games/page.tsx"); assert.match(page,/universeGames\.filter\(\(game\) => game\.enabled\)/);
 });
 test("Monopoli accepts only a same-origin TKA snapshot and falls back to its built-in bank", async () => {
