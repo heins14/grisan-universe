@@ -169,7 +169,7 @@ export const universeGames: UniverseGame[] = [
   },
   {
     id: "ular-pecahan-fraction-io",
-    href: "/games/ular-pecahan-fraction-io.html",
+    href: "/games/ular-pecahan-fraction-io",
     title: "Ular Pecahan — Fraction.io",
     subtitle: "Arena Pecahan Kelas 6",
     description: "Kendalikan ular dengan joystick, kumpulkan jawaban pecahan yang benar, dan latih operasi pecahan sambil menjelajah arena.",
