@@ -91,7 +91,7 @@ test("start, game-over, replay, question progression and power-ups remain wired"
   for (const marker of [
     "function initWorld(isPlayingNow = false)", "function update(dt)", "function killPlayer(reason)",
     "function updateHUD()", "function spawnFractionTilesForCurrentQuestion()", "function activate2XGrow()",
-    "function activateGhost()", "btnStartGame').addEventListener('click'", "btnPlayAgain').addEventListener('click'",
+    "function activateGhost()", 'getElementById("btnStartGame").addEventListener("click"' , 'getElementById("btnPlayAgain").addEventListener("click"',
     "currentQIdx = (currentQIdx + 1) % QUIZ_DATA.length", "correctCount++", "wrongCount++",
     "function gameLoop(ts)", "requestAnimationFrame(gameLoop)"
   ]) assert.ok(runtime.includes(marker), "missing flow: " + marker);
