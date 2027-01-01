@@ -1231,9 +1231,10 @@
       const modal = document.getElementById('quiz-modal');
       quizResolved = false;
       const qData = activeQuizData[Math.floor(Math.random() * activeQuizData.length)];
+      const quizBankLabel = activeQuizPackTitle || 'Perkalian Dasar';
       document.getElementById('quiz-tag').textContent = isBonus
-        ? '🎁 Soal Bonus • ' + (activeQuizPackTitle || 'Perkalian Dasar')
-        : `🚩 ${titleText} • Perkalian Dasar`;
+        ? `🎁 Soal Bonus • ${quizBankLabel}`
+        : `🚩 ${titleText} • ${quizBankLabel}`;
       document.getElementById('quiz-question').textContent = qData.q;
 
       const optsEl = document.getElementById('quiz-options');
