@@ -18,6 +18,7 @@ type SavedResult = {
   duplicate: boolean;
   correctCount: number;
   totalQuestions: number;
+  nativeScore: number;
 };
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -129,7 +130,7 @@ export default function UniverseGamePlayerPage() {
         try {
           const supabase = createClient();
           const { data, error } = await supabase.functions.invoke("universe-games", {
-            body: { action: "complete", sessionId: result.sessionId, answers: result.answers },
+            body: { action: "complete", sessionId: result.sessionId, answers: result.answers, score: result.score ?? 0 },
           });
           if (error || !data || data.error) throw new Error(data?.error || error?.message || "Hasil belum dapat disimpan.");
 
@@ -138,6 +139,7 @@ export default function UniverseGamePlayerPage() {
             correctCount?: number;
             totalQuestions?: number;
             duplicate?: boolean;
+            nativeScore?: number;
           } | undefined;
           handledSessionsRef.current.add(result.sessionId);
           queuedSessionsRef.current.delete(result.sessionId);
@@ -148,6 +150,7 @@ export default function UniverseGamePlayerPage() {
             duplicate: Boolean(response?.duplicate),
             correctCount: Number(response?.correctCount ?? 0),
             totalQuestions: Number(response?.totalQuestions ?? result.answers.length),
+            nativeScore: Number(response?.nativeScore ?? 0),
           });
           setNotice("Poin permainan berhasil dicatat! Mau main lagi?");
         } catch {
@@ -320,7 +323,7 @@ export default function UniverseGamePlayerPage() {
       {notice && (
         <aside role="status" style={{ position: "fixed", zIndex: 20, left: 12, right: 12, bottom: 12, maxWidth: 520, margin: "0 auto", padding: 14, borderRadius: 16, background: saved ? "#14532d" : "#7c2d12", boxShadow: "0 8px 30px #0008" }}>
           <strong>{notice}</strong>
-          {saved && <p style={{ margin: "6px 0 0" }}>+{saved.pointsAwarded} Poin Universe · {saved.correctCount}/{saved.totalQuestions} benar{saved.duplicate ? " · hasil sebelumnya sudah tercatat" : ""}</p>}
+          {saved && <p style={{ margin: "6px 0 0" }}>+{saved.pointsAwarded} Poin Universe · {saved.correctCount}/{saved.totalQuestions} benar{isNative3DGame ? " · Skor game " + saved.nativeScore : ""}{saved.duplicate ? " · hasil sebelumnya sudah tercatat" : ""}</p>}
           {pending && !saving && !saved && (
             <button onClick={() => void drainSaveQueue()} style={{ marginTop: 10, padding: "8px 12px", borderRadius: 10, background: "#fff", color: "#7c2d12", fontWeight: 800 }}>
               Coba Simpan Lagi
