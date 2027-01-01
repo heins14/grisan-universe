@@ -23,5 +23,12 @@ Date: 2027-01-01
 - HTML escaping and player-name sanitization.
 - Catalogue capability flags and test:games registration.
 
+## Follow-up audit and verified release
+- Original import PR #196 added Fraction.io to the Hub. Follow-up PR #198 corrected the 16-question bank and hardened user input/control lifecycle.
+- PR #198 CI run #1424: 466 tests passed, 0 failed; Content Pack tests, validation, TypeScript and production build passed.
+- Main CI run #1425: 466 tests passed, 0 failed; all CI gates passed.
+- Code Archive run #1992: artifact `18393511756`, 1,285,978 bytes, SHA-256 `012a06559505bdf78ee9746902cdd6d095dbf06bc5b6126be218ca9db4cb6597`.
+- Production deployment `dpl_4tC5b8XjSsY8vJC51HUY7RyUCDEp` reached READY for main commit `b6d8efcdddc6fc2375a6649b2ee4b0645892a090` and carries the `mini-universe.vercel.app` alias.
+
 ## Physical-device QA pending
 - Touch joystick ergonomics, boost hold across browser/app switching, viewport fit, canvas performance and audio policy still need real-device testing.
