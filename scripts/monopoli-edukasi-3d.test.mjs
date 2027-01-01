@@ -35,7 +35,7 @@ test("the import preserves original modes and is discoverable but not advertised
  const html=await read("../public/games/monopoli-edukasi-3d.html");
  for(const marker of ['option value="ai"','option value="pvp2"','option value="pvp3"','option value="pecahan"','option value="bulat"','option value="bangun"']) assert.ok(html.includes(marker));
  const catalog=await read("../app/games/catalog.ts");
- assert.match(catalog,/id: "monopoli-edukasi-3d"[\s\S]*?href:"\/games\/monopoli-edukasi-3d\.html"/);
+ assert.match(catalog,/id: "monopoli-edukasi-3d"[\s\S]*?href: "\/games\/monopoli-edukasi-3d\.html"/);
  assert.match(catalog,/id: "monopoli-edukasi-3d"[\s\S]*?playMode: "turn-based"/);
  assert.match(catalog,/id: "monopoli-edukasi-3d"[\s\S]*?launchMode: "standalone"/);
  assert.match(catalog,/id: "monopoli-edukasi-3d"[\s\S]*?resultPolicy: "local-only"/);
