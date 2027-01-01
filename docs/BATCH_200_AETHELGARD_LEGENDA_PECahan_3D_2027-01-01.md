@@ -31,6 +31,6 @@ Menghadirkan dua game 3D sebagai entri mandiri di Hub Game dan Lounge tanpa meni
 - Commit fitur dan tes sebelum dokumentasi: `9e10d7822afaadb3b8fcdfec58e60f0226dd14ad`.
 - PR #212 merged ke `main` melalui squash commit `bff8acbeff96b9f80de56dd87db1725687cf2ddc`.
 - CI PR final #53159511286 lulus pada commit `17b66d002bac6695e829191c4d35263481c286ac`: 500 tes game/room/regresi, Content Pack tests, validasi Content Pack, TypeScript, dan production build.
-- Main CI #53159631054 sedang menyelesaikan pemeriksaan pasca-merge.
-- Code Archive run #53159630961 berhasil membuat artifact `18408574862`, ukuran 1,317,669 bytes, SHA-256 `19ed0de9ea220bf947391243b8b3449469a1efc16fbc0b2d83d59c2a3d14ffa9`, kedaluwarsa 2027-04-01.
-- Deployment produksi untuk commit ini belum ditemukan pada pemeriksaan pertama; akan diverifikasi kembali setelah CI main selesai.
+- Main CI #53159631054 lulus seluruh tahapan: Content Pack tests, 500 tes game/room/regresi, validasi Content Pack, TypeScript, dan production build.
+- Code Archive run #53159630961 membuat artifact kode `18408574862` untuk commit fitur, ukuran 1,317,669 bytes, SHA-256 `19ed0de9ea220bf947391243b8b3449469a1efc16fbc0b2d83d59c2a3d14ffa9`. Arsip main terbaru pada run #53159702237: artifact `18409676817`, ukuran 1,317,841 bytes, SHA-256 `58e69c1aad3954e1eb826311fb339e81e2a0980f68f16fab94cbcf6cbb4964dd`, kedaluwarsa 2027-04-01.
+- Vercel Production deployment `dpl_5JUQfMRWPGS5kviCEPeNhoHwqdr7` berstatus READY untuk commit `bff8acbeff96b9f80de56dd87db1725687cf2ddc`; alias `mini-universe.vercel.app` sudah terpasang.
