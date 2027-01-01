@@ -59,7 +59,7 @@ test("fraction-tile progression awards correct answers and gives bounded feedbac
 
 test("solo arena lifecycle, bots, game-over and replay paths are connected",async()=>{
  const runtime=getRuntime(await read("../public/games/ular-pecahan-fraction-io.html"));
- for(const marker of ["function initWorld(isPlayingNow = false)","function update(dt)","function killBot(bot)","function killPlayer(reason)","function gameLoop(ts)","function render()","btnStartGame").addEventListener("click"","btnPlayAgain").addEventListener("click"","gameState = \"playing\"","gameState = \"gameover\"","BOT_CONFIGS.forEach","snakes.push(player)","document.getElementById(\"finalScore\")"])assert.ok(runtime.includes(marker),"missing game lifecycle: "+marker);
+ for(const marker of ["function initWorld(isPlayingNow = false)","function update(dt)","function killBot(bot)","function killPlayer(reason)","function gameLoop(ts)","function render()",'getElementById("btnStartGame").addEventListener("click"','getElementById("btnPlayAgain").addEventListener("click"',"gameState = \"playing\"","gameState = \"gameover\"","BOT_CONFIGS.forEach","snakes.push(player)",'document.getElementById("finalScore")'])assert.ok(runtime.includes(marker),"missing game lifecycle: "+marker);
  assert.doesNotMatch(runtime,/WebSocket|localStorage|supabase/i);
 });
 
