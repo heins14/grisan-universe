@@ -113,7 +113,7 @@ export const universeGames: UniverseGame[] = [
   },
   {
     id: "kotak-ilmu-racing-v1",
-    href: "/games/kotak-ilmu-racing-3d.html",
+    href: "/games/kotak-ilmu-racing-v1",
     title: "Kotak Ilmu Racing 3D — Versi 1",
     subtitle: "Balapan Kart & Kuis Perkalian",
     description: "Pilih karakter, balapan di sirkuit 3D, kumpulkan koin, dan jawab soal perkalian untuk mendapatkan nitro.",
@@ -127,7 +127,7 @@ export const universeGames: UniverseGame[] = [
   },
   {
     id: "kotak-ilmu-racing-v2",
-    href: "/games/kotak-ilmu-racing-3d-v2.html",
+    href: "/games/kotak-ilmu-racing-v2",
     title: "Kotak Ilmu Racing 3D — Versi 2",
     subtitle: "Balapan Kart & Kuis Perkalian",
     description: "Pilih karakter, balapan di sirkuit 3D, kumpulkan koin, dan jawab kuis untuk mendapatkan nitro.",

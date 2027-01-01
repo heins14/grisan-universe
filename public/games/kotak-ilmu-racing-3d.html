@@ -266,6 +266,40 @@
       { q: "Hasil dari 11 × 7 adalah...", opts: ["67", "71", "77", "87"], a: 2, exp: "11 × 7 = 77." }
     ];
 
+    let activeQuizData = QUIZ_DATA;
+    let activeQuizPackTitle = "";
+
+    // The wrapper sends one same-origin snapshot at launch. Invalid or absent
+    // snapshots leave the original built-in bank untouched.
+    window.addEventListener("message", (event) => {
+      if (event.source !== window.parent || event.origin !== window.location.origin) return;
+      const message = event.data;
+      if (!message || message.type !== "grisan-universe:game-question-pack" || message.slug !== "kotak-ilmu-racing-v1") return;
+      if (!Array.isArray(message.questions) || message.questions.length < 2) return;
+      const pack = message.questions.filter((item) =>
+        item && typeof item.question === "string" && item.question.trim() &&
+        Array.isArray(item.options) && item.options.length === 4 &&
+        item.options.every((option) => typeof option === "string" && option.trim()) &&
+        new Set(item.options).size === 4 &&
+        Number.isInteger(item.answerIndex) && item.answerIndex >= 0 && item.answerIndex < 4 &&
+        typeof item.explanation === "string"
+      ).map((item) => ({
+        q: item.question.slice(0, 8000),
+        opts: item.options.map((option) => option.slice(0, 2000)),
+        a: item.answerIndex,
+        exp: item.explanation.slice(0, 3000)
+      }));
+      if (pack.length < 2) return;
+      activeQuizData = pack;
+      activeQuizPackTitle = typeof message.packageTitle === "string" ? message.packageTitle.slice(0, 120) : "";
+    });
+
+    function escapeQuizText(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[character]);
+    }
+
     // =========================================================================
     // 2. AUDIO SINTETIS (WEB AUDIO API) - TANPA FILE EKSTERNAL
     // =========================================================================
@@ -1192,10 +1226,11 @@
       appMode = 'quiz';
       keys.gas = false;
       const modal = document.getElementById('quiz-modal');
-      const qData = QUIZ_DATA[Math.floor(Math.random() * QUIZ_DATA.length)];
+      const qData = activeQuizData[Math.floor(Math.random() * activeQuizData.length)];
+      const quizBankLabel = activeQuizPackTitle || 'Perkalian Dasar';
       document.getElementById('quiz-tag').textContent = isBonus
-        ? '🎁 Soal Bonus • Perkalian Dasar'
-        : `🚩 ${titleText} • Perkalian Dasar`;
+        ? `🎁 Soal Bonus • ${quizBankLabel}`
+        : `🚩 ${titleText} • ${quizBankLabel}`;
       document.getElementById('quiz-question').textContent = qData.q;
 
       const optsEl = document.getElementById('quiz-options');
@@ -1234,13 +1269,13 @@
             targetBot.slowTimer = 3.5;
             b.className = 'p-3 rounded-2xl bg-emerald-600 border-2 border-emerald-300 font-bold text-left text-sm sm:text-base';
             fbEl.className = 'text-xs sm:text-sm rounded-xl p-3 mb-3 border border-emerald-400 bg-emerald-950/70 text-emerald-200';
-            fbEl.innerHTML = `✅ <b>Benar! (+200 Skor, +25 Koin)</b> ${qData.exp}<br>Bonus: <b>Nitro aktif</b> & penonton bersorak!`;
+            fbEl.innerHTML = `✅ <b>Benar! (+200 Skor, +25 Koin)</b> ${escapeQuizText(qData.exp)}<br>Bonus: <b>Nitro aktif</b> & penonton bersorak!`;
           } else {
             sfx.playWrong();
             b.className = 'p-3 rounded-2xl bg-rose-600 border-2 border-rose-300 font-bold text-left text-sm sm:text-base';
             optsEl.children[qData.a].className = 'p-3 rounded-2xl bg-emerald-600 border-2 border-emerald-300 font-bold text-left text-sm sm:text-base';
             fbEl.className = 'text-xs sm:text-sm rounded-xl p-3 mb-3 border border-rose-400 bg-rose-950/70 text-rose-200';
-            fbEl.innerHTML = `❌ Kurang tepat. Jawaban benar: <b>${letters[qData.a]}. ${qData.opts[qData.a]}</b> (${qData.exp})`;
+            fbEl.innerHTML = `❌ Kurang tepat. Jawaban benar: <b>${letters[qData.a]}. ${escapeQuizText(qData.opts[qData.a])}</b> (${escapeQuizText(qData.exp)})`;
           }
           fbEl.classList.remove('hidden');
           nextBtn.classList.remove('hidden');
