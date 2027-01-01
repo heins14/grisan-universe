@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kotak Ilmu Racing 3D — Versi 2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap');
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #0b1636;
+      font-family: 'Fredoka', system-ui, sans-serif;
+      touch-action: none;
+    }
+    #race-canvas-container { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .btn-3d { transition: transform 0.08s ease, box-shadow 0.08s ease; }
+    .btn-3d:active { transform: translateY(3px); }
+    .char-card.selected {
+      border-color: #facc15 !important;
+      background: linear-gradient(145deg, #1e3a8a, #172554) !important;
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.48);
+    }
+    .bot-label {
+      position: fixed;
+      transform: translate(-50%, -100%);
+      pointer-events: none;
+      z-index: 8;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      border-radius: 9999px;
+      padding: 1px 8px;
+      white-space: nowrap;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.85);
+    }
+    .bot-label::after {
+      content: '';
+      position: absolute;
+      left: 50%; bottom: -5px;
+      transform: translateX(-50%);
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 5px solid #ef4444;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.24s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+  </style>
+</head>
+<body class="text-white">
+  <!-- Canvas Balapan 3D -->
+  <div id="race-canvas-container"></div>
+
+  <!-- Label Nama Bot -->
+  <div id="bot-labels-layer" class="hidden fixed inset-0 pointer-events-none z-10"></div>
+
+  <!-- ===================================================================
+       1. LAYAR PILIH KARAKTER (START SCREEN)
+       =================================================================== -->
+  <div id="select-screen" class="fixed inset-0 z-30 flex flex-col bg-gradient-to-br from-[#0f172a] via-[#13224e] to-[#0a1128] p-3 sm:p-5 overflow-y-auto">
+    <div class="flex items-center justify-between mb-3 sm:mb-4">
+      <div class="flex items-center gap-2.5">
+        <div class="bg-amber-400 text-amber-950 font-bold w-10 h-10 rounded-xl flex items-center justify-center text-xl shadow-lg">🏎️</div>
+        <div>
+          <h1 class="text-lg sm:text-2xl font-bold tracking-wide text-white leading-tight">Kotak Ilmu Racing <span class="text-amber-300">V2</span></h1>
+          <p class="text-[11px] sm:text-xs text-sky-300">Desert Canyon Circuit • Materi: Perkalian Dasar (SD)</p>
+        </div>
+      </div>
+      <div class="hidden sm:flex items-center gap-2 bg-white/10 border border-white/15 rounded-full px-3.5 py-1.5 text-xs text-sky-200">
+        <span>🏁 2 Putaran</span>
+        <span>•</span>
+        <span>5 Pos Kuis</span>
+        <span>•</span>
+        <span>4 Bot AI</span>
+      </div>
+    </div>
+
+    <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-0">
+      <!-- Grid 8 Karakter -->
+      <div class="lg:col-span-5 grid grid-cols-4 lg:grid-cols-2 gap-2.5 content-start">
+        <div id="char-grid" class="contents"></div>
+      </div>
+
+      <!-- Pratinjau 3D 360 Derajat + Tombol Mulai -->
+      <div class="lg:col-span-7 bg-gradient-to-b from-[#1e2f63]/85 to-[#0f1b3d]/95 border-2 border-sky-400/30 rounded-3xl p-4 flex flex-col justify-between shadow-2xl relative min-h-[300px]">
+        <div class="flex-1 relative w-full min-h-[200px] sm:min-h-[250px] rounded-2xl overflow-hidden cursor-grab active:cursor-grabbing" id="preview-container">
+          <div class="absolute bottom-2 right-3 text-[11px] text-sky-200/85 bg-black/40 px-2.5 py-1 rounded-full pointer-events-none">
+            ↔ Geser untuk memutar 360°
+          </div>
+        </div>
+        <div class="mt-3 text-center">
+          <div id="preview-name" class="text-xl sm:text-2xl font-bold text-amber-300 tracking-wide mb-3">🦊 RUBAH</div>
+          <button id="btn-start-race" class="btn-3d w-full bg-gradient-to-r from-orange-500 via-amber-500 to-orange-500 hover:from-orange-400 hover:to-amber-400 text-white font-bold text-lg sm:text-2xl py-3.5 rounded-2xl border-b-4 border-orange-700 shadow-xl flex items-center justify-center gap-2">
+            <span>🏁</span>
+            <span>MULAI BALAPAN</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       2. HUD BALAPAN (PLAYING)
+       =================================================================== -->
+  <div id="hud" class="hidden fixed inset-0 z-20 pointer-events-none p-3 sm:p-4 flex flex-col justify-between">
+    <!-- Baris Atas -->
+    <div class="flex items-start justify-between gap-2">
+      <!-- Kiri Atas: Tombol Pause Kuning + Speedometer + Rank -->
+      <div class="flex flex-col gap-2">
+        <button id="btn-pause" class="pointer-events-auto btn-3d w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-amber-400 hover:bg-amber-300 text-amber-950 border-4 border-amber-700 font-bold text-xl shadow-lg flex items-center justify-center" title="Pause">
+          ❚❚
+        </button>
+        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-slate-900/85 border-4 border-emerald-400 shadow-lg flex flex-col items-center justify-center">
+          <div id="hud-speed" class="text-lg sm:text-2xl font-bold text-white leading-none">0</div>
+          <div class="text-[9px] sm:text-[10px] text-emerald-300 font-bold">KM/J</div>
+        </div>
+        <div class="bg-slate-900/85 border border-amber-400/60 rounded-full px-3 py-1 text-xs sm:text-sm font-bold text-amber-300 flex items-center gap-1.5 shadow w-fit">
+          <span>🏆</span>
+          <span id="hud-rank">1/5</span>
+        </div>
+      </div>
+
+      <!-- Tengah Atas: Banner Progres Pos Kuis & Putaran -->
+      <div class="flex flex-col items-center gap-2">
+        <div class="bg-slate-900/85 backdrop-blur border-2 border-amber-400/80 rounded-full px-4 sm:px-5 py-1.5 shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2">
+          <span class="text-amber-300">⭐ Pos Kuis: <span id="hud-quiz-pos">0</span> / 5</span>
+          <span class="text-white/40">|</span>
+          <span id="hud-lap">Putaran 1/2</span>
+        </div>
+        <div id="event-toast" class="hidden bg-slate-900/90 border-2 border-amber-400 text-amber-200 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-xl animate-pop text-center">
+          ⚡ Jalur nitro!
+        </div>
+      </div>
+
+      <!-- Kanan Atas: Skor 6 Digit, Koin Emas, & Minimap -->
+      <div class="flex flex-col items-end gap-1.5">
+        <div class="bg-slate-900/85 backdrop-blur border-2 border-white/30 rounded-xl px-3.5 py-1 text-white font-bold tracking-wider text-base sm:text-xl shadow-lg">
+          <span id="hud-score">000000</span>
+        </div>
+        <div class="bg-amber-500/95 border-2 border-amber-200 rounded-xl px-3 py-0.5 text-amber-950 font-bold flex items-center gap-1.5 text-xs sm:text-sm shadow">
+          <span>🪙</span>
+          <span id="hud-coins">0</span>
+        </div>
+        <div class="bg-slate-900/85 backdrop-blur border-2 border-sky-400/40 rounded-2xl p-1.5 shadow-xl mt-0.5">
+          <div class="text-[8px] sm:text-[9px] text-sky-300 font-bold text-center tracking-wider mb-0.5">PETA LINTASAN</div>
+          <canvas id="minimap" width="110" height="78" class="w-24 h-[68px] sm:w-28 sm:h-[78px] block"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Baris Bawah: Nitro Bar + Kontrol Sentuh Transparan -->
+    <div class="flex items-end justify-between gap-2">
+      <!-- Kiri Bawah: Bar Nitro / Boost + Tombol Belok -->
+      <div class="flex flex-col gap-2">
+        <div id="nitro-container" class="bg-slate-900/80 border-2 border-cyan-400 rounded-2xl p-2 w-44 sm:w-52 shadow-lg transition-opacity duration-300">
+          <div class="flex items-center justify-between text-[10px] sm:text-xs font-bold text-cyan-300 mb-1">
+            <span>⚡ NITRO / BOOST</span>
+            <span id="nitro-time">0.0s</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-700 rounded-full overflow-hidden">
+            <div id="nitro-bar" class="h-full bg-gradient-to-r from-cyan-400 via-amber-300 to-orange-500 w-0 transition-all duration-75"></div>
+          </div>
+        </div>
+        <div class="pointer-events-auto flex items-center gap-2">
+          <button id="btn-left" class="btn-3d w-16 h-16 sm:w-18 sm:h-18 rounded-2xl bg-blue-600/75 hover:bg-blue-500/90 border-2 border-white/70 text-white text-3xl font-bold shadow-xl flex items-center justify-center backdrop-blur-sm">◀</button>
+          <button id="btn-right" class="btn-3d w-16 h-16 sm:w-18 sm:h-18 rounded-2xl bg-blue-600/75 hover:bg-blue-500/90 border-2 border-white/70 text-white text-3xl font-bold shadow-xl flex items-center justify-center backdrop-blur-sm">▶</button>
+        </div>
+      </div>
+
+      <!-- Kanan Bawah: Toggle Auto-Gas + Tombol GAS Transparan Besar -->
+      <div class="pointer-events-auto flex flex-col items-end gap-2">
+        <button id="btn-autogas" class="btn-3d px-3.5 py-1.5 rounded-full bg-emerald-600/90 border-2 border-emerald-300 text-white font-bold text-xs shadow-lg backdrop-blur-sm">
+          AUTO-GAS: ON
+        </button>
+        <button id="btn-gas" class="btn-3d w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-emerald-500/75 hover:bg-emerald-400/90 border-4 border-emerald-200 text-white font-bold text-lg sm:text-xl shadow-2xl flex items-center justify-center backdrop-blur-sm">
+          GAS
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Menu Pause -->
+  <div id="pause-screen" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+    <div class="max-w-sm w-full bg-[#13224e] border-4 border-amber-400 rounded-3xl p-6 text-center shadow-2xl animate-pop">
+      <h2 class="text-2xl sm:text-3xl font-bold text-amber-300 mb-5">⏸️ Balapan Dijeda</h2>
+      <div class="flex flex-col gap-3">
+        <button id="btn-resume" class="btn-3d bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-lg py-3 rounded-2xl border-b-4 border-emerald-700">▶️ Lanjutkan</button>
+        <button id="btn-mute" class="btn-3d bg-slate-700 hover:bg-slate-600 text-white font-bold text-lg py-3 rounded-2xl border-b-4 border-slate-900">🔊 Suara: ON</button>
+        <button id="btn-restart-pause" class="btn-3d bg-amber-500 hover:bg-amber-400 text-amber-950 font-bold text-lg py-3 rounded-2xl border-b-4 border-amber-700">🔄 Ulangi Balapan</button>
+        <button id="btn-exit-pause" class="btn-3d bg-rose-600 hover:bg-rose-500 text-white font-bold text-base py-2.5 rounded-2xl border-b-4 border-rose-800">✖ Keluar ke Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hitung Mundur 3, 2, 1, GO! -->
+  <div id="countdown-overlay" class="hidden fixed inset-0 z-30 flex items-center justify-center pointer-events-none">
+    <div id="countdown-text" class="text-8xl sm:text-9xl font-bold text-amber-300 drop-shadow-[0_6px_14px_rgba(0,0,0,0.85)] animate-pop">3</div>
+  </div>
+
+  <!-- Modal Kuis Edukasi -->
+  <div id="quiz-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+    <div class="max-w-xl w-full bg-[#13224e] border-2 border-sky-400/70 rounded-3xl shadow-2xl overflow-hidden animate-pop">
+      <div class="w-full h-2.5 bg-slate-800">
+        <div id="quiz-timer-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 w-full transition-all duration-100"></div>
+      </div>
+      <div class="p-5 sm:p-6">
+        <div id="quiz-tag" class="text-xs sm:text-sm font-bold text-amber-300 mb-1.5">🚩 Soal Pos 1 dari 5 • Perkalian Dasar</div>
+        <h2 id="quiz-question" class="text-lg sm:text-2xl font-bold text-white mb-4 leading-snug"></h2>
+        <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4"></div>
+        <div id="quiz-feedback" class="hidden text-xs sm:text-sm rounded-xl p-3 mb-3 border"></div>
+        <button id="btn-quiz-next" class="hidden btn-3d w-full bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-base sm:text-lg py-3 rounded-2xl border-b-4 border-orange-700">
+          Lanjut balapan 🏁
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Layar Podium / Hasil Akhir -->
+  <div id="result-screen" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="max-w-md w-full bg-[#13224e] border-4 border-amber-400 rounded-3xl p-6 text-center shadow-2xl animate-pop">
+      <div class="text-5xl mb-1">🏆</div>
+      <h2 class="text-2xl sm:text-3xl font-bold text-amber-300 mb-1">BALAPAN SELESAI!</h2>
+      <p class="text-sky-200 text-sm mb-4">Posisi Akhir & Klasemen Sirkuit</p>
+      <div id="standings-list" class="flex flex-col gap-2 mb-4 text-left"></div>
+      <div class="bg-slate-900/60 rounded-2xl p-3 mb-5 grid grid-cols-3 gap-2 text-xs sm:text-sm">
+        <div><span class="text-sky-300 block">SKOR</span><b id="res-score" class="text-base sm:text-lg text-white">0</b></div>
+        <div><span class="text-sky-300 block">KOIN</span><b id="res-coins" class="text-base sm:text-lg text-amber-300">0</b></div>
+        <div><span class="text-sky-300 block">KUIS</span><b id="res-correct" class="text-base sm:text-lg text-emerald-400">0/0</b></div>
+      </div>
+      <button id="btn-play-again" class="btn-3d w-full bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold text-lg py-3.5 rounded-2xl border-b-4 border-emerald-700">
+        🔁 Main Lagi
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATA KARAKTER & BANK SOAL PERKALIAN DASAR
+    // =========================================================================
+    const CHARACTERS = [
+      { id: 'macan', name: 'Macan', emoji: '🐯', bodyColor: 0xf59e0b, accentColor: 0xfef3c7, kartColor: 0xea580c, badgeBg: 'bg-amber-500/20 text-amber-300' },
+      { id: 'kucing', name: 'Kucing', emoji: '🐱', bodyColor: 0xfed7aa, accentColor: 0xf9a8d4, kartColor: 0xf43f5e, badgeBg: 'bg-rose-500/20 text-rose-300' },
+      { id: 'kelinci', name: 'Kelinci', emoji: '🐰', bodyColor: 0xf8fafc, accentColor: 0xf472b6, kartColor: 0xec4899, badgeBg: 'bg-pink-500/20 text-pink-300' },
+      { id: 'panda', name: 'Panda', emoji: '🐼', bodyColor: 0xf8fafc, accentColor: 0x111827, kartColor: 0x10b981, badgeBg: 'bg-emerald-500/20 text-emerald-300' },
+      { id: 'rubah', name: 'Rubah', emoji: '🦊', bodyColor: 0xea580c, accentColor: 0xffffff, kartColor: 0xdc2626, badgeBg: 'bg-orange-500/20 text-orange-300' },
+      { id: 'kodok', name: 'Kodok', emoji: '🐸', bodyColor: 0x22c55e, accentColor: 0x86efac, kartColor: 0x65a30d, badgeBg: 'bg-lime-500/20 text-lime-300' },
+      { id: 'bebek', name: 'Bebek', emoji: '🦆', bodyColor: 0xfde047, accentColor: 0xf97316, kartColor: 0x0ea5e9, badgeBg: 'bg-yellow-500/20 text-yellow-300' },
+      { id: 'beruang', name: 'Beruang', emoji: '🐻', bodyColor: 0x92400e, accentColor: 0xfde68a, kartColor: 0x2563eb, badgeBg: 'bg-amber-700/30 text-amber-200' }
+    ];
+
+    const QUIZ_DATA = [
+      { q: "Hasil dari 6 × 7 adalah...", opts: ["36", "42", "48", "54"], a: 1, exp: "6 × 7 = 42." },
+      { q: "Di taman ada 8 pot bunga. Setiap pot memiliki 5 bunga. Berapa jumlah semua bunga?", opts: ["35", "40", "45", "50"], a: 1, exp: "8 × 5 = 40 bunga." },
+      { q: "Hasil dari 9 × 8 adalah...", opts: ["64", "72", "81", "63"], a: 1, exp: "9 × 8 = 72." },
+      { q: "Ibu membeli 7 bungkus roti. Tiap bungkus berisi 4 roti. Berapa total roti Ibu?", opts: ["24", "26", "28", "32"], a: 2, exp: "7 × 4 = 28 roti." },
+      { q: "Hasil dari 12 × 5 adalah...", opts: ["50", "55", "60", "65"], a: 2, exp: "12 × 5 = 60." },
+      { q: "Hasil dari 8 × 8 adalah...", opts: ["56", "62", "64", "72"], a: 2, exp: "8 × 8 = 64." },
+      { q: "Raka memiliki 9 kotak kelereng. Setiap kotak berisi 6 kelereng. Total kelereng Raka adalah...", opts: ["45", "54", "56", "63"], a: 1, exp: "9 × 6 = 54 kelereng." },
+      { q: "Hasil dari 11 × 7 adalah...", opts: ["67", "71", "77", "87"], a: 2, exp: "11 × 7 = 77." }
+    ];
+
+    // =========================================================================
+    // 2. AUDIO SINTETIS (WEB AUDIO API) - TANPA FILE EKSTERNAL
+    // =========================================================================
+    const sfx = {
+      ctx: null,
+      enabled: true,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+      beep(freq = 440, dur = 0.1, type = 'sine', vol = 0.12) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      },
+      playCountdown(isGo = false) {
+        if (isGo) {
+          this.beep(880, 0.25, 'triangle', 0.16);
+          setTimeout(() => this.beep(1174.66, 0.3, 'triangle', 0.16), 90);
+        } else {
+          this.beep(523.25, 0.16, 'sine', 0.14);
+        }
+      },
+      playCorrect() {
+        this.beep(523.25, 0.12, 'triangle', 0.15);
+        setTimeout(() => this.beep(659.25, 0.12, 'triangle', 0.15), 90);
+        setTimeout(() => this.beep(783.99, 0.22, 'triangle', 0.16), 180);
+      },
+      playWrong() {
+        this.beep(220, 0.18, 'sawtooth', 0.12);
+        setTimeout(() => this.beep(165, 0.28, 'sawtooth', 0.12), 140);
+      },
+      playNitro() {
+        this.beep(320, 0.25, 'sawtooth', 0.1);
+        setTimeout(() => this.beep(520, 0.3, 'triangle', 0.12), 80);
+      },
+      playCoin() {
+        this.beep(987.77, 0.08, 'sine', 0.11);
+        setTimeout(() => this.beep(1318.51, 0.14, 'sine', 0.11), 60);
+      },
+      playBomb() {
+        this.beep(150, 0.28, 'sawtooth', 0.14);
+      },
+      playFinish() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          setTimeout(() => this.beep(f, 0.28, 'triangle', 0.16), i * 120);
+        });
+      }
+    };
+
+    // =========================================================================
+    // 3. FUNGSI BUILDER TERPUSAT: buildRacerMesh(charId)
+    //    Dipakai 100% identik di Turntable Preview maupun di Lintasan Balapan
+    // =========================================================================
+    function buildRacerMesh(charId) {
+      const charDef = CHARACTERS.find(c => c.id === charId) || CHARACTERS[0];
+      const root = new THREE.Group();
+      const bodyTilt = new THREE.Group();
+      root.add(bodyTilt);
+
+      // Material Dasar
+      const kartMat = new THREE.MeshStandardMaterial({ color: charDef.kartColor, roughness: 0.22, metalness: 0.45 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85, metalness: 0.1 });
+      const rimMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.2, metalness: 0.8 });
+      const chromeMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.18, metalness: 0.85 });
+      const seatMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9 });
+      const bodyMat = new THREE.MeshStandardMaterial({ color: charDef.bodyColor, roughness: 0.55, metalness: 0.05 });
+      const accentMat = new THREE.MeshStandardMaterial({ color: charDef.accentColor, roughness: 0.6 });
+      const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
+      const blackMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 });
+      const pinkMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.5 });
+
+      // ----- A. BODI KART BALAP 3D -----
+      const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.44, 2.65), kartMat);
+      chassis.position.y = 0.44; chassis.castShadow = true; chassis.receiveShadow = true;
+      bodyTilt.add(chassis);
+
+      // Sidepod kiri & kanan
+      [-0.86, 0.86].forEach(x => {
+        const pod = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.3, 1.5), accentMat);
+        pod.position.set(x, 0.42, 0.05); pod.castShadow = true;
+        bodyTilt.add(pod);
+      });
+
+      // Hidung kart meruncing
+      const nose = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.32, 0.88), kartMat);
+      nose.position.set(0, 0.39, -1.48); nose.rotation.x = 0.18; nose.castShadow = true;
+      bodyTilt.add(nose);
+
+      // Lampu Depan (Headlights)
+      const headLightMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+      [-0.45, 0.45].forEach(x => {
+        const hl = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.08, 12), headLightMat);
+        hl.rotation.x = Math.PI / 2;
+        hl.position.set(x, 0.44, -1.9);
+        bodyTilt.add(hl);
+      });
+
+      // Lampu Belakang (Taillights)
+      const tailLightMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+      [-0.52, 0.52].forEach(x => {
+        const tl = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.12, 0.06), tailLightMat);
+        tl.position.set(x, 0.52, 1.33);
+        bodyTilt.add(tl);
+      });
+
+      // Knalpot Ganda (Dual Exhaust Pipes)
+      [-0.42, 0.42].forEach(x => {
+        const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.55, 10), chromeMat);
+        pipe.rotation.x = Math.PI / 2 + 0.2;
+        pipe.position.set(x, 0.62, 1.48);
+        bodyTilt.add(pipe);
+      });
+
+      // Spoiler Belakang
+      const spoiler = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.12, 0.48), kartMat);
+      spoiler.position.set(0, 1.15, 1.18); spoiler.castShadow = true;
+      bodyTilt.add(spoiler);
+      [-0.64, 0.64].forEach(x => {
+        const strut = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.54, 0.22), darkMat);
+        strut.position.set(x, 0.86, 1.18);
+        bodyTilt.add(strut);
+      });
+
+      // Kursi Balap & Setir
+      const seatBack = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.78, 0.18), seatMat);
+      seatBack.position.set(0, 0.92, 0.62); seatBack.rotation.x = -0.18;
+      bodyTilt.add(seatBack);
+
+      const steerCol = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.55, 8), darkMat);
+      steerCol.position.set(0, 0.82, -0.78); steerCol.rotation.x = 0.65;
+      bodyTilt.add(steerCol);
+      const steerWheel = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.045, 8, 16), darkMat);
+      steerWheel.position.set(0, 1.0, -0.58); steerWheel.rotation.x = 0.65;
+      bodyTilt.add(steerWheel);
+
+      // Aura Nitro Emissive (tersembunyi saat normal)
+      const auraRing = new THREE.Mesh(
+        new THREE.TorusGeometry(1.7, 0.11, 8, 28),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 })
+      );
+      auraRing.rotation.x = Math.PI / 2;
+      auraRing.position.y = 0.22;
+      auraRing.visible = false;
+      bodyTilt.add(auraRing);
+
+      // 4 Roda Karet Bervelg
+      const tireGeo = new THREE.CylinderGeometry(0.39, 0.39, 0.34, 16);
+      const rimGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.36, 10);
+      const wheelPos = [[-1.02, 0.39, -0.84], [1.02, 0.39, -0.84], [-1.02, 0.39, 0.88], [1.02, 0.39, 0.88]];
+      const wheels = wheelPos.map(([x, y, z]) => {
+        const wg = new THREE.Group();
+        const tire = new THREE.Mesh(tireGeo, darkMat);
+        tire.rotation.z = Math.PI / 2; tire.castShadow = true;
+        const rim = new THREE.Mesh(rimGeo, rimMat);
+        rim.rotation.z = Math.PI / 2;
+        wg.add(tire, rim);
+        wg.position.set(x, y, z);
+        root.add(wg);
+        return wg;
+      });
+
+      // ----- B. PENGEMUDI HEWAN KARTUN 3D (DETAIL PER KARAKTER) -----
+      const driver = new THREE.Group();
+      driver.position.set(0, 0.82, 0.08);
+      const headGroup = new THREE.Group();
+      headGroup.position.set(0, 0.72, 0);
+      driver.add(headGroup);
+
+      const torso = new THREE.Mesh(new THREE.SphereGeometry(0.46, 14, 12), bodyMat);
+      torso.scale.set(charId === 'panda' ? 1.12 : 1.0, 0.96, 0.88);
+      torso.castShadow = true;
+      driver.add(torso);
+
+      // Tangan memegang setir
+      [-0.42, 0.42].forEach(x => {
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.56, 8), charId === 'panda' ? blackMat : bodyMat);
+        arm.position.set(x, 0.26, -0.34);
+        arm.rotation.x = Math.PI / 2 - 0.35;
+        arm.rotation.z = x < 0 ? -0.22 : 0.22;
+        driver.add(arm);
+      });
+
+      // Kepala Utama
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.54, 16, 14), bodyMat);
+      head.castShadow = true;
+      headGroup.add(head);
+
+      // Mata standar (dapat disesuaikan per karakter)
+      let eyeY = 0.06, eyeZ = -0.47, eyeX = 0.2;
+      const earRefs = [];
+
+      if (charId === 'macan') {
+        // Surai halus / belang pipi + belang kepala
+        const maneMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.85 });
+        for (let a = 0; a < 10; a++) {
+          const ang = (a / 10) * Math.PI * 2;
+          const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), maneMat);
+          tuft.position.set(Math.cos(ang) * 0.52, Math.sin(ang) * 0.48, 0.16);
+          headGroup.add(tuft);
+        }
+        // Belang cokelat tua di dahi
+        [-0.14, 0, 0.14].forEach(x => {
+          const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.18, 0.06), maneMat);
+          stripe.position.set(x, 0.34, -0.44);
+          headGroup.add(stripe);
+        });
+        // Telinga bulat bergerak
+        [-0.38, 0.38].forEach(x => {
+          const ear = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), bodyMat);
+          ear.position.set(x, 0.48, 0);
+          headGroup.add(ear);
+          earRefs.push(ear);
+        });
+        // Moncong krem + hidung hitam + taring putih melengkung + alis menukik
+        const snout = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.28, 0.25), accentMat);
+        snout.position.set(0, -0.14, -0.48);
+        headGroup.add(snout);
+        const nose = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.08), blackMat);
+        nose.position.set(0, -0.05, -0.61);
+        headGroup.add(nose);
+        [-0.15, 0.15].forEach(x => {
+          const fang = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.18, 6), whiteMat);
+          fang.rotation.x = Math.PI;
+          fang.position.set(x, -0.28, -0.56);
+          headGroup.add(fang);
+          const brow = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, 0.06), blackMat);
+          brow.position.set(x * 1.35, 0.22, -0.49);
+          brow.rotation.z = x < 0 ? -0.35 : 0.35;
+          headGroup.add(brow);
+        });
+        // Ekor berujung hitam
+        const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.72, 6), bodyMat);
+        tail.position.set(0, 0.22, 0.56); tail.rotation.x = -0.8;
+        const tailTip = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 8), blackMat);
+        tailTip.position.set(0, 0.48, 0.84);
+        driver.add(tail, tailTip);
+      } else if (charId === 'kucing') {
+        // Telinga runcing dalam pink
+        [-0.32, 0.32].forEach(x => {
+          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.44, 6), bodyMat);
+          ear.position.set(x, 0.52, -0.04); ear.rotation.z = x < 0 ? 0.22 : -0.22;
+          const inner = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.28, 6), pinkMat);
+          inner.position.set(x, 0.5, -0.1); inner.rotation.z = x < 0 ? 0.22 : -0.22;
+          headGroup.add(ear, inner);
+          earRefs.push(ear);
+        });
+        // Kumis halus
+        [-1, 1].forEach(s => {
+          [-0.08, -0.16].forEach(y => {
+            const w = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.02, 0.02), blackMat);
+            w.position.set(s * 0.42, y, -0.44);
+            w.rotation.z = s * (y === -0.08 ? 0.12 : -0.12);
+            headGroup.add(w);
+          });
+        });
+        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), pinkMat);
+        nose.position.set(0, -0.08, -0.53);
+        headGroup.add(nose);
+        // Ekor melengkung ke atas
+        const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.72, 6), bodyMat);
+        tail.position.set(0, 0.32, 0.55); tail.rotation.x = -0.35;
+        driver.add(tail);
+      } else if (charId === 'kelinci') {
+        // Sepasang telinga panjang dengan bagian dalam merah muda
+        [-0.22, 0.22].forEach(x => {
+          const earG = new THREE.Group();
+          earG.position.set(x, 0.46, 0);
+          const outer = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.92, 10), bodyMat);
+          outer.position.y = 0.42;
+          const inner = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.68, 0.06), pinkMat);
+          inner.position.set(0, 0.4, -0.09);
+          earG.add(outer, inner);
+          earG.rotation.z = x < 0 ? 0.12 : -0.12;
+          headGroup.add(earG);
+          earRefs.push(earG);
+        });
+        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 8), pinkMat);
+        nose.position.set(0, -0.07, -0.53);
+        headGroup.add(nose);
+        // Ekor bulat kapas
+        const cotton = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), whiteMat);
+        cotton.position.set(0, -0.08, 0.54);
+        driver.add(cotton);
+      } else if (charId === 'panda') {
+        // Telinga bulat hitam
+        [-0.38, 0.38].forEach(x => {
+          const ear = new THREE.Mesh(new THREE.SphereGeometry(0.19, 10, 10), blackMat);
+          ear.position.set(x, 0.48, 0);
+          headGroup.add(ear);
+          earRefs.push(ear);
+        });
+        // Bercak mata hitam khas
+        [-0.2, 0.2].forEach(x => {
+          const patch = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), blackMat);
+          patch.scale.set(1, 0.85, 0.5);
+          patch.position.set(x, 0.07, -0.45);
+          headGroup.add(patch);
+        });
+        // Pipi merona
+        [-0.32, 0.32].forEach(x => {
+          const blush = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), pinkMat);
+          blush.scale.set(1.2, 0.7, 0.4);
+          blush.position.set(x, -0.1, -0.47);
+          headGroup.add(blush);
+        });
+        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 8), blackMat);
+        nose.position.set(0, -0.08, -0.53);
+        headGroup.add(nose);
+      } else if (charId === 'rubah') {
+        // Telinga runcing besar berujung hitam
+        [-0.33, 0.33].forEach(x => {
+          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.54, 6), bodyMat);
+          ear.position.set(x, 0.56, -0.02); ear.rotation.z = x < 0 ? 0.24 : -0.24;
+          const tip = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.22, 6), blackMat);
+          tip.position.set(x * 1.15, 0.75, -0.02); tip.rotation.z = x < 0 ? 0.24 : -0.24;
+          headGroup.add(ear, tip);
+          earRefs.push(ear);
+        });
+        // Moncong putih
+        const snout = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.46, 8), whiteMat);
+        snout.rotation.x = -Math.PI / 2;
+        snout.position.set(0, -0.14, -0.58);
+        headGroup.add(snout);
+        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 8), blackMat);
+        nose.position.set(0, -0.1, -0.8);
+        headGroup.add(nose);
+        // Ekor lebat berujung putih
+        const tail = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 10), bodyMat);
+        tail.scale.set(0.85, 0.85, 1.8);
+        tail.position.set(0, 0.08, 0.72);
+        const tip = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), whiteMat);
+        tip.position.set(0, 0.14, 1.05);
+        driver.add(tail, tip);
+      } else if (charId === 'kodok') {
+        eyeY = 0.44; eyeZ = -0.28; eyeX = 0.26;
+        // Tonjolan mata besar di atas kepala
+        [-0.26, 0.26].forEach(x => {
+          const bump = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), bodyMat);
+          bump.position.set(x, 0.44, -0.18);
+          headGroup.add(bump);
+        });
+        // Mulut lebar tersenyum & pipi merah muda
+        const smile = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.05, 0.06), blackMat);
+        smile.position.set(0, -0.16, -0.51);
+        headGroup.add(smile);
+        [-0.36, 0.36].forEach(x => {
+          const blush = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), pinkMat);
+          blush.scale.set(1.2, 0.7, 0.4);
+          blush.position.set(x, -0.1, -0.44);
+          headGroup.add(blush);
+        });
+      } else if (charId === 'bebek') {
+        // Paruh oranye pipih
+        const beak = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.36), accentMat);
+        beak.position.set(0, -0.1, -0.56);
+        headGroup.add(beak);
+        // Jambul kecil di kepala
+        [-0.08, 0, 0.08].forEach((x, i) => {
+          const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.26 - i * 0.04, 6), bodyMat);
+          tuft.position.set(x, 0.58, 0); tuft.rotation.z = -x * 2.5;
+          headGroup.add(tuft);
+        });
+        // Sayap mungil di sisi tubuh
+        [-0.48, 0.48].forEach(x => {
+          const wing = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), bodyMat);
+          wing.scale.set(0.45, 0.85, 1.3);
+          wing.position.set(x, 0.08, 0.08);
+          driver.add(wing);
+        });
+      } else if (charId === 'beruang') {
+        // Telinga bulat mungil
+        [-0.38, 0.38].forEach(x => {
+          const ear = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), bodyMat);
+          ear.position.set(x, 0.48, 0);
+          headGroup.add(ear);
+          earRefs.push(ear);
+        });
+        // Moncong krem dengan hidung hitam besar
+        const snout = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), accentMat);
+        snout.scale.set(1.15, 0.85, 0.8);
+        snout.position.set(0, -0.12, -0.45);
+        headGroup.add(snout);
+        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), blackMat);
+        nose.scale.set(1.2, 0.85, 0.8);
+        nose.position.set(0, -0.05, -0.62);
+        headGroup.add(nose);
+      }
+
+      // Mata bulat berbinar untuk semua karakter
+      [-eyeX, eyeX].forEach(x => {
+        const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), blackMat);
+        pupil.position.set(x, eyeY, eyeZ);
+        const sparkle = new THREE.Mesh(new THREE.SphereGeometry(0.032, 6, 6), whiteMat);
+        sparkle.position.set(x + 0.03, eyeY + 0.035, eyeZ - 0.075);
+        headGroup.add(pupil, sparkle);
+      });
+
+      bodyTilt.add(driver);
+      root.userData = { wheels, driver, headGroup, earRefs, bodyTilt, auraRing };
+      return root;
+    }
+
+    // =========================================================================
+    // 4. LAYAR PILIH KARAKTER & TURNTABLE PREVIEW 3D
+    // =========================================================================
+    let selectedChar = CHARACTERS[0];
+    const charGrid = document.getElementById('char-grid');
+    const previewContainer = document.getElementById('preview-container');
+    const previewName = document.getElementById('preview-name');
+
+    const prevScene = new THREE.Scene();
+    const prevCam = new THREE.PerspectiveCamera(42, 1, 0.1, 50);
+    prevCam.position.set(1.9, 2.35, 4.65);
+    prevCam.lookAt(0, 0.95, 0);
+
+    const prevRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    prevRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    previewContainer.appendChild(prevRenderer.domElement);
+
+    prevScene.add(new THREE.AmbientLight(0xffffff, 0.85));
+    const prevDir = new THREE.DirectionalLight(0xffffff, 1.05);
+    prevDir.position.set(4, 7, 5);
+    prevScene.add(prevDir);
+
+    const podium = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.05, 2.25, 0.25, 32),
+      new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.3, metalness: 0.45 })
+    );
+    podium.position.y = -0.14;
+    prevScene.add(podium);
+
+    let prevKart = buildRacerMesh(selectedChar.id);
+    prevScene.add(prevKart);
+
+    // Sudut awal terbaik: sedikit menyerong depan-atas
+    let prevRotY = Math.PI - 0.45;
+    let isDraggingPrev = false;
+    let lastDragX = 0;
+
+    function updatePreviewSize() {
+      const w = previewContainer.clientWidth || 300;
+      const h = previewContainer.clientHeight || 220;
+      prevCam.aspect = w / h;
+      prevCam.updateProjectionMatrix();
+      prevRenderer.setSize(w, h);
+    }
+
+    previewContainer.addEventListener('pointerdown', e => { isDraggingPrev = true; lastDragX = e.clientX; });
+    window.addEventListener('pointermove', e => {
+      if (!isDraggingPrev) return;
+      prevRotY += (e.clientX - lastDragX) * 0.015;
+      lastDragX = e.clientX;
+    });
+    window.addEventListener('pointerup', () => { isDraggingPrev = false; });
+
+    function renderCharGrid() {
+      charGrid.innerHTML = '';
+      CHARACTERS.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = `char-card btn-3d rounded-2xl p-2.5 sm:p-3 border-2 border-sky-400/25 bg-[#152452]/85 hover:bg-[#1c3270] flex flex-col items-center justify-center gap-1 relative ${c.id === selectedChar.id ? 'selected' : ''}`;
+        btn.innerHTML = `
+          ${c.id === selectedChar.id ? '<span class="absolute top-1.5 right-1.5 bg-emerald-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">✓ DIPILIH</span>' : ''}
+          <span class="w-12 h-12 rounded-2xl ${c.badgeBg} flex items-center justify-center text-3xl sm:text-4xl shadow-inner">${c.emoji}</span>
+          <span class="text-xs sm:text-sm font-bold text-white">${c.name}</span>
+        `;
+        btn.addEventListener('click', () => {
+          sfx.init(); sfx.beep(620, 0.08, 'sine', 0.12);
+          selectedChar = c;
+          previewName.textContent = `${c.emoji} ${c.name.toUpperCase()}`;
+          prevScene.remove(prevKart);
+          prevKart = buildRacerMesh(c.id);
+          prevScene.add(prevKart);
+          prevRotY = Math.PI - 0.45;
+          renderCharGrid();
+        });
+        charGrid.appendChild(btn);
+      });
+    }
+    previewName.textContent = `${selectedChar.emoji} ${selectedChar.name.toUpperCase()}`;
+    renderCharGrid();
+    updatePreviewSize();
+
+    // =========================================================================
+    // 5. ARENA BALAPAN 3D (DESERT CANYON CIRCUIT - UPGRADE VISUAL)
+    // =========================================================================
+    const raceContainer = document.getElementById('race-canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xf6c992);
+    scene.fog = new THREE.FogExp2(0xefc085, 0.0042);
+
+    const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 450);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    raceContainer.appendChild(renderer.domElement);
+
+    // Pencahayaan Berlayer
+    scene.add(new THREE.AmbientLight(0xfff5e6, 0.65));
+    const sun = new THREE.DirectionalLight(0xfffbeb, 1.05);
+    sun.position.set(70, 120, 50);
+    sun.castShadow = true;
+    sun.shadow.mapSize.width = 1024;
+    sun.shadow.mapSize.height = 1024;
+    sun.shadow.camera.near = 10;
+    sun.shadow.camera.far = 320;
+    const sc = 135;
+    sun.shadow.camera.left = -sc; sun.shadow.camera.right = sc;
+    sun.shadow.camera.top = sc; sun.shadow.camera.bottom = -sc;
+    scene.add(sun);
+
+    // Tanah gurun matte
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(820, 820),
+      new THREE.MeshStandardMaterial({ color: 0xdfb17d, roughness: 0.96, metalness: 0.0 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.1;
+    // Kurva Lintasan Tertutup Berliku (Lurus Panjang, Hairpin, & Chicane / S-Curve)
+    const trackPoints = [
+      new THREE.Vector3(-45, 0, -100),  // Start / Trek lurus utama
+      new THREE.Vector3(35, 0, -100),   // Ujung trek lurus
+      new THREE.Vector3(105, 0, -85),   // Masuk tikungan lebar kanan
+      new THREE.Vector3(120, 0, -35),   // Menuju chicane
+      new THREE.Vector3(65, 0, -15),    // Chicane dalam kiri
+      new THREE.Vector3(115, 0, 35),    // Keluar chicane kanan
+      new THREE.Vector3(85, 0, 95),     // Tikungan tajam bawah kanan
+      new THREE.Vector3(20, 0, 70),     // Menanjak tengah
+      new THREE.Vector3(-25, 0, 105),   // Hairpin bawah kiri
+      new THREE.Vector3(-105, 0, 85),   // Lurus bawah kiri
+      new THREE.Vector3(-125, 0, 20),   // Tikungan luar kiri
+      new THREE.Vector3(-85, 0, -15),   // Chicane kiri masuk
+      new THREE.Vector3(-115, 0, -65)   // Hairpin kembali ke garis start
+    ];
+    const trackCurve = new THREE.CatmullRomCurve3(trackPoints, true);
+    const TRACK_WIDTH = 16;
+
+    // Geometri Lintasan & Kerb Belang Merah-Putih
+    const segments = 160;
+    const roadGeo = new THREE.BufferGeometry();
+    const positions = [], indices = [];
+    for (let i = 0; i <= segments; i++) {
+      const t = i / segments;
+      const p = trackCurve.getPointAt(t);
+      const tan = trackCurve.getTangentAt(t);
+      const right = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+
+      const leftP = p.clone().addScaledVector(right, -TRACK_WIDTH / 2);
+      const rightP = p.clone().addScaledVector(right, TRACK_WIDTH / 2);
+      positions.push(leftP.x, 0.02, leftP.z, rightP.x, 0.02, rightP.z);
+
+      if (i < segments) {
+        const base = i * 2;
+        indices.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
+        const curbMat = new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xef4444 : 0xffffff, roughness: 0.8 });
+        [-TRACK_WIDTH / 2 - 0.65, TRACK_WIDTH / 2 + 0.65].forEach(offset => {
+          const cp = p.clone().addScaledVector(right, offset);
+          const curb = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.18, 2.3), curbMat);
+          curb.position.set(cp.x, 0.09, cp.z);
+          curb.rotation.y = Math.atan2(tan.x, tan.z);
+          curb.receiveShadow = true;
+          scene.add(curb);
+        });
+      }
+    }
+    roadGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    roadGeo.setIndex(indices);
+    roadGeo.computeVertexNormals();
+    const roadMesh = new THREE.Mesh(
+      roadGeo,
+      new THREE.MeshStandardMaterial({ color: 0xc8b9a3, roughness: 0.94, metalness: 0.0, side: THREE.DoubleSide })
+    );
+    roadMesh.receiveShadow = true;
+    scene.add(roadMesh);
+
+    // Dekorasi Tebing Batu, Pohon Berlapis, Bendera Bunting, & Tribun Penonton
+    const canyonMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.95 });
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.85 });
+    const spectators = [];
+
+    for (let i = 0; i < 40; i++) {
+      const t = i / 40;
+      const p = trackCurve.getPointAt(t);
+      const tan = trackCurve.getTangentAt(t);
+      const right = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+      const side = i % 2 === 0 ? 1 : -1;
+
+      // Pohon / Kaktus berlapis
+      const cPos = p.clone().addScaledVector(right, side * (TRACK_WIDTH / 2 + 5.5 + Math.random() * 5));
+      const tree = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.45, 2.8, 7), trunkMat);
+      trunk.position.y = 1.4; trunk.castShadow = true;
+      tree.add(trunk);
+      const crown = new THREE.Mesh(new THREE.ConeGeometry(1.6, 2.6, 7), leafMat);
+      crown.position.y = 3.2; crown.castShadow = true;
+      tree.add(crown);
+      tree.position.copy(cPos);
+      scene.add(tree);
+
+      // Tebing batu di kejauhan
+      if (i % 3 === 0) {
+        const rockPos = p.clone().addScaledVector(right, side * (TRACK_WIDTH / 2 + 25 + Math.random() * 14));
+        const h = 11 + Math.random() * 16;
+        const cliff = new THREE.Mesh(new THREE.ConeGeometry(8.5 + Math.random() * 5, h, 6), canyonMat);
+        cliff.position.set(rockPos.x, h / 2 - 1, rockPos.z);
+        scene.add(cliff);
+      }
+
+      // Bendera Bunting segitiga melintang di atas lintasan
+      if (i % 8 === 0) {
+        const bunting = new THREE.Group();
+        const rope = new THREE.Mesh(new THREE.BoxGeometry(TRACK_WIDTH + 4, 0.1, 0.1), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+        rope.position.y = 8.4;
+        bunting.add(rope);
+        const fColors = [0xef4444, 0xfacc15, 0x22c55e, 0x3b82f6, 0xec4899];
+        for (let f = -7; f <= 7; f += 2) {
+          const flag = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.9, 3), new THREE.MeshBasicMaterial({ color: fColors[Math.abs(f) % fColors.length] }));
+          flag.rotation.z = Math.PI;
+          flag.position.set(f, 7.9, 0);
+          bunting.add(flag);
+        }
+        bunting.position.copy(p);
+        bunting.rotation.y = Math.atan2(tan.x, tan.z);
+        scene.add(bunting);
+      }
+
+      // Tribun Penonton di beberapa titik
+      if (i % 10 === 2) {
+        const standPos = p.clone().addScaledVector(right, side * (TRACK_WIDTH / 2 + 11));
+        const stand = new THREE.Group();
+        const bench = new THREE.Mesh(new THREE.BoxGeometry(3.5, 1.5, 10), new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.9 }));
+        bench.position.y = 0.75; bench.castShadow = true;
+        stand.add(bench);
+        const specColors = [0xfef08a, 0x38bdf8, 0xf472b6, 0x4ade80, 0xfb923c];
+        for (let s = 0; s < 5; s++) {
+          const spec = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.32, 0.36, 1.1, 6),
+            new THREE.MeshStandardMaterial({ color: specColors[s % specColors.length] })
+          );
+          spec.position.set(0, 2.05, -3.6 + s * 1.8);
+          spec.userData = { baseY: 2.05, phase: Math.random() * Math.PI * 2 };
+          stand.add(spec);
+          spectators.push(spec);
+        }
+        stand.position.copy(standPos);
+        stand.rotation.y = Math.atan2(tan.x, tan.z);
+        scene.add(stand);
+      }
+    }
+
+    // Gapura START / FINISH Checkered Flag
+    const finishP = trackCurve.getPointAt(0);
+    const finishTan = trackCurve.getTangentAt(0);
+    const finishGate = new THREE.Group();
+    const fPillarMat = new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.85 });
+    [-TRACK_WIDTH / 2, TRACK_WIDTH / 2].forEach(x => {
+      const pil = new THREE.Mesh(new THREE.BoxGeometry(1.2, 8.2, 1.2), fPillarMat);
+      pil.position.set(x, 4.1, 0); pil.castShadow = true;
+      finishGate.add(pil);
+    });
+    const fCanvas = document.createElement('canvas');
+    fCanvas.width = 256; fCanvas.height = 64;
+    const fCtx = fCanvas.getContext('2d');
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 8; c++) {
+        fCtx.fillStyle = (r + c) % 2 === 0 ? '#ffffff' : '#0f172a';
+        fCtx.fillRect(c * 32, r * 32, 32, 32);
+      }
+    }
+    fCtx.fillStyle = '#facc15'; fCtx.font = 'bold 26px sans-serif';
+    fCtx.textAlign = 'center'; fCtx.textBaseline = 'middle';
+    fCtx.fillText('START / FINISH', 128, 32);
+    const fBanner = new THREE.Mesh(
+      new THREE.BoxGeometry(TRACK_WIDTH + 1.8, 2.2, 0.7),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(fCanvas) })
+    );
+    fBanner.position.set(0, 7.6, 0);
+    finishGate.add(fBanner);
+    finishGate.position.copy(finishP);
+    finishGate.rotation.y = Math.atan2(finishTan.x, finishTan.z);
+    scene.add(finishGate);
+
+    const finishSpot = new THREE.SpotLight(0xfffbeb, 1.2, 40, Math.PI / 4, 0.5);
+    finishSpot.position.set(finishP.x, 14, finishP.z);
+    finishSpot.target = finishGate;
+    scene.add(finishSpot);
+
+    // Gapura POS 1 s.d. POS 5 dengan efek cahaya/api berdenyut
+    const posGates = [0.18, 0.36, 0.54, 0.72, 0.90];
+    const posGlowMeshes = [];
+    posGates.forEach((t, idx) => {
+      const p = trackCurve.getPointAt(t);
+      const tan = trackCurve.getTangentAt(t);
+      const gate = new THREE.Group();
+      [-TRACK_WIDTH / 2, TRACK_WIDTH / 2].forEach(x => {
+        const pil = new THREE.Mesh(new THREE.BoxGeometry(1.1, 7.5, 1.1), fPillarMat);
+        pil.position.set(x, 3.75, 0); pil.castShadow = true;
+        gate.add(pil);
+      });
+      const canvas = document.createElement('canvas');
+      canvas.width = 256; canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#1e3a8a'; ctx.fillRect(0, 0, 256, 64);
+      ctx.fillStyle = '#facc15'; ctx.font = 'bold 34px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(`POS ${idx + 1}`, 128, 32);
+      const banner = new THREE.Mesh(
+        new THREE.BoxGeometry(TRACK_WIDTH + 1.5, 2.0, 0.6),
+        new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(canvas) })
+      );
+      banner.position.set(0, 7.0, 0);
+      gate.add(banner);
+
+      // Ring cahaya/api berdenyut di sisi atas gapura
+      const glowBar = new THREE.Mesh(
+        new THREE.BoxGeometry(TRACK_WIDTH, 0.35, 0.35),
+        new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xf97316, emissiveIntensity: 1.0 })
+      );
+      glowBar.position.set(0, 5.75, 0);
+      gate.add(glowBar);
+      posGlowMeshes.push(glowBar);
+
+      gate.position.copy(p);
+      gate.rotation.y = Math.atan2(tan.x, tan.z);
+      scene.add(gate);
+    });
+
+    // Koin Bintang Emas, Kotak Bonus, & Jalur Nitro
+    const itemBoxes = [];
+    const nitroPads = [];
+    const coins = [];
+    const coinMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.75, roughness: 0.2, emissive: 0xca8a04, emissiveIntensity: 0.4 });
+
+    [0.09, 0.27, 0.45, 0.63, 0.81].forEach(t => {
+      const p = trackCurve.getPointAt(t);
+      const tan = trackCurve.getTangentAt(t);
+      const right = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+
+      // Kotak Bonus
+      const box = new THREE.Mesh(
+        new THREE.BoxGeometry(1.8, 1.8, 1.8),
+        new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xb45309, emissiveIntensity: 0.4, roughness: 0.3 })
+      );
+      box.position.copy(p).addScaledVector(right, (Math.random() - 0.5) * 6);
+      box.position.y = 1.2; box.castShadow = true;
+      scene.add(box);
+      itemBoxes.push({ mesh: box, t, active: true, respawn: 0 });
+
+      // Jalur Nitro
+      const nt = (t + 0.05) % 1;
+      const np = trackCurve.getPointAt(nt);
+      const ntan = trackCurve.getTangentAt(nt);
+      const pad = new THREE.Mesh(
+        new THREE.PlaneGeometry(4.4, 7.6),
+        new THREE.MeshBasicMaterial({ color: 0x06b6d4, side: THREE.DoubleSide })
+      );
+      pad.rotation.x = -Math.PI / 2;
+      pad.rotation.z = -Math.atan2(ntan.x, ntan.z);
+      pad.position.set(np.x, 0.08, np.z);
+      scene.add(pad);
+      nitroPads.push({ mesh: pad, t: nt });
+
+      // Koin Bintang Emas
+      for (let c = 0; c < 3; c++) {
+        const ct = (t + 0.015 + c * 0.012) % 1;
+        const cp = trackCurve.getPointAt(ct);
+        const ctan = trackCurve.getTangentAt(ct);
+        const cright = new THREE.Vector3(-ctan.z, 0, ctan.x).normalize();
+        const coinGroup = new THREE.Group();
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 0.16, 14), coinMat);
+        disc.rotation.x = Math.PI / 2;
+        const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), new THREE.MeshBasicMaterial({ color: 0xfffbeb }));
+        coinGroup.add(disc, star);
+        coinGroup.position.copy(cp).addScaledVector(cright, (c - 1) * 3.0);
+        coinGroup.position.y = 1.1;
+        scene.add(coinGroup);
+        coins.push({ mesh: coinGroup, active: true, respawn: 0 });
+      }
+    });
+
+    // Sistem Partikel (Debu roda & Semburan Api/Bintang Nitro)
+    const particles = [];
+    function spawnParticle(pos, color, speed = 4, size = 0.22) {
+      const m = new THREE.Mesh(
+        new THREE.BoxGeometry(size, size, size),
+        new THREE.MeshBasicMaterial({ color })
+      );
+      m.position.copy(pos);
+      scene.add(m);
+      particles.push({
+        mesh: m,
+        vel: new THREE.Vector3((Math.random() - 0.5) * speed, Math.random() * 3 + 1.5, (Math.random() - 0.5) * speed),
+        life: 0.45 + Math.random() * 0.3
+      });
+    }
+
+    // =========================================================================
+    // 6. STATE BALAPAN, PEMAIN & 4 BOT AI
+    // =========================================================================
+    let appMode = 'select'; // select | countdown | racing | paused | quiz | finished
+    let playerMesh = null;
+    let racers = [];
+    let keys = { left: false, right: false, gas: false };
+    let autoGas = true; // Default ON agar lebih mudah dimainkan di HP
+    let score = 0;
+    let coinCount = 0;
+    let totalQuizAnswered = 0;
+    let totalQuizCorrect = 0;
+    let activeQuizTimer = null;
+    let quizResolved = false;
+    let lastPosTriggered = -1;
+    let cheerTimer = 0;
+    const TOTAL_LAPS = 2;
+
+    const hudEl = document.getElementById('hud');
+    const selectEl = document.getElementById('select-screen');
+    const botLabelsLayer = document.getElementById('bot-labels-layer');
+    const toastEl = document.getElementById('event-toast');
+
+    function showToast(msg, duration = 2200) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('hidden');
+      clearTimeout(toastEl._t);
+      toastEl._t = setTimeout(() => toastEl.classList.add('hidden'), duration);
+    }
+
+    function disposeObject3D(root) {
+      if (!root) return;
+      const geometries = new Set();
+      const materials = new Set();
+      root.traverse(object => {
+        if (object.geometry) geometries.add(object.geometry);
+        const attached = Array.isArray(object.material) ? object.material : (object.material ? [object.material] : []);
+        attached.forEach(material => materials.add(material));
+      });
+      geometries.forEach(geometry => geometry.dispose());
+      materials.forEach(material => material.dispose());
+    }
+
+    function initRace() {
+      sfx.init();
+      clearInterval(activeQuizTimer);
+      activeQuizTimer = null;
+      quizResolved = false;
+      racers.forEach(r => {
+        scene.remove(r.mesh);
+        disposeObject3D(r.mesh);
+      });
+      botLabelsLayer.innerHTML = '';
+      racers = [];
+      score = 0; coinCount = 0;
+      totalQuizAnswered = 0; totalQuizCorrect = 0;
+      lastPosTriggered = -1; cheerTimer = 0;
+
+      playerMesh = buildRacerMesh(selectedChar.id);
+      scene.add(playerMesh);
+      racers.push({
+        isPlayer: true, name: selectedChar.name, emoji: selectedChar.emoji,
+        mesh: playerMesh, t: 0, lap: 1, laneOffset: 0, speed: 0,
+        nitroTimer: 0, slowTimer: 0, tilt: 0, finished: false
+      });
+
+      const botPool = CHARACTERS.filter(c => c.id !== selectedChar.id).slice(0, 4);
+      botPool.forEach((c, idx) => {
+        const m = buildRacerMesh(c.id);
+        scene.add(m);
+        const label = document.createElement('div');
+        label.className = 'bot-label';
+        label.textContent = `Bot ${idx + 1}`;
+        botLabelsLayer.appendChild(label);
+        racers.push({
+          isPlayer: false, name: `Bot ${idx + 1} (${c.name})`, emoji: c.emoji,
+          mesh: m, labelEl: label, t: (idx + 1) * 0.002, lap: 1,
+          laneOffset: (idx - 1.5) * 3.0, speed: 0.036, baseSpeed: 0.035 + Math.random() * 0.008,
+          slowTimer: 0, finished: false
+        });
+      });
+
+      selectEl.classList.add('hidden');
+      document.getElementById('pause-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.add('hidden');
+      hudEl.classList.remove('hidden');
+      botLabelsLayer.classList.remove('hidden');
+
+      startCountdown();
+    }
+
+    function startCountdown() {
+      appMode = 'countdown';
+      const cdOverlay = document.getElementById('countdown-overlay');
+      const cdText = document.getElementById('countdown-text');
+      cdOverlay.classList.remove('hidden');
+      const steps = ['3', '2', '1', 'GO!'];
+      let i = 0;
+      function tick() {
+        cdText.textContent = steps[i];
+        sfx.playCountdown(steps[i] === 'GO!');
+        i++;
+        if (i < steps.length) setTimeout(tick, 820);
+        else setTimeout(() => { cdOverlay.classList.add('hidden'); appMode = 'racing'; }, 500);
+      }
+      tick();
+    }
+
+    // =========================================================================
+    // 7. MODAL KUIS
+    // =========================================================================
+    function openQuiz(isBonus = false, titleText = '') {
+      appMode = 'quiz';
+      keys.gas = false;
+      const modal = document.getElementById('quiz-modal');
+      quizResolved = false;
+      const qData = QUIZ_DATA[Math.floor(Math.random() * QUIZ_DATA.length)];
+      document.getElementById('quiz-tag').textContent = isBonus
+        ? '🎁 Soal Bonus • Perkalian Dasar'
+        : `🚩 ${titleText} • Perkalian Dasar`;
+      document.getElementById('quiz-question').textContent = qData.q;
+
+      const optsEl = document.getElementById('quiz-options');
+      const fbEl = document.getElementById('quiz-feedback');
+      const nextBtn = document.getElementById('btn-quiz-next');
+      const timerBar = document.getElementById('quiz-timer-bar');
+      optsEl.innerHTML = ''; fbEl.classList.add('hidden'); nextBtn.classList.add('hidden');
+      timerBar.style.width = '100%';
+
+      let timeLeft = 100;
+      clearInterval(activeQuizTimer);
+      activeQuizTimer = setInterval(() => {
+        timeLeft -= 1.2;
+        timerBar.style.width = `${Math.max(0, timeLeft)}%`;
+        if (timeLeft <= 0 && !quizResolved) {
+          quizResolved = true;
+          clearInterval(activeQuizTimer);
+          totalQuizAnswered++;
+          Array.from(optsEl.children).forEach(el => el.disabled = true);
+          fbEl.className = 'text-xs sm:text-sm rounded-xl p-3 mb-3 border border-amber-400 bg-amber-950/70 text-amber-100';
+          fbEl.innerHTML = `⏰ Waktu habis. Jawaban benar: <b>${letters[qData.a]}. ${qData.opts[qData.a]}</b> (${qData.exp})`;
+          fbEl.classList.remove('hidden');
+          nextBtn.classList.remove('hidden');
+        }
+      }, 150);
+
+      const letters = ['A', 'B', 'C', 'D'];
+      qData.opts.forEach((opt, idx) => {
+        const b = document.createElement('button');
+        b.className = 'btn-3d text-left p-3 rounded-2xl bg-[#1e3163] hover:bg-blue-700 border border-sky-400/30 font-semibold text-sm sm:text-base';
+        b.textContent = `${letters[idx]}. ${opt}`;
+        b.addEventListener('click', () => {
+          if (quizResolved) return;
+          quizResolved = true;
+          clearInterval(activeQuizTimer);
+          Array.from(optsEl.children).forEach(el => el.disabled = true);
+          totalQuizAnswered++;
+          const player = racers[0];
+          if (idx === qData.a) {
+            totalQuizCorrect++;
+            score += 200;
+            coinCount += 25;
+            cheerTimer = 4.0;
+            sfx.playCorrect();
+            player.nitroTimer = 3.5;
+            const targetBot = racers[1 + Math.floor(Math.random() * 4)];
+            targetBot.slowTimer = 3.5;
+            b.className = 'p-3 rounded-2xl bg-emerald-600 border-2 border-emerald-300 font-bold text-left text-sm sm:text-base';
+            fbEl.className = 'text-xs sm:text-sm rounded-xl p-3 mb-3 border border-emerald-400 bg-emerald-950/70 text-emerald-200';
+            fbEl.innerHTML = `✅ <b>Benar! (+200 Skor, +25 Koin)</b> ${qData.exp}<br>Bonus: <b>Nitro aktif</b> & penonton bersorak!`;
+          } else {
+            sfx.playWrong();
+            b.className = 'p-3 rounded-2xl bg-rose-600 border-2 border-rose-300 font-bold text-left text-sm sm:text-base';
+            optsEl.children[qData.a].className = 'p-3 rounded-2xl bg-emerald-600 border-2 border-emerald-300 font-bold text-left text-sm sm:text-base';
+            fbEl.className = 'text-xs sm:text-sm rounded-xl p-3 mb-3 border border-rose-400 bg-rose-950/70 text-rose-200';
+            fbEl.innerHTML = `❌ Kurang tepat. Jawaban benar: <b>${letters[qData.a]}. ${qData.opts[qData.a]}</b> (${qData.exp})`;
+          }
+          fbEl.classList.remove('hidden');
+          nextBtn.classList.remove('hidden');
+        });
+        optsEl.appendChild(b);
+      });
+      modal.classList.remove('hidden');
+    }
+
+    document.getElementById('btn-quiz-next').addEventListener('click', () => {
+      document.getElementById('quiz-modal').classList.add('hidden');
+      appMode = 'racing';
+      if (racers[0].nitroTimer > 0) { sfx.playNitro(); showToast('⚡ Nitro aktif! Melaju kencang!'); }
+    });
+
+    // =========================================================================
+    // 8. KONTROL KEYBOARD, SENTUH, & MENU PAUSE
+    // =========================================================================
+    window.addEventListener('keydown', e => {
+      if (['ArrowLeft', 'KeyA'].includes(e.code)) keys.left = true;
+      if (['ArrowRight', 'KeyD'].includes(e.code)) keys.right = true;
+      if (['ArrowUp', 'KeyW', 'Space'].includes(e.code)) keys.gas = true;
+      if (e.code === 'Escape' && (appMode === 'racing' || appMode === 'paused')) togglePause();
+    });
+    window.addEventListener('blur', () => { keys = { left: false, right: false, gas: false }; });
+    window.addEventListener('keyup', e => {
+      if (['ArrowLeft', 'KeyA'].includes(e.code)) keys.left = false;
+      if (['ArrowRight', 'KeyD'].includes(e.code)) keys.right = false;
+      if (['ArrowUp', 'KeyW', 'Space'].includes(e.code)) keys.gas = false;
+    });
+
+    function bindHold(id, key) {
+      const el = document.getElementById(id);
+      const down = e => { e.preventDefault(); keys[key] = true; };
+      const up = e => { e.preventDefault(); keys[key] = false; };
+      el.addEventListener('pointerdown', down);
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointerleave', up);
+    }
+    bindHold('btn-left', 'left');
+    bindHold('btn-right', 'right');
+    bindHold('btn-gas', 'gas');
+
+    // Toggle Auto-Gas ramah HP
+    const btnAutoGas = document.getElementById('btn-autogas');
+    btnAutoGas.addEventListener('click', () => {
+      autoGas = !autoGas;
+      btnAutoGas.textContent = autoGas ? 'AUTO-GAS: ON' : 'AUTO-GAS: OFF';
+      btnAutoGas.className = autoGas
+        ? 'btn-3d px-3.5 py-1.5 rounded-full bg-emerald-600/90 border-2 border-emerald-300 text-white font-bold text-xs shadow-lg backdrop-blur-sm'
+        : 'btn-3d px-3.5 py-1.5 rounded-full bg-slate-700/90 border-2 border-slate-400 text-slate-200 font-bold text-xs shadow-lg backdrop-blur-sm';
+      showToast(autoGas ? '🚀 Auto-Gas Aktif (Fokus belok!)' : '🎮 Mode Manual GAS Aktif');
+    });
+
+    // Kontrol sentuh/geser di layar (area canvas) untuk membelok dengan nyaman di HP
+    let touchSteerActive = false;
+    let touchSteerStartX = 0;
+    raceContainer.addEventListener('touchstart', e => {
+      if (appMode !== 'racing') return;
+      touchSteerActive = true;
+      touchSteerStartX = e.touches[0].clientX;
+    }, { passive: true });
+    raceContainer.addEventListener('touchmove', e => {
+      if (!touchSteerActive || appMode !== 'racing') return;
+      const dx = e.touches[0].clientX - touchSteerStartX;
+      keys.left = dx < -18;
+      keys.right = dx > 18;
+    }, { passive: true });
+    raceContainer.addEventListener('touchend', () => {
+      touchSteerActive = false;
+      keys.left = false;
+      keys.right = false;
+    }, { passive: true });
+
+    function togglePause() {
+      if (appMode === 'racing') {
+        appMode = 'paused';
+        document.getElementById('pause-screen').classList.remove('hidden');
+      } else if (appMode === 'paused') {
+        appMode = 'racing';
+        document.getElementById('pause-screen').classList.add('hidden');
+      }
+    }
+
+    document.getElementById('btn-start-race').addEventListener('click', initRace);
+    document.getElementById('btn-play-again').addEventListener('click', initRace);
+    document.getElementById('btn-pause').addEventListener('click', togglePause);
+    document.getElementById('btn-resume').addEventListener('click', togglePause);
+    document.getElementById('btn-restart-pause').addEventListener('click', initRace);
+    document.getElementById('btn-exit-pause').addEventListener('click', () => {
+      clearInterval(activeQuizTimer);
+      keys = { left: false, right: false, gas: false };
+      appMode = 'select';
+      document.getElementById('pause-screen').classList.add('hidden');
+      hudEl.classList.add('hidden');
+      botLabelsLayer.classList.add('hidden');
+      selectEl.classList.remove('hidden');
+      updatePreviewSize();
+    });
+    document.getElementById('btn-mute').addEventListener('click', e => {
+      sfx.enabled = !sfx.enabled;
+      e.target.textContent = sfx.enabled ? '🔊 Suara: ON' : '🔇 Suara: OFF';
+    });
+
+    // =========================================================================
+    // 9. MINIMAP RENDERER
+    // =========================================================================
+    const mmCanvas = document.getElementById('minimap');
+    const mmCtx = mmCanvas.getContext('2d');
+    function drawMinimap() {
+      mmCtx.clearRect(0, 0, mmCanvas.width, mmCanvas.height);
+      const mapX = x => (x + 135) / 270 * mmCanvas.width;
+      const mapZ = z => (z + 110) / 220 * mmCanvas.height;
+
+      mmCtx.strokeStyle = 'rgba(255,255,255,0.45)';
+      mmCtx.lineWidth = 5;
+      mmCtx.beginPath();
+      for (let i = 0; i <= 50; i++) {
+        const p = trackCurve.getPointAt(i / 50);
+        if (i === 0) mmCtx.moveTo(mapX(p.x), mapZ(p.z));
+        else mmCtx.lineTo(mapX(p.x), mapZ(p.z));
+      }
+      mmCtx.closePath(); mmCtx.stroke();
+
+      racers.forEach(r => {
+        const p = trackCurve.getPointAt(r.t % 1);
+        mmCtx.fillStyle = r.isPlayer ? '#facc15' : '#38bdf8';
+        mmCtx.beginPath();
+        mmCtx.arc(mapX(p.x), mapZ(p.z), r.isPlayer ? 4.5 : 3.2, 0, Math.PI * 2);
+        mmCtx.fill();
+      });
+    }
+
+    // =========================================================================
+    // 10. LOOP ANIMASI UTAMA
+    // =========================================================================
+    const clock = new THREE.Clock();
+    let botEventTimer = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      if (appMode === 'select') {
+        if (!isDraggingPrev) prevRotY += dt * 0.55;
+        prevKart.rotation.y = prevRotY;
+        prevKart.userData.headGroup.rotation.z = Math.sin(elapsed * 2.5) * 0.05;
+        prevKart.userData.earRefs.forEach((er, i) => { er.rotation.x = Math.sin(elapsed * 4 + i) * 0.08; });
+        prevRenderer.render(prevScene, prevCam);
+        return;
+      }
+
+      // Denyut cahaya gapura POS
+      posGlowMeshes.forEach((m, idx) => {
+        m.material.emissiveIntensity = 0.6 + Math.sin(elapsed * 6 + idx) * 0.5;
+      });
+
+      // Penonton bersorak
+      spectators.forEach(s => {
+        const amp = cheerTimer > 0 ? 0.65 : 0.12;
+        const spd = cheerTimer > 0 ? 11 : 2.5;
+        s.position.y = s.userData.baseY + Math.abs(Math.sin(elapsed * spd + s.userData.phase)) * amp;
+      });
+      if (cheerTimer > 0) cheerTimer -= dt;
+
+      if (appMode === 'racing') {
+        const player = racers[0];
+        const targetMax = player.nitroTimer > 0 ? 0.088 : (player.slowTimer > 0 ? 0.026 : 0.053);
+        if (autoGas || keys.gas || player.nitroTimer > 0) player.speed += (targetMax - player.speed) * dt * 3.0;
+        else player.speed += (0 - player.speed) * dt * 2.2;
+
+        // Efek tilt/lean saat belok
+        let targetTilt = 0;
+        if (keys.left) {
+          player.laneOffset = Math.max(-TRACK_WIDTH / 2 + 1.8, player.laneOffset - dt * 11.5);
+          targetTilt = 0.2;
+        }
+        if (keys.right) {
+          player.laneOffset = Math.min(TRACK_WIDTH / 2 - 1.8, player.laneOffset + dt * 11.5);
+          targetTilt = -0.2;
+        }
+        player.tilt += (targetTilt - player.tilt) * Math.min(1, dt * 10);
+        player.mesh.userData.bodyTilt.rotation.z = player.tilt;
+
+        // Aura Nitro & Partikel Debu/Api
+        if (player.nitroTimer > 0) {
+          player.nitroTimer = Math.max(0, player.nitroTimer - dt);
+          player.mesh.userData.auraRing.visible = true;
+          player.mesh.userData.auraRing.rotation.z += dt * 5;
+          if (Math.random() < 0.45) spawnParticle(player.mesh.position.clone().add(new THREE.Vector3(0, 0.5, 0)), 0xfacc15, 4, 0.26);
+        } else {
+          player.mesh.userData.auraRing.visible = false;
+        }
+        if (player.speed > 0.02 && Math.random() < 0.25) {
+          spawnParticle(player.mesh.position.clone().add(new THREE.Vector3(0, 0.2, 0)), 0xd6b48a, 2, 0.2);
+        }
+        if (player.slowTimer > 0) player.slowTimer = Math.max(0, player.slowTimer - dt);
+
+        score += player.speed * dt * 120;
+
+        // Gerakkan semua racer
+        racers.forEach(r => {
+          if (!r.isPlayer) {
+            if (r.slowTimer > 0) r.slowTimer = Math.max(0, r.slowTimer - dt);
+            const s = r.slowTimer > 0 ? r.baseSpeed * 0.45 : r.baseSpeed;
+            r.speed += (s - r.speed) * dt * 2;
+          }
+          const prevT = r.t;
+          r.t += r.speed * dt;
+          if (Math.floor(r.t) > Math.floor(prevT)) {
+            r.lap++;
+            if (r.isPlayer && r.lap > TOTAL_LAPS && !r.finished) {
+              r.finished = true;
+              finishRace();
+            }
+          }
+          const pt = trackCurve.getPointAt(r.t % 1);
+          const tan = trackCurve.getTangentAt(r.t % 1);
+          const right = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+          const finalPos = pt.clone().addScaledVector(right, r.laneOffset);
+          r.mesh.position.set(finalPos.x, 0, finalPos.z);
+          r.mesh.rotation.y = Math.atan2(-tan.x, -tan.z);
+          r.mesh.userData.wheels.forEach(w => { w.rotation.x -= r.speed * dt * 36; });
+          r.mesh.userData.earRefs.forEach((er, i) => { er.rotation.x = Math.sin(elapsed * 12 + i) * 0.14; });
+          r.mesh.userData.headGroup.rotation.y = r.isPlayer ? -r.tilt * 0.8 : 0;
+        });
+
+        // Cek Gapura Pos Kuis
+        const modT = player.t % 1;
+        posGates.forEach((gt, idx) => {
+          if (Math.abs(modT - gt) < 0.008 && lastPosTriggered !== idx) {
+            lastPosTriggered = idx;
+            openQuiz(false, `Soal Pos ${idx + 1} dari 5`);
+          }
+        });
+
+        // Cek Koin Bintang Emas
+        coins.forEach(c => {
+          c.mesh.rotation.y += dt * 3.5;
+          if (!c.active) {
+            c.respawn -= dt;
+            if (c.respawn <= 0) { c.active = true; c.mesh.visible = true; }
+            return;
+          }
+          if (c.mesh.position.distanceTo(player.mesh.position) < 2.2) {
+            c.active = false; c.mesh.visible = false; c.respawn = 10;
+            coinCount += 1; score += 20;
+            sfx.playCoin();
+            spawnParticle(c.mesh.position, 0xfacc15, 5, 0.25);
+          }
+        });
+
+        // Cek Kotak Bonus
+        itemBoxes.forEach(ib => {
+          ib.mesh.rotation.y += dt * 2.2;
+          if (!ib.active) {
+            ib.respawn -= dt;
+            if (ib.respawn <= 0) { ib.active = true; ib.mesh.visible = true; }
+            return;
+          }
+          if (ib.mesh.position.distanceTo(player.mesh.position) < 2.6) {
+            ib.active = false; ib.mesh.visible = false; ib.respawn = 8;
+            openQuiz(true);
+          }
+        });
+
+        // Cek Jalur Nitro
+        nitroPads.forEach(np => {
+          if (Math.abs(modT - np.t) < 0.01 && player.nitroTimer <= 0.5) {
+            player.nitroTimer = 2.4;
+            sfx.playNitro();
+            showToast('⚡ Jalur nitro!');
+          }
+        });
+
+        // Event acak Bot
+        botEventTimer += dt;
+        if (botEventTimer > 12) {
+          botEventTimer = 0;
+          const b = racers[1 + Math.floor(Math.random() * 4)];
+          b.slowTimer = 2.0;
+          sfx.playBomb();
+          showToast(`⏱️ ${b.name} terkena Jam Waktu! Kecepatannya turun sementara.`);
+        }
+
+        // Update HUD
+        document.getElementById('hud-speed').textContent = Math.min(300, Math.round(player.speed * 3400));
+        document.getElementById('hud-score').textContent = String(Math.floor(score)).padStart(6, '0');
+        document.getElementById('hud-coins').textContent = coinCount;
+        document.getElementById('hud-quiz-pos').textContent = Math.max(0, lastPosTriggered + 1);
+        document.getElementById('hud-lap').textContent = `Putaran ${Math.min(player.lap, TOTAL_LAPS)}/${TOTAL_LAPS}`;
+        const sorted = [...racers].sort((a, b) => b.t - a.t);
+        document.getElementById('hud-rank').textContent = `${sorted.findIndex(r => r.isPlayer) + 1}/5`;
+
+        const nBar = document.getElementById('nitro-bar');
+        const nTxt = document.getElementById('nitro-time');
+        nBar.style.width = `${Math.min(100, (player.nitroTimer / 3.5) * 100)}%`;
+        nTxt.textContent = `${player.nitroTimer.toFixed(1)}s`;
+      }
+
+      // Update partikel
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.life -= dt;
+        pt.mesh.position.addScaledVector(pt.vel, dt);
+        pt.vel.y -= 8 * dt;
+        if (pt.life <= 0) { scene.remove(pt.mesh); particles.splice(i, 1); }
+      }
+
+      // Kamera mengikuti pemain
+      if (racers[0]) {
+        const p = racers[0];
+        const tan = trackCurve.getTangentAt(p.t % 1);
+        const desiredCam = p.mesh.position.clone()
+          .addScaledVector(tan, -11.5)
+          .add(new THREE.Vector3(0, 5.2, 0));
+        camera.position.lerp(desiredCam, 0.14);
+        camera.lookAt(p.mesh.position.clone().addScaledVector(tan, 8).add(new THREE.Vector3(0, 1.4, 0)));
+      }
+
+      // Update label Bot
+      racers.forEach(r => {
+        if (!r.labelEl) return;
+        const pos = r.mesh.position.clone().add(new THREE.Vector3(0, 2.75, 0));
+        pos.project(camera);
+        if (pos.z < 1) {
+          r.labelEl.style.left = `${(pos.x * 0.5 + 0.5) * window.innerWidth}px`;
+          r.labelEl.style.top = `${(-pos.y * 0.5 + 0.5) * window.innerHeight}px`;
+          r.labelEl.style.display = 'block';
+        } else {
+          r.labelEl.style.display = 'none';
+        }
+      });
+
+      drawMinimap();
+      renderer.render(scene, camera);
+    }
+
+    function finishRace() {
+      appMode = 'finished';
+      sfx.playFinish();
+      const sorted = [...racers].sort((a, b) => b.t - a.t);
+      const list = document.getElementById('standings-list');
+      list.innerHTML = '';
+      sorted.forEach((r, i) => {
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between px-4 py-2 rounded-xl font-bold ${r.isPlayer ? 'bg-amber-500/30 border border-amber-400 text-amber-200' : 'bg-slate-800/70 text-white'}`;
+        row.innerHTML = `<span>#${i + 1} ${r.emoji} ${r.name}</span><span>${r.isPlayer ? 'KAMU' : 'BOT'}</span>`;
+        list.appendChild(row);
+      });
+      document.getElementById('res-score').textContent = Math.floor(score);
+      document.getElementById('res-coins').textContent = coinCount;
+      document.getElementById('res-correct').textContent = `${totalQuizCorrect}/${totalQuizAnswered}`;
+      document.getElementById('result-screen').classList.remove('hidden');
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      if (appMode === 'select') updatePreviewSize();
+    });
+
+    window.onload = function () { animate(); };
+  </script>
+</body>
+</html>
