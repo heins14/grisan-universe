@@ -77,7 +77,11 @@ test("server registry seeds one fixed completion event per native game; source r
   assert.match(migration, /aethelgard-edu-rpg-3d/);
   assert.match(migration, /legenda-pecahan-3d/);
   assert.match(migration, /points_per_correct/);
+  assert.match(migration, /native_score integer/);
   assert.match(migration, /on conflict \(slug\) do update/);
   const parity = await read("../scripts/aethelgard-legenda-3d.test.mjs");
   assert.match(parity, /byte-for-byte/);
+  const edge = await read("../supabase/functions/universe-games/index.ts");
+  assert.ok(edge.includes("body.score"));
+  assert.ok(edge.includes("native_score: nativeScore"));
 });
