@@ -30,4 +30,10 @@ Batch #200 sebelumnya mengganti dua game asli dengan implementasi baru yang meng
 
 ## Status
 - Batch #201 adalah pemulihan source. Integrasi hasil dan multiplayer belum diklaim selesai.
-- Menunggu CI, merge, arsip, dan pemeriksaan deployment.
+- PR #213 merged ke `main` melalui commit `54e0c6beb6d16fa6045948037449f9eae8cb3eaa`.
+- CI main run #53214184158 sukses: Content Pack tests, 499 tes game/room/regresi (0 gagal), validasi Content Pack, TypeScript, dan production build.
+- Code Archive run #53214184395 sukses: artifact `18431925444`, ukuran 1,371,480 bytes, SHA-256 `9b5c0cc0047aaeb80dd6257f37a1da26b00424530da9cb23cb03c8217e2297e6`, kedaluwarsa 2027-04-01.
+- Vercel Production deployment `dpl_5KKACV7jD437PG23tmaKLvvLkNME` berstatus READY untuk commit pemulihan; alias `mini-universe.vercel.app` terpasang.
+- URL produksi Aethelgard: `https://mini-universe.vercel.app/games/aethelgard-edu-rpg-3d.html`.
+- URL produksi Legenda Pecahan: `https://mini-universe.vercel.app/games/legenda-pecahan-3d.html`.
+- Pemulihan source sudah tampil di deployment produksi. Integrasi hasil/Poin Universe dan multiplayer platform masih menjadi pekerjaan berikutnya dan tidak boleh dilakukan dengan mengubah source game.
