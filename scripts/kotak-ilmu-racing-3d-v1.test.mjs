@@ -15,20 +15,20 @@ test("V1 import is based on the UploadGame source and keeps the source archive u
 
 test("the complete standalone runtime parses and every referenced DOM id exists exactly once", async () => {
  const html=await read("../public/games/kotak-ilmu-racing-3d.html");
- const scripts=[...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)].filter(m=>!/\\bsrc\\s*=/.test(m[1])&&m[2].trim());
+ const scripts=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>!/\bsrc\s*=/.test(m[1])&&m[2].trim());
  assert.equal(scripts.length,1);
  const runtime=scripts[0][2];
  assert.doesNotThrow(()=>new vm.Script(runtime));
- const ids=[...html.matchAll(/\\bid="([^"]+)"/g)].map(m=>m[1]);
+ const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
  assert.equal(new Set(ids).size,ids.length);
- const refs=[...runtime.matchAll(/getElementById\\(['"]([^'"]+)['"]\\)/g)].map(m=>m[1]);
+ const refs=[...runtime.matchAll(/getElementById\(['"]([^'"]+)['"]\)/g)].map(m=>m[1]);
  for(const id of new Set(refs)) assert.ok(ids.includes(id),"missing DOM element #"+id);
 });
 
 test("the built-in multiplication question bank has valid prompts, choices, and answers", async () => {
  const html=await read("../public/games/kotak-ilmu-racing-3d.html");
- const runtime=[...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)].filter(m=>!/\\bsrc\\s*=/.test(m[1])&&m[2].trim())[0][2];
- const match=runtime.match(/const QUIZ_DATA = (\\[[\\s\\S]*?\\n    \\]);/);
+ const runtime=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>!/\bsrc\s*=/.test(m[1])&&m[2].trim())[0][2];
+ const match=runtime.match(/const QUIZ_DATA = (\[[\s\S]*?\n    \]);/);
  assert.ok(match);
  const bank=vm.runInNewContext("("+match[1]+")");
  assert.ok(bank.length>=8);
@@ -42,7 +42,7 @@ test("the built-in multiplication question bank has valid prompts, choices, and 
 
 test("race lifecycle, quiz resolution, controls, pause, finish and replay remain connected", async () => {
  const html=await read("../public/games/kotak-ilmu-racing-3d.html");
- const runtime=[...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)].filter(m=>!/\\bsrc\\s*=/.test(m[1])&&m[2].trim())[0][2];
+ const runtime=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>!/\bsrc\s*=/.test(m[1])&&m[2].trim())[0][2];
  for(const marker of ["function initRace()","function startCountdown()","function openQuiz(isBonus = false, titleText = '')","function togglePause()","function finishRace()","btn-start-race').addEventListener('click', initRace","btn-play-again').addEventListener('click', initRace","btn-restart-pause').addEventListener('click', initRace","appMode = 'countdown'","appMode = 'racing'","appMode = 'paused'","appMode = 'quiz'","appMode = 'finished'","totalQuizAnswered++","totalQuizCorrect++","player.nitroTimer = 3.5","coinCount += 25","touchstart","touchmove","touchend","keydown","keyup"]) assert.ok(runtime.includes(marker),"missing race flow: "+marker);
  assert.match(runtime,/clearInterval\(activeQuizTimer\)/);
  assert.match(runtime,/btn-quiz-next/);
@@ -66,18 +66,18 @@ test("bot slowdown affects the selected bot only; the race no longer has an unfa
 
 test("Hub registers V1 separately from V2 and does not claim online rooms or server scoring", async () => {
  const catalog=await read("../app/games/catalog.ts");
- assert.match(catalog,/id: "kotak-ilmu-racing-v1"[\\s\\S]*?href: "\\/games\\/kotak-ilmu-racing-3d\\.html"/);
- assert.match(catalog,/id: "kotak-ilmu-racing-v1"[\\s\\S]*?playMode: "solo"/);
- assert.match(catalog,/id: "kotak-ilmu-racing-v1"[\\s\\S]*?launchMode: "standalone"/);
- assert.match(catalog,/id: "kotak-ilmu-racing-v1"[\\s\\S]*?resultPolicy: "local-only"/);
+ assert.match(catalog,/id: "kotak-ilmu-racing-v1"[\s\S]*?href: "\/games\/kotak-ilmu-racing-3d\.html"/);
+ assert.match(catalog,/id: "kotak-ilmu-racing-v1"[\s\S]*?playMode: "solo"/);
+ assert.match(catalog,/id: "kotak-ilmu-racing-v1"[\s\S]*?launchMode: "standalone"/);
+ assert.match(catalog,/id: "kotak-ilmu-racing-v1"[\s\S]*?resultPolicy: "local-only"/);
  assert.match(catalog,/id: "kotak-ilmu-racing-v2"/);
  const entry=catalog.slice(catalog.indexOf('id: "kotak-ilmu-racing-v1"'),catalog.indexOf('id: "kotak-ilmu-racing-v2"'));
  assert.doesNotMatch(entry,/roomHref/);
  const page=await read("../app/games/page.tsx");
- assert.match(page,/universeGames\\.filter\\(\\(game\\) => game\\.enabled\\)/);
+ assert.match(page,/universeGames\.filter\(\(game\) => game\.enabled\)/);
 });
 
 test("standard game regression command includes the V1 test suite", async () => {
  const pkg=JSON.parse(await read("../package.json"));
- assert.match(pkg.scripts["test:games"],/scripts\\/kotak-ilmu-racing-3d-v1\\.test\\.mjs/);
+ assert.match(pkg.scripts["test:games"],/scripts\/kotak-ilmu-racing-3d-v1\.test\.mjs/);
 });
