@@ -331,7 +331,10 @@
     }
 
     function saveBanks() {
-      try { localStorage.setItem("tt3d_banks_v1", JSON.stringify(questionBanks)); } catch (e) {}
+      const localBanks = questionBanks.filter(bank => bank.id !== "grisan-tka-snapshot");
+      try {
+        if (localBanks.length) localStorage.setItem("tt3d_banks_v1", JSON.stringify(localBanks));
+      } catch (e) {}
       updateBankLabels();
     }
 
@@ -346,6 +349,36 @@
       if (s) s.textContent = b.name;
       if (h) h.textContent = b.name;
     }
+
+    function applyUniverseQuestionPack(payload, packageTitle) {
+      if (!Array.isArray(payload) || payload.length < 2 || payload.length > 20) return false;
+      const questions = payload.map(item => ({
+        q: typeof item?.question === "string" ? item.question : "",
+        opts: Array.isArray(item?.options) ? item.options : [],
+        a: item?.answerIndex
+      }));
+      const banks = normalizeQuestionBanks([{
+        id: "grisan-tka-snapshot",
+        name: "TKA: " + (typeof packageTitle === "string" ? packageTitle : "Bank Soal Grisan"),
+        questions
+      }]);
+      const bank = banks.find(item => item.id === "grisan-tka-snapshot");
+      if (!bank) return false;
+      questionBanks = [bank];
+      activeBankId = bank.id;
+      updateBankLabels();
+      const modal = document.getElementById("bank-modal");
+      if (modal?.classList.contains("flex")) renderBankModal();
+      return true;
+    }
+
+    window.addEventListener("message", event => {
+      if (event.source !== window.parent || event.origin !== window.location.origin) return;
+      const value = event.data;
+      if (!value || value.type !== "grisan-universe:game-question-pack" ||
+          value.slug !== "tarik-tambang-3d-v2") return;
+      applyUniverseQuestionPack(value.questions, value.packageTitle);
+    });
 
     function escapeHTML(value) {
       return String(value ?? "").replace(/[&<>"']/g, char => ({
