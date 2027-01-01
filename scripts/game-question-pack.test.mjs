@@ -96,7 +96,7 @@ test("Kotak Racing V1 and V2 are supported by the same read-only game question-p
   const admin = await readFile(new URL("../app/admin/questions/question-bank.tsx", import.meta.url), "utf8");
   assert.ok(admin.includes('game.id==="kotak-ilmu-racing-v1"||game.id==="kotak-ilmu-racing-v2"'));
   const catalog = await readFile(new URL("../app/games/catalog.ts", import.meta.url), "utf8");
-  assert.ok(catalog.includes('href: "/games/kotak-ilmu-racing-v1"'));
+  assert.ok(!catalog.includes('href: "/games/kotak-ilmu-racing-v1"'));
   assert.ok(catalog.includes('href: "/games/kotak-ilmu-racing-v2"'));
 });
 
