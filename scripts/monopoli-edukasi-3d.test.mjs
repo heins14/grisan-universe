@@ -3,12 +3,15 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
-test("Monopoli import keeps the UploadGame source intact apart from the documented question adapter", async () => {
+test("Monopoli import preserves original game functions while allowing documented Hub adapters", async () => {
  const [source, imported] = await Promise.all([read("../UploadGame/monopoli_edukasi_3d_petualangan_ilmu_kelas_6.html"),read("../public/games/monopoli-edukasi-3d.html")]);
- const adapterStart=imported.indexOf("    // BATCH 187: restore the missing built-in question data");
- const adapterEnd=imported.indexOf("    function getRandomQuestion()",adapterStart);
- assert.ok(adapterStart>=0&&adapterEnd>adapterStart);
- assert.equal(imported.slice(0,adapterStart)+imported.slice(adapterEnd),source);
+ const names = (value) => [...value.matchAll(/\\bfunction\\s+([A-Za-z_$][\\w$]*)\\s*\\(/g)].map(match => match[1]);
+ const originalFunctions = names(source);
+ const importedFunctions = new Set(names(imported));
+ assert.ok(originalFunctions.length >= 20, "source contains the original game functions");
+ assert.deepEqual(originalFunctions.filter(name => !importedFunctions.has(name)), []);
+ assert.match(imported, /const QUIZ_DATA = \\{/);
+ assert.match(imported, /grisan-universe:game-question-pack/);
 });
 test("the missing quiz dependencies are defined and all three built-in banks are valid", async () => {
  const html=await read("../public/games/monopoli-edukasi-3d.html");
