@@ -2253,3 +2253,23 @@ html:has(.buto-playing),body:has(.buto-playing){height:100%;overflow:hidden}
 .lounge-virtual-joystick:active{cursor:grabbing}
 .lounge-joystick-stick{width:54px;height:54px;border:2px solid #ffffffd9;border-radius:50%;background:linear-gradient(145deg,#ffffffed,#28b8b0f2);box-shadow:0 5px 14px #102b327a;transform:translate(var(--stick-x,0px),var(--stick-y,0px));pointer-events:none}
 @media(max-width:700px){.lounge-virtual-joystick{left:16px;bottom:calc(18px + env(safe-area-inset-bottom));width:112px;height:112px}.lounge-joystick-stick{width:48px;height:48px}}
+
+
+/* Batch 198 — compact, complete Lounge game directory (no four-card paging). */
+.lounge-world-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}
+.lounge-world-card{grid-template-columns:54px minmax(0,1fr);min-height:0;border-radius:12px;box-shadow:0 3px 0 #d9e7ef}
+.lounge-world-art{min-height:100%;}
+.lounge-world-art span{font-size:34px}
+.lounge-world-art small{font-size:6px;letter-spacing:.04em}
+.lounge-world-copy{gap:3px;padding:7px;}
+.lounge-world-copy>small{font-size:7px;letter-spacing:.06em}
+.lounge-world-copy>strong{font-size:11px;line-height:1.2}
+.lounge-world-copy>span{font-size:8px;line-height:1.25}
+.lounge-world-description{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:1px 0;color:#607b90;font-size:8px;line-height:1.35}
+.lounge-world-meta{display:flex;flex-wrap:wrap;gap:4px;margin-top:1px}
+.lounge-world-meta span{padding:2px 5px;border-radius:6px;background:#edf5fb;color:#58718a;font-size:7px;font-weight:800}
+.lounge-world-actions{display:flex;flex-wrap:wrap;gap:4px;width:100%;margin-top:3px}
+.lounge-world-actions>a{display:flex;align-items:center;justify-content:center;gap:4px;flex:1 1 65px;min-width:0;margin:0;padding:5px 6px;border-radius:7px;background:linear-gradient(90deg,#ffdb67,#ff9a5c);color:#714020;font-size:7px;font-weight:1000;white-space:nowrap}
+.lounge-world-actions>a.lounge-world-room-link{background:linear-gradient(90deg,#8edfd9,#75b8ee);color:#174b68}
+@media(max-width:980px){.lounge-world-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.lounge-world-grid{grid-template-columns:1fr;gap:7px}.lounge-world-card{grid-template-columns:50px minmax(0,1fr)}.lounge-world-art span{font-size:30px}.lounge-world-copy{padding:7px}.lounge-world-description{-webkit-line-clamp:1}}
