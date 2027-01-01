@@ -80,6 +80,16 @@ test("a failed save stays queued for retry while the game session can advance", 
   assert.match(page, /Hasil belum tersimpan\. Permainan tetap berjalan/);
 });
 
+test("pending results survive a page refresh and retry when the browser is online", async () => {
+  const page = await read("../app/games/play/[slug]/page.tsx");
+  assert.match(page, /localStorage\.setItem\("grisan-universe:pending-results:v1"/);
+  assert.match(page, /localStorage\.getItem\("grisan-universe:pending-results:v1"/);
+  assert.match(page, /window\.addEventListener\("online", retryWhenOnline\)/);
+  assert.match(page, /item\.answers\.length > 5/);
+  assert.match(page, /uuidPattern\.test\(item\.sessionId\)/);
+  assert.match(page, /persistSaveQueue\(\)/);
+});
+
 test("both HTML games wait for a new server session before restarting a completed round", async () => {
   const macan = await read("../public/games/dikejar-macan.html");
   const circus = await read("../public/games/sirkus-3d.html");
