@@ -15,8 +15,12 @@ Close two sources of drift without changing the game flow: keep Hall of Fame lim
 
 ## Verification
 - Added tests to `scripts/leaderboard-visibility.test.mjs` and `scripts/room-catalog.test.mjs`.
-- CI is pending. Required gates: full regression suite, Content Pack tests/validation, TypeScript, production build, and Supabase Functions type-check.
-- No production deployment is claimed until all checks pass.
+- PR [#208](https://github.com/heins14/grisan-universe/pull/208) merged to `main`; merge commit `68062227f8a7fa0a2d22341a3f48e753c61abaad`.
+- PR Mini Universe CI [#53153586665](https://github.com/heins14/grisan-universe/actions/runs/53153586665) SUCCESS: 494 regression tests passed, 0 failed; Content Pack tests/validation, TypeScript, and production build passed.
+- PR Supabase Functions CI [#53153586680](https://github.com/heins14/grisan-universe/actions/runs/53153586680) SUCCESS, including leaderboard Edge Function type-check.
+- Code Archive run [#53153707345](https://github.com/heins14/grisan-universe/actions/runs/53153707345) SUCCESS; artifact ID `18407776404`, size 1,304,903 bytes, SHA-256 `d5c1ab1b5e447ae6cbc220f2949b84e7d367daa04379d6b98597c16c151a2d96`, retained until `2027-04-01T14:44:33Z`.
+- Supabase Edge Function `leaderboard` deployed and verified ACTIVE, version 16, `verify_jwt=true`; function ID `c8b1448c-9e6d-4d0e-918d-25d32579ce24`.
+- Main-branch push CI is also running after merge; PR CI is already green. No Vercel rebuild was required because this batch changes only the Edge Function, tests, and documentation; the Hall of Fame UI was already limited to Universe/class scopes.
 
 ## Data and compatibility
 - No database migration or schema change.
