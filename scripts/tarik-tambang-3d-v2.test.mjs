@@ -83,12 +83,14 @@ test("pause and resume cannot leave an answered team locked without its next que
 
 test("AI and local two-player modes, pause, restart, and winner flow remain connected", () => {
   for (const marker of [
-    "setMode('ai')", "setMode('2p')", "function setMode(m)", "function startGame()",
+    "function setMode(m)", "function startGame()",
     "function openPauseModal()", "function closePauseModal()", "function resetMatch()",
     "function answerQuestion(team, idx, btnEl)", "function scheduleAI()", "function showWin(winner)",
     "function backToMenu()", "function openBankModal()", "function selectBank(id)",
     "Math.abs(targetRopePos) >= 5", 'gameMode === "ai"', 'gameMode === "2p"'
   ]) assert.ok(runtime.includes(marker), "missing game-flow marker: " + marker);
+  assert.ok(html.includes("onclick=\"setMode('ai')\""));
+  assert.ok(html.includes("onclick=\"setMode('2p')\""));
 });
 
 test("local bank editor validates input size, option uniqueness, and answer bounds", () => {
