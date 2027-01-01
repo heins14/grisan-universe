@@ -41,6 +41,21 @@ test("the import preserves original modes and is discoverable but not advertised
  assert.match(catalog,/id: "monopoli-edukasi-3d"[\s\S]*?resultPolicy: "local-only"/);
  const page=await read("../app/games/page.tsx"); assert.match(page,/universeGames\.filter\(\(game\) => game\.enabled\)/);
 });
+test("Monopoli accepts only a same-origin TKA snapshot and falls back to its built-in bank", async () => {
+ const html=await read("../public/games/monopoli-edukasi-3d.html");
+ const script=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].at(-1)?.[1] ?? "";
+ new vm.Script(script);
+ assert.match(script,/function applyUniverseQuestionPack\(payload, packageTitle\)/);
+ assert.match(script,/function clearUniverseQuestionPack\(\)/);
+ assert.match(script,/event.source !== window.parent/);
+ assert.match(script,/event.origin !== window.location.origin/);
+ assert.match(script,/value.slug !== 'monopoli-edukasi-3d'/);
+ assert.match(script,/QUIZ_DATA\.tka = questions/);
+ assert.match(script,/selectedBank = 'tka'/);
+ assert.match(script,/PAKET SOAL GRISAN/);
+ assert.match(script,/selectedBank === 'tka' && !Array.isArray\(QUIZ_DATA\.tka\)/);
+});
+
 test("full game regression command includes the Monopoli import checks", async () => {
  const pkg=JSON.parse(await read("../package.json")); assert.match(pkg.scripts["test:games"],/scripts\/monopoli-edukasi-3d\.test\.mjs/);
 });
