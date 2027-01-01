@@ -31,5 +31,9 @@ Memisahkan kelancaran permainan dari jaringan dan proses pencatatan poin. Ronde 
 ## Arsip dan status
 - Branch: `fix/nonblocking-game-result-queue-batch-199`.
 - Perubahan kode dan tes berada di branch ini sampai pemeriksaan CI selesai.
-- Code Archive akan dibuat dari commit `main` setelah batch digabungkan dan CI utama lulus.
+- PR #211 merged ke `main` melalui squash commit `2b87da7554e321cc78c3d603f62ea7092c5cdde9`.
+- PR CI #53158154896 lulus: 496 tes game/room/regresi, Content Pack tests, validasi Content Pack, TypeScript, dan production build.
+- Main CI #53158254450 lulus seluruh tahapan yang sama.
+- Code Archive #53158254631 berhasil dibuat: artifact ID `18409685861`, ukuran 1,307,654 bytes, SHA-256 `9add6aa726e63c16b42204c145486a47d2ab73c3c7c1e08a51a66dc962d6e065`, kedaluwarsa 2027-04-01.
+- Vercel Production deployment `dpl_4BgBEww3Caz8Dbk72LhAonc935ZY` berstatus READY untuk commit yang sama. Alias `mini-universe.vercel.app` sudah terpasang.
 - Uji perangkat nyata bukan prasyarat untuk menyelesaikan pemeriksaan kode; keterbatasan uji perangkat akan dicatat terpisah.
