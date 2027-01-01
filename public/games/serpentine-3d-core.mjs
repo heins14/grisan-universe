@@ -73,7 +73,11 @@ export function resolveSnakeStep(snake, direction, grow = false, size = GRID_SIZ
 }
 
 export function isCorrectAnswer(question, choice) {
-  return Boolean(question && Number.isFinite(question.answer) && Number(choice) === question.answer);
+  if (!question) return false;
+  if (Number.isFinite(question.answer)) return Number(choice) === question.answer;
+  return typeof question.answer === "string" &&
+    typeof choice === "string" &&
+    choice.trim() === question.answer.trim();
 }
 
 export function resolveAnswerOutcome(question, choice, score = 0, stepDelay = 0.22) {
