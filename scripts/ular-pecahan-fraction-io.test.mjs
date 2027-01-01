@@ -107,9 +107,9 @@ test("joystick, keyboard, boost, mute, and hint controls are available", () => {
     "btnMute"]) assert.ok(runtime.includes(marker), "missing control: " + marker);
 });
 
-test("Fraction.io remains local-only with no backend traffic and is registered in the Hub", async () => {
+test("Fraction.io keeps its original local runtime while the Hub wrapper records final results", async () => {
   const catalog = await read("../app/games/catalog.ts");
-  assert.ok(catalog.includes('href: "/games/ular-pecahan-fraction-io"'));
+  assert.ok(catalog.includes('href: "/games/play/ular-pecahan-fraction-io?launch='));
   assert.ok(catalog.includes('href: "/games/ular-pecahan-fraction-io"'));
   assert.ok(catalog.includes('href: "/games/ular-pecahan-fraction-io"'));
   assert.ok(catalog.includes('href: "/games/ular-pecahan-fraction-io"'));
