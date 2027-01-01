@@ -43,7 +43,7 @@ test("the import preserves original modes and is discoverable but not advertised
 });
 test("Monopoli accepts only a same-origin TKA snapshot and falls back to its built-in bank", async () => {
  const html=await read("../public/games/monopoli-edukasi-3d.html");
- const script=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].at(-1)?.[1] ?? "";
+ const script=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].at(-1)?.[1] ?? "";
  new vm.Script(script);
  assert.match(script,/function applyUniverseQuestionPack\(payload, packageTitle\)/);
  assert.match(script,/function clearUniverseQuestionPack\(\)/);
