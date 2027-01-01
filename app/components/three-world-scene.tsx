@@ -63,8 +63,8 @@ export default function ThreeWorldScene({ players = [], localAvatarKey = "explor
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#8ccfe8");
     scene.fog = new THREE.Fog("#b7e5e9", 25, 62);
-    const camera = new THREE.PerspectiveCamera(42, initialWidth / initialHeight, 0.1, 100);
-    camera.position.set(0, 16, 35);
+    const camera = new THREE.PerspectiveCamera(48, initialWidth / initialHeight, 0.1, 120);
+    camera.position.set(0, 15, 34);
     camera.lookAt(0, 2.35, 0);
 
     scene.add(new THREE.HemisphereLight("#f2fbff", "#668b69", 2.1));
@@ -121,48 +121,48 @@ export default function ThreeWorldScene({ players = [], localAvatarKey = "explor
     scene.add(roofAccent);
     for (const x of [-5, -2.5, 0, 2.5, 5]) {
       const windowPane = new THREE.Mesh(new THREE.BoxGeometry(2.05, 1.65, 0.08), glass);
-      windowPane.position.set(x, 3.85, -6.91);
+      windowPane.position.set(x, 3.85, -7.91);
       scene.add(windowPane);
       const sill = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.1, 0.18), wood);
-      sill.position.set(x, 4.72, -6.85);
+      sill.position.set(x, 4.72, -7.85);
       scene.add(sill);
       for (const edge of [-1, 1]) {
         const frame = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.78, 0.16), wood);
-        frame.position.set(x + edge * 1.08, 3.85, -6.83);
+        frame.position.set(x + edge * 1.08, 3.85, -7.83);
         scene.add(frame);
       }
     }
 
     // Physical trophy wall and room board; React owns their changing information.
     const trophyFrame = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.7, 0.32), wood);
-    trophyFrame.position.set(-4.1, 3.15, -6.95);
+    trophyFrame.position.set(-5.2, 3.15, -7.95);
     scene.add(trophyFrame);
     const trophyPanel = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.38, 0.1), dark);
-    trophyPanel.position.set(-4.1, 3.15, -6.75);
+    trophyPanel.position.set(-5.2, 3.15, -7.75);
     scene.add(trophyPanel);
     for (let i = 0; i < 3; i++) {
       const x = -4.9 + i * 0.8;
       const height = [0.55, 0.82, 0.66][i];
       const podium = new THREE.Mesh(new THREE.BoxGeometry(0.7, height, 0.48), sand);
-      podium.position.set(x, 1.3 + height / 2, -5.9);
+      podium.position.set(x - 1.1, 1.3 + height / 2, -6.9);
       scene.add(podium);
       const cupStem = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 0.34, 12), gold);
-      cupStem.position.set(x, 2.02 + height, -5.9);
+      cupStem.position.set(x - 1.1, 2.02 + height, -6.9);
       scene.add(cupStem);
       const cupRing = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.055, 8, 16), gold);
-      cupRing.position.set(x, 2.25 + height, -5.9);
+      cupRing.position.set(x - 1.1, 2.25 + height, -6.9);
       scene.add(cupRing);
     }
 
     const boardFrame = new THREE.Mesh(new THREE.BoxGeometry(3.7, 2.7, 0.32), wood);
-    boardFrame.position.set(4.1, 3.15, -6.95);
+    boardFrame.position.set(5.2, 3.15, -7.95);
     scene.add(boardFrame);
     const boardScreen = new THREE.Mesh(new THREE.BoxGeometry(3.35, 2.38, 0.1), dark);
-    boardScreen.position.set(4.1, 3.15, -6.75);
+    boardScreen.position.set(5.2, 3.15, -7.75);
     scene.add(boardScreen);
     for (let i = 0; i < 3; i++) {
       const boardLine = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.11, 0.08), i === 1 ? purple : blue);
-      boardLine.position.set(4.1, 3.8 - i * 0.56, -6.62);
+      boardLine.position.set(5.2, 3.8 - i * 0.56, -7.62);
       scene.add(boardLine);
     }
 
