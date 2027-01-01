@@ -18,10 +18,17 @@ type SavedResult = {
   duplicate: boolean;
   correctCount: number;
   totalQuestions: number;
+  nativeScore: number;
 };
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const launchBySlug: Record<string, string> = { "dikejar-macan": "/games/dikejar-macan.html", "charlie-sirkus-3d": "/games/sirkus-3d.html", "aethelgard-edu-rpg": "/games/aethelgard-edu-rpg.html" };
+const launchBySlug: Record<string, string> = {
+  "dikejar-macan": "/games/dikejar-macan.html",
+  "charlie-sirkus-3d": "/games/sirkus-3d.html",
+  "aethelgard-edu-rpg": "/games/aethelgard-edu-rpg.html",
+  "aethelgard-edu-rpg-3d": "/games/aethelgard-edu-rpg-3d.html",
+  "legenda-pecahan-3d": "/games/legenda-pecahan-3d.html",
+};
 
 export default function UniverseGamePlayerPage() {
   const params = useParams<{ slug: string }>();
@@ -30,6 +37,7 @@ export default function UniverseGamePlayerPage() {
   const [roomReturnUrl, setRoomReturnUrl] = useState("/games");
   const safeLaunch = launchBySlug[slug] === launch ? launch : "";
   const isAethelgard = slug === "aethelgard-edu-rpg";
+  const isNative3DGame = slug === "aethelgard-edu-rpg-3d" || slug === "legenda-pecahan-3d";
   const [aethelgardQuestionBank, setAethelgardQuestionBank] = useState<Record<string, { q: string; a: string; o: string[] }[]>>({});
 
   useEffect(() => {
@@ -122,7 +130,7 @@ export default function UniverseGamePlayerPage() {
         try {
           const supabase = createClient();
           const { data, error } = await supabase.functions.invoke("universe-games", {
-            body: { action: "complete", sessionId: result.sessionId, answers: result.answers },
+            body: { action: "complete", sessionId: result.sessionId, answers: result.answers, score: result.score ?? 0 },
           });
           if (error || !data || data.error) throw new Error(data?.error || error?.message || "Hasil belum dapat disimpan.");
 
@@ -131,6 +139,7 @@ export default function UniverseGamePlayerPage() {
             correctCount?: number;
             totalQuestions?: number;
             duplicate?: boolean;
+            nativeScore?: number;
           } | undefined;
           handledSessionsRef.current.add(result.sessionId);
           queuedSessionsRef.current.delete(result.sessionId);
@@ -141,6 +150,7 @@ export default function UniverseGamePlayerPage() {
             duplicate: Boolean(response?.duplicate),
             correctCount: Number(response?.correctCount ?? 0),
             totalQuestions: Number(response?.totalQuestions ?? result.answers.length),
+            nativeScore: Number(response?.nativeScore ?? 0),
           });
           setNotice("Poin permainan berhasil dicatat! Mau main lagi?");
         } catch {
@@ -254,6 +264,26 @@ export default function UniverseGamePlayerPage() {
   }, [slug, sessionId, trackSave]);
 
   const sendSessionToGame = () => {
+    if (isNative3DGame) {
+      const doc = iframeRef.current?.contentDocument;
+      if (!doc || doc.getElementById("grisan-native-result-adapter")) return;
+      const bridge = doc.createElement("script");
+      bridge.src = "/games/universe-result-bridge.js";
+      bridge.onload = () => {
+        const adapter = doc.createElement("script");
+        adapter.id = "grisan-native-result-adapter";
+        adapter.src = "/games/native-game-result-adapter.js?slug=" + encodeURIComponent(slug);
+        adapter.onload = () => {
+          iframeRef.current?.contentWindow?.postMessage(
+            { type: "grisan-universe:game-session", slug, sessionId },
+            window.location.origin
+          );
+        };
+        doc.body.appendChild(adapter);
+      };
+      doc.head.appendChild(bridge);
+      return;
+    }
     if (isAethelgard) {
       iframeRef.current?.contentWindow?.postMessage(
         { type: "grisan-universe:aethelgard-question-bank", questionBank: aethelgardQuestionBank },
@@ -269,7 +299,7 @@ export default function UniverseGamePlayerPage() {
 
   return (
     <main style={{ minHeight: "100vh", background: "#10172b", color: "#fff", display: "flex", flexDirection: "column" }}>
-      <header style={{ height: 52, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 16px", background: "#182441", gap: 12 }}>
+      <header style={{ height: isNative3DGame ? 0 : 52, display: isNative3DGame ? "none" : "flex", flexShrink: 0, alignItems: "center", justifyContent: "space-between", padding: "0 16px", background: "#182441", gap: 12 }}>
         <Link href={roomReturnUrl} style={{ color: "#fff", fontWeight: 800, textDecoration: "none" }}>{roomReturnUrl === "/games" ? "← HUB GAME" : "← KEMBALI KE ROOM"}</Link>
         <strong style={{ color: "#fcd34d", letterSpacing: 1 }}>GRISAN UNIVERSE</strong>
       </header>
@@ -279,7 +309,7 @@ export default function UniverseGamePlayerPage() {
           title="Permainan Grisan Universe"
           src={safeLaunch}
           onLoad={sendSessionToGame}
-          style={{ border: 0, width: "100%", height: "calc(100vh - 52px)", background: "#10172b" }}
+          style={{ border: 0, width: "100%", height: isNative3DGame ? "100vh" : "calc(100vh - 52px)", background: "#10172b" }}
           allow="autoplay; fullscreen"
         />
       ) : (
@@ -293,7 +323,7 @@ export default function UniverseGamePlayerPage() {
       {notice && (
         <aside role="status" style={{ position: "fixed", zIndex: 20, left: 12, right: 12, bottom: 12, maxWidth: 520, margin: "0 auto", padding: 14, borderRadius: 16, background: saved ? "#14532d" : "#7c2d12", boxShadow: "0 8px 30px #0008" }}>
           <strong>{notice}</strong>
-          {saved && <p style={{ margin: "6px 0 0" }}>+{saved.pointsAwarded} Poin Universe · {saved.correctCount}/{saved.totalQuestions} benar{saved.duplicate ? " · hasil sebelumnya sudah tercatat" : ""}</p>}
+          {saved && <p style={{ margin: "6px 0 0" }}>+{saved.pointsAwarded} Poin Universe · {saved.correctCount}/{saved.totalQuestions} benar{isNative3DGame ? (slug === "aethelgard-edu-rpg-3d" ? " · Gold " : " · Skor game ") + saved.nativeScore : ""}{saved.duplicate ? " · hasil sebelumnya sudah tercatat" : ""}</p>}
           {pending && !saving && !saved && (
             <button onClick={() => void drainSaveQueue()} style={{ marginTop: 10, padding: "8px 12px", borderRadius: 10, background: "#fff", color: "#7c2d12", fontWeight: 800 }}>
               Coba Simpan Lagi

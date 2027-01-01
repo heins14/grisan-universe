@@ -99,7 +99,7 @@ export const universeGames: UniverseGame[] = [
   },
   {
     id: "aethelgard-edu-rpg-3d",
-    href: "/games/aethelgard-edu-rpg-3d.html",
+    href: "/games/play/aethelgard-edu-rpg-3d?launch=%2Fgames%2Faethelgard-edu-rpg-3d.html",
     title: "Aethelgard Edu-RPG 3D",
     subtitle: "Dunia Terbuka & Misi Pengetahuan",
     description: "Jelajahi desa 3D, temui para NPC, dan selesaikan misi pengetahuan dengan kontrol joystick atau keyboard.",
@@ -113,7 +113,7 @@ export const universeGames: UniverseGame[] = [
   },
   {
     id: "legenda-pecahan-3d",
-    href: "/games/legenda-pecahan-3d.html",
+    href: "/games/play/legenda-pecahan-3d?launch=%2Fgames%2Flegenda-pecahan-3d.html",
     title: "Legenda Pecahan 3D",
     subtitle: "Petualangan Matematika Kelas 6",
     description: "Jelajahi pulau 3D, temui penjaga menara, dan pecahkan tantangan pecahan bertahap.",

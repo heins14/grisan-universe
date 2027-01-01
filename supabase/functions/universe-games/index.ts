@@ -294,6 +294,10 @@ Deno.serve(async (req: Request) => {
         answers.some((value) => !Number.isInteger(value))) {
       return reply({ error: "Ringkasan jawaban tidak valid." }, 400);
     }
+    const nativeScore = body.score === undefined ? 0 : Number(body.score);
+    if (!Number.isInteger(nativeScore) || nativeScore < 0 || nativeScore > 1000000000) {
+      return reply({ error: "Ringkasan skor game tidak valid." }, 400);
+    }
     const { data, error } = await admin.rpc("complete_universe_game_session", {
       p_session_id: sessionId,
       p_player_id: userData.user.id,
@@ -313,7 +317,21 @@ Deno.serve(async (req: Request) => {
       }
       return reply({ error: "Hasil game belum dapat disimpan." }, 500);
     }
-    return reply({ result: data });
+    const { data: session } = await admin.from("universe_game_sessions")
+      .select("game_slug")
+      .eq("id", sessionId)
+      .eq("player_id", userData.user.id)
+      .maybeSingle();
+    let nativeScoreSaved = 0;
+    if (session?.game_slug === "aethelgard-edu-rpg-3d" || session?.game_slug === "legenda-pecahan-3d") {
+      const { error: scoreError } = await admin.from("universe_game_sessions")
+        .update({ native_score: nativeScore })
+        .eq("id", sessionId)
+        .eq("player_id", userData.user.id);
+      if (scoreError) return reply({ error: "Hasil game tersimpan, tetapi rekap skor belum lengkap. Silakan coba lagi." }, 500);
+      nativeScoreSaved = nativeScore;
+    }
+    return reply({ result: { ...(data ?? {}), nativeScore: nativeScoreSaved } });
   }
 
   return reply({ error: "Aksi game tidak dikenal." }, 400);

@@ -34,7 +34,9 @@ for (const game of games) {
 
 test("both original 3D games remain separate catalogue entries", async () => {
   const catalog = await read("../app/games/catalog.ts");
-  assert.match(catalog, /id: "aethelgard-edu-rpg-3d"[\s\S]*?href: "\/games\/aethelgard-edu-rpg-3d\.html"/);
-  assert.match(catalog, /id: "legenda-pecahan-3d"[\s\S]*?href: "\/games\/legenda-pecahan-3d\.html"/);
+  assert.match(catalog, /id: "aethelgard-edu-rpg-3d",/);
+  assert.match(catalog, /href: "\/games\/play\/aethelgard-edu-rpg-3d\?launch=/);
+  assert.match(catalog, /id: "legenda-pecahan-3d",/);
+  assert.match(catalog, /href: "\/games\/play\/legenda-pecahan-3d\?launch=/);
   assert.match(catalog, /id: "aethelgard-edu-rpg",/);
 });
