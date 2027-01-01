@@ -10,7 +10,7 @@ test("Hub Game result page creates and completes a server-owned session", async 
   assert.match(page, /action: "start", slug/);
   assert.match(page, /launchBySlug\[slug\] === launch/);
   assert.match(page, /action: "complete", sessionId: result\.sessionId, answers: result\.answers/);
-  assert.match(page, /value\\.sessionId !== activeSessionIdRef\\.current/);
+  assert.match(page, /value\.sessionId !== activeSessionIdRef\.current/);
   assert.match(page, /value\.answers\.length > 5/);
   assert.doesNotMatch(page, /record_universe_game_result/);
   assert.doesNotMatch(page, /p_points:/);
