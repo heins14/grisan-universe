@@ -19,6 +19,8 @@ test("clubhouse scene contains the named spatial anchors from the visual bluepri
     assert.ok(scene.includes(marker), "missing scene section: " + marker);
   }
   assert.match(scene, /data-scene="sunny-garden-clubhouse"/);
+  assert.match(scene, /Welcome arch shifted to the outer-right edge/);
+  assert.match(scene, /cylinder\(17\.2, 17\.8, 1\.15/);
 });
 
 test("scene keeps text and controls in React and applies a mobile render budget", () => {
@@ -48,7 +50,7 @@ test("active room scene shares the clubhouse facade and social landmarks", () =>
     assert.ok(world.includes(marker), "missing active-room landmark: " + marker);
   }
   assert.match(world, /scene\.background = new THREE\.Color\("#8ccfe8"\)/);
-  assert.match(world, /portalB = portal\(3\.8, -4\.1, blue, "#8ce7df"\)/);
+  assert.match(world, /portalB = portal\(6\.5, -6\.2, blue, "#8ce7df"\)/);
   assert.match(room, /DEKATI PORTAL TURQUOISE/);
 });
 
@@ -68,8 +70,19 @@ test("active room keeps avatar movement, portal entry, and participant sync inta
   assert.match(world, /joystick\.current\.x/);
   assert.match(world, /joystick\.current\.z/);
   assert.match(world, /lounge-virtual-joystick/);
-  assert.match(world, /CircleGeometry\(36, 64\)/);
-  assert.match(world, /clamp\(localAvatar\.position\.x, -10\.5, 10\.5\)/);
+  assert.match(world, /setPointerCapture\(event\.pointerId\)/);
+  assert.match(world, /onLostPointerCapture/);
+  assert.match(css, /\.lounge-virtual-joystick\{[^}]*width:128px[^}]*touch-action:none/);
+  assert.match(world, /CircleGeometry\(42, 64\)/);
+  assert.match(world, /CylinderGeometry\(16\.2, 17, 1\.4, 64\)/);
+  assert.match(world, /CylinderGeometry\(16, 16, 0\.65, 64\)/);
+  assert.match(world, /PerspectiveCamera\(48, initialWidth/);
+  assert.match(world, /windowPane\.position\.set\(x, 3\.85, -7\.91\)/);
+  assert.match(world, /boardFrame\.position\.set\(5\.2, 3\.15, -7\.95\)/);
+  assert.match(world, /portalEntry = \{ x: 6\.5, z: -6\.2 \}/);
+  assert.match(world, /localAvatar\.position\.set\(0, 1\.22, 7\)/);
+  assert.match(world, /clamp\(localAvatar\.position\.x, -14\.5, 14\.5\)/);
+  assert.match(world, /clamp\(localAvatar\.position\.z, -14\.5, 14\.5\)/);
   assert.doesNotMatch(world, /archTop/);
   assert.match(world, /onEnter\?\.\(\)/);
   assert.match(world, /localAvatar\.position\.x = THREE\.MathUtils\.clamp/);

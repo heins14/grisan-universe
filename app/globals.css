@@ -2249,7 +2249,7 @@ html:has(.buto-playing),body:has(.buto-playing){height:100%;overflow:hidden}
 
 
 /* Lounge touch joystick: camera-independent movement, compact and thumb reachable. */
-.lounge-virtual-joystick{position:absolute;z-index:5;left:clamp(14px,3vw,30px);bottom:clamp(58px,8vh,82px);width:116px;height:116px;border:2px solid #ffffff75;border-radius:50%;background:radial-gradient(circle,#ffffff24,#153b4d9c);box-shadow:0 8px 24px #102b3266;touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center;cursor:grab}
+.lounge-virtual-joystick{position:absolute;z-index:7;left:clamp(18px,3vw,34px);bottom:24px;width:128px;height:128px;border:2px solid #ffffff9c;border-radius:50%;background:radial-gradient(circle,#ffffff30,#153b4dcc);box-shadow:0 10px 28px #102b3270,inset 0 1px 8px #ffffff24;touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center;cursor:grab;-webkit-tap-highlight-color:transparent}
 .lounge-virtual-joystick:active{cursor:grabbing}
-.lounge-joystick-stick{width:48px;height:48px;border:2px solid #ffffffb8;border-radius:50%;background:linear-gradient(145deg,#ffffffd9,#28b8b0e8);box-shadow:0 4px 10px #102b3266;transform:translate(var(--stick-x,0px),var(--stick-y,0px));pointer-events:none}
-@media(max-width:700px){.lounge-virtual-joystick{left:14px;bottom:58px;width:104px;height:104px}.lounge-joystick-stick{width:44px;height:44px}}
+.lounge-joystick-stick{width:54px;height:54px;border:2px solid #ffffffd9;border-radius:50%;background:linear-gradient(145deg,#ffffffed,#28b8b0f2);box-shadow:0 5px 14px #102b327a;transform:translate(var(--stick-x,0px),var(--stick-y,0px));pointer-events:none}
+@media(max-width:700px){.lounge-virtual-joystick{left:16px;bottom:calc(18px + env(safe-area-inset-bottom));width:112px;height:112px}.lounge-joystick-stick{width:48px;height:48px}}
