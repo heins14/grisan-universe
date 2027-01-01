@@ -29,9 +29,14 @@ Extend the existing read-only TKA question snapshot flow to both Kotak Ilmu Raci
 - Updated existing V1/V2 tests to expect the new launch routes while retaining their existing game-flow assertions.
 
 ## Verification status
-- Awaiting CI (full game regression suite, Content Pack tests/validation, TypeScript, production build, and Deno Edge Function type-check).
-- After CI and merge, deploy the updated existing `game-question-pack` function with JWT verification kept enabled.
-- Production browser/device checks are not a blocker for code-level completion, but are not claimed until run.
+- PR [#206](https://github.com/heins14/grisan-universe/pull/206) merged to `main`; merge commit `17b4002b9600f7f4fe66e99f22c7c647712e4e18`.
+- Main CI run [#53129975545](https://github.com/heins14/grisan-universe/actions/runs/53129975545) SUCCESS: 486 game/regression tests passed, 0 failed; Content Pack tests/validation, TypeScript check, and production build passed.
+- Supabase Functions CI run [#53129975611](https://github.com/heins14/grisan-universe/actions/runs/53129975611) SUCCESS, including Deno type-check of `game-question-pack`.
+- Code Archive run [#53129975616](https://github.com/heins14/grisan-universe/actions/runs/53129975616) SUCCESS; artifact ID `18397813133`, size 1,300,128 bytes, SHA-256 `417b929a9e3a99800ef9fb0115defbe04a210462eccfbd01d73f18f2298d0553`, retained until `2027-04-01T11:09:16Z`.
+- Supabase Edge Function `game-question-pack` deployed and verified ACTIVE, version 3, `verify_jwt=true`; function ID `930c8c47-b30a-43cf-868a-0a5044a22b7a`.
+- A read-only query confirmed no package assignment exists yet for either Kotak version; they therefore use their built-in question banks until an admin selects a compatible package.
+- Vercel Production deployment `dpl_6PmhAuBxc7kCjuaU5tzfNAyzSMdY` READY for exact merge commit; alias includes `https://mini-universe.vercel.app`; aliasError null.
+- Public browser viewer could not open the new routes, so this batch does not claim browser visual E2E or physical-device QA.
 
 ## Lounge integration
 - Lounge uses `universeGames.filter(game => game.enabled)` and each card's catalogue `href`; both Kotak versions therefore use the same wrappers as Hub Game.
