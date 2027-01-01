@@ -53,7 +53,7 @@ test("touch, keyboard, audio, and pause-exit controls remain wired", () => {
 });
 test("Hub catalogue registers V2 as solo standalone and does not claim online rooms or server scoring", async () => {
  const catalog = await read("../app/games/catalog.ts");
- assert.match(catalog, /id: "kotak-ilmu-racing-v2"[\s\S]*?href: "\/games\/kotak-ilmu-racing-3d-v2\.html"/);
+ assert.match(catalog, /id: "kotak-ilmu-racing-v2"[\\s\\S]*?href: "\\/kotak-ilmu-racing-v2"/);
  assert.match(catalog, /id: "kotak-ilmu-racing-v2"[\s\S]*?playMode: "solo"/);
  assert.match(catalog, /id: "kotak-ilmu-racing-v2"[\s\S]*?launchMode: "standalone"/);
  assert.match(catalog, /id: "kotak-ilmu-racing-v2"[\s\S]*?resultPolicy: "local-only"/);
