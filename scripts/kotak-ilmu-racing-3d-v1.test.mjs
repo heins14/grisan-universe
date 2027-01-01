@@ -66,7 +66,7 @@ test("bot slowdown affects the selected bot only; the race no longer has an unfa
 
 test("Hub registers V1 separately from V2 and does not claim online rooms or server scoring", async () => {
  const catalog=await read("../app/games/catalog.ts");
- assert.match(catalog,/id: "kotak-ilmu-racing-v1"[\s\S]*?href: "\/games\/kotak-ilmu-racing-3d\.html"/);
+ assert.match(catalog, /id: "kotak-ilmu-racing-v1"[\\s\\S]*?href: "\\/kotak-ilmu-racing-v1"/);
  assert.match(catalog,/id: "kotak-ilmu-racing-v1"[\s\S]*?playMode: "solo"/);
  assert.match(catalog,/id: "kotak-ilmu-racing-v1"[\s\S]*?launchMode: "standalone"/);
  assert.match(catalog,/id: "kotak-ilmu-racing-v1"[\s\S]*?resultPolicy: "local-only"/);
