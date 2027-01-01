@@ -50,7 +50,7 @@
       if ((dialog.textContent || "").includes("Kamu sudah menyelesaikan misi utama!")) {
         const level = Number(document.getElementById("hudLevel")?.textContent || 1);
         const gold = Number(document.getElementById("hudGold")?.textContent || 0);
-        submit(level * 100 + gold);
+        submit(gold);
       }
     };
     new MutationObserver(check).observe(dialog, { childList: true, subtree: true, characterData: true });
