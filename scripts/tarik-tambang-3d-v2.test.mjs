@@ -113,7 +113,7 @@ test("local bank editor validates input size, option uniqueness, and answer boun
 
 test("V2 catalogue entry is standalone/local-only and does not claim online room support", async () => {
   const catalog = await read("../app/games/catalog.ts");
-  assert.match(catalog, /id: "tarik-tambang-3d-v2"[\s\S]*?href: "\/games\/tarik-tambang-3d-v2\.html"/);
+  assert.match(catalog, /id: "tarik-tambang-3d-v2"[\s\S]*?href: "\/games\/tarik-tambang-v2"/);
   assert.match(catalog, /id: "tarik-tambang-3d-v2"[\s\S]*?launchMode: "standalone"/);
   assert.match(catalog, /id: "tarik-tambang-3d-v2"[\s\S]*?resultPolicy: "local-only"/);
   assert.match(catalog, /id: "tarik-tambang-3d-v2"[\s\S]*?playMode: "cooperative"/);
