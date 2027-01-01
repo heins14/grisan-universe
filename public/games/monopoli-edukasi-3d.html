@@ -980,6 +980,55 @@
     // =========================================================================
     // 8. MODAL KUIS & MODAL INFO
     // =========================================================================
+    // BATCH 187: restore the missing built-in question data expected by the original quiz flow.
+    const QUIZ_DATA = {
+      pecahan: [
+        { q: 'Berapakah hasil 1/2 + 1/4?', opts: ['3/4', '2/6', '1/4', '1/2'], ans: 0, exp: 'Samakan penyebut: 2/4 + 1/4 = 3/4.' },
+        { q: 'Berapakah hasil 3/4 - 1/4?', opts: ['1/4', '1/2', '2/4', '3/8'], ans: 1, exp: '3/4 - 1/4 = 2/4 = 1/2.' },
+        { q: 'Berapakah hasil 2/3 + 1/6?', opts: ['4/6', '5/6', '1', '2/3'], ans: 1, exp: '2/3 = 4/6, jadi 4/6 + 1/6 = 5/6.' },
+        { q: 'Berapakah hasil 5/6 - 1/3?', opts: ['1/2', '2/3', '1/3', '1/6'], ans: 0, exp: '1/3 = 2/6, jadi 5/6 - 2/6 = 3/6 = 1/2.' },
+        { q: 'Pecahan campuran 2 1/2 jika diubah menjadi pecahan biasa adalah ...', opts: ['3/2', '5/2', '7/2', '2/5'], ans: 1, exp: '(2 × 2 + 1)/2 = 5/2.' },
+        { q: 'Pecahan 7/4 jika diubah menjadi pecahan campuran adalah ...', opts: ['1 1/4', '1 3/4', '2 1/4', '3 1/4'], ans: 1, exp: '7/4 = 4/4 + 3/4 = 1 3/4.' },
+        { q: 'Bentuk pecahan paling sederhana dari 0,75 adalah ...', opts: ['1/2', '2/3', '3/4', '4/5'], ans: 2, exp: '0,75 = 75/100 = 3/4.' },
+        { q: 'Bentuk desimal dari 1/4 adalah ...', opts: ['0,2', '0,25', '0,4', '0,5'], ans: 1, exp: '1 dibagi 4 sama dengan 0,25.' },
+        { q: 'Berapakah hasil 2/5 + 1/5?', opts: ['1/5', '2/10', '3/5', '3/10'], ans: 2, exp: 'Penyebut sama, jadi 2/5 + 1/5 = 3/5.' },
+        { q: 'Berapakah hasil 3/5 × 2?', opts: ['3/10', '5/3', '6/5', '6/10'], ans: 2, exp: '3/5 × 2 = 6/5 = 1 1/5.' },
+        { q: 'Berapakah hasil 1/2 × 3/4?', opts: ['3/8', '4/6', '2/8', '3/6'], ans: 0, exp: '(1 × 3)/(2 × 4) = 3/8.' },
+        { q: 'Berapakah hasil 3/4 ÷ 1/2?', opts: ['3/8', '1/2', '1 1/2', '2'], ans: 2, exp: '3/4 × 2/1 = 6/4 = 1 1/2.' },
+        { q: '25% dari 200 adalah ...', opts: ['25', '40', '50', '75'], ans: 2, exp: '25% = 1/4, dan 1/4 × 200 = 50.' },
+        { q: 'Berapakah hasil 0,6 + 0,25?', opts: ['0,31', '0,65', '0,80', '0,85'], ans: 3, exp: '0,60 + 0,25 = 0,85.' },
+        { q: 'Berapakah hasil 1,2 - 0,45?', opts: ['0,65', '0,75', '0,85', '1,05'], ans: 1, exp: '1,20 - 0,45 = 0,75.' },
+        { q: 'Bilangan yang paling besar adalah ...', opts: ['1/2', '0,75', '2/3', '0,6'], ans: 1, exp: '0,75 lebih besar daripada 0,5; 0,67; dan 0,6.' }
+      ],
+      bulat: [
+        { q: 'Berapakah hasil -12 + 7?', opts: ['-19', '-5', '5', '19'], ans: 1, exp: '-12 + 7 = -5.' },
+        { q: 'Berapakah hasil -8 - 5?', opts: ['-13', '-3', '3', '13'], ans: 0, exp: '-8 - 5 = -13.' },
+        { q: 'Berapakah hasil -6 × 4?', opts: ['24', '-10', '-24', '10'], ans: 2, exp: 'Bilangan negatif dikali positif hasilnya negatif: -24.' },
+        { q: 'Berapakah hasil -36 ÷ 6?', opts: ['6', '-6', '-30', '30'], ans: 1, exp: 'Bilangan negatif dibagi positif hasilnya negatif: -6.' },
+        { q: 'Berapakah hasil 15 + (-22)?', opts: ['37', '7', '-7', '-37'], ans: 2, exp: '15 - 22 = -7.' },
+        { q: 'Berapakah hasil -4 × -5?', opts: ['-20', '20', '-9', '9'], ans: 1, exp: 'Dua bilangan negatif dikali menghasilkan positif: 20.' },
+        { q: 'Berapakah hasil -18 + (-7)?', opts: ['-25', '-11', '11', '25'], ans: 0, exp: '-18 - 7 = -25.' },
+        { q: 'Berapakah hasil 24 ÷ (-3)?', opts: ['8', '-6', '6', '-8'], ans: 3, exp: '24 dibagi -3 = -8.' }
+      ],
+      bangun: [
+        { q: 'Volume kubus dengan panjang rusuk 4 cm adalah ...', opts: ['16 cm³', '32 cm³', '64 cm³', '96 cm³'], ans: 2, exp: 'Volume kubus = 4 × 4 × 4 = 64 cm³.' },
+        { q: 'Volume balok berukuran 5 cm × 4 cm × 3 cm adalah ...', opts: ['12 cm³', '20 cm³', '60 cm³', 'v 120 cm³'], ans: 2, exp: 'Volume balok = 5 × 4 × 3 = 60 cm³.' },
+        { q: 'Luas permukaan kubus dengan rusuk 5 cm adalah ...', opts: ['25 cm²', '100 cm²', '125 cm²', '150 cm²'], ans: 3, exp: 'Luas permukaan = 6 × 5 × 5 = 150 cm².' },
+        { q: 'Volume tabung berjari-jari 7 cm dan tinggi 10 cm (π = 22/7) adalah ...', opts: ['440 cm³', '770 cm³', '1.540 cm³', '3.080 cm³'], ans: 2, exp: 'π × r² × t = 22/7 × 49 × 10 = 1.540 cm³.' },
+        { q: 'Luas segitiga dengan alas 12 cm dan tinggi 8 cm adalah ...', opts: ['20 cm²', '48 cm²', '96 cm²', '120 cm²'], ans: 1, exp: 'Luas segitiga = 1/2 × 12 × 8 = 48 cm².' },
+        { q: 'Luas lingkaran dengan jari-jari 7 cm (π = 22/7) adalah ...', opts: ['44 cm²', '77 cm²', '144 cm²', '154 cm²'], ans: 3, exp: 'π × r² = 22/7 × 7 × 7 = 154 cm².' },
+        { q: 'Jumlah besar sudut dalam sebuah segitiga adalah ...', opts: ['90°', '180°', '270°', '360°'], ans: 1, exp: 'Jumlah sudut dalam setiap segitiga adalah 180°.' },
+        { q: 'Volume prisma segitiga dengan luas alas 12 cm² dan tinggi prisma 10 cm adalah ...', opts: ['22 cm³', '60 cm³', '120 cm³', '240 cm³'], ans: 2, exp: 'Volume prisma = luas alas × tinggi prisma = 12 × 10 = 120 cm³.' }
+      ]
+    };
+
+    function formatMath(value) {
+      const escaped = String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+      return escaped.replace(/(\d+)\/(\d+)/g, '<span class="frac"><span class="num">$1</span><span class="den">$2</span></span>');
+    }
+
     function getRandomQuestion() {
       const bank = QUIZ_DATA[selectedBank] || QUIZ_DATA.pecahan;
       return bank[Math.floor(Math.random() * bank.length)];
