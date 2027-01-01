@@ -6,7 +6,7 @@ Date: 2027-01-01
 - Add a dedicated read-only Edge Function `game-question-pack` for Tarik Tambang 3D V2.
 - The function reads the existing `universe_game_question_assignments`, active TKA package metadata, and active multiple-choice question payloads. It returns up to 20 deterministic questions with exactly four text options; image-dependent items are skipped and harmless HTML formatting is converted to plain text.
 - If no package is assigned, the package is inactive, or fewer than two compatible questions exist, the game keeps its existing built-in question bank.
-- Hub launch routes through the existing iframe wrapper. The wrapper requests one snapshot per launch and sends it to the HTML game with a same-origin, parent-source-checked message.
+- Hub launch uses a dedicated lightweight Tarik Tambang page, separate from the general session wrapper. The wrapper requests one snapshot per launch and sends it to the HTML game with a same-origin, parent-source-checked message.
 - Tarik Tambang V2 converts the snapshot to its local bank shape in memory. The TKA snapshot is not persisted to localStorage, and local bank saves do not overwrite it.
 - The admin assignment screen explains the four-option text-only requirement.
 
