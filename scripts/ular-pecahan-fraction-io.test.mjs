@@ -71,6 +71,9 @@ test("new match resets held input and joystick state before replay", () => {
   assert.match(runtime, /Object\.keys\(keys\)\.forEach\(key => delete keys\[key\]\)/);
   assert.match(runtime, /resetJoy\(\);/);
   assert.match(runtime, /boostHeld = false;/);
+  assert.match(runtime, /function resetControls\(\)/);
+  assert.match(runtime, /window.addEventListener\("blur", resetControls\)/);
+  assert.match(runtime, /touchcancel/);
   assert.match(runtime, /function initWorld\(isPlayingNow = false\)/);
 });
 
