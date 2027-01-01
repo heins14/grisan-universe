@@ -35,7 +35,7 @@ test("the import preserves original modes and is discoverable but not advertised
  const html=await read("../public/games/monopoli-edukasi-3d.html");
  for(const marker of ['option value="ai"','option value="pvp2"','option value="pvp3"','option value="pecahan"','option value="bulat"','option value="bangun"']) assert.ok(html.includes(marker));
  const catalog=await read("../app/games/catalog.ts");
- assert.match(catalog,/id: "monopoli-edukasi-3d"[\s\S]*?href: "\/games\/monopoli-edukasi-3d\.html"/);
+ assert.match(catalog,/id: "monopoli-edukasi-3d"[\s\S]*?href: "\/games\/monopoli-edukasi-3d"/);
  assert.match(catalog,/id: "monopoli-edukasi-3d"[\s\S]*?playMode: "turn-based"/);
  assert.match(catalog,/id: "monopoli-edukasi-3d"[\s\S]*?launchMode: "standalone"/);
  assert.match(catalog,/id: "monopoli-edukasi-3d"[\s\S]*?resultPolicy: "local-only"/);
@@ -54,6 +54,12 @@ test("Monopoli accepts only a same-origin TKA snapshot and falls back to its bui
  assert.match(script,/selectedBank = 'tka'/);
  assert.match(script,/PAKET SOAL GRISAN/);
  assert.match(script,/selectedBank === 'tka' && !Array.isArray\(QUIZ_DATA\.tka\)/);
+ const saveStart = script.indexOf("function saveGame()");
+ const saveEnd = script.indexOf("function initGame", saveStart);
+ assert.ok(saveStart >= 0 && saveEnd > saveStart);
+ assert.doesNotMatch(script.slice(saveStart, saveEnd), /QUIZ_DATA|questions/);
+ assert.match(script, /option\.textContent = 'Paket TKA: '/);
+
 });
 
 test("full game regression command includes the Monopoli import checks", async () => {
