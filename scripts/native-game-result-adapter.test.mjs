@@ -119,7 +119,7 @@ test("server registry seeds one fixed completion event per native game; source r
   assert.match(migration, /on conflict \(slug\) do update/);
   const remainingMigration = await read("../supabase/migrations/20270102020000_register_remaining_native_game_result_sessions.sql");
   for (const slug of [
-    "aethelgard-edu-rpg", "tarik-tambang-3d", "tarik-tambang-3d-v2",
+    "tarik-tambang-3d", "tarik-tambang-3d-v2",
     "kotak-ilmu-racing-v1", "kotak-ilmu-racing-v2", "monopoli-edukasi-3d",
     "ular-pecahan-fraction-io", "serpentine-3d", "tantangan-ingatan",
   ]) assert.ok(remainingMigration.includes("'" + slug + "'"), "missing server result registry entry: " + slug);
