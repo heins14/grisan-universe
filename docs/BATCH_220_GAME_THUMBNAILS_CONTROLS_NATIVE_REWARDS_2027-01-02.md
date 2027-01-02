@@ -88,7 +88,7 @@ Rumus di atas sengaja dibuat kecil dan konsisten lintas-game; metriknya yang ber
 
 1. [Effects of reward strategies in gamified learning on academic performance: A systematic review (Educational Research Review, 2026)](https://www.sciencedirect.com/science/article/pii/S1747938X26000059) — tinjauan sistematis menggarisbawahi manfaat reward berisiko rendah dan reward yang mengakui kemajuan belajar.
 2. [Games as Formative Assessment Environments (CRESST/UCLA)](https://cresst.org/wp-content/uploads/R796.pdf) — menjelaskan scoring rules sebagai rubric yang membuat objective dan kriteria performa lebih jelas; penelitian melibatkan siswa kelas 4–6.
-3. [How should we incentivize learning? An optimal feedback mechanism for educational games and online courses](https://escholarship.org/content/qt85d7s4d7s4_noSplash_3c30b292a51f695b6e62eefdf2f3fe6b.pdf) — membahas penghargaan atas usaha dan pilihan belajar, termasuk persistensi ketika gagal.
+3. [How should we incentivize learning? An optimal feedback mechanism for educational games and online courses](https://escholarship.org/content/qt85d7s4kz/qt85d7s4kz_noSplash_3c30b292a51f695b6e62eefdf2f3fe6b.pdf) — membahas penghargaan atas usaha dan pilihan belajar, termasuk persistensi ketika gagal.
 4. [The Design of Incentive Systems in Digital Game-Based Learning](https://www.mdpi.com/2227-7102/13/7/668) — membahas poin, level, badge, leaderboard, dan feedback sebagai komponen desain insentif.
 5. [Learning to be better at the game: Performance vs. completion contingent reward for game-based learning](https://www.sciencedirect.com/science/article/pii/S0360131519301034) — melaporkan perbedaan antara reward berbasis performa dan reward berbasis penyelesaian saja.
 
