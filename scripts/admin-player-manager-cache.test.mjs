@@ -45,12 +45,13 @@ test("school metadata is hidden from player manager and class API projections", 
 
 
 test("selected player reset uses the existing targeted PIN endpoint and supports up to 100 selected codes", () => {
-  assert.match(source, /selectedUsernames=useState<string\\[]>\\(\\[\\]\\)/);
-  assert.match(source, /Pilih semua di halaman ini/);
-  assert.match(source, /Reset PIN peserta terpilih/);
-  assert.match(source, /action:"reset-passwords",players:selectedUsernames\\.map\\(username=>\\(\\{username\\}\\)\\)\\)/);
-  assert.match(source, /current\\.length>=100/);
+  assert.ok(source.includes("selectedUsernames=useState<string[]>([])"));
+  assert.ok(source.includes("Pilih semua di halaman ini"));
+  assert.ok(source.includes("Reset PIN peserta terpilih"));
+  assert.ok(source.includes('action:"reset-passwords",players:selectedUsernames.map(username=>({username}))'));
+  assert.ok(source.includes("selectedUsernames.length>=100"));
 });
+
 
 test("additional administrators are provisioned server-side with an admin profile and rollback on profile failure", () => {
   assert.match(source, /Tambah pengelola \\/ admin/);
