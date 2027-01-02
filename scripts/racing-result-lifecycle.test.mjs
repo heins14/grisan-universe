@@ -52,7 +52,8 @@ test("leaving or explicitly failing a Circuit attempt closes it and awards effor
   const failAction = handler.slice(failStart, answerStart);
   assert.match(failAction, /admin\.rpc\("fail_racing_attempt"/);
   assert.match(failAction, /p_player_id:userData\.user\.id/);
-  assert.match(failAction, /admin\.rpc\("award_failed_racing_attempt_effort"/);\n  assert.doesNotMatch(failAction, /player_point_events|complete_racing_attempt/);
+  assert.match(failAction, /admin\.rpc\("award_failed_racing_attempt_effort"/);
+  assert.doesNotMatch(failAction, /player_point_events|complete_racing_attempt/);
 
   const leave = await read("../supabase/migrations/20261223050000_allow_safe_room_exit_during_any_phase.sql");
   const start = leave.toLowerCase().indexOf("create or replace function public.leave_racing_room");
