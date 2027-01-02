@@ -35,7 +35,7 @@ export default function AvatarThumbnail({ config, avatarKey = "explorer-01", nam
       <rect x="42" y="39" width="12" height="12" fill={c.skinColor} />
       {c.wearable === "armband" ? <><rect x="18" y="60" width="12" height="4" fill={c.accessoryColor} /><rect x="66" y="60" width="12" height="4" fill={c.accessoryColor} /></> : null}
       {c.wearable === "earrings" ? <><circle cx="24" cy="38" r="2.5" fill={c.accessoryColor} /><circle cx="72" cy="38" r="2.5" fill={c.accessoryColor} /></> : null}
-      <rect x="28" y="18" width="40" height="36" rx={c.genderStyle === "feminine" ? 8 : 5} fill={c.skinColor} />
+      <rect x={c.faceShape === "square" ? 27 : c.faceShape === "heart" ? 30 : c.genderStyle === "feminine" ? 30 : 28} y={c.faceShape === "round" ? 19 : 18} width={c.faceShape === "square" ? 42 : c.faceShape === "heart" ? 36 : c.genderStyle === "feminine" ? 36 : 40} height={c.faceShape === "round" ? 34 : 36} rx={c.faceShape === "round" ? 15 : c.faceShape === "square" ? 3 : c.genderStyle === "feminine" ? 9 : 5} fill={c.skinColor} />
       <rect x="23" y="31" width="6" height="10" rx="2" fill={c.skinColor} />
       <rect x="67" y="31" width="6" height="10" rx="2" fill={c.skinColor} />
       {c.wearable === "scarf" ? <><rect x="34" y="47" width="28" height="6" fill={c.accessoryColor} /><rect x="54" y="50" width="5" height="12" fill={c.accessoryColor} /></> : null}
