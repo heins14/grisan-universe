@@ -49,7 +49,7 @@ test("room announcements appear only when a message exists and can be dismissed"
 
 test("casual game results reward participation and verified correct answers idempotently", async () => {
   const sql = await read("../supabase/migrations/20270102080000_fair_universe_points_and_race_podium.sql");
-  assert.match(sql, /reward_points := 5 \+ correct_total \* target\.points_per_correct/);
+  assert.match(sql, /reward_points := 10 \+ correct_total \* target\.points_per_correct/);
   assert.match(sql, /10 XP partisipasi \+ %s\/%s jawaban benar/);
   assert.match(sql, /'universe-game:' \|\| target\.id::text/);
   assert.match(sql, /on conflict \(reference_key\) do nothing/);
@@ -59,7 +59,7 @@ test("casual game results reward participation and verified correct answers idem
 test("completed Circuit attempts reward participation, each correct answer and BOOST", async () => {
   const sql = await read("../supabase/migrations/20270102080000_fair_universe_points_and_race_podium.sql");
   const edge = await read("../supabase/functions/racing-game/index.ts");
-  assert.match(sql, /reward_points := 5 \+ p_correct_count \* 10 \+ floor\(p_boost::numeric \/ 10\)::integer/);
+  assert.match(sql, /reward_points := 10 \+ p_correct_count \* 10 \+ floor\(p_boost::numeric \/ 10\)::integer/);
   assert.match(edge, /points=attempt\.attempt_type==="qualification"\?0:5\+correctCount\*10\+Math\.floor\(boost\/10\)/);
   assert.match(sql, /award_failed_racing_attempt_effort/);
   assert.match(edge, /admin\.rpc\("award_failed_racing_attempt_effort"/);
