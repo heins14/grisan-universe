@@ -228,6 +228,7 @@ export const universeGames: UniverseGame[] = [
   {
     id: "tantangan-ingatan",
     href: "/games/play/tantangan-ingatan?launch=%2Fgames%2Ftantangan-ingatan.html",
+    roomHref: "/lounge?game=tantangan-ingatan",
     title: "Tantangan Ingatan",
     subtitle: "Pasangkan Perkalian & Pembagian",
     description: "Buka kartu dan cocokkan operasi matematika dengan hasilnya dalam permainan ingatan yang santai.",
@@ -235,7 +236,7 @@ export const universeGames: UniverseGame[] = [
     theme: "school",
     tag: "MATEMATIKA",
     playMode: "solo",
-    launchMode: "standalone",
+    launchMode: "both",
     resultPolicy: "record-on-finish",
     enabled: true,
   },

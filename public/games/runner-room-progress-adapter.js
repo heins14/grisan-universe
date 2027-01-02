@@ -41,6 +41,14 @@
       startId: "startScreen",
       gameOverId: "gameOverScreen",
     },
+    "tantangan-ingatan": {
+      scoreId: "moves",
+      timeId: "timer",
+      progressId: "pairs",
+      progressPattern: /(\d+)\s*\/\s*(\d+)/,
+      startId: "start",
+      finishId: "finish",
+    },
   };
   const config = configs[slug];
   if (!config) return;
@@ -65,7 +73,17 @@
     }
     return Math.min(3, node.querySelectorAll("span:not(.opacity-25)").length);
   };
+  const clockSeconds = (id) => {
+    const value = (element(id)?.textContent || "").trim();
+    const parts = value.split(":").map((part) => Number.parseInt(part, 10));
+    if (!parts.length || parts.some((part) => !Number.isFinite(part) || part < 0)) return 0;
+    return Math.min(86400, parts.reduce((total, part) => total * 60 + part, 0));
+  };
   const progress = (status) => {
+    if (slug === "tantangan-ingatan") {
+      const match = (element(config.progressId)?.textContent || "").match(config.progressPattern);
+      return match ? Math.max(0, Math.min(6, Number(match[1]))) : 0;
+    }
     if (slug === "ular-pecahan-fraction-io") {
       const match = (element(config.progressId)?.textContent || "").match(config.progressPattern);
       const question = match ? Number(match[1]) : null;
@@ -99,7 +117,7 @@
     return Math.max(0, Math.min(5, number(config.progressId)));
   };
   const readStatus = () => {
-    if (visible(config.gameOverId) || visible(config.victoryId)) return "finished";
+    if (visible(config.gameOverId) || visible(config.victoryId) || visible(config.finishId)) return "finished";
     if (slug === "serpentine-3d") {
       if (visible(config.startId)) return "ready";
       return element(config.pauseId)?.textContent?.trim() === "▶" ? "paused" : "playing";
@@ -117,13 +135,15 @@
   let active = true;
   const publish = () => {
     if (!active || !bridge.getContext()) return;
+    const status = readStatus();
+    const memoryGame = slug === "tantangan-ingatan";
     const data = {
       kind: "runner-progress",
       score: number(config.scoreId),
-      coins: number(config.coinsId),
-      progress: progress(readStatus()),
-      lives: lives(),
-      status: readStatus(),
+      coins: memoryGame ? clockSeconds(config.timeId) : number(config.coinsId),
+      progress: progress(status),
+      lives: memoryGame ? null : lives(),
+      status,
     };
     const signature = JSON.stringify(data);
     const now = Date.now();
