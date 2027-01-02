@@ -2594,7 +2594,7 @@
     // Touch actions fire on their own pointer so a second finger can act while the joystick is held.
     function bindGameActionButton(id, action) {
       const button = document.getElementById(id);
-      let touchHandledAt = 0;
+      let touchHandledAt = Number.NEGATIVE_INFINITY;
       button.addEventListener('pointerdown', event => {
         if (event.pointerType !== 'touch') return;
         event.preventDefault();
