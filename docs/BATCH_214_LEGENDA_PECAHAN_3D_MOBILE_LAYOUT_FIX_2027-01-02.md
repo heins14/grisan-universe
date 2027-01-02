@@ -22,7 +22,12 @@ Batch #213 belum sesuai pada perangkat HP: joystick ikut bergeser, klaster tombo
 ## Pengujian
 - Memperbarui regression test untuk memastikan posisi joystick tetap kiri, posisi klaster dan busur skill dekat tombol serang, HUD/minimap fixed responsif, portrait/landscape, Fullscreen API, orientation lock, dan fallback mode fokus.
 - Preservation test tetap membandingkan semua source di luar blok perubahan yang disetujui.
-- Menunggu hasil CI menyeluruh sebelum merge dan deploy.
+- ## Hasil CI dan merge
+- PR #227 merged ke `main`; merge commit `c4e49e627f29512f0860545ce11c3420c23b8fd4`.
+- CI PR: 531/531 tes lulus, 0 gagal.
+- Content Pack tests, game core/room protocol/regression, Content Pack validation, TypeScript check, dan production build semuanya sukses.
+- Deploy Production dan arsip final menunggu penyelesaian setelah merge.
+
 - Uji fisik HP belum dilakukan; tidak akan diklaim seolah-olah sudah.
 
 ## Status
