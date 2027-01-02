@@ -50,3 +50,6 @@ Room Serpentine 3D adalah **shared live progress**, bukan dunia ular multiplayer
 - URL deployment langsung: https://grisan-universe-n6shtujmv-heins14-6684.vercel.app
 - Pemeriksaan produksi: Lounge mengembalikan HTTP 200 dan menampilkan Serpentine 3D pada pilihan room serta tautan MAIN BERSAMA; file adapter room mengembalikan HTTP 200; file HTML game asli tetap dilayani terpisah.
 - Workflow Code Archive otomatis berjalan setelah merge; arsip final tersedia pada workflow archive terbaru untuk commit main ini.
+
+- Arsip kode: workflow run `53229130434`, artifact `18436149180`, ukuran 1.393.232 byte, SHA-256 `de8db4e698370890643c9234ba83fcb01b1914918e9feca05f9ad3c528bf1073`, kedaluwarsa 2 April 2027. [Workflow arsip](https://github.com/heins14/grisan-universe/actions/runs/53229130434).
+
