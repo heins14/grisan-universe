@@ -193,7 +193,7 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
     block(0.09, 0.07, 0.09, skin, 0, 1.955, 0.39);
     block(0.025, 0.02, 0.018, earInner, -0.018, 1.94, 0.438);
     block(0.025, 0.02, 0.018, earInner, 0.018, 1.94, 0.438);
-  } else {
+  } else if (c.noseStyle === "wide") {
     block(0.14, 0.065, 0.08, skin, 0, 1.95, 0.39);
     block(0.035, 0.025, 0.02, earInner, -0.045, 1.93, 0.435);
     block(0.035, 0.025, 0.02, earInner, 0.045, 1.93, 0.435);
@@ -223,6 +223,7 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
   }
 
   // Hair volumes follow the papercraft head faces: top, left/right sides and back.
+  // Back of head: a separate rear hair panel for side and rear views.
   const hairBack = () => block(0.66, 0.56, 0.18, hair, 0, 2.08, -0.35);
   const hairSides = (length: number, depth = 0.2) => {
     for (const side of [-1, 1]) {
