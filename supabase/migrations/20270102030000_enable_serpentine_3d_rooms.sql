@@ -37,6 +37,13 @@ begin
   ) then
     raise exception 'already_in_room';
   end if;
+  if exists (
+    select 1 from public.racing_attempts
+    where player_id = p_host_player_id and status = 'active'
+      and room_id is null and attempt_type = 'practice'
+  ) then
+    raise exception 'active_solo_attempt';
+  end if;
 
   insert into public.racing_rooms(room_code, host_player_id, grade, max_players, game_slug)
   values (p_room_code, p_host_player_id, p_grade, 15, p_game_slug)
