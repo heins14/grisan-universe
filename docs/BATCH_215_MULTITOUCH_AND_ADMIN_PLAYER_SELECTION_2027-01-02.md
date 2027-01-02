@@ -35,3 +35,7 @@ Menyelesaikan dua perbaikan yang diminta tanpa mengubah mekanik inti Legenda Pec
 
 ## Rilis dan arsip
 Hasil CI, merge, deployment Production, versi Edge Function, workflow arsip, artifact, ukuran, dan SHA-256 akan ditambahkan setelah pipeline batch ini selesai.
+
+
+### Follow-up packaging adjustment
+The Edge Function bundle includes a local copy of the pure TKA identity predicate at `supabase/functions/admin-player-management/tka-identity.mjs`. The provisioning module now imports this local file so the Management API bundle contains every relative dependency. The shared application helper `src/lib/auth/tka-identity.mjs` remains unchanged; behavior and identity checks are identical. No database or authentication policy change.
