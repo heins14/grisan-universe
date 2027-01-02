@@ -46,6 +46,7 @@
             backdrop-filter: blur(8px);
             border: 1px solid rgba(255, 255, 255, 0.15);
         }
+    
     </style>
 </head>
 <body class="text-white h-screen w-screen relative overflow-hidden">
@@ -149,7 +150,6 @@
 
     <!-- Mobile Touch Controls (Visible on smaller screens) -->
     <div id="mobileControls" class="hidden fixed bottom-4 right-4 z-20 flex items-end gap-3 sm:hidden">
-        <!-- D-Pad -->
         <div class="grid grid-cols-3 gap-1.5 w-32 h-32 opacity-80">
             <div></div>
             <button data-dir="up" class="dpad-btn glass-panel rounded-xl flex items-center justify-center text-lg active:bg-amber-500/50">▲</button>
@@ -161,10 +161,7 @@
             <button data-dir="down" class="dpad-btn glass-panel rounded-xl flex items-center justify-center text-lg active:bg-amber-500/50">▼</button>
             <div></div>
         </div>
-        <!-- Action Button -->
-        <button onclick="handleInteract()" class="w-16 h-16 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-slate-900 font-bold text-2xl shadow-lg border-2 border-white/50 active:scale-90 transition flex items-center justify-center mb-4">
-            ⚔️
-        </button>
+        <button onclick="handleInteract()" class="w-16 h-16 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-slate-900 font-bold text-2xl shadow-lg border-2 border-white/50 active:scale-90 transition flex items-center justify-center mb-4">⚔️</button>
     </div>
 
     <!-- Desktop Interact Hint -->
@@ -667,6 +664,7 @@
         function checkAnswer(selected, correct, category, btn) {
             if (quizLocked || !currentEnemy) return;
             quizLocked = true;
+            window.dispatchEvent(new CustomEvent('grisan-native-answer', { detail: { correct: selected === correct } }));
             const fb = document.getElementById('quizFeedback');
             fb.classList.remove('hidden');
 

@@ -32,7 +32,10 @@
     .opt-btn:active { transform: scale(0.97); }
     .opt-correct { background-color: #22c55e !important; color: #fff !important; border-color: #14532d !important; }
     .opt-wrong { background-color: #ef4444 !important; color: #fff !important; border-color: #7f1d1d !important; }
-  </style>
+  
+/* Batch #220 safe-area spacing for the team controls. */
+#hud-bottom{padding-bottom:max(8px,env(safe-area-inset-bottom))!important;padding-left:max(8px,env(safe-area-inset-left))!important;padding-right:max(8px,env(safe-area-inset-right))!important}
+</style>
 </head>
 <body>
   <canvas id="game-canvas"></canvas>
@@ -1142,6 +1145,7 @@
       if (team === "red" && lockRed) return;
 
       const q = team === "blue" ? curQBlue : curQRed;
+      window.dispatchEvent(new CustomEvent('grisan-native-answer', { detail: { correct: idx === q.a } }));
       const fb = document.getElementById(team === "blue" ? "feedback-blue" : "feedback-red");
 
       if (team === "blue") lockBlue = true; else lockRed = true;

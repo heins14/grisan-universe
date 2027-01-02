@@ -847,17 +847,28 @@
     }
     updateCamera();
 
+    let dragPointerId = null;
     renderer.domElement.addEventListener('pointerdown', e => {
+      if (dragPointerId !== null) return;
+      dragPointerId = e.pointerId;
       isDragging = true; lastX = e.clientX; lastY = e.clientY;
+      renderer.domElement.setPointerCapture(e.pointerId);
     });
     window.addEventListener('pointermove', e => {
-      if (!isDragging) return;
+      if (!isDragging || e.pointerId !== dragPointerId) return;
       camTheta -= (e.clientX - lastX) * 0.007;
       camPhi = Math.max(0.32, Math.min(1.25, camPhi - (e.clientY - lastY) * 0.006));
       lastX = e.clientX; lastY = e.clientY;
       updateCamera();
     });
-    window.addEventListener('pointerup', () => { isDragging = false; });
+    function endCameraDrag(e) {
+      if (e && e.pointerId !== dragPointerId) return;
+      dragPointerId = null;
+      isDragging = false;
+    }
+    window.addEventListener('pointerup', endCameraDrag);
+    window.addEventListener('pointercancel', endCameraDrag);
+    renderer.domElement.addEventListener('lostpointercapture', endCameraDrag);
 
     document.getElementById('cam-rot-left').addEventListener('click', () => { camTheta -= 0.35; updateCamera(); });
     document.getElementById('cam-rot-right').addEventListener('click', () => { camTheta += 0.35; updateCamera(); });
@@ -1122,6 +1133,7 @@
         b.addEventListener('click', () => {
           Array.from(optBox.children).forEach(el => el.disabled = true);
           answeredCorrect = idx === q.ans;
+          if (!player.isAI) window.dispatchEvent(new CustomEvent('grisan-native-answer', { detail: { correct: answeredCorrect } }));
           if (answeredCorrect) {
             sfx.playCorrect();
             b.className = 'p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-100 font-bold text-emerald-900 flex items-center gap-2 text-sm';

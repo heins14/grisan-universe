@@ -11,6 +11,12 @@ type GameResult = {
   sessionId: string;
   answers: number[];
   score?: number;
+  metrics?: {
+    correctCount: number;
+    totalQuestions: number;
+    objectiveCompleted: boolean;
+    elapsedMs: number;
+  };
 };
 
 type SavedResult = {
@@ -19,6 +25,9 @@ type SavedResult = {
   correctCount: number;
   totalQuestions: number;
   nativeScore: number;
+  objectiveBonus?: number;
+  timeBonus?: number;
+  elapsedMs?: number;
 };
 
 type RoomPlayerProgress = {
@@ -58,9 +67,10 @@ export default function UniverseGamePlayerPage() {
   const isAethelgard = slug === "aethelgard-edu-rpg";
   const isNative3DGame = slug === "aethelgard-edu-rpg-3d" || slug === "legenda-pecahan-3d";
   const isAdapterGame = isNative3DGame || [
+    "dikejar-macan",
+    "charlie-sirkus-3d",
     "aethelgard-edu-rpg",
     "tarik-tambang-3d",
-    "kotak-ilmu-racing-v1",
     "kotak-ilmu-racing-v1",
     "kotak-ilmu-racing-v2",
     "tarik-tambang-3d-v2",
@@ -262,7 +272,7 @@ export default function UniverseGamePlayerPage() {
         try {
           const supabase = createClient();
           const { data, error } = await supabase.functions.invoke("universe-games", {
-            body: { action: "complete", sessionId: result.sessionId, answers: result.answers, score: result.score ?? 0 },
+            body: { action: "complete", sessionId: result.sessionId, answers: result.answers, score: result.score ?? 0, ...(result.metrics ? { metrics: result.metrics } : {}) },
           });
           if (error || !data || data.error) throw new Error(data?.error || error?.message || "Hasil belum dapat disimpan.");
 
@@ -272,6 +282,9 @@ export default function UniverseGamePlayerPage() {
             totalQuestions?: number;
             duplicate?: boolean;
             nativeScore?: number;
+            objectiveBonus?: number;
+            timeBonus?: number;
+            elapsedMs?: number;
           } | undefined;
           handledSessionsRef.current.add(result.sessionId);
           queuedSessionsRef.current.delete(result.sessionId);
@@ -283,6 +296,9 @@ export default function UniverseGamePlayerPage() {
             correctCount: Number(response?.correctCount ?? 0),
             totalQuestions: Number(response?.totalQuestions ?? result.answers.length),
             nativeScore: Number(response?.nativeScore ?? 0),
+            objectiveBonus: Number(response?.objectiveBonus ?? 0),
+            timeBonus: Number(response?.timeBonus ?? 0),
+            elapsedMs: Number(response?.elapsedMs ?? 0),
           });
           setNotice("Poin permainan berhasil dicatat! Mau main lagi?");
         } catch {
@@ -319,8 +335,12 @@ export default function UniverseGamePlayerPage() {
               typeof item.sessionId !== "string" || !uuidPattern.test(item.sessionId) ||
               !Array.isArray(item.answers) || item.answers.length > 5 ||
               item.answers.some((answer: unknown) => !Number.isInteger(answer) || Number(answer) < 0 || Number(answer) > 3) ||
+              (item.metrics !== undefined && (!item.metrics || !Number.isInteger(item.metrics.correctCount) || item.metrics.correctCount < 0 || item.metrics.correctCount > 20 ||
+                !Number.isInteger(item.metrics.totalQuestions) || item.metrics.totalQuestions < 0 || item.metrics.totalQuestions > 20 ||
+                item.metrics.correctCount > item.metrics.totalQuestions || typeof item.metrics.objectiveCompleted !== "boolean" ||
+                !Number.isInteger(item.metrics.elapsedMs) || item.metrics.elapsedMs < 1 || item.metrics.elapsedMs > 7200000)) ||
               queuedSessionsRef.current.has(item.sessionId) || handledSessionsRef.current.has(item.sessionId)) continue;
-          const result: GameResult = { type: "grisan-universe:game-complete", slug: item.slug, sessionId: item.sessionId, answers: item.answers };
+          const result: GameResult = { type: "grisan-universe:game-complete", slug: item.slug, sessionId: item.sessionId, answers: item.answers, ...(item.metrics ? { metrics: item.metrics } : {}) };
           queuedSessionsRef.current.add(result.sessionId);
           saveQueueRef.current.push(result);
         }
@@ -343,7 +363,7 @@ export default function UniverseGamePlayerPage() {
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
       if (event.source !== iframeRef.current?.contentWindow) return;
-      const value = event.data as { type?: string; slug?: string; sessionId?: string; answers?: unknown; score?: unknown; requestId?: string } | null;
+      const value = event.data as { type?: string; slug?: string; sessionId?: string; answers?: unknown; score?: unknown; metrics?: unknown; requestId?: string } | null;
       if (!value || typeof value !== "object") return;
 
       if (value.type === "grisan-universe:game-next-round") {
@@ -388,7 +408,14 @@ export default function UniverseGamePlayerPage() {
       if (value.slug !== slug || value.sessionId !== activeSessionIdRef.current) return;
       if (!Array.isArray(value.answers) || value.answers.length > 5 ||
           value.answers.some(answer => !Number.isInteger(answer) || answer < 0 || answer > 3)) return;
-      if (value.score !== undefined && !Number.isInteger(value.score)) return;
+      if (value.score !== undefined && (!Number.isInteger(value.score) || Number(value.score) < 0 || Number(value.score) > 1000000000)) return;
+      if (value.metrics !== undefined) {
+        const metrics = value.metrics as { correctCount?: unknown; totalQuestions?: unknown; objectiveCompleted?: unknown; elapsedMs?: unknown };
+        if (!metrics || !Number.isInteger(metrics.correctCount) || Number(metrics.correctCount) < 0 || Number(metrics.correctCount) > 20 ||
+            !Number.isInteger(metrics.totalQuestions) || Number(metrics.totalQuestions) < 0 || Number(metrics.totalQuestions) > 20 ||
+            Number(metrics.correctCount) > Number(metrics.totalQuestions) || typeof metrics.objectiveCompleted !== "boolean" ||
+            !Number.isInteger(metrics.elapsedMs) || Number(metrics.elapsedMs) < 1 || Number(metrics.elapsedMs) > 7200000) return;
+      }
       trackSave(value as GameResult);
     };
     window.addEventListener("message", onMessage);
@@ -515,7 +542,14 @@ export default function UniverseGamePlayerPage() {
       {notice && (
         <aside role="status" style={{ position: "fixed", zIndex: 20, left: 12, right: 12, bottom: 12, maxWidth: 520, margin: "0 auto", padding: 14, borderRadius: 16, background: saved ? "#14532d" : "#7c2d12", boxShadow: "0 8px 30px #0008" }}>
           <strong>{notice}</strong>
-          {saved && <p style={{ margin: "6px 0 0" }}>+{saved.pointsAwarded} Poin Universe · {isAdapterGame ? "hasil permainan" : saved.correctCount + "/" + saved.totalQuestions + " benar"}{isAdapterGame ? (slug === "aethelgard-edu-rpg-3d" ? " · Gold " : " · Skor game ") + saved.nativeScore : ""}{saved.duplicate ? " · hasil sebelumnya sudah tercatat" : ""}</p>}
+          {saved && <p style={{ margin: "6px 0 0" }}>
+            +{saved.pointsAwarded} Poin Universe · {isAdapterGame ? saved.correctCount + "/" + saved.totalQuestions + " benar/pasangan" : saved.correctCount + "/" + saved.totalQuestions + " benar"}
+            {isAdapterGame ? " · Skor game " + saved.nativeScore : ""}
+            {saved.objectiveBonus ? " · Objective +" + saved.objectiveBonus + " XP" : ""}
+            {saved.timeBonus ? " · Rekor waktu +" + saved.timeBonus + " XP" : ""}
+            {saved.elapsedMs ? " · " + Math.floor(saved.elapsedMs / 60000).toString().padStart(2, "0") + ":" + Math.floor((saved.elapsedMs % 60000) / 1000).toString().padStart(2, "0") : ""}
+            {saved.duplicate ? " · hasil sebelumnya sudah tercatat" : ""}
+          </p>}
           {pending && !saving && !saved && (
             <button onClick={() => void drainSaveQueue()} style={{ marginTop: 10, padding: "8px 12px", borderRadius: 10, background: "#fff", color: "#7c2d12", fontWeight: 800 }}>
               Coba Simpan Lagi

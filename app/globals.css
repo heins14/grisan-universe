@@ -2285,3 +2285,50 @@ html:has(.buto-playing),body:has(.buto-playing){height:100%;overflow:hidden}
 .player-select-check{flex:none;margin:0!important;padding:3px}
 .player-selection-toolbar button{white-space:nowrap}
 @media(max-width:620px){.player-selection-toolbar{align-items:flex-start}.player-selection-toolbar span{margin-left:0}.player-selection-toolbar button{width:100%}.player-select-check{order:0}}
+
+
+/* Batch #220: use per-game scene artwork instead of emoji-only theme cards. */
+.lounge-clubhouse-layout .lounge-world-art { position:relative; display:block; overflow:hidden; isolation:isolate; background:#18384a; }
+.lounge-clubhouse-layout .lounge-world-art::before,
+.lounge-clubhouse-layout .lounge-world-art::after { display:none; }
+.lounge-clubhouse-layout .lounge-world-art img { object-fit:cover; object-position:center; transition:transform .25s ease; }
+.lounge-clubhouse-layout .lounge-world-card:hover .lounge-world-art img { transform:scale(1.045); }
+.lounge-clubhouse-layout .lounge-world-art>small { position:absolute;left:9px;bottom:8px;z-index:3;padding:4px 7px;border-radius:999px;background:#102b3cbb;color:#fff;font-size:8px;font-weight:1000;letter-spacing:.08em;text-shadow:none; }
+@media(prefers-reduced-motion:reduce){.lounge-clubhouse-layout .lounge-world-art img{transition:none}.lounge-clubhouse-layout .lounge-world-card:hover .lounge-world-art img{transform:none}}
+
+
+/* Batch #220 — safe-area and narrow-screen corrections for non-combat game HUDs. */
+.buto-scene-touch{touch-action:pan-y}
+.buto-playing .buto-controls{right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom))}
+.buto-playing .buto-boost-button{left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom))}
+.buto-playing .race-audio-controls{top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}
+@media(max-height:520px) and (orientation:landscape){
+  .buto-playing .buto-controls{top:auto!important;right:max(8px,env(safe-area-inset-right))!important;bottom:max(8px,env(safe-area-inset-bottom))!important}
+  .buto-playing .buto-controls button{min-width:40px;min-height:40px}
+  .buto-playing .buto-boost-button{left:max(8px,env(safe-area-inset-left))!important;bottom:max(8px,env(safe-area-inset-bottom))!important}
+  .buto-playing .race-audio-controls{top:max(8px,env(safe-area-inset-top))!important;right:max(8px,env(safe-area-inset-right))!important}
+}
+.misi-pulau-floating-topbar{padding-top:env(safe-area-inset-top)}
+.misi-pulau-hud-top{top:calc(70px + env(safe-area-inset-top))}
+.misi-pulau-hud-controls{left:max(22px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom))}
+.misi-pulau-hud-challenge{bottom:max(22px,env(safe-area-inset-bottom))}
+.misi-pulau-hud-bottom{right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom))}
+.misi-pulau-camera-pad{right:max(20px,env(safe-area-inset-right))}
+.misi-pulau-joystick{left:max(18px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom))}
+@media(max-width:700px){
+  .misi-pulau-floating-topbar{height:calc(54px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
+  .misi-pulau-hud-top{top:calc(62px + env(safe-area-inset-top))}
+  .misi-pulau-hud-controls{left:max(10px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom))}
+  .misi-pulau-hud-challenge{bottom:max(12px,env(safe-area-inset-bottom))}
+  .misi-pulau-hud-bottom{right:max(10px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom))}
+  .misi-pulau-camera-pad{right:max(9px,env(safe-area-inset-right))}
+  .misi-pulau-joystick{left:max(10px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom))}
+}
+@media(max-width:360px){
+  .misi-pulau-joystick{width:88px;height:88px}
+  .misi-pulau-joystick-knob{width:40px;height:40px}
+  .misi-pulau-hud-challenge{right:max(8px,env(safe-area-inset-right));width:calc(100% - 112px);padding:10px}
+  .misi-pulau-hud-challenge>strong{font-size:.9rem}
+  .misi-pulau-hud-challenge input{padding:8px}
+  .misi-pulau-hud-challenge button{padding:0 10px}
+}

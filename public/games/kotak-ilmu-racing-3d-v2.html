@@ -57,6 +57,10 @@
     .racing-steer-thumb{width:38%;height:38%;border:3px solid #fff;border-radius:50%;background:linear-gradient(145deg,#93c5fd,#1d4ed8);box-shadow:0 3px 10px #0009;pointer-events:none;transform:translate(0,0)}
     .racing-steer-label{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:900;letter-spacing:.12em;color:#dbeafe;text-shadow:0 1px 4px #000;white-space:nowrap}
     @media(max-height:520px) and (orientation:landscape){.racing-steer-joystick{width:72px;height:72px}.racing-steer-label{font-size:8px;bottom:-14px}}
+
+/* Batch #220 keep the steering joystick and gas control above the bottom safe area. */
+#racing-steer-joystick{margin-bottom:env(safe-area-inset-bottom)}
+#btn-gas{margin-bottom:env(safe-area-inset-bottom)}
 </style>
 </head>
 <body class="text-white">
@@ -1276,6 +1280,7 @@
           clearInterval(activeQuizTimer);
           Array.from(optsEl.children).forEach(el => el.disabled = true);
           totalQuizAnswered++;
+          window.dispatchEvent(new CustomEvent('grisan-native-answer', { detail: { correct: idx === qData.a } }));
           const player = racers[0];
           if (idx === qData.a) {
             totalQuizCorrect++;

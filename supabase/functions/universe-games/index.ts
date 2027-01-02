@@ -298,12 +298,48 @@ Deno.serve(async (req: Request) => {
     if (!Number.isInteger(nativeScore) || nativeScore < 0 || nativeScore > 1000000000) {
       return reply({ error: "Ringkasan skor game tidak valid." }, 400);
     }
-    const { data, error } = await admin.rpc("complete_universe_game_session", {
-      p_session_id: sessionId,
-      p_player_id: userData.user.id,
-      p_answers: answers,
-      p_completed_at: new Date().toISOString(),
-    });
+    const { data: sessionInfo, error: sessionInfoError } = await admin.from("universe_game_sessions")
+      .select("game_slug")
+      .eq("id", sessionId)
+      .eq("player_id", userData.user.id)
+      .maybeSingle();
+    if (sessionInfoError || !sessionInfo) return reply({ error: "Sesi game tidak ditemukan." }, 404);
+
+    const nativeGameSlugs = [
+      "dikejar-macan", "charlie-sirkus-3d",
+      "aethelgard-edu-rpg", "aethelgard-edu-rpg-3d", "legenda-pecahan-3d",
+      "tarik-tambang-3d", "tarik-tambang-3d-v2", "kotak-ilmu-racing-v1",
+      "kotak-ilmu-racing-v2", "monopoli-edukasi-3d", "ular-pecahan-fraction-io",
+      "serpentine-3d", "tantangan-ingatan",
+    ];
+    const metrics = body.metrics as Record<string, unknown> | undefined;
+    const hasNativeMetrics = nativeGameSlugs.includes(sessionInfo.game_slug) && metrics !== undefined;
+    if (hasNativeMetrics && (
+      !metrics || !Number.isInteger(metrics.correctCount) || Number(metrics.correctCount) < 0 || Number(metrics.correctCount) > 20 ||
+      !Number.isInteger(metrics.totalQuestions) || Number(metrics.totalQuestions) < 0 || Number(metrics.totalQuestions) > 20 ||
+      Number(metrics.correctCount) > Number(metrics.totalQuestions) ||
+      typeof metrics.objectiveCompleted !== "boolean" ||
+      !Number.isInteger(metrics.elapsedMs) || Number(metrics.elapsedMs) < 1 || Number(metrics.elapsedMs) > 7200000
+    )) return reply({ error: "Metrik hasil permainan tidak valid." }, 400);
+
+    const completedAt = new Date().toISOString();
+    const { data, error } = hasNativeMetrics
+      ? await admin.rpc("complete_native_universe_game_session", {
+          p_session_id: sessionId,
+          p_player_id: userData.user.id,
+          p_correct_count: Number(metrics?.correctCount),
+          p_total_questions: Number(metrics?.totalQuestions),
+          p_native_score: nativeScore,
+          p_elapsed_ms: Number(metrics?.elapsedMs),
+          p_objective_completed: Boolean(metrics?.objectiveCompleted),
+          p_completed_at: completedAt,
+        })
+      : await admin.rpc("complete_universe_game_session", {
+          p_session_id: sessionId,
+          p_player_id: userData.user.id,
+          p_answers: answers,
+          p_completed_at: completedAt,
+        });
     if (error) {
       const message = error.message ?? "";
       if (message.includes("game_session_not_found")) {
@@ -317,18 +353,15 @@ Deno.serve(async (req: Request) => {
       }
       return reply({ error: "Hasil game belum dapat disimpan." }, 500);
     }
-    const { data: session } = await admin.from("universe_game_sessions")
-      .select("game_slug")
-      .eq("id", sessionId)
-      .eq("player_id", userData.user.id)
-      .maybeSingle();
     let nativeScoreSaved = 0;
-    if (session?.game_slug) {
-      const { error: scoreError } = await admin.from("universe_game_sessions")
-        .update({ native_score: nativeScore })
-        .eq("id", sessionId)
-        .eq("player_id", userData.user.id);
-      if (scoreError) return reply({ error: "Hasil game tersimpan, tetapi rekap skor belum lengkap. Silakan coba lagi." }, 500);
+    if (sessionInfo.game_slug) {
+      if (!hasNativeMetrics) {
+        const { error: scoreError } = await admin.from("universe_game_sessions")
+          .update({ native_score: nativeScore })
+          .eq("id", sessionId)
+          .eq("player_id", userData.user.id);
+        if (scoreError) return reply({ error: "Hasil game tersimpan, tetapi rekap skor belum lengkap. Silakan coba lagi." }, 500);
+      }
       nativeScoreSaved = nativeScore;
     }
     return reply({ result: { ...(data ?? {}), nativeScore: nativeScoreSaved } });

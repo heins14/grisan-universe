@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { TouchEvent } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import ThreeRacingScene from "../components/three-racing-scene";
 import { useRaceAudio } from "./use-race-audio";
@@ -52,8 +52,9 @@ export default function RacingPage() {
   const [coins, setCoins] = useState(0);
   const [distanceScore, setDistanceScore] = useState(0);
   const [paused, setPaused] = useState(true);
-  const touchStart = useRef<number | null>(null);
-  const touchStartY = useRef<number | null>(null);
+  const pointerStartX = useRef<number | null>(null);
+  const pointerStartY = useRef<number | null>(null);
+  const steeringPointerId = useRef<number | null>(null);
   const livesRef = useRef(3);
   const autoStartRequested = useRef(false);
   const startLockRef = useRef(false);
@@ -410,13 +411,16 @@ export default function RacingPage() {
     setPaused(false);
   }
 
-  function handleTouchEnd(event: TouchEvent<HTMLDivElement>) {
-    const start = touchStart.current; touchStart.current = null;
-    const startY = touchStartY.current; touchStartY.current = null;
+  function handlePointerEnd(event: ReactPointerEvent<HTMLDivElement>) {
+    if (steeringPointerId.current !== event.pointerId) return;
+    const start = pointerStartX.current;
+    const startY = pointerStartY.current;
+    steeringPointerId.current = null;
+    pointerStartX.current = null;
+    pointerStartY.current = null;
     if (start === null || paused || quizOpen) return;
-    const touch = event.changedTouches[0];
-    const dx = touch.clientX - start;
-    const dy = touch.clientY - (startY ?? touch.clientY);
+    const dx = event.clientX - start;
+    const dy = event.clientY - (startY ?? event.clientY);
     if (Math.abs(dx) > 18 && Math.abs(dx) > Math.abs(dy) * 1.15) {
       setLane(value => Math.max(0, Math.min(2, value + (dx > 0 ? 1 : -1))));
       return;
@@ -429,6 +433,13 @@ export default function RacingPage() {
       else if (side >= 0.58) setLane(value => Math.min(2, value + 1));
     }
   }
+
+  const resetSteeringPointer = useCallback((event?: ReactPointerEvent<HTMLDivElement>) => {
+    if (event && steeringPointerId.current !== event.pointerId) return;
+    steeringPointerId.current = null;
+    pointerStartX.current = null;
+    pointerStartY.current = null;
+  }, []);
 
   const panelVisible = !started || loading || authRequired || quizOpen || escaped || (finished && !finishRun) || (paused && started);
 
@@ -454,13 +465,17 @@ export default function RacingPage() {
           {recoveredSession ? <p className="race-instruction" role="status">Sesi sebelumnya dipulihkan dari soal terakhir yang tersimpan. Tampilan lintasan dimulai ulang, tetapi progres soal dan BOOST tetap dilanjutkan.</p> : null}
         </div>
         <div className="buto-scene-touch"
-          onTouchStart={event => {
+          onPointerDown={event => {
             if ((event.target as HTMLElement).closest("button")) return;
-            touchStart.current = event.touches[0].clientX;
-            touchStartY.current = event.touches[0].clientY;
+            if (steeringPointerId.current !== null || (event.pointerType === "mouse" && event.button !== 0)) return;
+            steeringPointerId.current = event.pointerId;
+            pointerStartX.current = event.clientX;
+            pointerStartY.current = event.clientY;
+            event.currentTarget.setPointerCapture(event.pointerId);
           }}
-          onTouchEnd={handleTouchEnd}
-          onTouchCancel={() => { touchStart.current = null; touchStartY.current = null; }}>
+          onPointerUp={handlePointerEnd}
+          onPointerCancel={resetSteeringPointer}
+          onLostPointerCapture={resetSteeringPointer}>
           <ThreeRacingScene key={attemptId} lane={lane} boost={boostActive ? 100 : 0} paused={paused} stopped={escaped} finishGate={finishRun} questionRound={question?.round ?? 1} roomRace={raceMode} remotePlayers={remotePlayers} localGridPosition={gridPosition}
             onHit={loseLife} onCoin={() => { setCoins(value => value + 1); audio.play("coin"); }} onQuizGate={openQuizGate} onFinish={finishRace} />
           <div className="race-audio-controls" aria-label="Pengaturan audio balapan">
