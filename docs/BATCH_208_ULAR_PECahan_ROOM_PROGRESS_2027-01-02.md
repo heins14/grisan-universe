@@ -27,8 +27,26 @@ Menambahkan Ular Pecahan — Fraction.io ke pilihan room Lounge dengan pola shar
 - Regression assertion memastikan HTML asli Fraction.io tidak memuat adapter room atau bridge.
 - CI wajib menjalankan seluruh game tests, Content Pack tests/validation, TypeScript, production build, Supabase Functions CI, serta Database Migration CI pada database lokal kosong.
 
+## Hasil pengujian
+- Mini Universe CI: **522/522 game/regression tests lulus**, Content Pack tests dan validation lulus, TypeScript check lulus, production build lulus.
+- Supabase Functions CI: lulus; Deno type-check untuk `racing-lobby` lulus.
+- Database Migration CI: seluruh migration berhasil di-reset pada database lokal kosong dan lifecycle integration tests lulus.
+- CI PR #221 dan CI main commit `484aa4260d48af06358fbfbb0bfd4e06c53e6259` berhasil.
+
 ## Status deployment
-Menunggu CI PR. Migration dan Edge Function belum diterapkan ke Supabase produksi; Vercel production belum di-deploy.
+- PR #221 digabung ke `main` melalui squash merge: commit `484aa4260d48af06358fbfbb0bfd4e06c53e6259`.
+- Supabase migration tercatat sebagai `enable_ular_pecahan_fraction_io_rooms`, versi remote `20270102013829`.
+- Verifikasi SQL produksi: constraint room memuat slug Fraction.io, guard `active_solo_attempt` tetap ada, dan registry game Fraction.io tetap aktif.
+- Edge Function `racing-lobby`: **ACTIVE v23**, JWT verification tetap aktif.
+- Vercel: **READY**, deployment `dpl_65z6vqjxuxtzquBEvkuiz6Nbagsu`, commit main di atas; alias `mini-universe.vercel.app` terpasang.
+- Build produksi mengompilasi route Lounge dan Hub game Fraction.io. Uji browser/perangkat langsung belum dilakukan.
+
+## Arsip kode
+- GitHub Actions Code Archive run: `53230662964`.
+- Artifact ID: `18438117800`; ukuran 1.395.551 byte.
+- SHA-256: `26fe923e4a47c8700bbf601a4ad7c3f047a647f67a6da3b8b58239d1f024eedd`.
+- Berlaku sampai 2 April 2027.
+- [Workflow arsip Batch #208](https://github.com/heins14/grisan-universe/actions/runs/53230662964).
 
 ## Batas multiplayer
 Fraction.io dalam room adalah **shared live progress**, bukan satu arena multiplayer. Pemain saling melihat skor dan jawaban benar, tetapi ular, AI, arena, tile, dan collision tetap berjalan terpisah di perangkat masing-masing.
