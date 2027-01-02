@@ -145,7 +145,7 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
   }
   // Facial features are separate meshes so each option changes the actual 3D face.
   for (const side of [-1, 1]) {
-    const eyeY = c.expression === "sleepy" ? 2.075 : 2.08;
+    const eyeY = c.eyeStyle === "sleepy" ? 2.075 : 2.08;
     const eyeWidth = c.eyeStyle === "wide" || c.eyeStyle === "anime" ? 0.105 : 0.075;
     const eyeHeight = c.eyeStyle === "sleepy" || c.expression === "serious" ? 0.035 : c.eyeStyle === "anime" ? 0.12 : 0.075;
     block(eyeWidth, eyeHeight, 0.045, eyes, side * 0.16, eyeY, 0.337);
