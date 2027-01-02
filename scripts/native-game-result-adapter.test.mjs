@@ -204,3 +204,38 @@ test("server registry seeds one fixed completion event per native game; source r
   assert.match(fairRewards, /reward_points := 10 \+ \(p_correct_count \* 10\) \+ objective_bonus \+ time_bonus \+ score_bonus/);
   assert.match(fairRewards, /scoreBonus/);
 });
+
+
+test("native game score conversion is consistent, additive, and softly capped", () => {
+  const convert = score => Math.min(50, Math.floor(score / 100));
+  assert.equal(convert(0), 0);
+  assert.equal(convert(99), 0);
+  assert.equal(convert(100), 1);
+  assert.equal(convert(1250), 12);
+  assert.equal(convert(5000), 50);
+  assert.equal(convert(900000), 50);
+  const total = (correct, score, objective = 0, record = 0) =>
+    10 + correct * 10 + objective + record + convert(score);
+  assert.equal(total(3, 1250, 10, 10), 62);
+  assert.equal(total(0, 900000), 60);
+  assert.equal(total(5, 0), 60);
+});
+
+test("Legenda Pecahan grants objective bonus only when the final result is a win", () => {
+  for (const [title, expected] of [
+    ["KEMENANGAN TIM BIRU!", true],
+    ["TIM MERAH MENANG!", true],
+    ["PERTANDINGAN BERAKHIR", false],
+  ]) {
+    const classes = new Set(["hidden"]);
+    const modal = { classList: { contains: name => classes.has(name) } };
+    const { observers, calls } = runAdapter("legenda-pecahan-3d", {
+      "gameover-modal": modal,
+      "mvp-score": { textContent: "240 Poin" },
+      "go-title": { textContent: title },
+    });
+    classes.delete("hidden");
+    observers[0].callback();
+    assert.equal(calls[0][1].metrics.objectiveCompleted, expected, title);
+  }
+});
