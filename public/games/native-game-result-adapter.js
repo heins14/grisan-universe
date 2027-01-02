@@ -59,9 +59,9 @@
       if (!text || text === lastText) return;
       lastText = text;
       const correct = config.correctPattern.test(text);
-      if (correct || config.wrongPattern.test(text)) {
-        totalQuestions = Math.min(20, totalQuestions + 1);
-        if (correct) correctCount = Math.min(20, correctCount + 1);
+      if ((correct || config.wrongPattern.test(text)) && totalQuestions < 20) {
+        totalQuestions += 1;
+        if (correct) correctCount += 1;
       }
     };
     new MutationObserver(check).observe(feedback, { attributes: true, childList: true, subtree: true, characterData: true });
@@ -77,8 +77,9 @@
       if (correct) correctCount = Math.min(config.fixedTotalQuestions, correctCount + 1);
       return;
     }
-    totalQuestions = Math.min(20, totalQuestions + 1);
-    if (correct) correctCount = Math.min(20, correctCount + 1);
+    if (totalQuestions >= 20) return;
+    totalQuestions += 1;
+    if (correct) correctCount += 1;
   });
 
   const submit = (score = 0, objectiveOverride) => {
