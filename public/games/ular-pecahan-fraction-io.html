@@ -216,7 +216,7 @@
     .popup-float {
       animation: floatUp 1.55s ease-out forwards;
     }
-  </style>
+      #btnBoost { touch-action:none; }\n</style>
 </head>
 <body>
 
@@ -1441,47 +1441,55 @@
       joyThumb.style.transform = "translate(0px, 0px)";
     }
 
-    joyBase.addEventListener("mousedown", e => {
+    let joyPointerId = null;
+    function releaseJoystick(event) {
+      if (event && joyPointerId !== event.pointerId) return;
+      joyPointerId = null;
+      resetJoy();
+    }
+    joyBase.addEventListener("pointerdown", event => {
+      if (joyPointerId !== null) return;
+      event.preventDefault();
       Sound.init();
+      joyPointerId = event.pointerId;
+      joyBase.setPointerCapture(event.pointerId);
       joyVec.active = true;
-      handleJoyMove(e.clientX, e.clientY);
+      handleJoyMove(event.clientX, event.clientY);
     });
-    window.addEventListener("mousemove", e => {
-      if (joyVec.active) handleJoyMove(e.clientX, e.clientY);
+    joyBase.addEventListener("pointermove", event => {
+      if (joyPointerId === event.pointerId && joyVec.active) handleJoyMove(event.clientX, event.clientY);
     });
-    window.addEventListener("mouseup", () => {
-      if (joyVec.active) resetJoy();
-    });
+    joyBase.addEventListener("pointerup", releaseJoystick);
+    joyBase.addEventListener("pointercancel", releaseJoystick);
+    joyBase.addEventListener("lostpointercapture", releaseJoystick);
 
-    joyBase.addEventListener("touchstart", e => {
-      Sound.init();
-      joyVec.active = true;
-      const t = e.touches[0];
-      handleJoyMove(t.clientX, t.clientY);
-    }, { passive: true });
-    joyBase.addEventListener("touchmove", e => {
-      if (!joyVec.active) return;
-      const t = e.touches[0];
-      handleJoyMove(t.clientX, t.clientY);
-    }, { passive: true });
-    joyBase.addEventListener("touchend", resetJoy);
-    joyBase.addEventListener("touchcancel", resetJoy);
-
-    // Boost button (mouse & touch)
+    // Boost can be held with a second finger while steering.
     const btnBoost = document.getElementById("btnBoost");
-    btnBoost.addEventListener("mousedown", () => { Sound.init(); boostHeld = true; btnBoost.classList.add("active"); });
-    btnBoost.addEventListener("mouseup", () => { boostHeld = false; btnBoost.classList.remove("active"); });
-    btnBoost.addEventListener("mouseleave", () => { boostHeld = false; btnBoost.classList.remove("active"); });
-    btnBoost.addEventListener("touchstart", e => { e.preventDefault(); Sound.init(); boostHeld = true; btnBoost.classList.add("active"); }, { passive: false });
-    btnBoost.addEventListener("touchend", () => { boostHeld = false; btnBoost.classList.remove("active"); });
-    btnBoost.addEventListener("touchcancel", () => { boostHeld = false; btnBoost.classList.remove("active"); });
+    let boostPointerId = null;
+    function releaseBoost(event) {
+      if (event && boostPointerId !== event.pointerId) return;
+      boostPointerId = null;
+      boostHeld = false;
+      btnBoost.classList.remove("active");
+    }
+    btnBoost.addEventListener("pointerdown", event => {
+      if (boostPointerId !== null) return;
+      event.preventDefault();
+      Sound.init();
+      boostPointerId = event.pointerId;
+      btnBoost.setPointerCapture(event.pointerId);
+      boostHeld = true;
+      btnBoost.classList.add("active");
+    });
+    btnBoost.addEventListener("pointerup", releaseBoost);
+    btnBoost.addEventListener("pointercancel", releaseBoost);
+    btnBoost.addEventListener("lostpointercapture", releaseBoost);
 
     // Release held controls if the browser loses focus (for example, app switching).
     window.addEventListener("blur", () => {
       Object.keys(keys).forEach(key => { keys[key] = false; });
-      boostHeld = false;
-      btnBoost.classList.remove("active");
-      resetJoy();
+      releaseBoost();
+      releaseJoystick();
     });
 
     // Power-up buttons
