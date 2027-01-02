@@ -25,4 +25,11 @@ Menata HUD, minimap, status hero, skor/timer, pause, speaker, joystick, dan tomb
 ## Verifikasi otomatis
 Tes preservation diperbarui untuk mengizinkan blok CSS mobile, markup tombol fullscreen, dan handler fullscreen yang disetujui; source lainnya tetap dibandingkan byte/struktur secara ketat. Tes memeriksa breakpoint, ukuran minimap, posisi joystick/cluster aksi, tombol attack, API fullscreen, aturan layar pendek, serta kondisi sembunyikan widget pengumuman khusus slug Legenda Pecahan 3D. CI lengkap masih harus dijalankan setelah perubahan terakhir.
 
-Status saat penulisan: menunggu CI lengkap untuk commit akhir, merge, deployment Production, dan arsip final.
+## Hasil akhir
+- PR #226: merged ke `main`.
+- Merge commit: `70bb92d57c6fff4af21af65b1cef7edffa475478`.
+- CI PR final: 531/531 tes lulus; Content Pack tests, game core/room protocol/regression, validasi Content Pack, TypeScript check, dan production build lulus.
+- CI Main: workflow run `53253461750` sukses.
+- Vercel Production: READY; deployment `dpl_3mLwUUdxHVeRHAg6kbSWmbgJLFie`; alias `https://mini-universe.vercel.app`.
+- Arsip kode otomatis dibuat oleh workflow Code Archive setelah merge; pembaruan dokumentasi ini juga memicu pengarsipan ulang agar arsip akhir memuat catatan deployment yang sudah lengkap.
+- Pengujian perangkat fisik belum dilakukan; seluruh pemeriksaan kode dan build otomatis berhasil.
