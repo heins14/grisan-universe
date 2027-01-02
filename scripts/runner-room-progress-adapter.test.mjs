@@ -164,11 +164,14 @@ test("Fraction.io adapter publishes score, cumulative correct-answer progress, a
 
   question.textContent = "• Soal 3/16";
   result.tick();
+  assert.equal(result.sent.at(-1).data.progress, 2);
+  question.textContent = "• Soal 16/16";
+  result.tick();
   question.textContent = "• Soal 1/16";
   result.tick();
-  assert.equal(result.sent.at(-1).data.progress, 3, "question wrap is counted as one new correct answer");
+  assert.equal(result.sent.at(-1).data.progress, 16, "the natural 16-to-1 wrap counts as one new correct answer");
 
-  nodes.finalCorrect.textContent = "3";
+  nodes.finalCorrect.textContent = "16";
   gameOver.classList.contains = (name) => name !== "hidden";
   result.tick();
   assert.equal(result.sent.at(-1).data.status, "finished");
