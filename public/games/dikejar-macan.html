@@ -26,6 +26,25 @@
       100% { transform: scale(1); opacity: 1; }
     }
     .animate-pop { animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+    .runner-joystick {
+      position: relative; flex: 0 0 auto; width: clamp(108px, 25vw, 142px); height: clamp(108px, 25vw, 142px);
+      border: 2px solid rgba(255,255,255,.78); border-radius: 50%;
+      background: radial-gradient(circle, rgba(16,70,54,.76) 0 28%, rgba(7,39,34,.84) 70%);
+      box-shadow: 0 8px 24px rgba(0,0,0,.42), inset 0 0 0 5px rgba(255,255,255,.10);
+      touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab;
+    }
+    .runner-joystick:active { cursor: grabbing; }
+    .runner-joystick-direction { position:absolute; z-index:1; color:#fff; font:900 13px/1 system-ui,sans-serif; opacity:.9; pointer-events:none; text-shadow:0 1px 4px #000; }
+    .runner-joystick-direction.up { top:9px; left:50%; transform:translateX(-50%); }
+    .runner-joystick-direction.right { right:9px; top:50%; transform:translateY(-50%); }
+    .runner-joystick-direction.down { bottom:9px; left:50%; transform:translateX(-50%); }
+    .runner-joystick-direction.left { left:9px; top:50%; transform:translateY(-50%); }
+    .runner-joystick-center { position:absolute; inset:34%; border:1px solid #ffffff55; border-radius:50%; background:#ffffff12; pointer-events:none; }
+    .runner-joystick-knob { position:absolute; z-index:2; left:50%; top:50%; width:38%; height:38%; border:2px solid #fff; border-radius:50%; background:linear-gradient(145deg,#f8fffc,#9de9c9); box-shadow:0 4px 12px #0008; transform:translate(-50%,-50%); pointer-events:none; }
+    @media (max-height:520px) and (orientation:landscape) {
+      .runner-joystick { width:clamp(88px,18vh,112px); height:clamp(88px,18vh,112px); }
+      .runner-joystick-direction { font-size:11px; }
+    }
     #red-flash {
       pointer-events: none;
       opacity: 0;
@@ -92,14 +111,14 @@
         </div>
       </div>
 
-      <!-- Kanan Bawah: Kontrol Sentuh On-Screen (Mobile / IFP) -->
-      <div class="pointer-events-auto flex items-center gap-2">
-        <button id="btn-left" class="btn-game bg-white/80 hover:bg-white text-emerald-950 font-bold w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border-2 border-emerald-900/40 shadow-lg text-xl">⬅️</button>
-        <div class="flex flex-col gap-1.5">
-          <button id="btn-jump" class="btn-game bg-white/80 hover:bg-white text-emerald-950 font-bold w-12 h-11 sm:w-14 sm:h-12 rounded-2xl border-2 border-emerald-900/40 shadow-lg text-xl">⬆️</button>
-          <button id="btn-duck" class="btn-game bg-white/80 hover:bg-white text-emerald-950 font-bold w-12 h-11 sm:w-14 sm:h-12 rounded-2xl border-2 border-emerald-900/40 shadow-lg text-xl">⬇️</button>
-        </div>
-        <button id="btn-right" class="btn-game bg-white/80 hover:bg-white text-emerald-950 font-bold w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border-2 border-emerald-900/40 shadow-lg text-xl">➡️</button>
+      <!-- Joystick kanan-bawah: kiri/kanan pindah lajur, atas lompat, bawah merunduk -->
+      <div id="runner-joystick" class="runner-joystick pointer-events-auto" role="group" aria-label="Joystick kontrol permainan">
+        <span class="runner-joystick-direction up">▲</span>
+        <span class="runner-joystick-direction right">▶</span>
+        <span class="runner-joystick-direction down">▼</span>
+        <span class="runner-joystick-direction left">◀</span>
+        <span class="runner-joystick-center" aria-hidden="true"></span>
+        <span class="runner-joystick-knob" aria-hidden="true"></span>
       </div>
     </div>
   </div>
@@ -1045,10 +1064,57 @@
       }
     }, { passive: true });
 
-    document.getElementById('btn-left').addEventListener('click', moveLeft);
-    document.getElementById('btn-right').addEventListener('click', moveRight);
-    document.getElementById('btn-jump').addEventListener('click', jump);
-    document.getElementById('btn-duck').addEventListener('click', duck);
+    const runnerJoystick = document.getElementById('runner-joystick');
+    const runnerKnob = runnerJoystick.querySelector('.runner-joystick-knob');
+    let joystickPointerId = null;
+    let joystickDirection = '';
+    function resetJoystick() {
+      joystickPointerId = null;
+      joystickDirection = '';
+      runnerKnob.style.transform = 'translate(-50%, -50%)';
+      runnerJoystick.classList.remove('is-active');
+    }
+    function updateJoystick(event) {
+      const rect = runnerJoystick.getBoundingClientRect();
+      const dx = event.clientX - (rect.left + rect.width / 2);
+      const dy = event.clientY - (rect.top + rect.height / 2);
+      const distance = Math.hypot(dx, dy);
+      const maxTravel = rect.width * 0.27;
+      const scale = distance > maxTravel ? maxTravel / distance : 1;
+      runnerKnob.style.transform = `translate(calc(-50% + ${dx * scale}px), calc(-50% + ${dy * scale}px))`;
+      const deadZone = rect.width * 0.19;
+      if (distance < deadZone) { joystickDirection = ''; return; }
+      const next = Math.abs(dx) > Math.abs(dy)
+        ? (dx < 0 ? 'left' : 'right')
+        : (dy < 0 ? 'up' : 'down');
+      if (next === joystickDirection) return;
+      joystickDirection = next;
+      if (next === 'left') moveLeft();
+      else if (next === 'right') moveRight();
+      else if (next === 'up') jump();
+      else if (next === 'down') duck();
+    }
+    runnerJoystick.addEventListener('pointerdown', event => {
+      if (joystickPointerId !== null) return;
+      event.preventDefault();
+      joystickPointerId = event.pointerId;
+      runnerJoystick.setPointerCapture(event.pointerId);
+      runnerJoystick.classList.add('is-active');
+      updateJoystick(event);
+    });
+    runnerJoystick.addEventListener('pointermove', event => {
+      if (event.pointerId !== joystickPointerId) return;
+      event.preventDefault();
+      updateJoystick(event);
+    });
+    runnerJoystick.addEventListener('pointerup', event => {
+      if (event.pointerId === joystickPointerId) resetJoystick();
+    });
+    runnerJoystick.addEventListener('pointercancel', event => {
+      if (event.pointerId === joystickPointerId) resetJoystick();
+    });
+    runnerJoystick.addEventListener('lostpointercapture', resetJoystick);
+
 
     document.getElementById('btn-start').addEventListener('click', startGame);
     document.getElementById('btn-retry').addEventListener('click', startGame);
