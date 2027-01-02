@@ -7,7 +7,7 @@
     "charlie-sirkus-3d": { kind: "multi-overlay", ids: ["gameover-screen", "victory-screen"], successId: "victory-screen", successScoreId: "vic-score", failureScoreId: "go-score" },
     "aethelgard-edu-rpg-3d": { kind: "mission", completionText: "Kamu sudah menyelesaikan misi utama!", scoreId: "hudGold", feedbackId: "quizFeedback", correctPattern: /Benar!/i, wrongPattern: /Salah!/i },
     "aethelgard-edu-rpg": { kind: "mission", completionText: "Luar biasa! Kamu sangat cerdas dan pemberani!", scoreId: "hudGold" },
-    "legenda-pecahan-3d": { kind: "overlay", id: "gameover-modal", scoreId: "mvp-score", objectiveId: "go-title", objectivePattern: /MENANG|KEMENANGAN|VICTORY/i, feedbackId: "quiz-feedback", correctPattern: /TEPAT SEKALI/i, wrongPattern: /KURANG TEPAT/i },
+    "legenda-pecahan-3d": { kind: "overlay", id: "gameover-modal", scoreId: "mvp-score", objectiveId: "go-title", objectivePattern: /MENANG|KEMENANGAN|VICTORY/i, feedbackId: "quiz-feedback", correctPattern: /BENAR!/i, wrongPattern: /KURANG TEPAT/i },
     "tarik-tambang-3d": { kind: "overlay", id: "finish", scoreId: "winnerText", sumNumbers: true },
     "tarik-tambang-3d-v2": { kind: "overlay", id: "win-screen", scoreIds: ["win-score-blue", "win-score-red"] },
     "kotak-ilmu-racing-v1": { kind: "overlay", id: "result-screen", scoreId: "res-score" },
