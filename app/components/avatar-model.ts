@@ -42,7 +42,7 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
   const bottomStyle = c.bottomStyle ?? "pants";
   const handStyle = c.handStyle ?? "fingers";
   const armStyle = c.armStyle ?? "classic";
-  const armWidth = armStyle === "slim" ? 0.2 : 0.25;
+  const armWidth = armStyle === "classic" ? 0.25 : 0.2;
   const lowerMaterial = bottomStyle === "skirt" || bottomStyle === "shorts" ? skin : pants;
   const add = (geometry: THREE.BufferGeometry, material: THREE.Material, x = 0, y = 0, z = 0) => {
     const mesh = new THREE.Mesh(geometry, material);
