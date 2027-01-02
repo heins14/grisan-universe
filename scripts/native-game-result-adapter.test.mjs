@@ -279,7 +279,7 @@ test("every event-driven native adapter carries correct and wrong answer totals 
     ["tantangan-ingatan", "public/games/tantangan-ingatan.html", "finish", "", 6],
   ];
   for (const [slug, sourcePath, modalId, completionText, expectedTotal] of cases) {
-    const source = await read("../" + sourcePath.replace(/^public\\//, ""));
+    const source = await read("../" + sourcePath);
     assert.match(source, /grisan-native-answer/, slug + " source emits answer outcomes");
     let visible = false;
     const modal = { classList: { contains: name => name === "hidden" ? !visible : false } };
