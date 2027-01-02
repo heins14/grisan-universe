@@ -8,7 +8,9 @@ const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 function runAdapter(slug, elements) {
   const observers = [];
   const calls = [];
+  const listeners = [];
   const window = {
+    addEventListener: (name, callback) => listeners.push([name, callback]),
     GrisanUniverseResult: {
       submit: (result) => { calls.push(["submit", result]); return true; },
       requestNextRound: async () => { calls.push(["next"]); return true; },
@@ -23,7 +25,7 @@ function runAdapter(slug, elements) {
     observe() {}
   }
   vm.runInNewContext(adapterSource, { window, document, MutationObserver, URLSearchParams, Number, Promise });
-  return { observers, calls };
+  return { observers, calls, listeners };
 }
 
 const adapterSource = await read("../public/games/native-game-result-adapter.js");
@@ -41,7 +43,10 @@ test("native adapter reports Aethelgard mission completion without modifying the
   assert.equal(calls.length, 1);
   assert.equal(calls[0][0], "submit");
   assert.equal(calls[0][1].slug, "aethelgard-edu-rpg-3d");
-  assert.deepEqual(Array.from(calls[0][1].answers), [0]);
+  assert.deepEqual(Array.from(calls[0][1].answers), []);
+  assert.deepEqual(calls[0][1].metrics, {
+    correctCount: 0, totalQuestions: 0, objectiveCompleted: true, elapsedMs: 1,
+  });
 });
 
 test("native adapter reports Legenda Pecahan match end and requests a fresh platform session on replay", async () => {
@@ -50,6 +55,7 @@ test("native adapter reports Legenda Pecahan match end and requests a fresh plat
   const { observers, calls } = runAdapter("legenda-pecahan-3d", {
     "gameover-modal": modal,
     "mvp-score": { textContent: "240 Poin" },
+    "go-title": { textContent: "KEMENANGAN TIM BIRU!" },
   });
   classes.delete("hidden");
   observers[0].callback();
@@ -81,7 +87,7 @@ test("external adapters record final results for the remaining standalone games 
     assert.equal(calls[0][0], "submit", slug + " submits only after the final overlay appears");
     assert.equal(calls[0][1].slug, slug);
     assert.equal(calls[0][1].score, score, slug + " preserves the native score separately");
-    assert.deepEqual(Array.from(calls[0][1].answers), [0]);
+    assert.deepEqual(Array.from(calls[0][1].answers), []);
   }
 });
 
@@ -130,5 +136,5 @@ test("server registry seeds one fixed completion event per native game; source r
   const edge = await read("../supabase/functions/universe-games/index.ts");
   assert.ok(edge.includes("body.score"));
   assert.ok(edge.includes("native_score: nativeScore"));
-  assert.match(edge, /if \(session\?\.game_slug\)/);
+  assert.match(edge, /if \(sessionInfo\.game_slug\)/);
 });
