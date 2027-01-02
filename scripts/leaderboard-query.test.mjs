@@ -45,7 +45,8 @@ test("leaderboard copy matches the unified native-game reward rules", async () =
   assert.ok(page.includes("+10 objective selesai"));
   assert.ok(page.includes("+10 rekor waktu pribadi baru"));
   assert.ok(page.includes("1 XP per 100 poin game (maksimal 50 XP per sesi)"));
-  assert.ok(page.includes("Grisan Circuit dan Misi Pulau tetap memakai rumus hadiah khusus masing-masing."));
+  assert.ok(page.includes("Grisan Circuit tetap memakai XP BOOST dan bonus podium room: juara 1 +15, juara 2 +10, juara 3 +5;"));
+  assert.ok(page.includes("Misi Pulau tetap memakai rumus hadiah khususnya."));
   assert.ok(!page.includes("Game non-kuis"));
   assert.ok(!page.includes("Game kuis mendapat"));
 });
