@@ -51,12 +51,12 @@ test("start, countdown, quiz, pause, finish, and replay paths remain connected",
 test("touch, keyboard, audio, and pause-exit controls remain wired", () => {
  for (const marker of ["bindHold('btn-left', 'left')","bindHold('btn-right', 'right')","bindHold('btn-gas', 'gas')","touchstart","touchmove","touchend","keydown","keyup","window.addEventListener('blur'","btn-mute').addEventListener('click'","btn-exit-pause').addEventListener('click'"]) assert.ok(runtime.includes(marker), "missing control: " + marker);
 });
-test("Hub catalogue registers V2 as solo standalone and does not claim online rooms or server scoring", async () => {
+test("Hub catalogue registers V2 as solo standalone and tracks its final result without claiming online rooms", async () => {
  const catalog = await read("../app/games/catalog.ts");
- assert.ok(catalog.includes('href: "/games/kotak-ilmu-racing-v2"'));
+ assert.ok(catalog.includes('href: "/games/play/kotak-ilmu-racing-v2?launch='));
  assert.match(catalog, /id: "kotak-ilmu-racing-v2"[\s\S]*?playMode: "solo"/);
  assert.match(catalog, /id: "kotak-ilmu-racing-v2"[\s\S]*?launchMode: "standalone"/);
- assert.match(catalog, /id: "kotak-ilmu-racing-v2"[\s\S]*?resultPolicy: "local-only"/);
+ assert.match(catalog, /id: "kotak-ilmu-racing-v2"[\s\S]*?resultPolicy: "record-on-finish"/);
  const page = await read("../app/games/page.tsx");
  assert.match(page, /universeGames\.filter\(\(game\) => game\.enabled\)/);
 });
