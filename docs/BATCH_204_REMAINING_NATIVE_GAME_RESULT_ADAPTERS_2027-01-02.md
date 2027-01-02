@@ -2,10 +2,9 @@
 Tanggal: 2 Januari 2027
 
 ## Tujuan
-Menghubungkan hasil akhir sembilan game yang sebelumnya belum mempunyai adapter hasil ke Poin Universe dan Hall of Fame, tanpa mengubah file game asli. Semua integrasi dilakukan melalui katalog, wrapper /games/play/[slug], adapter eksternal, dan registrasi sesi server.
+Menghubungkan hasil akhir delapan game yang sebelumnya belum mempunyai adapter hasil ke Poin Universe dan Hall of Fame, tanpa mengubah file game asli. Semua integrasi dilakukan melalui katalog, wrapper /games/play/[slug], adapter eksternal, dan registrasi sesi server.
 
 ## Game yang ditambahkan
-- Aethelgard Edu-RPG 2D — sinyal penyelesaian misi yang sudah ada; bank soal aslinya tetap dimuat.
 - Tarik Tambang 3D V1 dan V2 — layar hasil/pemenang.
 - Kotak Ilmu Racing 3D V1 dan V2 — layar hasil balapan dan skor native.
 - Monopoli Edukasi 3D — tabel hasil akhir dan nilai kekayaan pemenang.
@@ -13,7 +12,7 @@ Menghubungkan hasil akhir sembilan game yang sebelumnya belum mempunyai adapter 
 - Serpentine 3D — layar skor akhir.
 - Tantangan Ingatan — layar semua pasangan selesai.
 
-Katalog kini memiliki 15 entri dan seluruh 15 memakai resultPolicy record-on-finish. Game Hub tetap mempertahankan entri V1/V2 yang terpisah.
+Katalog tetap memiliki 15 entri dan V1/V2 tetap terpisah. Empat belas entri memakai resultPolicy record-on-finish; Aethelgard Edu-RPG 2D tetap memakai jalur asli local-only.
 
 ## Alur pencatatan
 1. Game asli tetap berjalan di dalam iframe dengan file HTML yang sama.
@@ -28,7 +27,7 @@ Katalog kini memiliki 15 entri dan seluruh 15 memakai resultPolicy record-on-fin
 - Grisan Circuit: complete_racing_attempt memasukkan reward ke player_point_events.
 - Misi Pulau: record_misi_pulau_result memasukkan reward ke player_point_events.
 - Aethelgard 3D dan Legenda Pecahan 3D: adapter native Batch #202.
-- Sembilan game di batch ini: adapter eksternal dan sesi hasil melalui universe-games.
+- Delapan game di batch ini: adapter eksternal dan sesi hasil melalui universe-games.
 - Mode overall pada leaderboard menjumlahkan player_point_events. Mode racing dan mission tetap menjadi tampilan rekor terbaik khusus, tanpa mengganti alur hasil yang sudah ada.
 
 ## Batas multiplayer
@@ -45,4 +44,7 @@ Tidak ada perubahan pada file HTML game, mekanik, tampilan, kontrol, level, peta
 - CI wajib meluluskan Content Pack, seluruh game/regression tests, TypeScript, production build, dan Supabase migration/function checks sebelum merge.
 
 ## Catatan rilis
-Migration 20270102020000_register_remaining_native_game_result_sessions.sql harus diterapkan ke project Supabase produksi dan Edge Function universe-games perlu dideploy ulang setelah CI lulus. Arsip kode dibuat setelah merge ke main.
+Migration 20270102020000_register_remaining_native_game_result_sessions.sql diterapkan ke project Supabase produksi dan Edge Function universe-games v11 aktif. Migration tindak lanjut menonaktifkan registrasi sesi native Aethelgard 2D agar game tersebut tetap memakai jalur aslinya. Arsip kode dibuat setelah merge ke main.
+
+
+Catatan integrasi: Aethelgard 2D dipertahankan pada rute langsung dan alur question-bank semula; tidak ditambahkan adapter hasil native untuk versi 2D. Adapter Aethelgard 3D dan Legenda Pecahan 3D yang sudah ada dari Batch #202 tidak diubah pada batch ini.
