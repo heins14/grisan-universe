@@ -53,9 +53,11 @@ export default function AvatarThumbnail({ config, avatarKey = "explorer-01", nam
       {c.hairStyle === "mohawk" ? <rect x="43" y="4" width="10" height="19" fill={c.hairColor} /> : null}
       {c.hairStyle === "sidepart" ? <rect x="27" y="14" width="28" height="8" fill={c.hairColor} /> : null}
       {c.hairStyle === "twinbun" ? <><rect x="25" y="6" width="13" height="13" rx="4" fill={c.hairColor} /><rect x="58" y="6" width="13" height="13" rx="4" fill={c.hairColor} /></> : null}
-      <rect x="37" y="32" width="5" height="5" fill={c.eyeColor} />
-      <rect x="54" y="32" width="5" height="5" fill={c.eyeColor} />
-      <rect x="42" y="44" width="12" height="2" fill="#714b45" />
+      <rect x="37" y={c.expression === "serious" ? 33 : 32} width={c.eyeStyle === "wide" || c.eyeStyle === "anime" ? 6 : 5} height={c.eyeStyle === "sleepy" ? 2 : c.eyeStyle === "anime" ? 7 : 5} fill={c.eyeColor} />
+      <rect x="54" y={c.expression === "curious" ? 30 : c.expression === "serious" ? 33 : 32} width={c.eyeStyle === "wide" || c.eyeStyle === "anime" ? 6 : 5} height={c.eyeStyle === "sleepy" ? 2 : c.eyeStyle === "anime" ? 7 : 5} fill={c.eyeColor} />
+      <path d={c.eyebrowStyle === "straight" ? "M35 28 H44 M52 28 H61" : c.eyebrowStyle === "thick" ? "M35 27 H44 M52 27 H61" : "M35 29 Q40 25 44 29 M52 29 Q57 25 61 29"} fill="none" stroke={c.hairColor} strokeWidth={c.eyebrowStyle === "thick" ? 3 : 1.8} />
+      <path d={c.noseStyle === "wide" ? "M48 36 L44 41 H52 Z" : c.noseStyle === "button" ? "M48 38 a2 2 0 1 0 0.1 0" : "M48 36 L47 41"} fill={c.skinColor} stroke="#bd8c70" strokeWidth="1" />
+      <path d={c.expression === "surprised" || c.mouthStyle === "open" ? "M48 43 a3 4 0 1 0 0.1 0" : c.mouthStyle === "grin" ? "M41 43 Q48 50 55 43" : c.mouthStyle === "neutral" || c.expression === "serious" || c.expression === "calm" ? "M42 45 H54" : "M41 42 Q48 49 55 42"} fill={c.mouthStyle === "open" || c.expression === "surprised" ? "#714b45" : "none"} stroke="#714b45" strokeWidth="1.8" />
       {c.accessory === "cap" ? <><rect x="25" y="15" width="46" height="8" rx="2" fill={c.accessoryColor} /><rect x="24" y="21" width="49" height="5" rx="2" fill={c.accessoryColor} /></> : null}
       {c.accessory === "beanie" ? <><rect x="26" y="13" width="44" height="12" rx="5" fill={c.accessoryColor} /><rect x="27" y="23" width="42" height="4" fill="#34415f" /></> : null}
       {c.accessory === "headphones" ? <><path d="M25 34 V25 Q48 2 71 25 V34" fill="none" stroke="#34415f" strokeWidth="5" /><rect x="22" y="31" width="7" height="13" rx="2" fill={c.accessoryColor} /><rect x="67" y="31" width="7" height="13" rx="2" fill={c.accessoryColor} /></> : null}
