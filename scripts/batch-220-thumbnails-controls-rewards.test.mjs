@@ -72,12 +72,13 @@ test("Fraction.io joystick and boost support independent multi-touch pointer lif
   assert.doesNotMatch(html, /btnBoost\.addEventListener\("touchstart"/);
 });
 
-test("Aethelgard 3D and Monopoli isolate drag/joystick pointers and reset on cancellation", async () => {
+test("Aethelgard 3D keeps its original controls while Monopoli drag isolates pointers", async () => {
   const aethelgard = await read("../public/games/aethelgard-edu-rpg-3d.html");
+  const adapter = await read("../public/games/native-game-result-adapter.js");
   const monopoli = await read("../public/games/monopoli-edukasi-3d.html");
-  assert.match(aethelgard, /joyPointerId !== e\.pointerId/);
-  assert.match(aethelgard, /joyZone\.addEventListener\('lostpointercapture'/);
-  assert.match(aethelgard, /#joystickContainer\{bottom:max\(12px,env\(safe-area-inset-bottom\)\)/);
+  assert.match(aethelgard, /joyZone\.addEventListener\('pointerdown'/);
+  assert.match(aethelgard, /setPointerCapture\(e\.pointerId\)/);
+  assert.match(adapter, /feedbackId: "quizFeedback"/);
   assert.match(monopoli, /e\.pointerId !== dragPointerId/);
   assert.match(monopoli, /renderer\.domElement\.setPointerCapture\(e\.pointerId\)/);
   assert.match(monopoli, /pointercancel/);
