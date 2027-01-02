@@ -359,11 +359,16 @@ Deno.serve(async (req: Request) => {
     if (gameEventWindows.size > 500) for (const [id, times] of gameEventWindows) if (!times.length || now - times[times.length - 1] > 60000) gameEventWindows.delete(id);
     const payload = { roomId, matchId, gameSlug: room.game_slug, senderId: userId, eventId: body.eventId, eventType: body.eventType, seq: body.seq, data: body.data, sentAt: new Date(now).toISOString() };
     const channel = admin.channel("racing-room:" + roomId, { config: { private: true, broadcast: { self: false } } });
-    let sendResult: string;
-    try { sendResult = await channel.httpSend("room_game_event", payload); }
-    catch { await admin.removeChannel(channel); return reply({ error: "Pembaruan permainan belum terkirim." }, 503); }
-    await admin.removeChannel(channel);
-    if (sendResult !== "ok") return reply({ error: "Pembaruan permainan belum terkirim." }, 503);
+    let sendOk = false;
+    try {
+      const sendResult = await channel.httpSend("room_game_event", payload);
+      sendOk = sendResult.success === true;
+    } catch {
+      sendOk = false;
+    } finally {
+      await admin.removeChannel(channel);
+    }
+    if (!sendOk) return reply({ error: "Pembaruan permainan belum terkirim." }, 503);
     return reply({ sent: true, eventId: body.eventId, seq: body.seq });
   }
 
