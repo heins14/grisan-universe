@@ -15,7 +15,7 @@ Basis: audit komponen avatar profil, model 3D bersama, thumbnail, dan penyimpana
 
 - Siluet feminin/maskulin dibedakan lewat lebar bahu, pinggang, pinggul, dan posisi kaki; bukan hanya warna atau aksesori.
 - Rambut memiliki panel belakang, sideburn/lock sisi, dan bentuk tambahan untuk gaya kepang, undercut, serta bergelombang. Detail rambut dibuat sebagai geometri 3D agar tampak dari depan, kiri, kanan, dan belakang.
-- Menambahkan bentuk telinga luar dan detail bagian dalam pada kedua sisi.
+- Menambahkan bentuk telinga luar dan detail bagian dalam pada kedua sisi, serta aksesori anting yang mengikuti posisi telinga.
 - Menyatukan bagian badan dan kaki dengan overlap geometri di pinggul serta celana yang mencapai batas bawah torso. Pivot kaki tetap terpisah agar animasi jalan Lounge tidak rusak.
 - Menambah enam model bawahan: celana panjang, jogger, celana pendek, rok, legging, dan cargo.
 - Menambahkan sudut pandang langsung Depan, Kiri, Kanan, dan Belakang di editor.
