@@ -183,6 +183,14 @@ export default function LoungeLeaderboard() {
         {" · "}
         {mode === "overall" ? "Sumber: player_point_events" : mode === "racing" ? "Sumber: racing_attempts selesai" : "Sumber: misi_pulau_records"}
       </small>
+      {mode === "overall" ? (
+        <p className="lounge-leaderboard-explainer">
+          Game kuis: 10 XP partisipasi + 10 per jawaban benar. Game non-kuis: 10 XP partisipasi;
+          skor asli disimpan terpisah. Grisan Circuit room memberi bonus podium: juara 1 +15,
+          juara 2 +10, juara 3 +5; peserta lain tetap mendapat XP usaha, jawaban benar, dan BOOST.
+          Misi Pulau memakai rumus khusus berdasarkan waktu dan jawaban salah.
+        </p>
+      ) : null}
     </section>
   );
 }

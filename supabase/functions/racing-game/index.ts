@@ -106,6 +106,8 @@ async function syncRoomRaceStatus(admin: any, roomId: string) {
   const {error:finishError}=await admin.from("racing_rooms").update({status:"finished",updated_at:new Date().toISOString()})
    .eq("id",roomId).in("status",["starting","racing"]);
   if(finishError)throw new Error("room_finish_sync_failed");
+  const {error:placementError}=await admin.rpc("award_grisan_room_placement_points",{p_room_id:roomId});
+  if(placementError)throw new Error("room_placement_award_failed");
  }
 }
 Deno.serve(async(req:Request)=>{
@@ -225,16 +227,23 @@ Deno.serve(async(req:Request)=>{
    p_attempt_id:attemptId,p_player_id:userData.user.id,p_failed_at:new Date().toISOString(),
   });
   if(failError)return reply({error:"Status petualangan belum dapat disimpan."},500);
-  if(!failed)return reply({failed:false});
   const {data:failedAttempt,error:failedAttemptError}=await admin.from("racing_attempts")
    .select("room_id,attempt_type").eq("id",attemptId).eq("player_id",userData.user.id).maybeSingle();
   if(failedAttemptError)return reply({error:"Data room petualangan belum dapat dimuat."},500);
+  if(!failedAttempt)return reply({failed:false});
+  let pointsSyncPending=false;
+  if(failedAttempt.attempt_type!=="qualification"){
+   const {error:rewardError}=await admin.rpc("award_failed_racing_attempt_effort",{
+    p_attempt_id:attemptId,p_player_id:userData.user.id,
+   });
+   pointsSyncPending=Boolean(rewardError);
+  }
   let roomSyncPending=false;
   if(failedAttempt?.room_id&&failedAttempt.attempt_type==="race"){
    try { await syncRoomRaceStatus(admin,failedAttempt.room_id); }
    catch { roomSyncPending=true; }
   }else if(failedAttempt?.room_id)await notifyRoomChanged(admin,failedAttempt.room_id);
-  return reply({failed:true,roomSyncPending});
+  return reply({failed:Boolean(failed),roomSyncPending,pointsSyncPending});
  }
  if(body.action==="resume"){
   const attemptId=typeof body.attemptId==="string"?body.attemptId:"";
@@ -268,7 +277,7 @@ Deno.serve(async(req:Request)=>{
   if(!finished&&!nextQuestion)return reply({error:"Snapshot soal tidak lengkap. Muat ulang dan mulai percobaan baru."},409);
   let points:number|null=null;
   if(finished){
-   points=attempt.attempt_type==="qualification"?0:correctCount*10+Math.floor(boost/10);
+   points=attempt.attempt_type==="qualification"?0:5+correctCount*10+Math.floor(boost/10);
    const {data:completed,error:completeError}=await admin.rpc("complete_racing_attempt",{
     p_attempt_id:attempt.id,p_player_id:userData.user.id,p_expected_round:expectedRound,
     p_correct_count:correctCount,p_boost:boost,p_completed_at:now,
