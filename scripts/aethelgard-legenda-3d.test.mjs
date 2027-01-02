@@ -27,15 +27,17 @@ for (const game of games) {
     ]);
     if (game.name === "Aethelgard Edu-RPG 3D") {
       const normalizeApprovedSource = (source) => source
-        .replace(/\/\* Batch #220 safe-area:[\s\S]*?#actionButtons\{bottom:max\(12px,env\(safe-area-inset-bottom\)\)!important;right:max\(12px,env\(safe-area-inset-right\)\)!important\}\n/, "__APPROVED_SAFE_AREA_CONTROLS__\n")
+
         .replace(/\/\/ Virtual Joystick[\s\S]*?(?=\n\s*\/\/ Keyboard)/, "__APPROVED_POINTER_JOYSTICK__")
         .replace(/\s*window\.dispatchEvent\(new CustomEvent\('grisan-native-answer', \{ detail: \{ correct: selected === correct \} \}\)\);/, "");
       assert.equal(normalizeApprovedSource(integrated), normalizeApprovedSource(original),
         "only safe-area, pointer lifecycle, and answer telemetry controls may differ");
       assert.match(integrated, /joyPointerId/);
       assert.match(integrated, /lostpointercapture/);
-      assert.match(integrated, /safe-area-inset-bottom/);
-      assert.match(integrated, /grisan-native-answer/);
+      const adapter = await read("../public/games/native-game-result-adapter.js");
+      assert.match(adapter, /quizFeedback/);
+      assert.match(adapter, /safe-area-inset-bottom/);
+      assert.match(adapter, /observeAnswerFeedback/);
     } else if (game.name === "Legenda Pecahan 3D") {
       // This game has an explicitly approved mobile-HUD-only presentation adjustment.
       // Keep every byte outside the HUD unchanged and preserve all runtime scripts.
