@@ -33,8 +33,15 @@ Menyelesaikan dua perbaikan yang diminta tanpa mengubah mekanik inti Legenda Pec
 - Pembuatan admin dan reset PIN terpilih memerlukan sesi admin terautentikasi untuk E2E nyata. Pengujian kode tidak mengubah atau mereset akun peserta produksi.
 - Tidak ada klaim visual/perangkat nyata sebelum diuji secara langsung.
 
+
 ## Rilis dan arsip
-Hasil CI, merge, deployment Production, versi Edge Function, workflow arsip, artifact, ukuran, dan SHA-256 akan ditambahkan setelah pipeline batch ini selesai.
+- PR #228 (fitur utama) merged pada commit `55add58c4e0c65e8eebf9ac084194484fe0cb28f`.
+- PR #229 (penyesuaian packaging Edge Function) merged pada commit `92462a7d134a54a49c35e21e687b6fe93d261de1`.
+- CI PR #228: Mini Universe CI dan Supabase Functions CI sukses. CI PR #229: Mini Universe CI dan Supabase Functions CI sukses. CI main pada commit akhir: Mini Universe CI run `53257223421` dan Supabase Functions CI run `53257223388` sukses.
+- Vercel Production READY: deployment `dpl_9z1K7YWMHHFQ3cRLMcCWXsFhPhpj`, alias `https://mini-universe.vercel.app`. Runtime aplikasi menggunakan commit utama #228; follow-up #229 hanya merapikan paket Edge Function.
+- Supabase `admin-player-management`: versi `28`, status ACTIVE, `verify_jwt=false` (fungsi memvalidasi bearer token dan role admin di dalam handler), bundle SHA-256 `29eeb8ee25a7a46a2cf29b6b0f0e866347c882eeafcbe6cc14018410e2902d6f`.
+- Arsip kode untuk commit runtime #215: workflow `53257223344`, artifact `18449630599`, ukuran 1,411,672 byte, SHA-256 `97db67a72f81d0035e080abb2e9b83cc6eb2982e73b255ec164b09c8c6755a9f`. Arsip otomatis berikutnya akan mencakup pembaruan dokumentasi rilis ini.
+- Tidak ada akun admin baru yang dibuat dan tidak ada PIN peserta produksi yang direset selama pengujian.
 
 
 ### Follow-up packaging adjustment
