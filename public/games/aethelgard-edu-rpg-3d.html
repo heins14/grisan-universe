@@ -1532,6 +1532,7 @@
         function checkAnswer(selected, correct, btn) {
             if (quizLocked || !currentEnemy) return;
             quizLocked = true;
+            window.dispatchEvent(new CustomEvent('grisan-native-answer', { detail: { correct: selected === correct } }));
             const fb = document.getElementById('quizFeedback');
             fb.classList.remove('hidden');
 
