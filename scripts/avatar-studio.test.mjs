@@ -8,7 +8,7 @@ const editor = read("../app/components/avatar-customizer.tsx");
 const action = read("../app/profile/actions.ts");
 const thumbnail = read("../app/components/avatar-thumbnail.tsx");
 
-const wearableOptions = ["none", "scarf", "backpack", "wings", "necklace", "armband", "utility-belt"];
+const wearableOptions = ["none", "scarf", "backpack", "wings", "necklace", "armband", "utility-belt", "earrings"];
 
 test("wearable accessory slot stays synchronized across editor, model, save allowlist, and thumbnail", () => {
   assert.match(model, /wearable\?:\s*"none"[\s\S]*?"utility-belt"/);
@@ -63,4 +63,6 @@ test("gender silhouette, full-direction hair, ears, and integrated lower-body op
   assert.match(editor, /Tampak kiri avatar/);
   assert.match(editor, /Tampak kanan avatar/);
   assert.match(thumbnail, /c\.genderStyle === "feminine"/);
+  assert.match(model, /bottomStyle === "shorts"[\s\S]*?const shorts = new THREE\.Mesh/);
+  assert.match(model, /wearable === "earrings"/);
 });
