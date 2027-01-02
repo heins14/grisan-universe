@@ -1145,6 +1145,7 @@
       if (team === "red" && lockRed) return;
 
       const q = team === "blue" ? curQBlue : curQRed;
+      window.dispatchEvent(new CustomEvent('grisan-native-answer', { detail: { correct: idx === q.a } }));
       const fb = document.getElementById(team === "blue" ? "feedback-blue" : "feedback-red");
 
       if (team === "blue") lockBlue = true; else lockRed = true;
