@@ -78,7 +78,7 @@ test("Aethelgard 3D and Monopoli isolate drag/joystick pointers and reset on can
   assert.match(aethelgard, /joyPointerId !== e\.pointerId/);
   assert.match(aethelgard, /joyZone\.addEventListener\('lostpointercapture'/);
   assert.match(aethelgard, /#joystickContainer\{bottom:max\(12px,env\(safe-area-inset-bottom\)\)/);
-  assert.match(monopoli, /dragPointerId !== e\.pointerId/);
+  assert.match(monopoli, /e\.pointerId !== dragPointerId/);
   assert.match(monopoli, /renderer\.domElement\.setPointerCapture\(e\.pointerId\)/);
   assert.match(monopoli, /pointercancel/);
   assert.match(monopoli, /lostpointercapture/);
