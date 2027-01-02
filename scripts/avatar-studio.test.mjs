@@ -41,3 +41,26 @@ test("second accessory slot remains optional for old saved avatar configurations
   assert.match(editor, /\.\.\.DEFAULT_AVATAR_CONFIG, \.\.\.initialConfig/);
   assert.match(thumbnail, /\.\.\.DEFAULT_AVATAR_CONFIG, \.\.\.presets\[avatarKey\], \.\.\.config/);
 });
+
+test("gender silhouette, full-direction hair, ears, and integrated lower-body options stay synchronized", () => {
+  assert.match(model, /const feminine = c\.genderStyle === "feminine"/);
+  assert.match(model, /feminine \? 0\.78 : 0\.68/);
+  assert.match(model, /Ears have outer and inner surfaces/);
+  assert.match(model, /back of head/);
+  assert.match(model, /sideburn/);
+  assert.match(model, /leg\.position\.set\([^;]+0\.57/);
+  assert.match(model, /bottomStyle === "skirt"/);
+  for (const style of ["braids", "undercut", "wavy"]) {
+    assert.ok(editor.includes(`["${style}"`), `editor missing hair style ${style}`);
+    assert.ok(action.includes(`"${style}"`), `server allowlist missing hair style ${style}`);
+    assert.ok(model.includes(`c.hairStyle === "${style}"`), `3D model missing hair style ${style}`);
+  }
+  for (const style of ["pants", "joggers", "shorts", "skirt", "leggings", "cargo"]) {
+    assert.ok(editor.includes(`["${style}"`), `editor missing bottom style ${style}`);
+    assert.ok(action.includes(`"${style}"`), `server allowlist missing bottom style ${style}`);
+  }
+  assert.match(editor, /Tampak belakang avatar/);
+  assert.match(editor, /Tampak kiri avatar/);
+  assert.match(editor, /Tampak kanan avatar/);
+  assert.match(thumb, /c\.genderStyle === "feminine"/);
+});
