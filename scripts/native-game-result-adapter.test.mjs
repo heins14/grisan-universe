@@ -48,13 +48,13 @@ test("native adapter reports Aethelgard mission completion without modifying the
   assert.equal(calls[0][1].slug, "aethelgard-edu-rpg-3d");
   assert.equal(calls[0][1].metrics.objectiveCompleted, true);
   assert.deepEqual(Array.from(calls[0][1].answers), []);
-  assert.deepEqual(calls[0][1].metrics, {
+  assert.equal(JSON.stringify(calls[0][1].metrics), JSON.stringify({
     correctCount: 0, totalQuestions: 0, objectiveCompleted: true, elapsedMs: 1,
-  });
+  }));
 });
 
 
-test("Aethelgard 3D safe-area controls and answer counting stay in the external adapter", () => {
+test("Aethelgard 3D quiz feedback is counted by the external adapter without source changes", () => {
   const feedback = {
     textContent: "",
     classList: { contains: (name) => name === "hidden" },
@@ -64,8 +64,7 @@ test("Aethelgard 3D safe-area controls and answer counting stay in the external 
     quizFeedback: feedback,
     hudGold: { textContent: "20" },
   });
-  assert.equal(injectedStyles.length, 1);
-  assert.match(injectedStyles[0].textContent, /safe-area-inset-bottom/);
+  assert.equal(injectedStyles.length, 0);
   feedback.classList.contains = () => false;
   feedback.textContent = "Benar! -10 HP";
   observers[0].callback();
