@@ -88,3 +88,9 @@ test("both original 3D games remain separate catalogue entries", async () => {
   assert.match(catalog, /href: "\/games\/play\/legenda-pecahan-3d\?launch=/);
   assert.match(catalog, /id: "aethelgard-edu-rpg",/);
 });
+
+
+test("Legenda Pecahan hides the floating Universe announcement while playing", async () => {
+  const wrapper = await read("../app/games/play/[slug]/page.tsx");
+  assert.match(wrapper, /slug === "legenda-pecahan-3d"\s*\?\s*<style>\{".universe-broadcast-widget\{display:none!important\}"\}<\/style>/);
+});
