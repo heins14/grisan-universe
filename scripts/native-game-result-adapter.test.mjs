@@ -9,6 +9,7 @@ function runAdapter(slug, elements) {
   const observers = [];
   const calls = [];
   const listeners = [];
+  const injectedStyles = [];
   const window = {
     addEventListener: (name, callback) => listeners.push([name, callback]),
     GrisanUniverseResult: {
@@ -18,6 +19,8 @@ function runAdapter(slug, elements) {
   };
   const document = {
     currentScript: { src: "https://example.test/games/native-game-result-adapter.js?slug=" + slug },
+    createElement: () => ({ textContent: "" }),
+    head: { appendChild: (node) => injectedStyles.push(node) },
     getElementById: (id) => elements[id] ?? null,
   };
   class MutationObserver {
@@ -25,7 +28,7 @@ function runAdapter(slug, elements) {
     observe() {}
   }
   vm.runInNewContext(adapterSource, { window, document, MutationObserver, URLSearchParams, Number, Promise });
-  return { observers, calls, listeners };
+  return { observers, calls, listeners, injectedStyles };
 }
 
 const adapterSource = await read("../public/games/native-game-result-adapter.js");
@@ -43,10 +46,29 @@ test("native adapter reports Aethelgard mission completion without modifying the
   assert.equal(calls.length, 1);
   assert.equal(calls[0][0], "submit");
   assert.equal(calls[0][1].slug, "aethelgard-edu-rpg-3d");
+  assert.equal(calls[0][1].metrics.objectiveCompleted, true);
   assert.deepEqual(Array.from(calls[0][1].answers), []);
   assert.deepEqual(calls[0][1].metrics, {
     correctCount: 0, totalQuestions: 0, objectiveCompleted: true, elapsedMs: 1,
   });
+});
+
+
+test("Aethelgard 3D safe-area controls and answer counting stay in the external adapter", () => {
+  const feedback = {
+    textContent: "",
+    classList: { contains: (name) => name === "hidden" },
+  };
+  const { observers, injectedStyles } = runAdapter("aethelgard-edu-rpg-3d", {
+    npcModalText: { textContent: "" },
+    quizFeedback: feedback,
+    hudGold: { textContent: "20" },
+  });
+  assert.equal(injectedStyles.length, 1);
+  assert.match(injectedStyles[0].textContent, /safe-area-inset-bottom/);
+  feedback.classList.contains = () => false;
+  feedback.textContent = "Benar! -10 HP";
+  observers[0].callback();
 });
 
 test("native adapter reports Legenda Pecahan match end and requests a fresh platform session on replay", async () => {
