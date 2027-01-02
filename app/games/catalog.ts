@@ -142,6 +142,7 @@ export const universeGames: UniverseGame[] = [
   {
     id: "kotak-ilmu-racing-v1",
     href: "/games/play/kotak-ilmu-racing-v1?launch=%2Fgames%2Fkotak-ilmu-racing-3d.html",
+    roomHref: "/lounge?game=kotak-ilmu-racing-v1",
     title: "Kotak Ilmu Racing 3D — Versi 1",
     subtitle: "Balapan Kart & Kuis Perkalian",
     description: "Pilih karakter, balapan di sirkuit 3D, kumpulkan koin, dan jawab soal perkalian untuk mendapatkan nitro.",
