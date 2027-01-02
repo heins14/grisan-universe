@@ -58,7 +58,7 @@ for (const game of games) {
       assert.match(integrated, /requestFullscreen\(\)/);
       assert.match(integrated, /exitFullscreen\(\)/);
       assert.match(integrated, /screen\.orientation\.lock\('landscape'\)/);
-      assert.match(integrated, /data-focusFallback = 'true'/);
+      assert.match(integrated, /dataset\.focusFallback = 'true'/);
       assert.match(integrated, /@media \(max-width: 640px\)/);
       assert.match(integrated, /#joystick-zone\s*\{[\s\S]*?left: max\(12px, env\(safe-area-inset-left\)\) !important;[\s\S]*?right: auto !important;/);
       assert.doesNotMatch(integrated, /left: max\(10vw, env\(safe-area-inset-left\)\)/);
