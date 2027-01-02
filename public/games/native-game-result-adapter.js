@@ -5,9 +5,9 @@
   const configs = {
     "dikejar-macan": { kind: "multi-overlay", ids: ["gameover-screen", "victory-screen"], successId: "victory-screen", successScoreId: "vic-score", failureScoreId: "go-score" },
     "charlie-sirkus-3d": { kind: "multi-overlay", ids: ["gameover-screen", "victory-screen"], successId: "victory-screen", successScoreId: "vic-score", failureScoreId: "go-score" },
-    "aethelgard-edu-rpg-3d": { kind: "mission", completionText: "Kamu sudah menyelesaikan misi utama!", scoreId: "hudGold" },
+    "aethelgard-edu-rpg-3d": { kind: "mission", completionText: "Kamu sudah menyelesaikan misi utama!", scoreId: "hudGold", feedbackId: "quizFeedback", correctPattern: /Benar!/i, wrongPattern: /Salah!/i },
     "aethelgard-edu-rpg": { kind: "mission", completionText: "Luar biasa! Kamu sangat cerdas dan pemberani!", scoreId: "hudGold" },
-    "legenda-pecahan-3d": { kind: "overlay", id: "gameover-modal", scoreId: "mvp-score", objectiveId: "go-title", objectivePattern: /KEMENANGAN|MENANG/i },
+    "legenda-pecahan-3d": { kind: "overlay", id: "gameover-modal", scoreId: "mvp-score", objectiveId: "go-title", objectivePattern: /KEMENANGAN|MENANG/i, feedbackId: "quiz-feedback", correctPattern: /TEPAT SEKALI/i, wrongPattern: /KURANG TEPAT/i },
     "tarik-tambang-3d": { kind: "overlay", id: "finish", scoreId: "winnerText" },
     "tarik-tambang-3d-v2": { kind: "overlay", id: "win-screen", scoreIds: ["win-score-blue", "win-score-red"] },
     "kotak-ilmu-racing-v1": { kind: "overlay", id: "result-screen", scoreId: "res-score" },
@@ -47,6 +47,33 @@
     objectiveCompleted: objectiveCompleted(),
     elapsedMs: Math.max(1, Date.now() - (startAt || Date.now())),
   });
+  const observeAnswerFeedback = () => {
+    if (!config.feedbackId) return;
+    const feedback = document.getElementById(config.feedbackId);
+    if (!feedback) return;
+    let lastText = "";
+    const check = () => {
+      const visible = !feedback.classList.contains("hidden");
+      if (!visible) { lastText = ""; return; }
+      const text = (feedback.textContent || "").trim();
+      if (!text || text === lastText) return;
+      lastText = text;
+      const correct = config.correctPattern.test(text);
+      if (correct || config.wrongPattern.test(text)) {
+        totalQuestions = Math.min(20, totalQuestions + 1);
+        if (correct) correctCount = Math.min(20, correctCount + 1);
+      }
+    };
+    new MutationObserver(check).observe(feedback, { attributes: true, childList: true, subtree: true, characterData: true });
+    check();
+  };
+
+  if (slug === "aethelgard-edu-rpg-3d") {
+    const safeAreaStyle = document.createElement("style");
+    safeAreaStyle.textContent = "#joystickContainer{bottom:max(12px,env(safe-area-inset-bottom))!important;left:max(12px,env(safe-area-inset-left))!important}#actionButtons{bottom:max(12px,env(safe-area-inset-bottom))!important;right:max(12px,env(safe-area-inset-right))!important}";
+    document.head.appendChild(safeAreaStyle);
+  }
+
   const beginClock = () => { if (!startAt) startAt = Date.now(); };
   window.addEventListener("pointerdown", beginClock, { once: true, capture: true });
   window.addEventListener("keydown", beginClock, { once: true, capture: true });
@@ -133,6 +160,7 @@
     check();
   };
 
+  observeAnswerFeedback();
   if (config.kind === "mission") observeMission();
   else if (config.kind === "multi-overlay") observeMultipleOverlays();
   else observeOverlay();
