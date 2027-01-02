@@ -57,26 +57,26 @@ test("voxel hands retain the animated arm groups and each arm has its own hand g
 });
 
 
-test("every papercraft hairstyle has joined rear and left/right side panels", () => {
-  const styles = visualOptions.hairStyle;
-  for (const style of styles) {
+test("every hairstyle uses side walls oriented across the head depth and joined to crown/rear panels", () => {
+  for (const style of visualOptions.hairStyle) {
     const avatar = buildAvatarModel({ ...DEFAULT_AVATAR_CONFIG, hairStyle: style });
     const named = new Map();
     avatar.traverse((object) => {
       if (object.isMesh && object.name) named.set(object.name, object);
     });
-    assert.ok(named.has("avatar-hair-back-panel"), `${style}: missing rear hair panel`);
+    const rear = named.get("avatar-hair-back-panel");
+    assert.ok(rear, `${style}: missing rear panel`);
     for (const side of [-1, 1]) {
       const panel = named.get(`avatar-hair-side-panel-${side}`);
-      const front = named.get(`avatar-hair-side-front-${side}`);
       assert.ok(panel, `${style}: missing side panel ${side}`);
-      assert.ok(front, `${style}: missing front side seam ${side}`);
-      assert.ok(panel.position.y + panel.geometry.parameters.height / 2 >= 2.33,
-        `${style}: side panel must overlap the crown edge`);
+      const { width, height, depth } = panel.geometry.parameters;
+      assert.ok(depth > width * 3, `${style}: side panel must run front-to-back, not across the face`);
+      assert.ok(panel.position.y + height / 2 >= 2.38, `${style}: side panel must overlap the crown`);
+      assert.ok(panel.position.x * side > 0, `${style}: side panel must be on the correct side`);
+      const sideRearEdge = panel.position.z - depth / 2;
+      const rearSideEdge = rear.position.z + rear.geometry.parameters.depth / 2;
+      assert.ok(sideRearEdge < rearSideEdge, `${style}: side and rear panels must overlap`);
     }
-    const rear = named.get("avatar-hair-back-panel");
-    assert.ok(rear.position.z + rear.geometry.parameters.depth / 2 > -0.36,
-      `${style}: rear panel must overlap the back of the head`);
   }
 });
 
