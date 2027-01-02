@@ -50,7 +50,7 @@ test("room announcements appear only when a message exists and can be dismissed"
 test("casual game results reward participation and verified correct answers idempotently", async () => {
   const sql = await read("../supabase/migrations/20270102080000_fair_universe_points_and_race_podium.sql");
   assert.match(sql, /reward_points := 5 \+ correct_total \* target\.points_per_correct/);
-  assert.match(sql, /5 XP partisipasi \+ %s\/%s jawaban benar/);
+  assert.match(sql, /10 XP partisipasi \+ %s\/%s jawaban benar/);
   assert.match(sql, /'universe-game:' \|\| target\.id::text/);
   assert.match(sql, /on conflict \(reference_key\) do nothing/);
   assert.match(sql, /grant execute on function public\.complete_universe_game_session[\s\S]*?to service_role/);
@@ -80,7 +80,7 @@ test("Hall of Fame and Lounge explain the current XP rules", async () => {
   const page = await read("../app/leaderboard/page.tsx");
   const lounge = await read("../app/lounge/leaderboard.tsx");
   for (const source of [page, lounge]) {
-    assert.match(source, /5 XP partisipasi/);
+    assert.match(source, /10 XP partisipasi/);
     assert.match(source, /10 XP untuk setiap jawaban benar/);
     assert.match(source, /juara 1 \+15, juara 2 \+10, juara 3 \+5/);
   }
