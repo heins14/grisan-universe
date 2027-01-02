@@ -484,7 +484,7 @@ export default function UniverseGamePlayerPage() {
 
       {roomContext && roomPlayerProgress.length > 0 && (
         <aside aria-label="Progres pemain lain di room" style={{
-          position: "fixed", zIndex: 18, top: 88, left: "50%", transform: "translateX(-50%)",
+          position: "fixed", zIndex: 18, top: slug === "ular-pecahan-fraction-io" ? 150 : 88, left: "50%", transform: "translateX(-50%)",
           width: "min(94vw, 340px)", maxHeight: "22vh", overflowY: "auto", pointerEvents: "none",
           padding: 8, borderRadius: 12, color: "#fff", background: "rgba(9, 20, 38, .88)",
           border: "1px solid rgba(253, 230, 138, .65)", boxShadow: "0 5px 20px #0007",
