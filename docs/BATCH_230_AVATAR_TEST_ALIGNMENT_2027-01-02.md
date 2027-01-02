@@ -19,7 +19,7 @@ Pemeriksaan workflow menemukan dua kegagalan tes yang sebelumnya menghentikan pi
 
 ## Verifikasi
 
-Perbaikan ini dikirim ke branch `main` dan harus melewati ulang workflow penuh. Status akhir CI, TypeScript, dan production build belum boleh dianggap lulus sampai GitHub Actions menyatakan sukses. Setelah itu baru cek deployment Production dan lakukan peninjauan visual browser pada tampak depan, kiri, kanan, dan belakang.
+Perbaikan dikirim ke branch `main`. Verifikasi GitHub Actions pada commit `4002dfa8c81306834ccca9ac60badb294be904f2` selesai dengan status sukses: Mini Universe CI run `53303655080` dan Code Archive run `53303655107`. Seluruh langkah CI lulus, termasuk tes Content Pack, core game/room protocol/regression, avatar geometry, validasi Content Packs, TypeScript, dan production build. Arsip commit `0943901547b1dc39c59c903653ad07015ab95484` juga memicu Code Archive run `53303665800` yang sukses. Setelah itu tetap perlu cek deployment Production dan peninjauan visual browser pada tampak depan, kiri, kanan, dan belakang.
 
 ## Batasan dan tindak lanjut
 
