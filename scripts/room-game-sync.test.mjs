@@ -40,7 +40,7 @@ test("iframe sync bridge accepts parent context and emits bounded sequenced mess
   const sent = [];
   const parent = { postMessage: (value, origin) => sent.push({ value, origin }) };
   const window = {
-    parent: {}, location: { origin: "https://grisan.test" },
+    parent, location: { origin: "https://grisan.test" },
     crypto: { randomUUID: () => eventId },
     addEventListener: (name, callback) => handlers.set(name, callback),
     postMessage: () => {},
@@ -55,11 +55,12 @@ test("iframe sync bridge accepts parent context and emits bounded sequenced mess
   receive({ source: window.parent, origin: "https://grisan.test", data: { type: "grisan-universe:room-context", roomId, matchId, slug: "dikejar-macan" } });
   assert.deepEqual({ ...window.GrisanUniverseRoom.getContext() }, { roomId, matchId, slug: "dikejar-macan" });
   assert.equal(window.GrisanUniverseRoom.send("player_action", { action: "jump" }), true);
-  assert.equal(sent.length, 1);
-  assert.equal(sent[0].value.seq, 1);
-  assert.equal(sent[0].value.eventType, "player_action");
-  assert.equal(sent[0].value.roomId, roomId);
-  assert.equal(sent[0].origin, "https://grisan.test");
+  assert.equal(sent.length, 2);
+  assert.equal(sent[0].value.eventType, "player_ready");
+  assert.equal(sent[1].value.seq, 2);
+  assert.equal(sent[1].value.eventType, "player_action");
+  assert.equal(sent[1].value.roomId, roomId);
+  assert.equal(sent[1].origin, "https://grisan.test");
   assert.equal(window.GrisanUniverseRoom.send("unknown", { action: "jump" }), false);
   assert.equal(window.GrisanUniverseRoom.send("player_action", { text: "x".repeat(5000) }), false);
 });
@@ -67,7 +68,7 @@ test("iframe sync bridge accepts parent context and emits bounded sequenced mess
 test("iframe sync bridge dispatches only events for the active room and match", async () => {
   const source = await read("../public/games/room-game-sync-bridge.js");
   const handlers = new Map();
-  const parent = {};
+  const parent = { postMessage() {} };
   const window = {
     parent, location: { origin: "https://grisan.test" }, crypto: { randomUUID: () => eventId },
     addEventListener: (name, callback) => handlers.set(name, callback), postMessage() {},

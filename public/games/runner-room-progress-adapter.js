@@ -1,0 +1,102 @@
+(() => {
+  "use strict";
+  const bridge = window.GrisanUniverseRoom;
+  if (!bridge || window.GrisanUniverseRunnerRoomAdapter) return;
+
+  const scriptUrl = document.currentScript?.src || "";
+  const slug = new URL(scriptUrl, window.location.href).searchParams.get("slug");
+  const configs = {
+    "dikejar-macan": {
+      progressId: "hud-quiz-progress",
+      progressPattern: /(?:Pos Kuis:\s*)?(\d+)\s*\/\s*5/i,
+      scoreId: "hud-score",
+      coinsId: "hud-coins",
+      livesId: "hud-lives",
+      startId: "start-screen",
+      pauseId: "pause-screen",
+      gameOverId: "gameover-screen",
+      victoryId: "victory-screen",
+    },
+    "charlie-sirkus-3d": {
+      progressId: "hud-rings",
+      scoreId: "hud-score",
+      coinsId: "hud-coins",
+      livesId: "hud-lives",
+      startId: "start-screen",
+      pauseId: "pause-screen",
+      gameOverId: "gameover-screen",
+      victoryId: "victory-screen",
+    },
+  };
+  const config = configs[slug];
+  if (!config) return;
+
+  const element = (id) => document.getElementById(id);
+  const visible = (id) => {
+    const node = element(id);
+    return Boolean(node && !node.classList.contains("hidden"));
+  };
+  const number = (id, fallback = 0) => {
+    const node = element(id);
+    if (!node) return fallback;
+    const parsed = Number.parseInt((node.textContent || "").replace(/[^0-9-]/g, ""), 10);
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
+  };
+  const lives = () => {
+    const node = element(config.livesId);
+    if (!node) return null;
+    if (slug === "dikejar-macan") {
+      const hearts = (node.textContent || "").match(/❤️/g);
+      return hearts ? Math.min(3, hearts.length) : 0;
+    }
+    return Math.min(3, node.querySelectorAll("span:not(.opacity-25)").length);
+  };
+  const progress = () => {
+    const node = element(config.progressId);
+    if (!node) return 0;
+    if (slug === "dikejar-macan") {
+      const match = (node.textContent || "").match(config.progressPattern);
+      return match ? Math.max(0, Math.min(5, Number(match[1]))) : 0;
+    }
+    return Math.max(0, Math.min(5, number(config.progressId)));
+  };
+  const readStatus = () => {
+    if (visible(config.gameOverId) || visible(config.victoryId)) return "finished";
+    if (visible(config.pauseId)) return "paused";
+    if (visible(config.startId)) return "ready";
+    return "playing";
+  };
+
+  let lastSignature = "";
+  let lastSentAt = 0;
+  let active = true;
+  const publish = () => {
+    if (!active || !bridge.getContext()) return;
+    const data = {
+      kind: "runner-progress",
+      score: number(config.scoreId),
+      coins: number(config.coinsId),
+      progress: progress(),
+      lives: lives(),
+      status: readStatus(),
+    };
+    const signature = JSON.stringify(data);
+    const now = Date.now();
+    if (signature === lastSignature && now - lastSentAt < 4000) return;
+    if (bridge.send("player_action", data)) {
+      lastSignature = signature;
+      lastSentAt = now;
+    }
+  };
+
+  const stop = () => {
+    active = false;
+    window.clearInterval(timer);
+  };
+  const timer = window.setInterval(publish, 1000);
+  bridge.on("context", publish);
+  bridge.on("error", () => { lastSentAt = 0; });
+  window.addEventListener("pagehide", stop, { once: true });
+  window.GrisanUniverseRunnerRoomAdapter = Object.freeze({ publish, stop });
+  publish();
+})();

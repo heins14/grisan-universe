@@ -21,6 +21,16 @@ type SavedResult = {
   nativeScore: number;
 };
 
+type RoomPlayerProgress = {
+  senderId: string;
+  score: number;
+  coins: number;
+  progress: number;
+  lives: number | null;
+  status: "ready" | "playing" | "paused" | "finished";
+  updatedAt: number;
+};
+
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const launchBySlug: Record<string, string> = {
   "dikejar-macan": "/games/dikejar-macan.html",
@@ -84,6 +94,19 @@ export default function UniverseGamePlayerPage() {
   const [pending, setPending] = useState<GameResult | null>(null);
   const [saved, setSaved] = useState<SavedResult | null>(null);
   const [notice, setNotice] = useState("");
+  const [roomPlayerProgress, setRoomPlayerProgress] = useState<RoomPlayerProgress[]>([]);
+
+  useEffect(() => {
+    setRoomPlayerProgress([]);
+  }, [roomContext?.roomId, roomContext?.matchId, slug]);
+
+  useEffect(() => {
+    const cleanup = window.setInterval(() => {
+      const cutoff = Date.now() - 12000;
+      setRoomPlayerProgress((current) => current.filter((player) => player.updatedAt >= cutoff));
+    }, 5000);
+    return () => window.clearInterval(cleanup);
+  }, []);
 
   useEffect(() => {
     if (!roomContext || !sessionId) return;
@@ -121,6 +144,27 @@ export default function UniverseGamePlayerPage() {
             typeof payload.senderId !== "string" || typeof payload.eventId !== "string" ||
             typeof payload.eventType !== "string" || !Number.isSafeInteger(payload.seq) ||
             !payload.data || typeof payload.data !== "object" || Array.isArray(payload.data)) return;
+        if (payload.eventType === "player_action" && payload.data.kind === "runner-progress" &&
+            uuidPattern.test(payload.senderId) &&
+            Number.isSafeInteger(payload.data.score) && Number(payload.data.score) >= 0 &&
+            Number.isSafeInteger(payload.data.coins) && Number(payload.data.coins) >= 0 &&
+            Number.isSafeInteger(payload.data.progress) && Number(payload.data.progress) >= 0 && Number(payload.data.progress) <= 5 &&
+            (payload.data.lives === null || (Number.isSafeInteger(payload.data.lives) && Number(payload.data.lives) >= 0 && Number(payload.data.lives) <= 3)) &&
+            ["ready", "playing", "paused", "finished"].includes(String(payload.data.status))) {
+          const progress: RoomPlayerProgress = {
+            senderId: payload.senderId,
+            score: Number(payload.data.score),
+            coins: Number(payload.data.coins),
+            progress: Number(payload.data.progress),
+            lives: payload.data.lives === null ? null : Number(payload.data.lives),
+            status: payload.data.status as RoomPlayerProgress["status"],
+            updatedAt: Date.now(),
+          };
+          setRoomPlayerProgress((current) => [
+            ...current.filter((player) => player.senderId !== progress.senderId),
+            progress,
+          ].sort((a, b) => a.senderId.localeCompare(b.senderId)).slice(0, 14));
+        }
         iframeRef.current?.contentWindow?.postMessage({
           type: "grisan-universe:room-event", ...payload,
         }, window.location.origin);
@@ -354,9 +398,20 @@ export default function UniverseGamePlayerPage() {
     if (!roomContext) return;
     const doc = iframeRef.current?.contentDocument;
     if (!doc) return;
-    const sendContext = () => iframeRef.current?.contentWindow?.postMessage({
-      type: "grisan-universe:room-context", slug, ...roomContext,
-    }, window.location.origin);
+    const injectRunnerProgressAdapter = () => {
+      if (!["dikejar-macan", "charlie-sirkus-3d"].includes(slug) ||
+          doc.getElementById("grisan-runner-room-progress-adapter")) return;
+      const adapter = doc.createElement("script");
+      adapter.id = "grisan-runner-room-progress-adapter";
+      adapter.src = "/games/runner-room-progress-adapter.js?slug=" + encodeURIComponent(slug);
+      doc.body.appendChild(adapter);
+    };
+    const sendContext = () => {
+      iframeRef.current?.contentWindow?.postMessage({
+        type: "grisan-universe:room-context", slug, ...roomContext,
+      }, window.location.origin);
+      injectRunnerProgressAdapter();
+    };
     if (doc.getElementById("grisan-room-game-sync-bridge")) { sendContext(); return; }
     const script = doc.createElement("script");
     script.id = "grisan-room-game-sync-bridge";
@@ -425,6 +480,34 @@ export default function UniverseGamePlayerPage() {
           {sessionError ? <button onClick={() => window.location.reload()} style={{ padding: "8px 12px", borderRadius: 10 }}>Coba lagi</button> : null}
           <p><Link href="/games" style={{ color: "#fcd34d" }}>Kembali ke Hub Game</Link></p>
         </section>
+      )}
+
+      {roomContext && roomPlayerProgress.length > 0 && (
+        <aside aria-label="Progres pemain lain di room" style={{
+          position: "fixed", zIndex: 18, top: 88, left: "50%", transform: "translateX(-50%)",
+          width: "min(94vw, 340px)", maxHeight: "22vh", overflowY: "auto", pointerEvents: "none",
+          padding: 8, borderRadius: 12, color: "#fff", background: "rgba(9, 20, 38, .88)",
+          border: "1px solid rgba(253, 230, 138, .65)", boxShadow: "0 5px 20px #0007",
+          fontSize: 11, lineHeight: 1.35,
+        }}>
+          <strong style={{ display: "block", color: "#fde68a", marginBottom: 4, letterSpacing: .5 }}>
+            PROGRES PEMAIN ROOM
+          </strong>
+          {roomPlayerProgress.map((player, index) => (
+            <div key={player.senderId} style={{ padding: "4px 0", borderTop: "1px solid #ffffff24" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
+                <strong>Pemain {index + 1}</strong>
+                <strong>{player.score.toLocaleString("id-ID")} skor</strong>
+              </div>
+              <div style={{ color: "#dbeafe" }}>
+                {slug === "dikejar-macan" ? "Pos Kuis" : "Ring Api"} {player.progress}/5
+                {" · "}🪙 {player.coins}
+                {" · "}❤️ {player.lives === null ? "—" : player.lives}
+                {" · "}{player.status === "finished" ? "Selesai" : player.status === "paused" ? "Jeda" : player.status === "ready" ? "Siap" : "Bermain"}
+              </div>
+            </div>
+          ))}
+        </aside>
       )}
 
       {notice && (
