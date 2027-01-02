@@ -38,8 +38,8 @@ for (const game of games) {
       assert.equal(original.slice(0, originalStart) + original.slice(originalEnd),
         integrated.slice(0, integratedStart) + integrated.slice(integratedEnd),
         "only the approved HUD markup may differ");
-      assert.deepEqual([...integrated.matchAll(/<script\\b[\s\S]*?<\/script>/g)].map(x => x[0]),
-        [...original.matchAll(/<script\\b[\s\S]*?<\/script>/g)].map(x => x[0]),
+      assert.deepEqual([...integrated.matchAll(/<script\b[\s\S]*?<\/script>/g)].map(x => x[0]),
+        [...original.matchAll(/<script\b[\s\S]*?<\/script>/g)].map(x => x[0]),
         "game logic and event handlers must remain byte-for-byte unchanged");
       assert.match(integrated, /id="joystick-zone"[^>]*w-24 h-24/);
       assert.match(integrated, /id="btn-mute"[^>]*fixed top-1\/2 right-2/);
