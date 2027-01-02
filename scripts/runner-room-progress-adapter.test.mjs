@@ -91,10 +91,10 @@ test("adapter ignores unknown games and keeps its listener lifecycle bounded", a
 
 test("room wrapper injects progress adapter externally and renders remote room progress", async () => {
   const page = await read("../app/games/play/[slug]/page.tsx");
-  assert.match(page, /runner-room-progress-adapter\\.js\\?slug=/);
+  assert.ok(page.includes("/games/runner-room-progress-adapter.js?slug="));
   assert.match(page, /PROGRES PEMAIN ROOM/);
-  assert.match(page, /payload\\.data\\.kind === "runner-progress"/);
-  assert.match(page, /payload\\.matchId !== roomContext\\.matchId/);
+  assert.ok(page.includes('payload.data.kind === "runner-progress"'));
+  assert.ok(page.includes("payload.matchId !== roomContext.matchId"));
   const dikejar = await read("../public/games/dikejar-macan.html");
   const sirkus = await read("../public/games/sirkus-3d.html");
   assert.doesNotMatch(dikejar, /runner-room-progress-adapter/);
