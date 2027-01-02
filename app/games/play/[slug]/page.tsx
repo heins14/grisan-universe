@@ -462,6 +462,7 @@ export default function UniverseGamePlayerPage() {
 
   return (
     <main style={{ minHeight: "100vh", background: "#10172b", color: "#fff", display: "flex", flexDirection: "column" }}>
+      {slug === "legenda-pecahan-3d" ? <style>{".universe-broadcast-widget{display:none!important}"}</style> : null}
       <header style={{ height: isNative3DGame ? 0 : 52, display: isNative3DGame ? "none" : "flex", flexShrink: 0, alignItems: "center", justifyContent: "space-between", padding: "0 16px", background: "#182441", gap: 12 }}>
         <Link href={roomReturnUrl} style={{ color: "#fff", fontWeight: 800, textDecoration: "none" }}>{roomReturnUrl === "/games" ? "← HUB GAME" : "← KEMBALI KE ROOM"}</Link>
         <strong style={{ color: "#fcd34d", letterSpacing: 1 }}>GRISAN UNIVERSE</strong>
