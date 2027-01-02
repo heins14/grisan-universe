@@ -1,0 +1,87 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
+
+test("Dikejar Macan uses one pointer joystick for all four movement actions", async () => {
+  const html = await read("../public/games/dikejar-macan.html");
+  assert.match(html, /id="runner-joystick"/);
+  assert.match(html, /runner-joystick-direction up/);
+  assert.match(html, /runner-joystick-direction right/);
+  assert.match(html, /runner-joystick-direction down/);
+  assert.match(html, /runner-joystick-direction left/);
+  assert.match(html, /setPointerCapture\(event\.pointerId\)/);
+  assert.match(html, /pointermove/);
+  assert.match(html, /pointerup/);
+  assert.match(html, /pointercancel/);
+  assert.match(html, /lostpointercapture/);
+  assert.match(html, /if \(next === 'left'\) moveLeft\(\)/);
+  assert.match(html, /else if \(next === 'right'\) moveRight\(\)/);
+  assert.match(html, /else if \(next === 'up'\) jump\(\)/);
+  assert.match(html, /else if \(next === 'down'\) duck\(\)/);
+  assert.match(html, /runner-joystick \{[\s\S]*?touch-action: none/);
+  assert.match(html, /@media \(max-height:520px\) and \(orientation:landscape\)/);
+  assert.doesNotMatch(html, /id="btn-(left|right|jump|duck)"/);
+  assert.doesNotMatch(html, /getElementById\('btn-(left|right|jump|duck)'\)/);
+});
+
+test("joystick pointer drags do not also trigger the legacy swipe recognizer", async () => {
+  const html = await read("../public/games/dikejar-macan.html");
+  assert.match(html, /touchStartedOnJoystick = e\.target instanceof Element && Boolean\(e\.target\.closest\('#runner-joystick'\)\)/);
+  assert.match(html, /if \(touchStartedOnJoystick\) \{ touchStartedOnJoystick = false; return; \}/);
+  assert.match(html, /touchcancel', \(\) => \{ touchStartedOnJoystick = false; \}/);
+  assert.match(html, /window\.addEventListener\('keydown'/);
+  assert.match(html, /window\.addEventListener\('touchend'/);
+});
+
+test("room announcements appear only when a message exists and can be dismissed", async () => {
+  const room = await read("../app/lounge/room.tsx");
+  const css = await read("../app/globals.css");
+  assert.match(room, /if \(incoming\.announcement\) setAnnouncement\(/);
+  assert.match(room, /\{announcement \? <div className="lounge-announcement"/);
+  assert.match(room, /className="lounge-announcement-dismiss"/);
+  assert.match(room, /onClick=\{\(\) => setAnnouncement\("\")\}/);
+  assert.match(css, /\.lounge-announcement\{[^}]*top:50%;right:[^}]*left:auto/);
+  assert.match(css, /\.lounge-announcement-dismiss\{/);
+  assert.match(css, /pointer-events:auto/);
+});
+
+test("casual game results reward participation and verified correct answers idempotently", async () => {
+  const sql = await read("../supabase/migrations/20270102080000_fair_universe_points_and_race_podium.sql");
+  assert.match(sql, /reward_points := 5 \+ correct_total \* target\.points_per_correct/);
+  assert.match(sql, /5 XP partisipasi \+ %s\/%s jawaban benar/);
+  assert.match(sql, /'universe-game:' \|\| target\.id::text/);
+  assert.match(sql, /on conflict \(reference_key\) do nothing/);
+  assert.match(sql, /grant execute on function public\.complete_universe_game_session[\s\S]*?to service_role/);
+});
+
+test("completed Circuit attempts reward participation, each correct answer and BOOST", async () => {
+  const sql = await read("../supabase/migrations/20270102080000_fair_universe_points_and_race_podium.sql");
+  const edge = await read("../supabase/functions/racing-game/index.ts");
+  assert.match(sql, /reward_points := 5 \+ p_correct_count \* 10 \+ floor\(p_boost::numeric \/ 10\)::integer/);
+  assert.match(edge, /points=attempt\.attempt_type==="qualification"\?0:5\+correctCount\*10\+Math\.floor\(boost\/10\)/);
+  assert.match(sql, /award_failed_racing_attempt_effort/);
+  assert.match(edge, /admin\.rpc\("award_failed_racing_attempt_effort"/);
+});
+
+test("Grisan Circuit room awards podium XP once only after every player finishes", async () => {
+  const sql = await read("../supabase/migrations/20270102080000_fair_universe_points_and_race_podium.sql");
+  const edge = await read("../supabase/functions/racing-game/index.ts");
+  assert.match(sql, /when 1 then 15 when 2 then 10 when 3 then 5/);
+  assert.match(sql, /racing-room-podium:/);
+  assert.match(sql, /target_room\.status <> 'finished'/);
+  assert.match(sql, /status in \('completed', 'failed'\)/);
+  assert.match(sql, /on conflict\(reference_key\) do nothing/);
+  assert.match(edge, /admin\.rpc\("award_grisan_room_placement_points"/);
+});
+
+test("Hall of Fame and Lounge explain the current XP rules", async () => {
+  const page = await read("../app/leaderboard/page.tsx");
+  const lounge = await read("../app/lounge/leaderboard.tsx");
+  for (const source of [page, lounge]) {
+    assert.match(source, /5 XP partisipasi/);
+    assert.match(source, /10 XP untuk setiap jawaban benar/);
+    assert.match(source, /juara 1 \+15, juara 2 \+10, juara 3 \+5/);
+  }
+});
