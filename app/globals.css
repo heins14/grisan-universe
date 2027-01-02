@@ -2285,3 +2285,13 @@ html:has(.buto-playing),body:has(.buto-playing){height:100%;overflow:hidden}
 .player-select-check{flex:none;margin:0!important;padding:3px}
 .player-selection-toolbar button{white-space:nowrap}
 @media(max-width:620px){.player-selection-toolbar{align-items:flex-start}.player-selection-toolbar span{margin-left:0}.player-selection-toolbar button{width:100%}.player-select-check{order:0}}
+
+
+/* Batch #220: use per-game scene artwork instead of emoji-only theme cards. */
+.lounge-clubhouse-layout .lounge-world-art { position:relative; display:block; overflow:hidden; isolation:isolate; background:#18384a; }
+.lounge-clubhouse-layout .lounge-world-art::before,
+.lounge-clubhouse-layout .lounge-world-art::after { display:none; }
+.lounge-clubhouse-layout .lounge-world-art img { object-fit:cover; object-position:center; transition:transform .25s ease; }
+.lounge-clubhouse-layout .lounge-world-card:hover .lounge-world-art img { transform:scale(1.045); }
+.lounge-clubhouse-layout .lounge-world-art>small { position:absolute;left:9px;bottom:8px;z-index:3;padding:4px 7px;border-radius:999px;background:#102b3cbb;color:#fff;font-size:8px;font-weight:1000;letter-spacing:.08em;text-shadow:none; }
+@media(prefers-reduced-motion:reduce){.lounge-clubhouse-layout .lounge-world-art img{transition:none}.lounge-clubhouse-layout .lounge-world-card:hover .lounge-world-art img{transform:none}}
