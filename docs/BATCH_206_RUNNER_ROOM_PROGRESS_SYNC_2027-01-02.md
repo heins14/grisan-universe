@@ -42,5 +42,17 @@ Audit sumber menunjukkan kedua game tidak mengekspos API state/gerakan pemain ya
 - Deploy produksi hanya dilakukan setelah CI lulus dan perubahan digabung ke main.
 - Arsip kode diperbarui melalui workflow Code Archive setelah merge/CI sukses; hasil akhir, commit, dan checksum arsip akan dicatat setelah workflow selesai.
 
+
+## Hasil verifikasi akhir
+- PR #219 merged ke `main`; commit produksi: `15df56c548dcedfa727013aa30493a509b472df5`.
+- CI PR run `53227536977`: sukses. Game/regression suite: **518/518 lulus**, Content Pack tests/validation, TypeScript, dan production build lulus.
+- CI main push run `53227656856`: sukses.
+- Vercel production deployment: `dpl_6vomSmi9WLVTs6VvrdbS1xwHuCW6`, status **READY**, target production, commit sesuai merge commit.
+- URL deployment: https://grisan-universe-b7bz85xyl-heins14-6684.vercel.app
+- Alias produksi `mini-universe.vercel.app` terpasang pada deployment.
+- Asset adapter diverifikasi melalui HTTP 200 pada deployment produksi.
+- Code archive artifact: `18436962811`, nama `grisan-universe-code-archive-15df56c548dcedfa727013aa30493a509b472df5`, ukuran 1.391.376 byte, SHA-256 `7ab73ab916d4ede316f688533b567916583caaae5471baf679b6392c8b614b8d`, tersedia sampai 2 April 2027.
+- Archive workflow run: https://github.com/heins14/grisan-universe/actions/runs/53227656866.
+
 ## Prinsip yang dipertahankan
 File sumber asli Dikejar Macan dan Charlie Sirkus 3D tetap utuh. Integrasi dilakukan melalui adapter dan wrapper eksternal saja. Solo/lokal tetap berjalan jika koneksi room terputus.
