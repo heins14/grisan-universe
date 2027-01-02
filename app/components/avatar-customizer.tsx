@@ -10,7 +10,7 @@ const groups = {
   bottomStyle: { label: "Model pakaian bawahan", items: [["pants", "👖", "Celana panjang"], ["joggers", "🏃", "Jogger"], ["shorts", "🩳", "Celana pendek"], ["skirt", "👗", "Rok"], ["leggings", "🧘", "Legging"], ["cargo", "🧰", "Cargo"]] },
   outfitStyle: { label: "Model pakaian atasan", items: [["tee", "👕", "Kaos"], ["hoodie", "🧥", "Hoodie"], ["jacket", "🥼", "Jaket"], ["overalls", "👖", "Overall"], ["varsity", "🏫", "Varsity"], ["dress", "👗", "Gaun"], ["spacesuit", "🚀", "Baju astronot"], ["robe", "🧙", "Jubah"]] },
   accessory: { label: "Aksesori kepala & wajah", items: [["none", "🙂", "Tanpa"], ["cap", "🧢", "Topi"], ["beanie", "🎿", "Kupluk"], ["headphones", "🎧", "Headphone"], ["glasses", "👓", "Kacamata"], ["bow", "🎀", "Pita"], ["crown", "👑", "Mahkota"], ["comet", "☄️", "Komet"], ["leaf", "🍃", "Daun"], ["star", "⭐", "Bintang"]] },
-  wearable: { label: "Aksesori tambahan", items: [["none", "➖", "Tanpa"], ["scarf", "🧣", "Syal"], ["backpack", "🎒", "Ransel"], ["wings", "🪽", "Sayap"], ["necklace", "📿", "Kalung"], ["armband", "💪", "Gelang lengan"], ["utility-belt", "🧰", "Sabuk alat"]] },
+  wearable: { label: "Aksesori tambahan", items: [["none", "➖", "Tanpa"], ["scarf", "🧣", "Syal"], ["backpack", "🎒", "Ransel"], ["wings", "🪽", "Sayap"], ["necklace", "📿", "Kalung"], ["armband", "💪", "Gelang lengan"], ["utility-belt", "🧰", "Sabuk alat"], ["earrings", "💎", "Anting"]] },
 } as const;
 const colors = {
   skinColor: { label: "Warna kulit", items: [["#f5c49e", "Madu"], ["#e8ae83", "Hangat"], ["#c9875d", "Sawo matang"], ["#75452f", "Cokelat"]] },
