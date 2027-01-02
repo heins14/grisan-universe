@@ -1265,6 +1265,7 @@
           clearInterval(activeQuizTimer);
           Array.from(optsEl.children).forEach(el => el.disabled = true);
           totalQuizAnswered++;
+          window.dispatchEvent(new CustomEvent('grisan-native-answer', { detail: { correct: idx === qData.a } }));
           const player = racers[0];
           if (idx === qData.a) {
             totalQuizCorrect++;
