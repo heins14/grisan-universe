@@ -42,7 +42,7 @@ test("native-result standalone games use the Hub session wrapper and remain solo
     assert.match(player, new RegExp('"' + slug + '": "/games/'));
   }
   assert.match(player, /const isAdapterGame = isNative3DGame/);
-  assert.match(player, /native-game-result-adapter\\.js\\?slug=/);
+  assert.match(player, /native-game-result-adapter\.js\?slug=/);
   assert.match(player, /body: \{ action: "start", slug \}/);
 });
 
