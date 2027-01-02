@@ -216,7 +216,12 @@
     .popup-float {
       animation: floatUp 1.55s ease-out forwards;
     }
-      #btnBoost { touch-action:none; }\n</style>
+      #btnBoost { touch-action:none; }\n
+/* Batch #220: safe-area positioning and compact controls on narrow phones. */
+#fraction-joystick-wrap{bottom:max(10px,env(safe-area-inset-bottom))!important;left:max(10px,env(safe-area-inset-left))!important}
+#fraction-actions-wrap{bottom:max(10px,env(safe-area-inset-bottom))!important;right:max(10px,env(safe-area-inset-right))!important}
+@media(max-width:380px){#joystickBase{width:78px;height:78px}#joystickThumb{width:36px;height:36px}#fraction-actions-wrap{gap:5px!important}#fraction-actions-wrap .power-btn{width:48px;height:48px;font-size:8px}#fraction-actions-wrap .hex-btn{width:56px;height:64px;font-size:9px}}
+</style>
 </head>
 <body>
 
@@ -281,7 +286,7 @@
     </div>
 
     <!-- Bottom-Left: Virtual Joystick -->
-    <div class="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 pointer-events-auto">
+    <div id="fraction-joystick-wrap" class="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 pointer-events-auto">
       <div id="joystickBase">
         <div id="joystickThumb"></div>
       </div>
@@ -289,7 +294,7 @@
     </div>
 
     <!-- Bottom-Right: Power-ups + Hex Boost Button -->
-    <div class="absolute bottom-4 right-4 sm:bottom-6 sm:right-6 flex items-end gap-3 sm:gap-4 pointer-events-auto">
+    <div id="fraction-actions-wrap" class="absolute bottom-4 right-4 sm:bottom-6 sm:right-6 flex items-end gap-3 sm:gap-4 pointer-events-auto">
       <div class="flex flex-col sm:flex-row gap-2.5 mb-1 sm:mb-3">
         <!-- 2X GROW -->
         <button id="btn2xGrow" class="power-btn" title="2X GROW (Tombol 1)">
