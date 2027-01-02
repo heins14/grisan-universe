@@ -27,5 +27,25 @@ Membuka pilihan room Lounge untuk Kotak Ilmu Racing 3D Versi 1 dengan pola integ
 ## Batas multiplayer
 Pemain bergabung dan memulai ronde bersama, tetapi masing-masing menjalankan balapan lokal. Papan room membandingkan progres, bukan menyatukan posisi kart atau simulasi lintasan.
 
-## Status
-Menunggu CI PR. Migration dan Edge Function belum diterapkan ke Supabase produksi; Vercel production belum di-deploy.
+## Hasil pengujian
+- Mini Universe CI PR dan main: **530/530 game, room protocol, dan regression tests lulus**.
+- Content Pack tests dan validation: lulus.
+- TypeScript check dan production build: lulus.
+- Supabase Functions CI PR dan main: lulus.
+- Database Migration CI PR dan main: semua migration berhasil diterapkan pada database lokal kosong dan Universe lifecycle transactions lulus.
+- PR #224 merged ke `main`.
+
+## Status deployment
+- Commit produksi: `2f2faa90d8b7d080e60c04d01171cb27c7602927`.
+- Supabase migration tercatat sebagai `enable_kotak_ilmu_racing_v1_rooms`, versi remote `20270102021425`.
+- Verifikasi SQL produksi: constraint room dan RPC memuat slug `kotak-ilmu-racing-v1`; guard `active_solo_attempt` tetap aktif; registry game tetap aktif.
+- Edge Function `racing-lobby`: **ACTIVE v26**, JWT verification tetap aktif.
+- Vercel production: **READY**, deployment `dpl_CrPjHVF3RLkWcmhqbeyWDaJjL9qU`, URL `https://grisan-universe-en37ipo29-heins14-6684.vercel.app`, alias `mini-universe.vercel.app` terpasang.
+- CI, clean-database migration, dan build produksi lulus. Uji interaksi browser/perangkat dan sesi room lintas perangkat belum dilakukan.
+
+## Arsip kode
+- Code Archive run: `53234477791`.
+- Artifact ID: `18438559128`; ukuran 1.400.212 byte.
+- SHA-256: `1f6cc1d8512be00897d46f147b044bee8c0bf7b72e142bbca890dea331a058d3`.
+- Berlaku sampai 2 April 2027.
+- [Workflow arsip Batch #211](https://github.com/heins14/grisan-universe/actions/runs/53234477791).
