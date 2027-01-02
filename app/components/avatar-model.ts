@@ -3,7 +3,7 @@ import * as THREE from "three";
 export type AvatarConfig = {
   genderStyle: "masculine" | "feminine";
   skinColor: string;
-  hairStyle: "short" | "curly" | "long" | "spiky" | "bob" | "ponytail" | "bun" | "afro" | "mohawk" | "sidepart" | "twinbun";
+  hairStyle: "short" | "curly" | "long" | "spiky" | "bob" | "ponytail" | "bun" | "afro" | "mohawk" | "sidepart" | "twinbun" | "braids" | "undercut" | "wavy";
   hairColor: string;
   eyeColor: string;
   shirtColor: string;
@@ -12,14 +12,15 @@ export type AvatarConfig = {
   outfitStyle: "tee" | "hoodie" | "jacket" | "overalls" | "varsity" | "dress" | "spacesuit" | "robe";
   accessory: "none" | "cap" | "beanie" | "headphones" | "glasses" | "bow" | "crown" | "comet" | "leaf" | "star";
   accessoryColor: string;
-  wearable?: "none" | "scarf" | "backpack" | "wings" | "necklace" | "armband" | "utility-belt";
+  bottomStyle?: "pants" | "joggers" | "shorts" | "skirt" | "leggings" | "cargo";
+  wearable?: "none" | "scarf" | "backpack" | "wings" | "necklace" | "armband" | "utility-belt" | "earrings";
 };
 
 export const DEFAULT_AVATAR_CONFIG: AvatarConfig = {
   genderStyle: "masculine", skinColor: "#f5c49e", hairStyle: "short",
   hairColor: "#49352e", eyeColor: "#3b5273", shirtColor: "#ff875f",
   pantsColor: "#344b70", shoeColor: "#f7f8ff", outfitStyle: "tee",
-  accessory: "cap", accessoryColor: "#ffd45c", wearable: "none",
+  accessory: "cap", accessoryColor: "#ffd45c", bottomStyle: "pants", wearable: "none",
 };
 
 // Low-poly voxel character: shared by the editor preview and Lounge scene.
@@ -29,6 +30,8 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
   const skin = mat(c.skinColor), hair = mat(c.hairColor), shirt = mat(c.shirtColor);
   const pants = mat(c.pantsColor), shoes = mat(c.shoeColor), eyes = mat(c.eyeColor);
   const accent = mat(c.accessoryColor), dark = mat("#34415f");
+  const bottomStyle = c.bottomStyle ?? "pants";
+  const lowerMaterial = bottomStyle === "skirt" || bottomStyle === "shorts" ? skin : pants;
   const add = (geometry: THREE.BufferGeometry, material: THREE.Material, x = 0, y = 0, z = 0) => {
     const mesh = new THREE.Mesh(geometry, material);
     mesh.position.set(x, y, z);
@@ -38,23 +41,49 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
   const block = (w: number, h: number, d: number, material: THREE.Material, x = 0, y = 0, z = 0) =>
     add(new THREE.BoxGeometry(w, h, d), material, x, y, z);
 
-  // Legs are separate groups so the Lounge idle/walk animation remains compatible.
+  // Leg pivots remain separate for Lounge animation; upper edges overlap the hip piece.
   const legs: THREE.Group[] = [];
   for (const side of [-1, 1]) {
     const leg = new THREE.Group();
-    leg.position.set(side * (c.genderStyle === "feminine" ? 0.17 : 0.19), 0.53, 0);
-    const trousers = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.58, 0.34), pants);
-    trousers.position.y = -0.18;
+    leg.position.set(side * (c.genderStyle === "feminine" ? 0.18 : 0.19), 0.57, 0);
+    const legHeight = 0.72;
+    const legWidth = bottomStyle === "leggings" ? 0.25 : 0.29;
+    const trousers = new THREE.Mesh(new THREE.BoxGeometry(legWidth, legHeight, 0.34), lowerMaterial);
+    trousers.position.y = -0.21;
     leg.add(trousers);
+    if (bottomStyle === "shorts") {
+      const shorts = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.32, 0.37), pants);
+      shorts.position.set(0, -0.04, 0);
+      leg.add(shorts);
+    }
+    if (bottomStyle === "joggers") {
+      const cuff = new THREE.Mesh(new THREE.BoxGeometry(legWidth + 0.025, 0.09, 0.37), pants);
+      cuff.position.y = -0.53;
+      leg.add(cuff);
+    }
+    if (bottomStyle === "cargo") {
+      const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.2, 0.12), accent);
+      pocket.position.set(side * 0.13, -0.24, 0.2);
+      leg.add(pocket);
+    }
     const foot = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.18, 0.48), shoes);
-    foot.position.set(0, -0.53, 0.075);
+    foot.position.set(0, -0.57, 0.075);
     leg.add(foot);
     root.add(leg);
     legs.push(leg);
   }
 
-  // Torso and complete outfit silhouette.
-  block(c.genderStyle === "feminine" ? 0.68 : 0.72, 0.78, 0.42, shirt, 0, 1.12, 0);
+  // Gender styles alter the complete silhouette: shoulder width, waist, and hip profile.
+  const feminine = c.genderStyle === "feminine";
+  block(feminine ? 0.64 : 0.76, 0.78, 0.42, shirt, 0, 1.12, 0);
+  block(feminine ? 0.56 : 0.68, 0.25, 0.43, shirt, 0, 0.82, 0);
+  block(feminine ? 0.78 : 0.68, 0.3, 0.44, pants, 0, 0.68, 0);
+  if (bottomStyle === "skirt") {
+    const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.48, 0.42, 4), pants);
+    skirt.position.y = 0.57;
+    skirt.rotation.y = Math.PI / 4;
+    root.add(skirt);
+  }
   if (c.outfitStyle === "hoodie") {
     block(0.43, 0.23, 0.16, shirt, 0, 1.61, -0.17); // hood behind neck
     block(0.46, 0.22, 0.035, accent, 0, 0.93, 0.23); // front pocket
@@ -95,7 +124,14 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
 
   // Head, neck and face use square geometry for a consistent Roblox/voxel read.
   block(0.22, 0.18, 0.2, skin, 0, 1.59, 0);
-  block(0.72, 0.72, 0.64, skin, 0, 2.02, 0);
+  block(feminine ? 0.7 : 0.72, 0.72, 0.64, skin, 0, 2.02, 0);
+  // Ears have outer and inner surfaces so they read from front, side, and three-quarter views.
+  const earInner = mat(c.skinColor);
+  earInner.color.multiplyScalar(0.78);
+  for (const side of [-1, 1]) {
+    block(0.13, 0.2, 0.16, skin, side * 0.39, 2.0, -0.005);
+    block(0.035, 0.09, 0.04, earInner, side * 0.455, 2.0, 0.075);
+  }
   for (const side of [-1, 1]) {
     block(0.075, 0.075, 0.035, eyes, side * 0.16, 2.08, 0.337);
     block(0.1, 0.025, 0.035, hair, side * 0.16, 2.2, 0.34);
@@ -103,20 +139,34 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
   block(0.07, 0.055, 0.035, skin, 0, 1.94, 0.34);
   block(0.18, 0.025, 0.025, dark, 0, 1.82, 0.34);
 
-  // Hair styles are all rounded-off voxel blocks; legacy "spiky" saves render as short hair.
+  // Full hair cap, side locks, and rear panel create a real silhouette from every angle.
   const cap = block(0.78, 0.2, 0.7, hair, 0, 2.43, -0.01);
   block(0.78, 0.12, 0.16, hair, 0, 2.31, 0.28);
-  if (c.hairStyle === "curly") {
-    for (const x of [-0.28, -0.1, 0.1, 0.28]) block(0.18, 0.18, 0.18, hair, x, 2.53, 0.12);
+  block(0.68, 0.56, 0.16, hair, 0, 2.08, -0.34); // back of head
+  for (const side of [-1, 1]) {
+    block(0.12, 0.25, 0.18, hair, side * 0.34, 2.28, 0.02); // sideburn
+  }
+  if (c.hairStyle === "curly" || c.hairStyle === "wavy") {
+    for (const x of [-0.3, -0.1, 0.1, 0.3]) {
+      block(0.18, 0.18, 0.2, hair, x, 2.53, 0.12);
+      if (c.hairStyle === "wavy") {
+        block(0.16, 0.34, 0.22, hair, x * 1.12, 2.17, -0.02);
+      }
+    }
   }
   if (c.hairStyle === "long" || c.hairStyle === "bob") {
-    const length = c.hairStyle === "long" ? 0.68 : 0.36;
-    for (const x of [-0.31, 0.31]) block(0.16, length, 0.62, hair, x, 2.08 - length / 2, -0.02);
-    if (c.hairStyle === "long") block(0.58, 0.2, 0.16, hair, 0, 1.72, -0.2);
+    const length = c.hairStyle === "long" ? 0.88 : 0.42;
+    for (const side of [-1, 1]) {
+      block(0.18, length, 0.62, hair, side * 0.34, 2.06 - length / 2, -0.02);
+      block(0.17, length, 0.2, hair, side * 0.34, 2.06 - length / 2, 0.22);
+    }
+    if (c.hairStyle === "long") block(0.62, 0.42, 0.18, hair, 0, 1.68, -0.34);
   }
   if (c.hairStyle === "ponytail") {
-    block(0.18, 0.48, 0.2, hair, 0.38, 2.03, -0.34);
-    block(0.22, 0.2, 0.22, accent, 0.38, 2.27, -0.34);
+    block(0.22, 0.22, 0.2, hair, 0.28, 2.18, -0.35);
+    block(0.2, 0.62, 0.2, hair, 0.3, 1.82, -0.42);
+    block(0.24, 0.12, 0.22, accent, 0.3, 2.12, -0.42);
+    block(0.16, 0.3, 0.55, hair, -0.34, 2.08, -0.02);
   }
   if (c.hairStyle === "bun") block(0.25, 0.22, 0.25, hair, 0, 2.64, -0.22);
   if (c.hairStyle === "afro") {
@@ -130,12 +180,27 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
   if (c.hairStyle === "sidepart") {
     block(0.42, 0.12, 0.58, hair, -0.17, 2.52, 0.02);
     block(0.18, 0.1, 0.3, hair, 0.2, 2.48, 0.12);
+    block(0.14, 0.22, 0.2, hair, 0.34, 2.23, 0.02);
   }
   if (c.hairStyle === "twinbun") {
     for (const x of [-0.28, 0.28]) {
       block(0.24, 0.22, 0.24, hair, x, 2.62, -0.16);
       block(0.12, 0.08, 0.12, accent, x, 2.73, -0.16);
+      block(0.12, 0.32, 0.16, hair, x, 2.16, -0.04);
     }
+  }
+  if (c.hairStyle === "braids") {
+    for (const side of [-1, 1]) {
+      for (let segment = 0; segment < 4; segment++) {
+        block(0.16, 0.2, 0.18, hair, side * 0.36, 2.12 - segment * 0.2, 0.02);
+      }
+      block(0.18, 0.1, 0.18, accent, side * 0.36, 1.28, 0.02);
+      block(0.16, 0.22, 0.18, hair, side * 0.36, 2.34, -0.02);
+    }
+  }
+  if (c.hairStyle === "undercut") {
+    for (const side of [-1, 1]) block(0.12, 0.12, 0.56, dark, side * 0.34, 2.35, -0.02);
+    block(0.38, 0.2, 0.62, hair, -0.08, 2.55, 0.0);
   }
   // "spiky" is deliberately a short block haircut for old saved profiles.
   if (c.hairStyle === "spiky") cap.scale.set(1, 0.8, 1);
@@ -184,6 +249,13 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
   if (wearable === "utility-belt") {
     block(0.76, 0.12, 0.48, accent, 0, 0.78, 0);
     block(0.13, 0.16, 0.08, dark, 0.25, 0.78, 0.27);
+  }
+  if (wearable === "earrings") {
+    for (const side of [-1, 1]) {
+      const earring = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.018, 6, 10), accent);
+      earring.position.set(side * 0.47, 1.9, 0.09);
+      root.add(earring);
+    }
   }
 
   // Accessories sit on the block head and stay inside its silhouette.

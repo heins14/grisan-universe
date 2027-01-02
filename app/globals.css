@@ -2332,3 +2332,9 @@ html:has(.buto-playing),body:has(.buto-playing){height:100%;overflow:hidden}
   .misi-pulau-hud-challenge input{padding:8px}
   .misi-pulau-hud-challenge button{padding:0 10px}
 }
+
+
+/* Avatar Studio: clear four-angle inspection controls on desktop and mobile. */
+.avatar-preview-controls { flex-wrap:wrap; }
+.avatar-preview-controls button { min-height:36px; padding:7px 11px; border:1px solid #dfe7f7; border-radius:999px; color:#53678f; background:#fff; font:inherit; font-size:.72rem; font-weight:900; cursor:pointer; }
+.avatar-preview-controls button:hover,.avatar-preview-controls button:focus-visible { border-color:#91a8ed; background:#f2f5ff; outline-offset:2px; }
