@@ -6,6 +6,12 @@ export type AvatarConfig = {
   hairStyle: "short" | "curly" | "long" | "spiky" | "bob" | "ponytail" | "bun" | "afro" | "mohawk" | "sidepart" | "twinbun" | "braids" | "undercut" | "wavy";
   hairColor: string;
   eyeColor: string;
+  eyeStyle: "round" | "wide" | "sleepy" | "anime";
+  eyebrowStyle: "soft" | "straight" | "arched" | "thick";
+  noseStyle: "button" | "small" | "wide";
+  mouthStyle: "smile" | "grin" | "neutral" | "open";
+  expression: "happy" | "calm" | "excited" | "curious" | "serious" | "surprised";
+  faceShape: "round" | "oval" | "square" | "heart";
   shirtColor: string;
   pantsColor: string;
   shoeColor: string;
@@ -18,7 +24,8 @@ export type AvatarConfig = {
 
 export const DEFAULT_AVATAR_CONFIG: AvatarConfig = {
   genderStyle: "masculine", skinColor: "#f5c49e", hairStyle: "short",
-  hairColor: "#49352e", eyeColor: "#3b5273", shirtColor: "#ff875f",
+  hairColor: "#49352e", eyeColor: "#3b5273", eyeStyle: "round", eyebrowStyle: "soft",
+  noseStyle: "small", mouthStyle: "smile", expression: "happy", faceShape: "oval", shirtColor: "#ff875f",
   pantsColor: "#344b70", shoeColor: "#f7f8ff", outfitStyle: "tee",
   accessory: "cap", accessoryColor: "#ffd45c", bottomStyle: "pants", wearable: "none",
 };
@@ -124,7 +131,11 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
 
   // Head, neck and face use square geometry for a consistent Roblox/voxel read.
   block(0.22, 0.18, 0.2, skin, 0, 1.59, 0);
-  block(feminine ? 0.7 : 0.72, 0.72, 0.64, skin, 0, 2.02, 0);
+  const faceWidth = c.faceShape === "round" ? 0.74 : c.faceShape === "heart" ? 0.69 : c.faceShape === "square" ? 0.76 : feminine ? 0.68 : 0.72;
+  const faceHeight = c.faceShape === "round" ? 0.68 : c.faceShape === "oval" ? 0.76 : 0.72;
+  const head = block(faceWidth, faceHeight, 0.64, skin, 0, 2.02, 0);
+  if (c.faceShape === "heart") block(faceWidth * 0.82, 0.2, 0.66, skin, 0, 1.78, 0.015);
+  if (c.faceShape === "square") head.scale.set(1, 1, 1.04);
   // Ears have outer and inner surfaces so they read from front, side, and three-quarter views.
   const earInner = mat(c.skinColor);
   earInner.color.multiplyScalar(0.78);
@@ -132,12 +143,37 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
     block(0.13, 0.2, 0.16, skin, side * 0.39, 2.0, -0.005);
     block(0.035, 0.09, 0.04, earInner, side * 0.455, 2.0, 0.075);
   }
+  // Facial features are separate meshes so each option changes the actual 3D face.
   for (const side of [-1, 1]) {
-    block(0.075, 0.075, 0.035, eyes, side * 0.16, 2.08, 0.337);
-    block(0.1, 0.025, 0.035, hair, side * 0.16, 2.2, 0.34);
+    const eyeY = c.expression === "sleepy" ? 2.075 : 2.08;
+    const eyeWidth = c.eyeStyle === "wide" || c.eyeStyle === "anime" ? 0.105 : 0.075;
+    const eyeHeight = c.eyeStyle === "sleepy" || c.expression === "serious" ? 0.035 : c.eyeStyle === "anime" ? 0.12 : 0.075;
+    block(eyeWidth, eyeHeight, 0.045, eyes, side * 0.16, eyeY, 0.337);
+    if (c.eyeStyle === "anime") block(0.035, 0.045, 0.018, mat("#ffffff"), side * 0.16 - 0.018, eyeY + 0.018, 0.364);
+    const browWidth = c.eyebrowStyle === "thick" ? 0.14 : 0.11;
+    const browY = c.expression === "curious" && side === 1 ? 2.22 : 2.2;
+    const brow = block(browWidth, c.eyebrowStyle === "thick" ? 0.045 : 0.025, 0.04, hair, side * 0.16, browY, 0.34);
+    if (c.eyebrowStyle === "arched" || (c.expression === "excited" && side === 1)) brow.rotation.z = side * -0.16;
+    if (c.eyebrowStyle === "soft") brow.scale.x = 0.9;
   }
-  block(0.07, 0.055, 0.035, skin, 0, 1.94, 0.34);
-  block(0.18, 0.025, 0.025, dark, 0, 1.82, 0.34);
+  if (c.noseStyle === "button") {
+    const nose = add(new THREE.SphereGeometry(0.055, 8, 6), skin, 0, 1.96, 0.36);
+    nose.scale.set(1, 0.8, 0.7);
+  } else if (c.noseStyle === "wide") {
+    block(0.12, 0.06, 0.07, skin, 0, 1.95, 0.36);
+  } else {
+    block(0.055, 0.08, 0.05, skin, 0, 1.96, 0.36);
+  }
+  const mouthY = c.expression === "surprised" ? 1.8 : 1.82;
+  if (c.mouthStyle === "open" || c.expression === "excited" || c.expression === "surprised") {
+    const mouth = add(new THREE.SphereGeometry(c.expression === "surprised" ? 0.075 : 0.065, 8, 6), dark, 0, mouthY, 0.35);
+    mouth.scale.set(c.expression === "surprised" ? 0.75 : 1.35, c.expression === "surprised" ? 1.3 : 0.8, 0.35);
+  } else {
+    const smile = add(new THREE.BoxGeometry(c.mouthStyle === "grin" ? 0.23 : 0.17, 0.025, 0.035), dark, 0, mouthY, 0.35);
+    if (c.mouthStyle === "smile" || c.expression === "happy") smile.rotation.z = Math.PI;
+    if (c.mouthStyle === "neutral" || c.expression === "serious" || c.expression === "calm") smile.rotation.z = 0;
+  }
+  if (c.expression === "curious") block(0.06, 0.025, 0.025, dark, 0.12, 1.82, 0.35);
 
   // Full hair cap, side locks, and rear panel create a real silhouette from every angle.
   const cap = block(0.78, 0.2, 0.7, hair, 0, 2.43, -0.01);
