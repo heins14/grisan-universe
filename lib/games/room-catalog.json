@@ -47,5 +47,13 @@
     "subtitle": "Pasangkan kartu dan progres bersama",
     "emoji": "🧠",
     "enabled": true
+  },
+  {
+    "slug": "kotak-ilmu-racing-v2",
+    "title": "Kotak Ilmu Racing 3D — Versi 2",
+    "subtitle": "Balapan kart dan progres kuis bersama",
+    "emoji": "🏎️",
+    "enabled": true
   }
+
 ]
