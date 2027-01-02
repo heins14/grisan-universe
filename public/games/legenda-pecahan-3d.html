@@ -40,6 +40,8 @@
     /* Tombol MOBA dengan efek tekan bubble & bayangan */
     .moba-btn {
       transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
       box-shadow: 0 5px 14px rgba(0,0,0,0.45), inset 0 2px 3px rgba(255,255,255,0.35);
       cursor: pointer;
     }
@@ -2001,7 +2003,14 @@
         { type: 'spirit', x: 72,  z: 12,  name: 'Roh Mata Air', hp: 360, dmg: 26, gold: 85, xp: 90, respawn: 9 },
         { type: 'golem',  x: 12,  z: -72, name: 'Golem Energi', hp: 520, dmg: 34, gold: 120, xp: 125, respawn: 11 },
         { type: 'lord',   x: -38, z: -38, name: 'Lord Pecahan', hp: 920, dmg: 48, gold: 220, xp: 200, respawn: 12 },
-        { type: 'lord',   x: 38,  z: 38,  name: 'Lord Pecahan', hp: 920, dmg: 48, gold: 220, xp: 200, respawn: 12 }
+        { type: 'lord',   x: 38,  z: 38,  name: 'Lord Pecahan', hp: 920, dmg: 48, gold: 220, xp: 200, respawn: 12 },
+        // Tambahan monster jungle kecil; memakai AI, reward, dan respawn yang sama.
+        { type: 'spirit', x: -60, z: 30,  name: 'Roh Mata Air', hp: 300, dmg: 22, gold: 65, xp: 70, respawn: 10 },
+        { type: 'golem',  x: -24, z: -58, name: 'Golem Energi', hp: 440, dmg: 30, gold: 95, xp: 100, respawn: 11 },
+        { type: 'spirit', x: 30,  z: -60, name: 'Roh Mata Air', hp: 300, dmg: 22, gold: 65, xp: 70, respawn: 10 },
+        { type: 'golem',  x: 58,  z: -24, name: 'Golem Energi', hp: 440, dmg: 30, gold: 95, xp: 100, respawn: 11 },
+        { type: 'spirit', x: 60,  z: 30,  name: 'Roh Mata Air', hp: 300, dmg: 22, gold: 65, xp: 70, respawn: 10 },
+        { type: 'golem',  x: -30, z: 60,  name: 'Golem Energi', hp: 440, dmg: 30, gold: 95, xp: 100, respawn: 11 }
       ];
       jungleDefs.forEach(jd => {
         const mesh = buildJungleMonsterMesh(jd.type);
@@ -2472,10 +2481,10 @@
     });
     window.addEventListener('keyup', e => { keys[e.code] = false; });
 
-    // Input Virtual Joystick (Mouse & Touch + touchcancel)
+    // Input Virtual Joystick (Pointer Events: multi-touch + mouse)
     const joyZone = document.getElementById('joystick-zone');
     const joyKnob = document.getElementById('joystick-knob');
-    let joyActive = false, joyX = 0, joyY = 0;
+    let joyActive = false, joyPointerId = null, joyX = 0, joyY = 0;
     function updateJoy(clientX, clientY) {
       const rect = joyZone.getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
@@ -2488,17 +2497,24 @@
       joyX = dx / maxR;
       joyY = dy / maxR;
     }
-    function resetJoy() {
-      joyActive = false; joyX = 0; joyY = 0;
+    function resetJoy(pointerId) {
+      if (pointerId !== undefined && pointerId !== joyPointerId) return;
+      joyActive = false; joyPointerId = null; joyX = 0; joyY = 0;
       joyKnob.style.transform = 'translate(0px, 0px)';
     }
-    joyZone.addEventListener('mousedown', e => { joyActive = true; updateJoy(e.clientX, e.clientY); });
-    window.addEventListener('mousemove', e => { if (joyActive) updateJoy(e.clientX, e.clientY); });
-    window.addEventListener('mouseup', resetJoy);
-    joyZone.addEventListener('touchstart', e => { joyActive = true; updateJoy(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-    joyZone.addEventListener('touchmove', e => { if (joyActive) updateJoy(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-    joyZone.addEventListener('touchend', resetJoy);
-    joyZone.addEventListener('touchcancel', resetJoy);
+    joyZone.addEventListener('pointerdown', e => {
+      if (joyActive || !e.isPrimary && joyPointerId !== null) return;
+      joyActive = true;
+      joyPointerId = e.pointerId;
+      joyZone.setPointerCapture(e.pointerId);
+      updateJoy(e.clientX, e.clientY);
+    });
+    joyZone.addEventListener('pointermove', e => {
+      if (joyActive && e.pointerId === joyPointerId) updateJoy(e.clientX, e.clientY);
+    });
+    joyZone.addEventListener('pointerup', e => resetJoy(e.pointerId));
+    joyZone.addEventListener('pointercancel', e => resetJoy(e.pointerId));
+    joyZone.addEventListener('lostpointercapture', e => resetJoy(e.pointerId));
 
     // Minimap Radar Canvas
     const mmCanvas = document.getElementById('minimap');
