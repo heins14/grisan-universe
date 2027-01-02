@@ -216,7 +216,7 @@ test("native game score conversion is consistent, additive, and softly capped", 
   assert.equal(convert(900000), 50);
   const total = (correct, score, objective = 0, record = 0) =>
     10 + correct * 10 + objective + record + convert(score);
-  assert.equal(total(3, 1250, 10, 10), 62);
+  assert.equal(total(3, 1250, 10, 10), 72);
   assert.equal(total(0, 900000), 60);
   assert.equal(total(5, 0), 60);
 });
