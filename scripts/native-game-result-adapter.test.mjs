@@ -49,7 +49,7 @@ test("native adapter reports Aethelgard mission completion without modifying the
   assert.equal(calls[0][1].metrics.objectiveCompleted, false);
   assert.deepEqual(Array.from(calls[0][1].answers), []);
   assert.equal(JSON.stringify(calls[0][1].metrics), JSON.stringify({
-    correctCount: 0, totalQuestions: 0, objectiveCompleted: true, elapsedMs: 1,
+    correctCount: 0, totalQuestions: 0, objectiveCompleted: false, elapsedMs: 1,
   }));
 });
 
@@ -59,8 +59,9 @@ test("Aethelgard 3D quiz feedback is counted by the external adapter without sou
     textContent: "",
     classList: { contains: (name) => name === "hidden" },
   };
-  const { observers, injectedStyles } = runAdapter("aethelgard-edu-rpg-3d", {
-    npcModalText: { textContent: "" },
+  const dialog = { textContent: "" };
+  const { observers, calls, injectedStyles } = runAdapter("aethelgard-edu-rpg-3d", {
+    npcModalText: dialog,
     quizFeedback: feedback,
     hudGold: { textContent: "20" },
   });
@@ -68,23 +69,35 @@ test("Aethelgard 3D quiz feedback is counted by the external adapter without sou
   feedback.classList.contains = () => false;
   feedback.textContent = "Benar! -10 HP";
   observers[0].callback();
+  dialog.textContent = "Kamu sudah menyelesaikan misi utama!";
+  observers[1].callback();
+  assert.equal(calls[0][1].metrics.correctCount, 1);
+  assert.equal(calls[0][1].metrics.totalQuestions, 1);
+  assert.equal(calls[0][1].metrics.objectiveCompleted, false);
 });
 
 test("native adapter reports Legenda Pecahan match end and requests a fresh platform session on replay", async () => {
   const classes = new Set(["hidden"]);
   const modal = { classList: { contains: (name) => classes.has(name) } };
+  const feedback = { textContent: "", classList: { contains: (name) => name === "hidden" } };
   const { observers, calls } = runAdapter("legenda-pecahan-3d", {
     "gameover-modal": modal,
     "mvp-score": { textContent: "240 Poin" },
     "go-title": { textContent: "KEMENANGAN TIM BIRU!" },
+    "quiz-feedback": feedback,
   });
-  classes.delete("hidden");
+  feedback.classList.contains = () => false;
+  feedback.textContent = "TEPAT SEKALI! Jawaban benar.";
   observers[0].callback();
+  classes.delete("hidden");
+  observers[1].callback();
   assert.equal(calls[0][0], "submit");
   assert.equal(calls[0][1].score, 240);
+  assert.equal(calls[0][1].metrics.correctCount, 1);
+  assert.equal(calls[0][1].metrics.totalQuestions, 1);
   assert.equal(calls[0][1].metrics.objectiveCompleted, false);
   classes.add("hidden");
-  observers[0].callback();
+  observers[1].callback();
   await Promise.resolve();
   await Promise.resolve();
   assert.ok(calls.some((call) => call[0] === "next"));
@@ -143,6 +156,7 @@ test("Aethelgard 2D reports the existing mission completion text while retaining
   observers[0].callback();
   assert.equal(calls[0][0], "submit");
   assert.equal(calls[0][1].score, 85);
+  assert.equal(calls[0][1].metrics.objectiveCompleted, false);
 });
 
 test("catalog launches both untouched source files through the external adapter", async () => {
@@ -174,6 +188,10 @@ test("server registry seeds one fixed completion event per native game; source r
   assert.match(remainingMigration, /on conflict \(slug\) do update/);
   const parity = await read("../scripts/aethelgard-legenda-3d.test.mjs");
   assert.match(parity, /byte-for-byte/);
+  const nativeRewards = await read("../supabase/migrations/20270102090000_native_game_objective_time_rewards.sql");
+  assert.match(nativeRewards, /'dikejar-macan'/);
+  assert.match(nativeRewards, /'charlie-sirkus-3d'/);
+  assert.match(nativeRewards, /points_per_correct = 0/);
   const edge = await read("../supabase/functions/universe-games/index.ts");
   assert.ok(edge.includes("body.score"));
   assert.ok(edge.includes("native_score: nativeScore"));
