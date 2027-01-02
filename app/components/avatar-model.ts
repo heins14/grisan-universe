@@ -248,14 +248,13 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
     panel.name = "avatar-hair-back-panel";
     return panel;
   };
-  // Side panels begin slightly inside the crown and overlap the rear panel.
-  // Their front-facing strips overlap the main side volume to avoid floating seams.
-  const hairSides = (length: number, depth = 0.34) => {
+  // Side panels are oriented as true left/right walls: thin on X, full head-depth on Z.
+  // They overlap the crown, face edge and rear panel so the five hair surfaces form one shell.
+  const hairSides = (length: number, _legacyDepth = 0.2) => {
     for (const side of [-1, 1]) {
-      const panel = block(0.18, length, depth, hair, side * 0.34, 2.34 - length / 2, -0.02);
+      const sideX = side * (faceWidth / 2 - 0.015);
+      const panel = block(0.16, length, 0.72, hair, sideX, 2.39 - length / 2, 0);
       panel.name = `avatar-hair-side-panel-${side}`;
-      const sideFront = block(0.14, length * 0.78, 0.18, hair, side * 0.39, 2.34 - length / 2, 0.13);
-      sideFront.name = `avatar-hair-side-front-${side}`;
     }
   };
   const fringe = (style: "flat" | "swept" | "spiky" = "flat") => {
