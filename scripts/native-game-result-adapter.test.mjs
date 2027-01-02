@@ -49,7 +49,7 @@ test("native adapter reports Aethelgard mission completion without modifying the
   assert.equal(calls[0][1].metrics.objectiveCompleted, true);
   assert.deepEqual(Array.from(calls[0][1].answers), []);
   assert.equal(JSON.stringify(calls[0][1].metrics), JSON.stringify({
-    correctCount: 0, totalQuestions: 0, objectiveCompleted: false, elapsedMs: 1,
+    correctCount: 0, totalQuestions: 0, objectiveCompleted: true, elapsedMs: 1,
   }));
 });
 
