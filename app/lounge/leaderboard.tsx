@@ -185,9 +185,10 @@ export default function LoungeLeaderboard() {
       </small>
       {mode === "overall" ? (
         <p className="lounge-leaderboard-explainer">
-          Aturan XP: 10 untuk partisipasi setiap hasil yang dikirim + 10 untuk tiap jawaban benar.
-          Grisan Circuit room memberi bonus podium: juara 1 +15, juara 2 +10, juara 3 +5.
-          Pemain lain tetap memperoleh XP partisipasi, jawaban benar, dan BOOST.
+          Game kuis: 10 XP partisipasi + 10 per jawaban benar. Game non-kuis: 10 XP partisipasi;
+          skor asli disimpan terpisah. Grisan Circuit room memberi bonus podium: juara 1 +15,
+          juara 2 +10, juara 3 +5; peserta lain tetap mendapat XP usaha, jawaban benar, dan BOOST.
+          Misi Pulau memakai rumus khusus berdasarkan waktu dan jawaban salah.
         </p>
       ) : null}
     </section>
