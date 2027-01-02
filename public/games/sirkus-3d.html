@@ -1357,6 +1357,7 @@
 
     function selectAnswer(selectedIdx, clickedBtn) {
       const q = QUIZ_DATA[nextQuizIndex];
+      window.dispatchEvent(new CustomEvent('grisan-native-answer', { detail: { correct: selectedIdx === q.answer } }));
       selectedAnswers[nextQuizIndex] = selectedIdx;
       const buttons = document.getElementById('quiz-options').querySelectorAll('button');
       buttons.forEach((b, i) => {
