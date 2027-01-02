@@ -1168,6 +1168,7 @@
           Array.from(optBox.children).forEach(b => b.disabled = true);
           selectedAnswers.push(idx);
           const isCorrect = idx === q.answer;
+          window.dispatchEvent(new CustomEvent('grisan-native-answer', { detail: { correct: isCorrect } }));
           if (isCorrect) {
             sfx.playCorrect();
             correctAnswers++;
