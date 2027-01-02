@@ -52,7 +52,7 @@ Memperbaiki kontrol sentuh Dikejar Macan, mengurangi gangguan banner pengumuman 
 - `app/games/play/[slug]/page.tsx`
 - `supabase/functions/racing-game/index.ts`
 - `supabase/functions/racing-lobby/index.ts`
-- `supabase/migrations/20270102080000_fair_universe_points_and_race_podium.sql`
+- `supabase/migrations/20270102064815_fair_universe_points_and_race_podium.sql`
 - Regression tests: `scripts/batch-218-controls-and-fair-points.test.mjs` dan `scripts/racing-result-lifecycle.test.mjs`.
 
 ## 5. Multiplayer
