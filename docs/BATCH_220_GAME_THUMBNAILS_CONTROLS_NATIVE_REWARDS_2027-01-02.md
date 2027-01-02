@@ -20,9 +20,9 @@ Aset tersebut adalah ilustrasi scene khusus yang disusun dari mekanisme dan elem
 
 ### Perbaikan pada batch ini
 
-- Aethelgard Edu-RPG 2D: D-pad diganti joystick kiri; tombol interaksi terpisah di kanan. Kedua kontrol berada pada sudut berbeda sehingga bisa dipakai dua jari. Pointer capture/cancel/lost-capture dan safe-area ditangani.
+- Aethelgard Edu-RPG 2D: D-pad dan tombol interaksi asli dipertahankan; tidak dipaksa menjadi joystick karena source kontrol lama belum memiliki lifecycle Pointer Events yang cukup untuk mengganti kontrol tanpa risiko regresi.
 - Ular Pecahan — Fraction.io: joystick dan boost sekarang memakai Pointer Events dengan pointer ID masing-masing; boost dapat ditahan bersamaan dengan steering. Layout mengecil untuk viewport sangat sempit.
-- Aethelgard Edu-RPG 3D: joystick melacak satu pointer aktif dan reset saat pointerup/cancel/lost-capture; safe-area untuk joystick dan tombol aksi.
+- Aethelgard Edu-RPG 3D: source asli dipertahankan tanpa perubahan kontrol; quiz feedback dibaca dari adapter eksternal untuk menghitung jawaban benar.
 - Monopoli Edukasi 3D: drag kamera mengikat pointer ID dan memakai pointer capture, sehingga sentuhan kedua tidak mengubah drag yang sedang berjalan.
 - Dikejar Macan, Charlie Sirkus 3D, Kotak Ilmu Racing V1/V2, Legenda Pecahan 3D: pola joystick/pointer lifecycle yang sudah ada dipertahankan; safe-area ditambahkan pada beberapa cluster.
 - Tarik Tambang V1/V2, Tantangan Ingatan, dan Monopoli tidak dipaksa menggunakan joystick gerak karena input utamanya adalah tombol tim, tap kartu, atau kontrol papan.
@@ -35,8 +35,8 @@ Aset tersebut adalah ilustrasi scene khusus yang disusun dari mekanisme dan elem
 | Charlie Sirkus 3D | Joystick pindah jalur + lompat | Pointer capture; input dua jari |
 | Grisan Circuit | Kontrol balap khusus | Sistem sendiri; audit viewport lanjutan masih perlu dilakukan |
 | Misi Pulau | Joystick + tap gerak | Sistem sendiri; tidak diubah |
-| Aethelgard Edu-RPG 2D | Joystick + aksi | Baru diganti dari D-pad dan safe-area ditambahkan |
-| Aethelgard Edu-RPG 3D | Joystick + aksi | Pointer ID dan lost capture ditangani |
+| Aethelgard Edu-RPG 2D | D-pad + aksi | Kontrol asli dipertahankan; lifecycle multi-touch lanjutan belum diklaim |
+| Aethelgard Edu-RPG 3D | Joystick + aksi | Source asli dipertahankan; hasil quiz diamati oleh adapter eksternal |
 | Legenda Pecahan 3D | Joystick + skill/aksi | Multi-pointer dari batch sebelumnya; HUD visibility dari batch #216 |
 | Kotak Ilmu Racing V1/V2 | Joystick kemudi + gas | Dua input terpisah dan pointer capture |
 | Tarik Tambang 3D/V2 | Tombol tim + jawaban | Tidak membutuhkan joystick gerak |
@@ -67,7 +67,7 @@ Bonus objective dan rekor waktu hanya muncul jika objective berhasil diselesaika
 
 ### Metrik per mekanisme
 
-Native result adapter sekarang menerima event hasil dari mekanisme asli 13 game:
+Native result adapter sekarang menerima event atau feedback hasil dari mekanisme asli 13 game:
 - Dikejar Macan, Charlie Sirkus, Aethelgard 2D/3D, Legenda Pecahan 3D.
 - Tarik Tambang 3D/V2, Kotak Ilmu Racing V1/V2.
 - Monopoli Edukasi 3D, Ular Pecahan Fraction.io, Serpentine 3D, Tantangan Ingatan.
