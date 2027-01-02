@@ -65,6 +65,7 @@ begin
   end if;
 
   if target.game_slug not in (
+    'dikejar-macan', 'charlie-sirkus-3d',
     'aethelgard-edu-rpg', 'aethelgard-edu-rpg-3d', 'legenda-pecahan-3d',
     'tarik-tambang-3d', 'tarik-tambang-3d-v2', 'kotak-ilmu-racing-v1',
     'kotak-ilmu-racing-v2', 'monopoli-edukasi-3d', 'ular-pecahan-fraction-io',
