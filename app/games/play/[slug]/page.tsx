@@ -338,12 +338,13 @@ export default function UniverseGamePlayerPage() {
               typeof item.sessionId !== "string" || !uuidPattern.test(item.sessionId) ||
               !Array.isArray(item.answers) || item.answers.length > 5 ||
               item.answers.some((answer: unknown) => !Number.isInteger(answer) || Number(answer) < 0 || Number(answer) > 3) ||
+              (item.score !== undefined && (!Number.isInteger(item.score) || Number(item.score) < 0 || Number(item.score) > 1000000000)) ||
               (item.metrics !== undefined && (!item.metrics || !Number.isInteger(item.metrics.correctCount) || item.metrics.correctCount < 0 || item.metrics.correctCount > 20 ||
                 !Number.isInteger(item.metrics.totalQuestions) || item.metrics.totalQuestions < 0 || item.metrics.totalQuestions > 20 ||
                 item.metrics.correctCount > item.metrics.totalQuestions || typeof item.metrics.objectiveCompleted !== "boolean" ||
                 !Number.isInteger(item.metrics.elapsedMs) || item.metrics.elapsedMs < 1 || item.metrics.elapsedMs > 7200000)) ||
               queuedSessionsRef.current.has(item.sessionId) || handledSessionsRef.current.has(item.sessionId)) continue;
-          const result: GameResult = { type: "grisan-universe:game-complete", slug: item.slug, sessionId: item.sessionId, answers: item.answers, ...(item.metrics ? { metrics: item.metrics } : {}) };
+          const result: GameResult = { type: "grisan-universe:game-complete", slug: item.slug, sessionId: item.sessionId, answers: item.answers, score: Number.isInteger(item.score) ? Number(item.score) : 0, ...(item.metrics ? { metrics: item.metrics } : {}) };
           queuedSessionsRef.current.add(result.sessionId);
           saveQueueRef.current.push(result);
         }
