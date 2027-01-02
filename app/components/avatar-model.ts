@@ -225,6 +225,7 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
   // Hair volumes follow the papercraft head faces: top, left/right sides and back.
   // back of head: a separate rear hair panel for side and rear views.
   const hairBack = () => block(0.66, 0.56, 0.18, hair, 0, 2.08, -0.35);
+  // sideburns and side panels: separate left/right voxel strips frame the ears.
   const hairSides = (length: number, depth = 0.2) => {
     for (const side of [-1, 1]) {
       block(0.16, length, depth, hair, side * 0.35, 2.12 - length / 2, -0.005);
