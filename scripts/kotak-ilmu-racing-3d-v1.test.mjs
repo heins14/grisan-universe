@@ -72,7 +72,7 @@ test("Hub registers V1 separately from V2, keeps solo mode, and tracks its final
  assert.match(catalog,/id: "kotak-ilmu-racing-v1"[\s\S]*?resultPolicy: "record-on-finish"/);
  assert.match(catalog,/id: "kotak-ilmu-racing-v2"/);
  const entry=catalog.slice(catalog.indexOf('id: "kotak-ilmu-racing-v1"'),catalog.indexOf('id: "kotak-ilmu-racing-v2"'));
- assert.doesNotMatch(entry,/roomHref/);
+ assert.ok(entry.includes('roomHref: "/lounge?game=kotak-ilmu-racing-v1"'));
  const page=await read("../app/games/page.tsx");
  assert.match(page,/universeGames\.filter\(\(game\) => game\.enabled\)/);
 });
