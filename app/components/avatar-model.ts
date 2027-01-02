@@ -27,7 +27,7 @@ export type AvatarConfig = {
 export const DEFAULT_AVATAR_CONFIG: AvatarConfig = {
   genderStyle: "masculine", skinColor: "#f5c49e", hairStyle: "short",
   hairColor: "#49352e", eyeColor: "#3b5273", eyeStyle: "round", eyebrowStyle: "soft",
-  noseStyle: "small", mouthStyle: "smile", expression: "happy", faceShape: "oval", handStyle: "fingers", shirtColor: "#ff875f",
+  noseStyle: "small", mouthStyle: "smile", expression: "happy", faceShape: "oval", handStyle: "fingers", armStyle: "classic", shirtColor: "#ff875f",
   pantsColor: "#344b70", shoeColor: "#f7f8ff", outfitStyle: "tee",
   accessory: "cap", accessoryColor: "#ffd45c", bottomStyle: "pants", wearable: "none",
 };
