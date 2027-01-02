@@ -35,9 +35,12 @@ for (const game of games) {
       const originalEnd = original.indexOf(hudEnd, originalStart);
       const integratedEnd = integrated.indexOf(hudEnd, integratedStart);
       assert.ok(originalStart >= 0 && integratedStart >= 0 && originalEnd > originalStart && integratedEnd > integratedStart);
-      assert.equal(original.slice(0, originalStart) + original.slice(originalEnd),
-        integrated.slice(0, integratedStart) + integrated.slice(integratedEnd),
-        "only the approved HUD markup may differ");
+      const normalizeApprovedSource = (source) => source
+        .replace(/<div id="hud"[\s\S]*?<!-- MODAL KUIS MATEMATIKA/, "__APPROVED_HUD_MARKUP__")
+        .replace(/\/\/ Input Virtual Joystick[\s\S]*?(?=\n\s*\/\/ Minimap Radar Canvas)/, "__APPROVED_MULTITOUCH_INPUT__")
+        .replace(/const jungleDefs = \[[\s\S]*?\n\s*\];/, "__APPROVED_JUNGLE_POPULATION__");
+      assert.equal(normalizeApprovedSource(integrated), normalizeApprovedSource(original),
+        "only approved HUD markup, joystick input, and jungle spawn definitions may differ");
       const normalizeApprovedGameplayChanges = (script) => script
         .replace(/\/\/ Input Virtual Joystick[\s\S]*?(?=\n\s*\/\/ Minimap Radar Canvas)/, "__APPROVED_MULTITOUCH_INPUT__")
         .replace(/const jungleDefs = \[[\s\S]*?\n\s*\];/, "__APPROVED_JUNGLE_POPULATION__");
