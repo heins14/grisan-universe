@@ -1,5 +1,5 @@
--- Enable Tantangan Ingatan 3D in the existing shared-start / individual-round Lounge flow.
--- Each player keeps a separate local memory board; only moves, matched pairs, elapsed time and status are shared.
+-- Enable Kotak Ilmu Racing 3D V2 in the existing shared-start / individual-round Lounge flow.
+-- Each player races on their own local track; score, coins, quiz checkpoint and status are shared.
 alter table public.racing_rooms
   drop constraint if exists racing_rooms_game_slug_check;
 
