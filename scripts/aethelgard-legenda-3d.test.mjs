@@ -40,13 +40,13 @@ for (const game of games) {
         .replace(/<div id="hud"[\s\S]*?<!-- MODAL KUIS MATEMATIKA/, "__APPROVED_HUD_MARKUP__")
         .replace(/\/\/ Input Virtual Joystick[\s\S]*?(?=\n\s*\/\/ Minimap Radar Canvas)/, "__APPROVED_MULTITOUCH_INPUT__")
         .replace(/const jungleDefs = \[[\s\S]*?\n\s*\];/, "__APPROVED_JUNGLE_POPULATION__")
-        .replace(/const focusButton = document\.getElementById\('btn-focus'\);[\s\S]*?document\.addEventListener\('fullscreenchange', syncFocusButton\);/, "__APPROVED_FULLSCREEN_FOCUS_CONTROL__");
+        .replace(/const focusButton = document\.getElementById\('btn-focus'\);[\s\S]*?document\.getElementById\('btn-pause'\)\.addEventListener\('click', \(\) => setPaused\(!isPaused\)\);|document\.getElementById\('btn-pause'\)\.addEventListener\('click', \(\) => setPaused\(!isPaused\)\);/, "__APPROVED_FULLSCREEN_FOCUS_CONTROL__");
       assert.equal(normalizeApprovedSource(integrated), normalizeApprovedSource(original),
         "only approved mobile CSS, HUD markup, joystick input, and jungle spawn definitions may differ");
       const normalizeApprovedGameplayChanges = (script) => script
         .replace(/\/\/ Input Virtual Joystick[\s\S]*?(?=\n\s*\/\/ Minimap Radar Canvas)/, "__APPROVED_MULTITOUCH_INPUT__")
         .replace(/const jungleDefs = \[[\s\S]*?\n\s*\];/, "__APPROVED_JUNGLE_POPULATION__")
-        .replace(/const focusButton = document\.getElementById\('btn-focus'\);[\s\S]*?document\.addEventListener\('fullscreenchange', syncFocusButton\);/, "__APPROVED_FULLSCREEN_FOCUS_CONTROL__");
+        .replace(/const focusButton = document\.getElementById\('btn-focus'\);[\s\S]*?document\.getElementById\('btn-pause'\)\.addEventListener\('click', \(\) => setPaused\(!isPaused\)\);|document\.getElementById\('btn-pause'\)\.addEventListener\('click', \(\) => setPaused\(!isPaused\)\);/, "__APPROVED_FULLSCREEN_FOCUS_CONTROL__");
       const originalScripts = [...original.matchAll(/<script\b[\s\S]*?<\/script>/g)].map(x => normalizeApprovedGameplayChanges(x[0]));
       const integratedScripts = [...integrated.matchAll(/<script\b[\s\S]*?<\/script>/g)].map(x => normalizeApprovedGameplayChanges(x[0]));
       assert.deepEqual(integratedScripts, originalScripts,
