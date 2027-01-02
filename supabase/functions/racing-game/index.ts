@@ -277,7 +277,7 @@ Deno.serve(async(req:Request)=>{
   if(!finished&&!nextQuestion)return reply({error:"Snapshot soal tidak lengkap. Muat ulang dan mulai percobaan baru."},409);
   let points:number|null=null;
   if(finished){
-   points=attempt.attempt_type==="qualification"?0:correctCount*10+Math.floor(boost/10);
+   points=attempt.attempt_type==="qualification"?0:5+correctCount*10+Math.floor(boost/10);
    const {data:completed,error:completeError}=await admin.rpc("complete_racing_attempt",{
     p_attempt_id:attempt.id,p_player_id:userData.user.id,p_expected_round:expectedRound,
     p_correct_count:correctCount,p_boost:boost,p_completed_at:now,
