@@ -113,10 +113,10 @@ test("Fraction.io keeps its original local runtime while the Hub wrapper records
     read("../public/games/ular-pecahan-fraction-io.html"),
   ]);
   assert.ok(catalog.includes('href: "/games/play/ular-pecahan-fraction-io?launch=%2Fgames%2Fular-pecahan-fraction-io.html"'));
-  assert.match(catalog, /id: "ular-pecahan-fraction-io"[\\s\\S]*?resultPolicy: "record-on-finish"/);
-  assert.doesNotMatch(html, /supabase|fetch\\(|XMLHttpRequest|GrisanUniverseResult/);
+  assert.match(catalog, /id: "ular-pecahan-fraction-io"[\s\S]*?resultPolicy: "record-on-finish"/);
+  assert.doesNotMatch(html, /supabase|fetch\(|XMLHttpRequest|GrisanUniverseResult/);
   const page = await read("../app/games/page.tsx");
-  assert.match(page, /universeGames\\.filter\\(\\(game\\) => game\\.enabled\\)/);
+  assert.match(page, /universeGames\.filter\(\(game\) => game\.enabled\)/);
 });
 
 test("standard game regression command includes Fraction.io tests", async () => {
