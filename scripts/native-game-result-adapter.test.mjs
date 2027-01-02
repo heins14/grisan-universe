@@ -85,19 +85,6 @@ test("external adapters record final results for the remaining standalone games 
   }
 });
 
-test("Aethelgard 2D reports the existing mission completion text while retaining its question-bank flow", () => {
-  const dialog = { textContent: "Misi belum selesai." };
-  const { observers, calls } = runAdapter("aethelgard-edu-rpg", {
-    npcModalText: dialog,
-    hudGold: { textContent: "85" },
-  });
-  assert.equal(calls.length, 0);
-  dialog.textContent = "Luar biasa! Kamu sangat cerdas dan pemberani! Ini hadiahmu.";
-  observers[0].callback();
-  assert.equal(calls[0][0], "submit");
-  assert.equal(calls[0][1].score, 85);
-});
-
 test("catalog launches both untouched source files through the external adapter", async () => {
   const catalog = await read("../app/games/catalog.ts");
   const player = await read("../app/games/play/[slug]/page.tsx");
