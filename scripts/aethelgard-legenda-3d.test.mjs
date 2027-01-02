@@ -38,12 +38,14 @@ for (const game of games) {
       const normalizeApprovedSource = (source) => source
         .replace(/(\.ult-glow \{ animation: pulseGlow 1\.6s infinite;)[\s\S]*?(?=\n  <\/style>)/, "$1\n    __APPROVED_MOBILE_HUD_STYLES__")
         .replace(/<div id="hud"[\s\S]*?<!-- MODAL KUIS MATEMATIKA/, "__APPROVED_HUD_MARKUP__")
+        .replace(/\/\/ Touch actions fire on their own pointer[\s\S]*?(?=\n\s*\/\/ Input Virtual Joystick)/, "__APPROVED_MULTITOUCH_BUTTON_INPUT__")
         .replace(/\/\/ Input Virtual Joystick[\s\S]*?(?=\n\s*\/\/ Minimap Radar Canvas)/, "__APPROVED_MULTITOUCH_INPUT__")
         .replace(/const jungleDefs = \[[\s\S]*?\n\s*\];/, "__APPROVED_JUNGLE_POPULATION__")
         .replace(/const focusButton = document\.getElementById\('btn-focus'\);[\s\S]*?document\.getElementById\('btn-pause'\)\.addEventListener\('click', \(\) => setPaused\(!isPaused\)\);|document\.getElementById\('btn-pause'\)\.addEventListener\('click', \(\) => setPaused\(!isPaused\)\);/, "__APPROVED_FULLSCREEN_FOCUS_CONTROL__");
       assert.equal(normalizeApprovedSource(integrated), normalizeApprovedSource(original),
         "only approved mobile HUD CSS, HUD markup, joystick input, focus control, and jungle spawn definitions may differ");
       const normalizeApprovedGameplayChanges = (script) => script
+        .replace(/\/\/ Touch actions fire on their own pointer[\s\S]*?(?=\n\s*\/\/ Input Virtual Joystick)/, "__APPROVED_MULTITOUCH_BUTTON_INPUT__")
         .replace(/\/\/ Input Virtual Joystick[\s\S]*?(?=\n\s*\/\/ Minimap Radar Canvas)/, "__APPROVED_MULTITOUCH_INPUT__")
         .replace(/const jungleDefs = \[[\s\S]*?\n\s*\];/, "__APPROVED_JUNGLE_POPULATION__")
         .replace(/const focusButton = document\.getElementById\('btn-focus'\);[\s\S]*?document\.getElementById\('btn-pause'\)\.addEventListener\('click', \(\) => setPaused\(!isPaused\)\);|document\.getElementById\('btn-pause'\)\.addEventListener\('click', \(\) => setPaused\(!isPaused\)\);/, "__APPROVED_FULLSCREEN_FOCUS_CONTROL__");
@@ -60,16 +62,20 @@ for (const game of games) {
       assert.match(integrated, /screen\.orientation\.lock\('landscape'\)/);
       assert.match(integrated, /dataset\.focusFallback = 'true'/);
       assert.match(integrated, /@media \(max-width: 640px\)/);
-      assert.match(integrated, /#joystick-zone\s*\{[\s\S]*?left: max\(12px, env\(safe-area-inset-left\)\) !important;[\s\S]*?right: auto !important;/);
+      assert.match(integrated, /#joystick-zone\s*\{[\s\S]*?width: clamp\(88px, 25vw, 102px\);[\s\S]*?left: max\(6px, env\(safe-area-inset-left\)\) !important;[\s\S]*?right: auto !important;[\s\S]*?touch-action: none;/);
       assert.doesNotMatch(integrated, /left: max\(10vw, env\(safe-area-inset-left\)\)/);
       assert.match(integrated, /#hud > div:first-child > div:first-child\s*\{[\s\S]*?position: fixed;[\s\S]*?left: max\(6px, env\(safe-area-inset-left\)\)/);
       assert.match(integrated, /#hud > div:first-child > div:nth-child\(2\)\s*\{[\s\S]*?position: fixed;[\s\S]*?top: 82px;/);
       assert.match(integrated, /#minimap\s*\{[\s\S]*?width: clamp\(48px, 14vw, 58px\)/);
       assert.match(integrated, /#btn-focus\s*\{[\s\S]*?position: fixed;[\s\S]*?z-index: 60;/);
-      assert.match(integrated, /#btn-atk\s*\{[\s\S]*?width: 51px/);
-      assert.match(integrated, /#btn-ult\s*\{[\s\S]*?bottom: 56px !important/);
-      assert.match(integrated, /#btn-s2\s*\{[\s\S]*?right: 42px !important/);
-      assert.match(integrated, /#btn-s1\s*\{[\s\S]*?right: 58px !important/);
+      assert.match(integrated, /#btn-atk\s*\{[\s\S]*?width: 58px/);
+      assert.match(integrated, /#btn-ult\s*\{[\s\S]*?bottom: 65px !important/);
+      assert.match(integrated, /#btn-s2\s*\{[\s\S]*?right: 48px !important/);
+      assert.match(integrated, /#btn-s1\s*\{[\s\S]*?right: 98px !important/);
+      assert.match(integrated, /#btn-recall\s*\{[\s\S]*?left: 50% !important;[\s\S]*?transform: translateX\(-50%\)/);
+      assert.match(integrated, /button\.addEventListener\('pointerdown', event => \{[\s\S]*?event\.pointerType !== 'touch'[\s\S]*?action\(\);/);
+      assert.match(integrated, /joyZone\.addEventListener\('pointerdown', e => \{[\s\S]*?if \(joyActive\) return;[\s\S]*?setPointerCapture\(e\.pointerId\)/);
+      assert.doesNotMatch(integrated, /!e\.isPrimary && joyPointerId/);
       assert.match(integrated, /@media \(orientation: landscape\) and \(max-height: 500px\)/);
       assert.match(integrated, /@media \(max-height: 500px\) and \(max-width: 900px\)/);
       assert.match(integrated, /addEventListener\('pointerdown'/);
