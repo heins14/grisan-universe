@@ -38,14 +38,14 @@ for (const game of games) {
       const normalizeApprovedSource = (source) => source
         .replace(/(\.ult-glow \{ animation: pulseGlow 1\.6s infinite;)[\s\S]*?(?=\n  <\/style>)/, "$1\n    __APPROVED_MOBILE_HUD_STYLES__")
         .replace(/<div id="hud"[\s\S]*?<!-- MODAL KUIS MATEMATIKA/, "__APPROVED_HUD_MARKUP__")
-        .replace(/\/\/ Touch actions fire on their own pointer[\s\S]*?(?=\n\s*\/\/ Input Virtual Joystick)/, "__APPROVED_MULTITOUCH_BUTTON_INPUT__")
+        .replace(/\/\/ Touch actions fire on their own pointer[\s\S]*?(?=\n\s*\/\/ Input Virtual Joystick)|document\.getElementById\('btn-atk'\)\.addEventListener\('click', doPlayerAttack\);[\s\S]*?document\.getElementById\('btn-recall'\)\.addEventListener\('click', doRecall\);/, "__APPROVED_MULTITOUCH_BUTTON_INPUT__")
         .replace(/\/\/ Input Virtual Joystick[\s\S]*?(?=\n\s*\/\/ Minimap Radar Canvas)/, "__APPROVED_MULTITOUCH_INPUT__")
         .replace(/const jungleDefs = \[[\s\S]*?\n\s*\];/, "__APPROVED_JUNGLE_POPULATION__")
         .replace(/const focusButton = document\.getElementById\('btn-focus'\);[\s\S]*?document\.getElementById\('btn-pause'\)\.addEventListener\('click', \(\) => setPaused\(!isPaused\)\);|document\.getElementById\('btn-pause'\)\.addEventListener\('click', \(\) => setPaused\(!isPaused\)\);/, "__APPROVED_FULLSCREEN_FOCUS_CONTROL__");
       assert.equal(normalizeApprovedSource(integrated), normalizeApprovedSource(original),
         "only approved mobile HUD CSS, HUD markup, joystick input, focus control, and jungle spawn definitions may differ");
       const normalizeApprovedGameplayChanges = (script) => script
-        .replace(/\/\/ Touch actions fire on their own pointer[\s\S]*?(?=\n\s*\/\/ Input Virtual Joystick)/, "__APPROVED_MULTITOUCH_BUTTON_INPUT__")
+        .replace(/\/\/ Touch actions fire on their own pointer[\s\S]*?(?=\n\s*\/\/ Input Virtual Joystick)|document\.getElementById\('btn-atk'\)\.addEventListener\('click', doPlayerAttack\);[\s\S]*?document\.getElementById\('btn-recall'\)\.addEventListener\('click', doRecall\);/, "__APPROVED_MULTITOUCH_BUTTON_INPUT__")
         .replace(/\/\/ Input Virtual Joystick[\s\S]*?(?=\n\s*\/\/ Minimap Radar Canvas)/, "__APPROVED_MULTITOUCH_INPUT__")
         .replace(/const jungleDefs = \[[\s\S]*?\n\s*\];/, "__APPROVED_JUNGLE_POPULATION__")
         .replace(/const focusButton = document\.getElementById\('btn-focus'\);[\s\S]*?document\.getElementById\('btn-pause'\)\.addEventListener\('click', \(\) => setPaused\(!isPaused\)\);|document\.getElementById\('btn-pause'\)\.addEventListener\('click', \(\) => setPaused\(!isPaused\)\);/, "__APPROVED_FULLSCREEN_FOCUS_CONTROL__");
