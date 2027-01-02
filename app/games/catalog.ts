@@ -206,7 +206,7 @@ export const universeGames: UniverseGame[] = [
     theme: "school",
     tag: "MATEMATIKA",
     playMode: "solo",
-    launchMode: "standalone",
+    launchMode: "both",
     resultPolicy: "record-on-finish",
     enabled: true,
   },
