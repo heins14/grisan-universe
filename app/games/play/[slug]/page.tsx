@@ -71,6 +71,20 @@ export default function UniverseGamePlayerPage() {
   }, [slug]);
 
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const handledSessionsRef = useRef<Set<string>>(new Set());
+  const queuedSessionsRef = useRef<Set<string>>(new Set());
+  const saveQueueRef = useRef<GameResult[]>([]);
+  const processingSaveQueueRef = useRef(false);
+  const activeSessionIdRef = useRef("");
+  const roundRequestsRef = useRef<Set<string>>(new Set());
+  const [sessionId, setSessionId] = useState("");
+  const [starting, setStarting] = useState(true);
+  const [sessionError, setSessionError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [pending, setPending] = useState<GameResult | null>(null);
+  const [saved, setSaved] = useState<SavedResult | null>(null);
+  const [notice, setNotice] = useState("");
+
   useEffect(() => {
     if (!roomContext || !sessionId) return;
     let alive = true;
@@ -123,20 +137,6 @@ export default function UniverseGamePlayerPage() {
       if (channel) void supabase.removeChannel(channel);
     };
   }, [roomContext, sessionId, slug]);
-
-  const handledSessionsRef = useRef<Set<string>>(new Set());
-  const queuedSessionsRef = useRef<Set<string>>(new Set());
-  const saveQueueRef = useRef<GameResult[]>([]);
-  const processingSaveQueueRef = useRef(false);
-  const activeSessionIdRef = useRef("");
-  const roundRequestsRef = useRef<Set<string>>(new Set());
-  const [sessionId, setSessionId] = useState("");
-  const [starting, setStarting] = useState(true);
-  const [sessionError, setSessionError] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [pending, setPending] = useState<GameResult | null>(null);
-  const [saved, setSaved] = useState<SavedResult | null>(null);
-  const [notice, setNotice] = useState("");
 
   useEffect(() => {
     if (!safeLaunch || !slug) return;
