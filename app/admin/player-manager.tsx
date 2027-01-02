@@ -16,18 +16,15 @@ export default function PlayerManager(){
  const shown=players;
  const allVisibleSelected=players.length>0&&players.every(player=>selectedUsernames.includes(player.username));
  function togglePlayerSelection(username:string,checked:boolean){
-  setSelectedUsernames(current=>{
-   if(checked){if(current.includes(username))return current;if(current.length>=100){setError("Maksimal 100 peserta dapat dipilih untuk satu kali reset PIN.");return current}return [...current,username]}
-   return current.filter(item=>item!==username);
-  });
+  if(checked&&!selectedUsernames.includes(username)&&selectedUsernames.length>=100){setError("Maksimal 100 peserta dapat dipilih untuk satu kali reset PIN.");return}
+  setSelectedUsernames(current=>checked?[...current.filter(item=>item!==username),username]:current.filter(item=>item!==username));
  }
  function toggleVisiblePlayers(checked:boolean){
-  setSelectedUsernames(current=>{
-   const visible=new Set(players.map(player=>player.username));
-   const retained=current.filter(username=>!visible.has(username));
-   if(checked){const next=[...retained,...players.map(player=>player.username)];if(next.length>100){setError("Pilihan dibatasi maksimal 100 peserta. Kurangi pilihan atau proses halaman ini terlebih dahulu.");return current}return next}
-   return retained;
-  });
+  const visible=new Set(players.map(player=>player.username));
+  const retained=selectedUsernames.filter(username=>!visible.has(username));
+  const next=checked?[...retained,...players.map(player=>player.username)]:retained;
+  if(next.length>100){setError("Pilihan dibatasi maksimal 100 peserta. Kurangi pilihan atau proses halaman ini terlebih dahulu.");return}
+  setSelectedUsernames(next);
  }
  async function createAdmin(e:React.FormEvent<HTMLFormElement>){
   e.preventDefault();setBusy(true);setError("");setNotice("");setFailures([]);setCredentials([]);
