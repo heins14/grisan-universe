@@ -17,12 +17,13 @@ function runAdapter(slug, elements) {
   const document = {
     currentScript: { src: "https://example.test/games/native-game-result-adapter.js?slug=" + slug },
     getElementById: (id) => elements[id] ?? null,
+    querySelector: (selector) => elements[selector] ?? null,
   };
   class MutationObserver {
     constructor(callback) { this.callback = callback; observers.push(this); }
     observe() {}
   }
-  vm.runInNewContext(adapterSource, { window, document, MutationObserver, URLSearchParams, Number, Promise });
+  vm.runInNewContext(adapterSource, { window, document, MutationObserver, URLSearchParams, Number, Promise, getComputedStyle: () => ({ display: "block", visibility: "visible" }) });
   return { observers, calls };
 }
 
@@ -62,6 +63,32 @@ test("native adapter reports Legenda Pecahan match end and requests a fresh plat
   assert.ok(calls.some((call) => call[0] === "next"));
 });
 
+
+test("native finish observers submit one result for each supported native game", () => {
+  const cases = [
+    ["tarik-tambang-3d", "#finish", "#winnerText", "Pemenang Tim Biru"],
+    ["monopoli-edukasi-3d", "#end-modal", "#winner-subtitle", "Juara: Pemain 1"],
+    ["ular-pecahan-fraction-io", "#gameOverScreen", "#finalScore", "120"],
+    ["serpentine-3d", "#end", "#finalScore", "80"],
+    ["tantangan-ingatan", "#finish", "#moves", "24"],
+  ];
+  for (const [slug, selector, scoreSelector, scoreText] of cases) {
+    const classes = new Set(["hidden"]);
+    const modal = { classList: { contains: (name) => classes.has(name) } };
+    const { observers, calls } = runAdapter(slug, {
+      [selector]: modal,
+      [scoreSelector]: { textContent: scoreText },
+    });
+    assert.equal(calls.length, 0, slug + " must not report before finish");
+    classes.delete("hidden");
+    observers[0].callback();
+    observers[0].callback();
+    assert.equal(calls.length, 1, slug + " must report exactly once");
+    assert.equal(calls[0][1].slug, slug);
+    assert.equal(calls[0][1].score, Number((scoreText.match(/\\d+/) || ["0"])[0]));
+  }
+});
+
 test("catalog launches both untouched source files through the external adapter", async () => {
   const catalog = await read("../app/games/catalog.ts");
   const player = await read("../app/games/play/[slug]/page.tsx");
@@ -86,4 +113,5 @@ test("server registry seeds one fixed completion event per native game; source r
   const edge = await read("../supabase/functions/universe-games/index.ts");
   assert.ok(edge.includes("body.score"));
   assert.ok(edge.includes("native_score: nativeScore"));
+  for (const slug of ["tarik-tambang-3d", "monopoli-edukasi-3d", "ular-pecahan-fraction-io", "serpentine-3d", "tantangan-ingatan"]) assert.ok(edge.includes(slug));
 });
