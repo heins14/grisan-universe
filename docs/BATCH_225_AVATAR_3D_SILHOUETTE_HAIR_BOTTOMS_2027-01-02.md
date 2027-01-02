@@ -35,6 +35,10 @@ Basis: audit komponen avatar profil, model 3D bersama, thumbnail, dan penyimpana
 
 ## Batas verifikasi
 
-- CI regression, TypeScript, dan build produksi harus lulus sebelum merge.
-- Belum mengklaim hasil visual final pada perangkat nyata; pemeriksaan sudut 3D otomatis hanya memeriksa kontrak geometri/kode. Preview WebGL dan perangkat HP perlu pemeriksaan visual langsung setelah deployment.
+- PR #240 merged ke main pada commit `ab9c0b21a21dcd6ed38d7eb3e3a33e49154fbf8f`.
+- CI run `53276173388` sukses: Content Pack tests 4/4, regression suite 570/570, validasi Content Packs, TypeScript, dan production build.
+- CI pertama sempat menangkap typo nama variabel pada regression test thumbnail (`thumb` vs `thumbnail`). Test diperbaiki, lalu seluruh suite lulus pada run final; tidak ada kegagalan kode aplikasi yang tersisa.
+- Code Archive run `53276173431` sukses. Artifact `18457265800`, ukuran 1.451.662 byte, SHA-256 `1b112ff81d86e57f271268010c689449208c6fe4800f380156bc99d78112e6ff`.
+- Vercel production deployment `dpl_EEqTzMdrEvMcDfAvnH8xRYsWz7YX` berstatus READY dan alias `mini-universe.vercel.app` aktif.
+- Belum mengklaim hasil visual final pada perangkat nyata; pemeriksaan sudut 3D otomatis dan code review tidak menggantikan inspeksi visual di HP/desktop. Preview WebGL dan perangkat HP perlu pemeriksaan visual langsung setelah deployment.
 - Audit selanjutnya cukup menguji perubahan avatar sejak Batch #225 dan kompatibilitas konfigurasi lama, tidak mengulang seluruh pemeriksaan avatar tanpa perubahan.
