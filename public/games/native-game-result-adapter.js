@@ -108,7 +108,8 @@
     const check = () => {
       const visible = modals.some((modal) => !modal.classList.contains("hidden"));
       if (visible && !matchWasVisible) {
-        const objective = !document.getElementById(config.successId)?.classList.contains("hidden");
+        const successModal = document.getElementById(config.successId);
+        const objective = Boolean(successModal && !successModal.classList.contains("hidden"));
         const scoreId = objective ? config.successScoreId : config.failureScoreId;
         const score = Number(document.getElementById(scoreId)?.textContent || 0);
         submit(score, objective);
