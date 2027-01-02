@@ -3,17 +3,17 @@
 
   const slug = new URLSearchParams(document.currentScript?.src.split("?")[1] || "").get("slug");
   const configs = {
-    "aethelgard-edu-rpg-3d": { kind: "aethelgard3d" },
-    "aethelgard-edu-rpg": { kind: "aethelgard2d" },
-    "legenda-pecahan-3d": { kind: "overlay", id: "gameover-modal", scoreId: "mvp-score" },
-    "tarik-tambang-3d": { kind: "overlay", id: "finish", scoreId: "winnerText", scoreMode: "sum" },
-    "tarik-tambang-3d-v2": { kind: "overlay", id: "win-screen", scoreIds: ["win-score-blue", "win-score-red"], scoreMode: "sum" },
+    "aethelgard-edu-rpg-3d": { kind: "mission", completionText: "Kamu sudah menyelesaikan misi utama!", scoreId: "hudGold" },
+    "aethelgard-edu-rpg": { kind: "mission", completionText: "Luar biasa! Kamu sangat cerdas dan pemberani!", scoreId: "hudGold" },
+    "legenda-pecahan-3d": { kind: "overlay", id: "gameover-modal", scoreId: "mvp-score", objectiveId: "go-title", objectivePattern: /KEMENANGAN|MENANG/i },
+    "tarik-tambang-3d": { kind: "overlay", id: "finish", scoreId: "winnerText" },
+    "tarik-tambang-3d-v2": { kind: "overlay", id: "win-screen", scoreIds: ["win-score-blue", "win-score-red"] },
     "kotak-ilmu-racing-v1": { kind: "overlay", id: "result-screen", scoreId: "res-score" },
     "kotak-ilmu-racing-v2": { kind: "overlay", id: "result-screen", scoreId: "res-score" },
     "monopoli-edukasi-3d": { kind: "overlay", id: "end-modal", scoreId: "winner-subtitle" },
-    "ular-pecahan-fraction-io": { kind: "overlay", id: "gameOverScreen", scoreId: "finalScore" },
-    "serpentine-3d": { kind: "overlay", id: "end", scoreId: "finalScore" },
-    "tantangan-ingatan": { kind: "overlay", id: "finish", scoreId: "pairs" },
+    "ular-pecahan-fraction-io": { kind: "overlay", id: "gameOverScreen", scoreId: "finalScore", objectiveId: "finalCorrect", objectivePattern: /[1-9]/ },
+    "serpentine-3d": { kind: "overlay", id: "end", scoreId: "finalScore", objectiveId: "endTitle", objectivePattern: /Papan Penuh/i },
+    "tantangan-ingatan": { kind: "overlay", id: "finish", scoreId: "pairs", fixedTotalQuestions: 6 },
   };
   const config = configs[slug];
   if (!config) return;
@@ -21,6 +21,9 @@
   let submitted = false;
   let matchWasVisible = false;
   let requestingNext = false;
+  let startAt = 0;
+  let correctCount = 0;
+  let totalQuestions = 0;
 
   const numbers = (value) => (String(value || "").match(/\d[\d.,]*/g) || []).map((token) => Number(token.replace(/[.,]/g, "")));
   const readScore = () => {
@@ -29,16 +32,41 @@
     }
     const value = document.getElementById(config.scoreId)?.textContent || "0";
     const found = numbers(value);
-    if (config.scoreMode === "sum") return found.reduce((total, number) => total + number, 0);
     return found[0] || 0;
   };
+  const objectiveCompleted = () => {
+    if (!config.objectiveId) return true;
+    const value = document.getElementById(config.objectiveId)?.textContent || "";
+    return config.objectivePattern.test(value);
+  };
+  const readMetrics = () => ({
+    correctCount,
+    totalQuestions: config.fixedTotalQuestions ?? totalQuestions,
+    objectiveCompleted: objectiveCompleted(),
+    elapsedMs: Math.max(1, Date.now() - (startAt || Date.now())),
+  });
+  const beginClock = () => { if (!startAt) startAt = Date.now(); };
+  window.addEventListener("pointerdown", beginClock, { once: true, capture: true });
+  window.addEventListener("keydown", beginClock, { once: true, capture: true });
+  window.addEventListener("grisan-native-answer", (event) => {
+    const correct = Boolean(event.detail?.correct);
+    if (config.fixedTotalQuestions) {
+      if (correct) correctCount = Math.min(config.fixedTotalQuestions, correctCount + 1);
+      return;
+    }
+    totalQuestions = Math.min(20, totalQuestions + 1);
+    if (correct) correctCount = Math.min(20, correctCount + 1);
+  });
 
-  const submit = (score = 0) => {
+  const submit = (score = 0, objectiveOverride) => {
     if (submitted || !window.GrisanUniverseResult) return false;
+    const metrics = readMetrics();
+    if (typeof objectiveOverride === "boolean") metrics.objectiveCompleted = objectiveOverride;
     const accepted = window.GrisanUniverseResult.submit({
       slug,
-      answers: [0],
+      answers: [],
       score: Number.isFinite(score) ? Math.max(0, Math.floor(score)) : 0,
+      metrics,
     });
     if (accepted) submitted = true;
     return accepted;
@@ -49,7 +77,12 @@
     requestingNext = true;
     Promise.resolve(window.GrisanUniverseResult.requestNextRound())
       .then((ready) => {
-        if (ready) submitted = false;
+        if (ready) {
+          submitted = false;
+          startAt = 0;
+          correctCount = 0;
+          totalQuestions = 0;
+        }
       })
       .finally(() => { requestingNext = false; });
   };
@@ -67,20 +100,18 @@
     check();
   };
 
-  const observeAethelgard = (completionText) => {
+  const observeMission = () => {
     const dialog = document.getElementById("npcModalText");
     if (!dialog) return;
     const check = () => {
-      if ((dialog.textContent || "").includes(completionText)) {
-        const gold = Number(document.getElementById("hudGold")?.textContent || 0);
-        submit(gold);
+      if ((dialog.textContent || "").includes(config.completionText)) {
+        submit(readScore(), true);
       }
     };
     new MutationObserver(check).observe(dialog, { childList: true, subtree: true, characterData: true });
     check();
   };
 
-  if (config.kind === "aethelgard3d") observeAethelgard("Kamu sudah menyelesaikan misi utama!");
-  else if (config.kind === "aethelgard2d") observeAethelgard("Luar biasa! Kamu sangat cerdas dan pemberani!");
+  if (config.kind === "mission") observeMission();
   else observeOverlay();
 })();
