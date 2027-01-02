@@ -12,7 +12,7 @@ export type AvatarConfig = {
   mouthStyle: "smile" | "grin" | "neutral" | "open";
   expression: "happy" | "calm" | "excited" | "curious" | "serious" | "surprised";
   faceShape: "round" | "oval" | "square" | "heart";
-  handStyle: "block" | "mitten" | "fingers" | "glove";
+  handStyle?: "block" | "mitten" | "fingers" | "glove";
   shirtColor: string;
   pantsColor: string;
   shoeColor: string;
@@ -39,6 +39,7 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
   const pants = mat(c.pantsColor), shoes = mat(c.shoeColor), eyes = mat(c.eyeColor);
   const accent = mat(c.accessoryColor), dark = mat("#34415f");
   const bottomStyle = c.bottomStyle ?? "pants";
+  const handStyle = c.handStyle ?? "fingers";
   const lowerMaterial = bottomStyle === "skirt" || bottomStyle === "shorts" ? skin : pants;
   const add = (geometry: THREE.BufferGeometry, material: THREE.Material, x = 0, y = 0, z = 0) => {
     const mesh = new THREE.Mesh(geometry, material);
@@ -302,18 +303,18 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
     sleeve.position.y = -0.24; arm.add(sleeve);
     const cuff = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.08, 0.36), c.outfitStyle === "jacket" ? dark : shirt);
     cuff.position.y = -0.5; arm.add(cuff);
-    if (c.handStyle === "mitten") {
+    if (handStyle === "mitten") {
       const hand = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.23, 0.25), skin);
       hand.position.set(side * 0.015, -0.64, 0.015); arm.add(hand);
-    } else if (c.handStyle === "glove") {
+    } else if (handStyle === "glove") {
       const hand = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.22, 0.25), accent);
       hand.position.set(side * 0.015, -0.64, 0.015); arm.add(hand);
       const palm = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.1, 0.26), skin);
       palm.position.set(side * 0.015, -0.69, 0.025); arm.add(palm);
     } else {
-      const palm = new THREE.Mesh(new THREE.BoxGeometry(c.handStyle === "block" ? 0.22 : 0.2, 0.18, 0.25), skin);
+      const palm = new THREE.Mesh(new THREE.BoxGeometry(handStyle === "block" ? 0.22 : 0.2, 0.18, 0.25), skin);
       palm.position.set(side * 0.015, -0.64, 0.015); arm.add(palm);
-      if (c.handStyle === "fingers") {
+      if (handStyle === "fingers") {
         for (let finger = 0; finger < 4; finger++) {
           const digit = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.11 + (finger % 2) * 0.02, 0.12), skin);
           digit.position.set(-0.07 + finger * 0.047, -0.77 - (finger % 2) * 0.01, 0.06); arm.add(digit);
