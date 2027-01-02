@@ -78,9 +78,24 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
       pocket.position.set(side * 0.13, -0.24, 0.2);
       leg.add(pocket);
     }
+    // The complete shoe is assembled from overlapping same-color voxel pieces.
+    // This keeps the heel/back, side walls, toe and sole consistent in every view.
     const foot = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.18, 0.48), shoes);
+    foot.name = "avatar-shoe-main";
     foot.position.set(0, -0.57, 0.075);
     leg.add(foot);
+    const heel = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.16, 0.16), shoes);
+    heel.name = "avatar-shoe-heel-back";
+    heel.position.set(0, -0.57, -0.13);
+    leg.add(heel);
+    const toe = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.12, 0.13), shoes);
+    toe.name = "avatar-shoe-toe";
+    toe.position.set(0, -0.55, 0.27);
+    leg.add(toe);
+    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.055, 0.5), shoes);
+    sole.name = "avatar-shoe-sole";
+    sole.position.set(0, -0.66, 0.075);
+    leg.add(sole);
     root.add(leg);
     legs.push(leg);
   }
@@ -228,12 +243,19 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
 
   // Hair volumes follow the papercraft head faces: top, left/right sides and back.
   // back of head: a separate rear hair panel for side and rear views.
-  const hairBack = () => block(0.66, 0.56, 0.18, hair, 0, 2.08, -0.35);
-  // sideburns and side panels: separate left/right voxel strips frame the ears.
-  const hairSides = (length: number, depth = 0.2) => {
+  const hairBack = () => {
+    const panel = block(0.78, 0.62, 0.2, hair, 0, 2.08, -0.35);
+    panel.name = "avatar-hair-back-panel";
+    return panel;
+  };
+  // Side panels begin slightly inside the crown and overlap the rear panel.
+  // Their front-facing strips overlap the main side volume to avoid floating seams.
+  const hairSides = (length: number, depth = 0.34) => {
     for (const side of [-1, 1]) {
-      block(0.16, length, depth, hair, side * 0.35, 2.12 - length / 2, -0.005);
-      block(0.12, length * 0.78, 0.16, hair, side * 0.39, 2.12 - length / 2, 0.12);
+      const panel = block(0.18, length, depth, hair, side * 0.34, 2.34 - length / 2, -0.02);
+      panel.name = `avatar-hair-side-panel-${side}`;
+      const sideFront = block(0.14, length * 0.78, 0.18, hair, side * 0.39, 2.34 - length / 2, 0.13);
+      sideFront.name = `avatar-hair-side-front-${side}`;
     }
   };
   const fringe = (style: "flat" | "swept" | "spiky" = "flat") => {
@@ -268,7 +290,7 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
     block(0.78, 0.22, 0.68, hair, 0, 2.43, -0.01); fringe("flat");
     block(0.58, 0.18, 0.22, hair, 0, 1.83, -0.34);
   } else if (c.hairStyle === "ponytail") {
-    hairSides(0.3, 0.18);
+    hairBack(); hairSides(0.3, 0.34);
     block(0.72, 0.2, 0.66, hair, 0, 2.43, -0.02); fringe("swept");
     block(0.28, 0.26, 0.25, hair, 0.28, 2.2, -0.42);
     block(0.22, 0.62, 0.22, hair, 0.3, 1.78, -0.5);
@@ -297,13 +319,14 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
       block(0.12, 0.1, 0.12, accent, x, 2.78, -0.2);
     }
   } else if (c.hairStyle === "braids") {
-    hairBack(); block(0.76, 0.2, 0.68, hair, 0, 2.43, -0.01); fringe("flat");
+    hairBack(); hairSides(0.42, 0.34);
+    block(0.76, 0.2, 0.68, hair, 0, 2.43, -0.01); fringe("flat");
     for (const side of [-1, 1]) {
       for (let segment = 0; segment < 5; segment++) block(0.17, 0.2, 0.19, hair, side * 0.37, 2.17 - segment * 0.19, 0.02);
       block(0.2, 0.1, 0.2, accent, side * 0.37, 1.16, 0.02);
     }
   } else if (c.hairStyle === "undercut") {
-    hairBack();
+    hairBack(); hairSides(0.2, 0.34);
     for (const side of [-1, 1]) block(0.11, 0.18, 0.58, dark, side * 0.35, 2.36, -0.01);
     block(0.52, 0.22, 0.68, hair, -0.1, 2.48, -0.01); fringe("swept");
   }
