@@ -41,6 +41,9 @@ jobs:
       - name: Game core, room protocol, and regression tests
         run: npm run test:games
 
+      - name: Avatar 3D geometry tests
+        run: npm run test:avatar-model
+
       - name: Validate Content Packs
         run: npm run validate:content-packs
 
