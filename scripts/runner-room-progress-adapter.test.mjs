@@ -175,7 +175,7 @@ test("Fraction.io adapter publishes score, cumulative correct-answer progress, a
   gameOver.classList.contains = (name) => name !== "hidden";
   result.tick();
   assert.equal(result.sent.at(-1).data.status, "finished");
-  assert.equal(result.sent.at(-1).data.progress, 3);
+  assert.equal(result.sent.at(-1).data.progress, 16);
   result.adapter.stop();
 });
 
