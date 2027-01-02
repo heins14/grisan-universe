@@ -112,7 +112,7 @@ export default function LeaderboardPage() {
         </section>
         <p className="leaderboard-note">{mode === "racing"
           ? "Dikejar Buto Ijo mengutamakan jumlah jawaban benar, lalu poin BOOST dari kecepatan, kemudian total waktu balapan. Yang dihitung adalah hasil terbaik tiap akun pada musim aktif."
-          : "Setiap hasil yang dikirim mendapat 5 XP partisipasi, ditambah 10 XP untuk setiap jawaban benar. Grisan Circuit juga memberi XP BOOST dan bonus podium room: juara 1 +15, juara 2 +10, juara 3 +5. Pemain yang belum podium tetap mendapat poin usaha dan jawaban benar. Skor asli game lain tetap disimpan terpisah."} PIN dan informasi login tidak pernah ditampilkan.</p>
+          : "Setiap hasil yang dikirim mendapat 10 XP partisipasi, ditambah 10 XP untuk setiap jawaban benar. Grisan Circuit juga memberi XP BOOST dan bonus podium room: juara 1 +15, juara 2 +10, juara 3 +5. Pemain yang belum podium tetap mendapat poin usaha dan jawaban benar. Skor asli game lain tetap disimpan terpisah."} PIN dan informasi login tidak pernah ditampilkan.</p>
       </section>
     </main>
   );
