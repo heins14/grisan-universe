@@ -102,6 +102,8 @@ test("mobile safe-area spacing is present on compact game HUDs and control clust
 
 test("all native game adapters emit answer outcome telemetry for correct-answer rewards", async () => {
   const sources = [
+    ["../public/games/dikejar-macan.html", /grisan-native-answer/],
+    ["../public/games/sirkus-3d.html", /grisan-native-answer/],
     ["../public/games/aethelgard-edu-rpg.html", /grisan-native-answer/],
     ["../public/games/aethelgard-edu-rpg-3d.html", /grisan-native-answer/],
     ["../public/games/legenda-pecahan-3d.html", /grisan-native-answer/],
@@ -121,6 +123,9 @@ test("all native game adapters emit answer outcome telemetry for correct-answer 
   assert.match(adapter, /objectiveCompleted/);
   assert.match(adapter, /elapsedMs/);
   assert.match(adapter, /fixedTotalQuestions: 6/);
+  assert.match(adapter, /"dikejar-macan": \{ kind: "multi-overlay"/);
+  assert.match(adapter, /"charlie-sirkus-3d": \{ kind: "multi-overlay"/);
+  assert.match(adapter, /successScoreId: "vic-score"/);
 });
 
 test("native result metrics are validated, persisted, and routed to the dedicated server reward RPC", async () => {
@@ -134,6 +139,8 @@ test("native result metrics are validated, persisted, and routed to the dedicate
   assert.match(page, /result\.metrics/);
   assert.match(page, /metrics\.objectiveCompleted/);
   assert.match(edge, /complete_native_universe_game_session/);
+  assert.match(edge, /"dikejar-macan", "charlie-sirkus-3d"/);
+  assert.match(migration, /'dikejar-macan', 'charlie-sirkus-3d'/);
   assert.match(migration, /10 \+ \(p_correct_count \* 10\) \+ objective_bonus \+ time_bonus/);
   assert.match(migration, /previous_best is null or p_elapsed_ms < previous_best/);
   assert.match(migration, /universe-game-native:/);
