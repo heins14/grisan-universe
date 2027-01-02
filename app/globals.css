@@ -685,8 +685,8 @@ html:has(.buto-playing),body:has(.buto-playing){height:100%;overflow:hidden}
  .lounge-chat-heading{padding:7px 9px}
  .lounge-chat-messages{min-height:40px;padding:6px 9px}
  .lounge-chat-form{padding:6px}
- .lounge-announcement{top:60px;padding:8px 11px}
- .lounge-announcement strong{font-size:.68rem}
+ .lounge-announcement{top:50%;right:10px;width:min(270px,calc(100% - 20px));padding:8px 34px 8px 10px}
+ .lounge-announcement strong{font-size:.66rem}
  .lounge-room-bottom-actions{gap:5px;flex-wrap:wrap;justify-content:flex-end}
  .lounge-ready-button,.lounge-leave-button,.lounge-enter{padding:9px 10px;font-size:.59rem}
  .lounge-hint{display:none}
