@@ -115,3 +115,13 @@ test("voxel face choices produce distinct geometry and every hairstyle has top, 
   assert.match(model, /root\.userData\.arms = arms/);
   assert.match(model, /root\.userData\.legs = legs/);
 });
+
+
+test("classic and slim pixel arm models stay synchronized across editor, server, model and thumbnail", () => {
+  for (const style of ["classic", "slim"]) {
+    assert.ok(editor.includes(`["${style}"`), `editor missing arm style ${style}`);
+    assert.ok(action.includes(`"${style}"`), `server allowlist missing arm style ${style}`);
+    assert.ok(model.includes(`armStyle === "${style}"`), `3D model missing arm style ${style}`);
+    assert.ok(thumbnail.includes(`c.armStyle === "${style}"`), `thumbnail missing arm style ${style}`);
+  }
+});
