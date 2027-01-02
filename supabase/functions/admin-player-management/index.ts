@@ -59,6 +59,32 @@ Deno.serve(async(req:Request)=>{
  const {data:profile,error:profileError}=await admin.from("game_profiles").select("role").eq("id",userData.user.id).maybeSingle();
  if(profileError||profile?.role!=="admin")return reply({error:"Akses khusus pengelola."},403);
 
+ if(body.action==="create-admin"){
+  const username=typeof body.username==="string"?body.username.trim().toLowerCase():"";
+  const displayName=typeof body.displayName==="string"?body.displayName.trim():"";
+  const customPin=typeof body.pin==="string"?body.pin.trim():"";
+  if(!validCode(username))return reply({error:"Kode pengelola harus 3–20 karakter (huruf kecil, angka, garis bawah)."},400);
+  if(displayName.length<1||displayName.length>40)return reply({error:"Nama pengelola harus 1–40 karakter."},400);
+  if(customPin&&!/^\d{6,8}$/.test(customPin))return reply({error:"PIN awal harus 6–8 angka."},400);
+  const password=customPin||makePassword();
+  const {data:created,error:createError}=await admin.auth.admin.createUser({
+   email:username+"@players.grisan.invalid",password,email_confirm:true,
+   user_metadata:{player_code:username,account_type:"admin"}
+  });
+  if(createError||!created.user)return reply({error:createError?.message?.includes("already")?"Kode pengelola sudah digunakan.":"Akun pengelola belum berhasil dibuat."},400);
+  const {error:insertError}=await admin.from("game_profiles").insert({
+   id:created.user.id,username,display_name:displayName,role:"admin",class_id:null
+  });
+  if(insertError){
+   await admin.auth.admin.deleteUser(created.user.id);
+   return reply({error:insertError.code==="23505"?"Kode pengelola sudah digunakan.":"Profil pengelola gagal dibuat; akun dibatalkan."},400);
+  }
+  return reply({
+   ok:true,message:"Akun pengelola berhasil dibuat. Simpan kartu login ini.",
+   credentials:[{username,displayName,password,className:"Pengelola"}]
+  });
+ }
+
  if(body.action==="room-list"){
   const page=Math.max(0,Math.min(1000,Number.isInteger(body.page)?Number(body.page):0));
   const status=typeof body.status==="string"?body.status:"all";

@@ -8,12 +8,40 @@ type Failure={username:string;reason:string};
 type Result={error?:string;message?:string;players?:Player[];total?:number;filteredTotal?:number;unassignedTotal?:number;page?:number;pageSize?:number;classes?:Room[];class?:Room;credentials?:Credential[];failed?:Failure[]};
 async function errorText(error:unknown,fallback:string){if(error&&typeof error==="object"&&"context"in error){const ctx=(error as {context?:unknown}).context;if(ctx instanceof Response){try{const b=await ctx.clone().json();if(typeof b?.error==="string")return b.error;if(typeof b?.message==="string")return b.message}catch{}return "Layanan menolak permintaan. Muat ulang dan masuk kembali jika sesi berakhir."}}return fallback}
 export default function PlayerManager(){
- const [players,setPlayers]=useState<Player[]>([]),[playerTotal,setPlayerTotal]=useState(0),[filteredPlayerTotal,setFilteredPlayerTotal]=useState(0),[unassignedTotal,setUnassignedTotal]=useState(0),[playerPage,setPlayerPage]=useState(0),[classes,setClasses]=useState<Room[]>([]),classesLoaded=useRef(false),[bulkText,setBulkText]=useState(""),[search,setSearch]=useState(""),[resetCode,setResetCode]=useState(""),[resetPin,setResetPin]=useState(""),[bulkPinText,setBulkPinText]=useState(""),[classId,setClassId]=useState(""),[className,setClassName]=useState(""),[tab,setTab]=useState<"ringkasan"|"peserta"|"kelas"|"kartu">("ringkasan"),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[notice,setNotice]=useState(""),[error,setError]=useState(""),[failures,setFailures]=useState<Failure[]>([]),[credentials,setCredentials]=useState<Credential[]>([]);
+ const [players,setPlayers]=useState<Player[]>([]),[playerTotal,setPlayerTotal]=useState(0),[filteredPlayerTotal,setFilteredPlayerTotal]=useState(0),[unassignedTotal,setUnassignedTotal]=useState(0),[playerPage,setPlayerPage]=useState(0),[classes,setClasses]=useState<Room[]>([]),classesLoaded=useRef(false),[bulkText,setBulkText]=useState(""),[search,setSearch]=useState(""),[resetCode,setResetCode]=useState(""),[resetPin,setResetPin]=useState(""),[bulkPinText,setBulkPinText]=useState(""),[classId,setClassId]=useState(""),[className,setClassName]=useState(""),[adminCode,setAdminCode]=useState(""),[adminName,setAdminName]=useState(""),[adminPin,setAdminPin]=useState(""),[selectedUsernames,setSelectedUsernames]=useState<string[]>([]),[tab,setTab]=useState<"ringkasan"|"peserta"|"kelas"|"kartu">("ringkasan"),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[notice,setNotice]=useState(""),[error,setError]=useState(""),[failures,setFailures]=useState<Failure[]>([]),[credentials,setCredentials]=useState<Credential[]>([]);
  const loadPlayers=useCallback(async(page=0,query="")=>{setLoading(true);const client=createClient();const [p,c]=await Promise.all([client.functions.invoke<Result>("admin-player-management",{body:{action:"list",page,search:query}}),classesLoaded.current?Promise.resolve(null):client.functions.invoke<Result>("admin-player-management",{body:{action:"list-classes"}})]);if(p.error||p.data?.error){setError(p.data?.error??await errorText(p.error,"Daftar pemain belum dapat dimuat."));setLoading(false);return}if(c&&(c.error||c.data?.error)){setError(c.data?.error??await errorText(c.error,"Daftar kelas belum dapat dimuat."));setLoading(false);return}if(c){const nextClasses=c.data?.classes??[];setClasses(nextClasses);setClassId(current=>current&&nextClasses.some(x=>x.id===current)?current:nextClasses[0]?.id??"");classesLoaded.current=true}setPlayers(p.data?.players??[]);setPlayerTotal(p.data?.total??0);setFilteredPlayerTotal(p.data?.filteredTotal??p.data?.total??0);setUnassignedTotal(p.data?.unassignedTotal??0);setPlayerPage(p.data?.page??page);setError("");setLoading(false)},[]);
  useEffect(()=>{void loadPlayers()},[loadPlayers]);
  const rows=useMemo(()=>bulkText.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>{const p=line.split(/[|\t]/);return{username:(p[0]??"").trim().toLowerCase(),displayName:(p[1]??"").trim(),pin:(p[2]??"").trim()}}).filter(row=>!(["username","kode","kode_pemain"].includes(row.username)&&/nama/i.test(row.displayName))),[bulkText]);
  const bulkPinRows=useMemo(()=>bulkPinText.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>{const p=line.split("|");return{username:(p[0]??"").trim().toLowerCase(),pin:(p[1]??"").trim()}}),[bulkPinText]);
  const shown=players;
+ const allVisibleSelected=players.length>0&&players.every(player=>selectedUsernames.includes(player.username));
+ function togglePlayerSelection(username:string,checked:boolean){
+  if(checked&&!selectedUsernames.includes(username)&&selectedUsernames.length>=100){setError("Maksimal 100 peserta dapat dipilih untuk satu kali reset PIN.");return}
+  setSelectedUsernames(current=>checked?[...current.filter(item=>item!==username),username]:current.filter(item=>item!==username));
+ }
+ function toggleVisiblePlayers(checked:boolean){
+  const visible=new Set(players.map(player=>player.username));
+  const retained=selectedUsernames.filter(username=>!visible.has(username));
+  const next=checked?[...retained,...players.map(player=>player.username)]:retained;
+  if(next.length>100){setError("Pilihan dibatasi maksimal 100 peserta. Kurangi pilihan atau proses halaman ini terlebih dahulu.");return}
+  setSelectedUsernames(next);
+ }
+ async function createAdmin(e:React.FormEvent<HTMLFormElement>){
+  e.preventDefault();setBusy(true);setError("");setNotice("");setFailures([]);setCredentials([]);
+  const {data,error:err}=await createClient().functions.invoke<Result>("admin-player-management",{body:{action:"create-admin",username:adminCode.trim().toLowerCase(),displayName:adminName.trim(),pin:adminPin}});
+  setBusy(false);
+  if(err||data?.error||!data?.credentials?.length){setError(data?.error??await errorText(err,"Akun pengelola belum berhasil dibuat."));return}
+  setCredentials(data.credentials);setNotice(data.message??"Akun pengelola berhasil dibuat.");setAdminCode("");setAdminName("");setAdminPin("");
+ }
+ async function resetSelectedPlayers(){
+  if(!selectedUsernames.length)return;
+  if(!window.confirm("Reset PIN untuk "+selectedUsernames.length+" peserta terpilih? PIN lama mereka akan langsung tidak berlaku."))return;
+  setBusy(true);setError("");setNotice("");setFailures([]);setCredentials([]);
+  const {data,error:err}=await createClient().functions.invoke<Result>("admin-player-management",{body:{action:"reset-passwords",players:selectedUsernames.map(username=>({username}))}});
+  setBusy(false);
+  if(err||data?.error){setError(data?.error??await errorText(err,"Reset PIN peserta terpilih belum berhasil."));return}
+  setCredentials(data?.credentials??[]);setFailures(data?.failed??[]);setNotice(data?.message??"Reset PIN peserta terpilih selesai.");setSelectedUsernames([]);setTab("kartu");
+ }
  async function createClass(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setError("");setNotice("");const {data,error:err}=await createClient().functions.invoke<Result>("admin-player-management",{body:{action:"create-class",className}});setBusy(false);if(err||data?.error||!data?.class){setError(data?.error??await errorText(err,"Kelas belum berhasil dibuat."));return}setClasses(current=>[...current,data.class!].sort((a,b)=>a.name.localeCompare(b.name)));setClassId(data.class.id);setClassName("");setNotice("Kelas "+data.class.name+" berhasil ditambahkan.")}
  async function updatePlayerName(player:Player){
   const next=window.prompt("Ubah nama peserta:",player.display_name);
@@ -62,7 +90,17 @@ export default function PlayerManager(){
    {classes.length>0?<small>Kelas tersedia: {classes.map(c=>c.name).join(" • ")}</small>:<small>Belum ada kelas. Buat kelas terlebih dahulu sebelum menambahkan pemain.</small>}
   </form>
   </>:null}
-  {tab==="peserta"?<><form className="player-manager-form" onSubmit={createBulk}>
+  {tab==="peserta"?<>
+  <form className="player-manager-form" onSubmit={createAdmin}>
+   <h3>Tambah pengelola / admin</h3>
+   <p className="player-help">Buat akun administrator baru. Bagikan kode dan PIN melalui kartu login hasil pembuatan.</p>
+   <label htmlFor="new-admin-code">Kode pengelola</label><input id="new-admin-code" value={adminCode} onChange={e=>setAdminCode(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g,"").slice(0,20))} minLength={3} maxLength={20} pattern="[a-z0-9_]{3,20}" placeholder="contoh: admin_kelas" required/>
+   <label htmlFor="new-admin-name">Nama pengelola</label><input id="new-admin-name" value={adminName} onChange={e=>setAdminName(e.target.value)} maxLength={40} placeholder="Nama lengkap pengelola" required/>
+   <label htmlFor="new-admin-pin">PIN awal (opsional)</label><input id="new-admin-pin" inputMode="numeric" pattern="[0-9]{6,8}" minLength={6} maxLength={8} value={adminPin} onChange={e=>setAdminPin(e.target.value.replace(/\D/g,"").slice(0,8))} placeholder="Kosongkan untuk PIN otomatis"/>
+   <small>PIN otomatis 8 angka jika kolom dikosongkan. Akun baru langsung memiliki hak administrator.</small>
+   <button className="auth-submit" type="submit" disabled={busy||adminCode.trim().length<3||!adminName.trim()}>{busy?"Membuat akun...":"Tambah pengelola"}</button>
+  </form>
+  <form className="player-manager-form" onSubmit={createBulk}>
    <h3>2. Tambah pemain sekaligus</h3><p className="player-help">Tempel dua kolom dari Excel/Google Sheets (username dan nama), atau tulis satu pemain per baris. Baris judul kolom akan dilewati otomatis.</p>
    <div className="player-example"><strong>Contoh:</strong><br/>andi01&nbsp;&nbsp;&nbsp; Andi Saputra<br/>budi02&nbsp;&nbsp;&nbsp; Budi Santoso<br/>citra03&nbsp;&nbsp;&nbsp; Citra Lestari</div>
    <label htmlFor="bulk-class">Masukkan ke kelas</label><select id="bulk-class" value={classId} onChange={e=>setClassId(e.target.value)} required disabled={classes.length===0}><option value="">Pilih kelas</option>{classes.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>
@@ -73,8 +111,13 @@ export default function PlayerManager(){
   
   
   <div className="player-list-heading"><h3>Daftar peserta ({filteredPlayerTotal})</h3><button type="button" className="player-refresh" onClick={()=>void loadPlayers(playerPage,search)} disabled={loading}>{loading?"Memuat...":"Muat ulang"}</button></div>
+  <div className="player-selection-toolbar">
+   <label><input type="checkbox" checked={allVisibleSelected} onChange={e=>toggleVisiblePlayers(e.target.checked)} disabled={loading||players.length===0}/> Pilih semua di halaman ini</label>
+   <span>{selectedUsernames.length} dipilih</span>
+   <button type="button" className="player-refresh" onClick={()=>void resetSelectedPlayers()} disabled={busy||selectedUsernames.length===0}>Reset PIN peserta terpilih</button>
+  </div>
   <form className="player-search-form" onSubmit={e=>{e.preventDefault();void loadPlayers(0,search);}}><input className="player-search" aria-label="Cari pemain" placeholder="Cari nama atau kode pemain..." value={search} onChange={e=>setSearch(e.target.value)}/><button type="submit" className="player-refresh" disabled={loading}>Cari</button><button type="button" className="player-refresh" disabled={loading&&!players.length} onClick={()=>{setSearch("");void loadPlayers(0,"");}}>Reset</button></form>
-  {loading?<p className="player-empty">Sedang memuat daftar pemain...</p>:shown.length===0?<p className="player-empty">{filteredPlayerTotal===0?"Belum ada pemain yang cocok. Tambahkan melalui formulir di atas.":"Pemain tidak ditemukan."}</p>:<ul className="player-list">{shown.map(p=><li key={p.username}><span className="player-list-avatar">{p.avatar_key==="comet-02"?"☄️":p.avatar_key==="leaf-03"?"🌿":p.avatar_key==="star-04"?"⭐":"🧑‍🚀"}</span><span className="player-list-name"><strong>{p.display_name}</strong><small>Kode: {p.username} · {p.class?.name??"Belum ada kelas"} · {p.points_total??0} poin</small></span><button type="button" className="player-refresh" onClick={()=>void updatePlayerName(p)} disabled={busy}>Edit nama</button><select aria-label={"Kelas "+p.display_name} value={p.class_id??""} onChange={e=>void assignClass(p.username,e.target.value)} disabled={busy}><option value="">Belum ada kelas</option>{classes.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select><button type="button" className="player-refresh" onClick={()=>{setResetCode(p.username);setResetPin("");setTab("kartu")}}>Reset PIN</button></li>)}</ul>}
+  {loading?<p className="player-empty">Sedang memuat daftar pemain...</p>:shown.length===0?<p className="player-empty">{filteredPlayerTotal===0?"Belum ada pemain yang cocok. Tambahkan melalui formulir di atas.":"Pemain tidak ditemukan."}</p>:<ul className="player-list">{shown.map(p=><li key={p.username}><label className="player-select-check" aria-label={"Pilih "+p.display_name}><input type="checkbox" checked={selectedUsernames.includes(p.username)} onChange={e=>togglePlayerSelection(p.username,e.target.checked)} disabled={busy}/></label><span className="player-list-avatar">{p.avatar_key==="comet-02"?"☄️":p.avatar_key==="leaf-03"?"🌿":p.avatar_key==="star-04"?"⭐":"🧑‍🚀"}</span><span className="player-list-name"><strong>{p.display_name}</strong><small>Kode: {p.username} · {p.class?.name??"Belum ada kelas"} · {p.points_total??0} poin</small></span><button type="button" className="player-refresh" onClick={()=>void updatePlayerName(p)} disabled={busy}>Edit nama</button><select aria-label={"Kelas "+p.display_name} value={p.class_id??""} onChange={e=>void assignClass(p.username,e.target.value)} disabled={busy}><option value="">Belum ada kelas</option>{classes.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select><button type="button" className="player-refresh" onClick={()=>{setResetCode(p.username);setResetPin("");setTab("kartu")}}>Reset PIN</button></li>)}</ul>}
   {!loading&&filteredPlayerTotal>50?<div className="admin-history-pagination"><button type="button" disabled={playerPage<=0} onClick={()=>void loadPlayers(playerPage-1,search)}>← Sebelumnya</button><span>Halaman {playerPage+1} dari {Math.max(1,Math.ceil(filteredPlayerTotal/50))}</span><button type="button" disabled={(playerPage+1)*50>=filteredPlayerTotal} onClick={()=>void loadPlayers(playerPage+1,search)}>Berikutnya →</button></div>:null}
   </>:null}
   {tab==="kartu"?<>
