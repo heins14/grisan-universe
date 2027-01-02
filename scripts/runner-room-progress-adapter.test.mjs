@@ -100,3 +100,38 @@ test("room wrapper injects progress adapter externally and renders remote room p
   assert.doesNotMatch(dikejar, /runner-room-progress-adapter/);
   assert.doesNotMatch(sirkus, /runner-room-progress-adapter/);
 });
+
+test("Serpentine 3D adapter reports score, solved apples, and local game status", async () => {
+  const nodes = {
+    score: node("50"),
+    start: node("", true),
+    pause: node("Ⅱ"),
+    end: node("", true),
+  };
+  const result = await bootAdapter("serpentine-3d", nodes);
+  assert.deepEqual({ ...result.sent[0].data }, {
+    kind: "runner-progress", score: 50, coins: 0, progress: 5, lives: null, status: "playing",
+  });
+  nodes.score.textContent = "70";
+  result.tick();
+  assert.equal(result.sent.length, 2);
+  assert.equal(result.sent[1].data.progress, 7);
+  nodes.pause.textContent = "▶";
+  result.tick();
+  assert.equal(result.sent[2].data.status, "paused");
+  nodes.end.classList.contains = (name) => name === "hidden" ? false : false;
+  result.tick();
+  assert.equal(result.sent[3].data.status, "finished");
+  result.adapter.stop();
+});
+
+test("Serpentine room support is external and the original 3D game remains untouched", async () => {
+  const page = await read("../app/games/play/[slug]/page.tsx");
+  const room = await read("../app/lounge/room.tsx");
+  const lobby = await read("../supabase/functions/racing-lobby/index.ts");
+  assert.ok(page.includes('"serpentine-3d"'));
+  assert.ok(room.includes('"dikejar-macan", "charlie-sirkus-3d", "serpentine-3d"'));
+  assert.ok(lobby.includes('"serpentine-3d"'));
+  const game = await read("../public/games/serpentine-3d.html");
+  assert.doesNotMatch(game, /runner-room-progress-adapter|GrisanUniverseRoom/);
+});
