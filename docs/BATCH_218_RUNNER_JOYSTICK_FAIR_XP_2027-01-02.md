@@ -68,7 +68,14 @@ Memperbaiki kontrol sentuh Dikejar Macan, mengurangi gangguan banner pengumuman 
 - Existing race lifecycle tests diperluas untuk effort reward dan podium.
 - CI wajib menjalankan seluruh game/regression suite, Content Pack validation, TypeScript, production build, Supabase Edge Function type-check, serta reset semua migration pada database disposable.
 
-## 7. Batas pengujian
-- Tidak mengklaim pengujian perangkat fisik atau multiplayer multi-perangkat nyata.
-- Pengujian kode memverifikasi source, kontrak SQL, Edge Function, dan build.
-- Migration production dan Edge Function deployment dilakukan setelah PR CI dan dry-run migration production dinyatakan berhasil.
+## 7. Hasil verifikasi, production rollout, dan arsip
+- PR #232 merged: `5750033e9edcd28c8e8b825f6f952edffef06c90`.
+- Follow-up PR #233 merged: `26e7de6759574fcb365a539d50ed99bde3d3e203`; menyamakan payload `participationPoints` dengan 10 XP di ledger.
+- Mini Universe CI run [53262796511](https://github.com/heins14/grisan-universe/actions/runs/53262796511): **545/545 regression tests lulus**, Content Pack tests/validation, TypeScript, dan production build sukses.
+- Supabase Functions CI run [53262714977](https://github.com/heins14/grisan-universe/actions/runs/53262714977): Deno type-check untuk racing-game/racing-lobby dan fungsi terkait sukses.
+- Database Migration CI run [53262299528](https://github.com/heins14/grisan-universe/actions/runs/53262299528): semua migration diterapkan pada database lokal bersih dan lifecycle integration tests lulus.
+- Production Supabase migration tercatat sebagai version `20270102064815`, name `fair_universe_points_and_race_podium`. Verifikasi DB memastikan 11 game native memakai `points_per_correct=0`, empat RPC baru hanya dapat dieksekusi oleh `service_role`, dan tidak dapat dieksekusi oleh `authenticated`.
+- Supabase Edge Functions aktif: `racing-game` v29 (verify_jwt=false, mengikuti konfigurasi sebelumnya) dan `racing-lobby` v27 (verify_jwt=true).
+- Vercel Production deployment `dpl_ChP11HgkJo59CtLhrLmL5UbVKpg2` berstatus **READY** pada commit `427f7d4b7fe8baea20eb2c6dea9f7c6b447d79e1`; alias `mini-universe.vercel.app` terpasang.
+- Code Archive sebelum catatan rilis akhir: artifact `18451122429`, 1,421,754 byte, SHA-256 `c9dfaced6f67a3ba3c82bd957412b88ef452f293b5c1d6d6dadd3d5731c0b269`. Arsip final setelah dokumen ini diperbarui akan menjadi snapshot paling mutakhir.
+- Tidak mengklaim pengujian perangkat fisik atau multiplayer multi-perangkat nyata. Pengujian yang tercatat adalah automated source/regression tests, migration reset + integration tests, type-check, dan production build.
