@@ -33,5 +33,12 @@
     "subtitle": "Ular matematika dan progres apel bersama",
     "emoji": "🐍",
     "enabled": true
+  },
+  {
+    "slug": "ular-pecahan-fraction-io",
+    "title": "Ular Pecahan — Fraction.io",
+    "subtitle": "Arena pecahan dan progres jawaban benar bersama",
+    "emoji": "🐍",
+    "enabled": true
   }
 ]
