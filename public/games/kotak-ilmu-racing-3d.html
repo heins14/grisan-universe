@@ -1359,6 +1359,8 @@
     let touchSteerStartX = 0;
     raceContainer.addEventListener('touchstart', e => {
       if (appMode !== 'racing') return;
+      const target = e.target instanceof Element ? e.target : null;
+      if (target?.closest('#racing-steer-joystick, #btn-gas, #btn-autogas, #btn-pause')) return;
       touchSteerActive = true;
       touchSteerStartX = e.touches[0].clientX;
     }, { passive: true });
@@ -1369,6 +1371,13 @@
       keys.right = dx > 18;
     }, { passive: true });
     raceContainer.addEventListener('touchend', () => {
+      if (!touchSteerActive) return;
+      touchSteerActive = false;
+      keys.left = false;
+      keys.right = false;
+    }, { passive: true });
+    raceContainer.addEventListener('touchcancel', () => {
+      if (!touchSteerActive) return;
       touchSteerActive = false;
       keys.left = false;
       keys.right = false;
