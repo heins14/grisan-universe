@@ -49,6 +49,14 @@
       startId: "start",
       finishId: "finish",
     },
+    "kotak-ilmu-racing-v2": {
+      scoreId: "hud-score",
+      coinsId: "hud-coins",
+      progressId: "hud-quiz-pos",
+      startId: "select-screen",
+      pauseId: "pause-screen",
+      gameOverId: "result-screen",
+    },
   };
   const config = configs[slug];
   if (!config) return;

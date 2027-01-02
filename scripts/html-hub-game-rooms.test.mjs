@@ -24,7 +24,7 @@ test("HTML Hub Game room migration permits only the existing two games plus curr
 
 test("lobby starts a shared HTML game with one room match id and broadcasts to members", async () => {
   const lobby = await read("../supabase/functions/racing-lobby/index.ts");
-  assert.ok(lobby.includes('SELECTABLE_ROOM_GAME_SLUGS = new Set(["grisan-circuit", "misi-pulau", "dikejar-macan", "charlie-sirkus-3d", "serpentine-3d", "ular-pecahan-fraction-io", "tantangan-ingatan"])'));
+  assert.ok(lobby.includes('SELECTABLE_ROOM_GAME_SLUGS = new Set(["grisan-circuit", "misi-pulau", "dikejar-macan", "charlie-sirkus-3d", "serpentine-3d", "ular-pecahan-fraction-io", "tantangan-ingatan", "kotak-ilmu-racing-v2"])'));
   const start = lobby.slice(lobby.indexOf('if (action === "start_hub_game_room")'), lobby.indexOf('if (action === "start_misi_pulau")'));
   assert.match(start, /room\.hostPlayerId !== userId/);
   assert.match(start, /room\.players\.length < 2/);
@@ -55,7 +55,7 @@ test("shared-room game launch reuses the normal one-round result ledger and supp
 
 test("room catalog exposes both HTML games as playable shared-room choices", async () => {
   const catalog = JSON.parse(await read("../lib/games/room-catalog.json"));
-  for (const slug of ["dikejar-macan", "charlie-sirkus-3d", "serpentine-3d", "ular-pecahan-fraction-io", "tantangan-ingatan"]) {
+  for (const slug of ["dikejar-macan", "charlie-sirkus-3d", "serpentine-3d", "ular-pecahan-fraction-io", "tantangan-ingatan", "kotak-ilmu-racing-v2"]) {
     assert.equal(catalog.find((game) => game.slug === slug)?.enabled, true);
   }
 });
@@ -89,4 +89,13 @@ test("partial answer arrays still preserve the five-question denominator and ide
   assert.match(migration, /'universe-game:' \|\| target\.id::text/);
   assert.match(migration, /on conflict \(reference_key\) do nothing/);
   assert.match(migration, /for update/);
+});
+
+test("Kotak Ilmu Racing V2 room support preserves the existing room creation safeguards", async () => {
+  const migration = await read("../supabase/migrations/20270102060000_enable_kotak_ilmu_racing_v2_rooms.sql");
+  assert.match(migration, /kotak-ilmu-racing-v2/);
+  assert.match(migration, /active_solo_attempt/);
+  assert.match(migration, /already_in_room/);
+  assert.match(migration, /pg_advisory_xact_lock/);
+  assert.match(migration, /to service_role/);
 });
