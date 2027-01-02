@@ -68,12 +68,6 @@
     check();
   };
 
-  if (slug === "aethelgard-edu-rpg-3d") {
-    const safeAreaStyle = document.createElement("style");
-    safeAreaStyle.textContent = "#joystickContainer{bottom:max(12px,env(safe-area-inset-bottom))!important;left:max(12px,env(safe-area-inset-left))!important}#actionButtons{bottom:max(12px,env(safe-area-inset-bottom))!important;right:max(12px,env(safe-area-inset-right))!important}";
-    document.head.appendChild(safeAreaStyle);
-  }
-
   const beginClock = () => { if (!startAt) startAt = Date.now(); };
   window.addEventListener("pointerdown", beginClock, { once: true, capture: true });
   window.addEventListener("keydown", beginClock, { once: true, capture: true });
