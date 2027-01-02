@@ -49,7 +49,7 @@ test("start, countdown, quiz, pause, finish, and replay paths remain connected",
  for (const marker of ["function initRace()","function startCountdown()","function openQuiz(isBonus = false, titleText = '')","function togglePause()","function finishRace()","btn-start-race').addEventListener('click', initRace)","btn-play-again').addEventListener('click', initRace)","btn-restart-pause').addEventListener('click', initRace)","appMode = 'countdown'","appMode = 'racing'","appMode = 'paused'","appMode = 'quiz'","appMode = 'finished'","totalQuizCorrect","coinCount","nitroTimer","TOTAL_LAPS"]) assert.ok(runtime.includes(marker), "missing flow: " + marker);
 });
 test("touch, keyboard, audio, and pause-exit controls remain wired", () => {
- for (const marker of ["bindHold('btn-left', 'left')","bindHold('btn-right', 'right')","bindHold('btn-gas', 'gas')","touchstart","touchmove","touchend","keydown","keyup","window.addEventListener('blur'","btn-mute').addEventListener('click'","btn-exit-pause').addEventListener('click'"]) assert.ok(runtime.includes(marker), "missing control: " + marker);
+ for (const marker of ["bindSteeringJoystick()","bindHold('btn-gas', 'gas')","racing-steer-joystick","setPointerCapture(e.pointerId)","pointercancel","lostpointercapture","touchstart","touchmove","touchend","touchcancel","keydown","keyup","window.addEventListener('blur'","btn-mute').addEventListener('click'","btn-exit-pause').addEventListener('click'"]) assert.ok(runtime.includes(marker), "missing control: " + marker);
 });
 test("Hub catalogue registers V2 as solo standalone and tracks its final result without claiming online rooms", async () => {
  const catalog = await read("../app/games/catalog.ts");

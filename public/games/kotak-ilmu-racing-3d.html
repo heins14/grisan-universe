@@ -52,7 +52,12 @@
       100% { transform: scale(1); opacity: 1; }
     }
     .animate-pop { animation: popIn 0.24s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
-  </style>
+  
+    .racing-steer-joystick{position:relative;width:clamp(76px,18vw,104px);height:clamp(76px,18vw,104px);border:3px solid #bfdbfe;border-radius:50%;background:radial-gradient(circle,#2563ebaa 0 25%,#0f172acc 68%);box-shadow:0 8px 22px #02061799;touch-action:none;user-select:none;display:grid;place-items:center;flex:none}
+    .racing-steer-thumb{width:38%;height:38%;border:3px solid #fff;border-radius:50%;background:linear-gradient(145deg,#93c5fd,#1d4ed8);box-shadow:0 3px 10px #0009;pointer-events:none;transform:translate(0,0)}
+    .racing-steer-label{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:900;letter-spacing:.12em;color:#dbeafe;text-shadow:0 1px 4px #000;white-space:nowrap}
+    @media(max-height:520px) and (orientation:landscape){.racing-steer-joystick{width:72px;height:72px}.racing-steer-label{font-size:8px;bottom:-14px}}
+</style>
 </head>
 <body class="text-white">
   <!-- Canvas Balapan 3D -->
@@ -168,9 +173,8 @@
             <div id="nitro-bar" class="h-full bg-gradient-to-r from-cyan-400 via-amber-300 to-orange-500 w-0 transition-all duration-75"></div>
           </div>
         </div>
-        <div class="pointer-events-auto flex items-center gap-2">
-          <button id="btn-left" class="btn-3d w-16 h-16 sm:w-18 sm:h-18 rounded-2xl bg-blue-600/75 hover:bg-blue-500/90 border-2 border-white/70 text-white text-3xl font-bold shadow-xl flex items-center justify-center backdrop-blur-sm">◀</button>
-          <button id="btn-right" class="btn-3d w-16 h-16 sm:w-18 sm:h-18 rounded-2xl bg-blue-600/75 hover:bg-blue-500/90 border-2 border-white/70 text-white text-3xl font-bold shadow-xl flex items-center justify-center backdrop-blur-sm">▶</button>
+        <div id="racing-steer-joystick" class="racing-steer-joystick pointer-events-auto" role="group" aria-label="Joystick kemudi">
+          <span class="racing-steer-label">KEMUDI</span><div class="racing-steer-thumb"></div>
         </div>
       </div>
 
@@ -1308,14 +1312,35 @@
 
     function bindHold(id, key) {
       const el = document.getElementById(id);
-      const down = e => { e.preventDefault(); keys[key] = true; };
-      const up = e => { e.preventDefault(); keys[key] = false; };
+      const activePointers = new Set();
+      const down = e => { e.preventDefault(); activePointers.add(e.pointerId); if (el.setPointerCapture) el.setPointerCapture(e.pointerId); keys[key] = true; };
+      const up = e => { if (e.pointerId !== undefined) activePointers.delete(e.pointerId); if (!activePointers.size) keys[key] = false; };
       el.addEventListener('pointerdown', down);
       el.addEventListener('pointerup', up);
-      el.addEventListener('pointerleave', up);
+      el.addEventListener('pointercancel', up);
+      el.addEventListener('lostpointercapture', up);
     }
-    bindHold('btn-left', 'left');
-    bindHold('btn-right', 'right');
+    function bindSteeringJoystick() {
+      const zone = document.getElementById('racing-steer-joystick');
+      const thumb = zone.querySelector('.racing-steer-thumb');
+      let pointerId = null;
+      const reset = () => { pointerId = null; keys.left = false; keys.right = false; thumb.style.transform = 'translate(0,0)'; };
+      const move = e => {
+        if (pointerId !== e.pointerId || appMode !== 'racing') return;
+        const rect = zone.getBoundingClientRect();
+        const max = Math.max(1, Math.min(rect.width, rect.height) * .31);
+        let dx = e.clientX - (rect.left + rect.width / 2), dy = e.clientY - (rect.top + rect.height / 2);
+        const len = Math.hypot(dx, dy); if (len > max) { dx = dx / len * max; dy = dy / len * max; }
+        thumb.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+        keys.left = dx < -max * .2; keys.right = dx > max * .2;
+      };
+      zone.addEventListener('pointerdown', e => { if (pointerId !== null) return; e.preventDefault(); pointerId = e.pointerId; zone.setPointerCapture(e.pointerId); move(e); });
+      zone.addEventListener('pointermove', move);
+      zone.addEventListener('pointerup', e => { if (pointerId === e.pointerId) reset(); });
+      zone.addEventListener('pointercancel', e => { if (pointerId === e.pointerId) reset(); });
+      zone.addEventListener('lostpointercapture', e => { if (pointerId === e.pointerId) reset(); });
+    }
+    bindSteeringJoystick();
     bindHold('btn-gas', 'gas');
 
     // Toggle Auto-Gas ramah HP
@@ -1334,6 +1359,8 @@
     let touchSteerStartX = 0;
     raceContainer.addEventListener('touchstart', e => {
       if (appMode !== 'racing') return;
+      const target = e.target instanceof Element ? e.target : null;
+      if (target?.closest('#racing-steer-joystick, #btn-gas, #btn-autogas, #btn-pause')) return;
       touchSteerActive = true;
       touchSteerStartX = e.touches[0].clientX;
     }, { passive: true });
@@ -1344,6 +1371,13 @@
       keys.right = dx > 18;
     }, { passive: true });
     raceContainer.addEventListener('touchend', () => {
+      if (!touchSteerActive) return;
+      touchSteerActive = false;
+      keys.left = false;
+      keys.right = false;
+    }, { passive: true });
+    raceContainer.addEventListener('touchcancel', () => {
+      if (!touchSteerActive) return;
       touchSteerActive = false;
       keys.left = false;
       keys.right = false;

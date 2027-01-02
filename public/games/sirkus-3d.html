@@ -66,7 +66,12 @@
       opacity: 0;
       transition: opacity 0.25s ease-out;
     }
-  </style>
+  
+    .circus-steer-joystick{position:relative;width:clamp(76px,18vw,100px);height:clamp(76px,18vw,100px);border:3px solid #fde68a;border-radius:50%;background:radial-gradient(circle,#f59e0b88 0 24%,#7c2d1299 70%);box-shadow:0 8px 22px #0008;touch-action:none;user-select:none;display:grid;place-items:center;flex:none}
+    .circus-steer-thumb{width:38%;height:38%;border:3px solid #fff;border-radius:50%;background:linear-gradient(145deg,#fef3c7,#ea580c);box-shadow:0 3px 10px #0009;pointer-events:none;transform:translate(0,0)}
+    .circus-steer-joystick small{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);font-size:8px;font-weight:900;letter-spacing:.12em;color:#fff7d6;text-shadow:0 1px 4px #000}
+    @media(max-height:520px) and (orientation:landscape){.circus-steer-joystick{width:70px;height:70px}}
+</style>
 </head>
 <body class="relative overflow-hidden text-slate-900">
   <a href="/games" aria-label="Kembali ke Hub Game" style="position:fixed;z-index:1000;left:12px;bottom:12px;padding:10px 14px;border:2px solid rgba(255,255,255,.7);border-radius:14px;background:rgba(10,35,32,.9);color:#fff;font:700 14px system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 16px #0006;backdrop-filter:blur(8px)" onclick="event.stopPropagation()">← HUB GAME</a>
@@ -142,16 +147,7 @@
         </div>
 
         <!-- ON-SCREEN LEFT/RIGHT (IFP & MOBILE) -->
-        <div class="pointer-events-auto flex items-center gap-2">
-          <button ontouchstart="handleTouchControl(event, 'left')" onmousedown="moveLane(-1)"
-            class="btn-3d bg-white/25 hover:bg-white/40 active:bg-yellow-400/80 backdrop-blur-md border-2 border-white/60 text-white font-title text-2xl w-14 h-14 md:w-16 md:h-16 rounded-2xl flex items-center justify-center shadow-lg">
-            ◀
-          </button>
-          <button ontouchstart="handleTouchControl(event, 'right')" onmousedown="moveLane(1)"
-            class="btn-3d bg-white/25 hover:bg-white/40 active:bg-yellow-400/80 backdrop-blur-md border-2 border-white/60 text-white font-title text-2xl w-14 h-14 md:w-16 md:h-16 rounded-2xl flex items-center justify-center shadow-lg">
-            ▶
-          </button>
-        </div>
+        <div id="circus-steer-joystick" class="circus-steer-joystick pointer-events-auto" role="group" aria-label="Joystick pindah jalur"><span class="circus-steer-thumb"></span><small>KEMUDI</small></div>
       </div>
 
       <!-- KANAN BAWAH: JUMP BUTTON -->
@@ -1142,6 +1138,31 @@
         triggerJump();
       }
     }
+
+
+    function bindCircusSteeringJoystick() {
+      const zone = document.getElementById('circus-steer-joystick');
+      const thumb = zone.querySelector('.circus-steer-thumb');
+      let pointerId = null, lastDirection = 0;
+      const reset = () => { pointerId = null; lastDirection = 0; thumb.style.transform = 'translate(0,0)'; };
+      const move = e => {
+        if (pointerId !== e.pointerId || gameState !== 'PLAYING') return;
+        const rect = zone.getBoundingClientRect();
+        const max = Math.max(1, Math.min(rect.width, rect.height) * .31);
+        let dx = e.clientX - (rect.left + rect.width / 2), dy = e.clientY - (rect.top + rect.height / 2);
+        const len = Math.hypot(dx, dy); if (len > max) { dx = dx / len * max; dy = dy / len * max; }
+        thumb.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+        const direction = Math.abs(dx) > max * .28 ? (dx < 0 ? -1 : 1) : 0;
+        if (direction && direction !== lastDirection) moveLane(direction);
+        lastDirection = direction;
+      };
+      zone.addEventListener('pointerdown', e => { if (pointerId !== null) return; e.preventDefault(); pointerId = e.pointerId; zone.setPointerCapture(e.pointerId); move(e); });
+      zone.addEventListener('pointermove', move);
+      zone.addEventListener('pointerup', e => { if (pointerId === e.pointerId) reset(); });
+      zone.addEventListener('pointercancel', e => { if (pointerId === e.pointerId) reset(); });
+      zone.addEventListener('lostpointercapture', e => { if (pointerId === e.pointerId) reset(); });
+    }
+    bindCircusSteeringJoystick();
 
     function handleTouchControl(e, action) {
       e.preventDefault();
