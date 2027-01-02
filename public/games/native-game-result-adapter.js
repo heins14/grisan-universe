@@ -22,7 +22,7 @@
   let matchWasVisible = false;
   let requestingNext = false;
 
-  const numbers = (value) => (String(value || "").match(/\\d[\\d.,]*/g) || []).map((token) => Number(token.replace(/[.,]/g, "")));
+  const numbers = (value) => (String(value || "").match(/\d[\d.,]*/g) || []).map((token) => Number(token.replace(/[.,]/g, "")));
   const readScore = () => {
     if (config.scoreIds) {
       return config.scoreIds.reduce((total, id) => total + Number(document.getElementById(id)?.textContent || 0), 0);
