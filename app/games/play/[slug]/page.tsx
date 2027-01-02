@@ -43,6 +43,7 @@ export default function UniverseGamePlayerPage() {
   const slug = String(params.slug ?? "");
   const [launch, setLaunch] = useState("");
   const [roomReturnUrl, setRoomReturnUrl] = useState("/games");
+  const [roomContext, setRoomContext] = useState<{ roomId: string; matchId: string } | null>(null);
   const safeLaunch = launchBySlug[slug] === launch ? launch : "";
   const isAethelgard = slug === "aethelgard-edu-rpg";
   const isNative3DGame = slug === "aethelgard-edu-rpg-3d" || slug === "legenda-pecahan-3d";
@@ -63,10 +64,66 @@ export default function UniverseGamePlayerPage() {
     const params = new URLSearchParams(window.location.search);
     setLaunch(params.get("launch") || launchBySlug[slug] || "");
     const roomId = params.get("roomId") ?? "";
+    const matchId = params.get("matchId") ?? "";
     if (uuidPattern.test(roomId)) setRoomReturnUrl("/lounge");
+    if (uuidPattern.test(roomId) && uuidPattern.test(matchId)) setRoomContext({ roomId, matchId });
+    else setRoomContext(null);
   }, [slug]);
 
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  useEffect(() => {
+    if (!roomContext || !sessionId) return;
+    let alive = true;
+    let channel: ReturnType<ReturnType<typeof createClient>["channel"]> | null = null;
+    const supabase = createClient();
+    const onRoomMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.source !== iframeRef.current?.contentWindow) return;
+      const value = event.data as { type?: string; roomId?: string; matchId?: string; slug?: string; eventId?: string; eventType?: string; seq?: number; data?: unknown } | null;
+      if (!value || value.type !== "grisan-universe:room-send" || value.roomId !== roomContext.roomId ||
+          value.matchId !== roomContext.matchId || value.slug !== slug || typeof value.eventId !== "string" ||
+          typeof value.eventType !== "string" || !Number.isSafeInteger(value.seq) ||
+          !value.data || typeof value.data !== "object" || Array.isArray(value.data)) return;
+      void supabase.functions.invoke("racing-lobby", {
+        body: { action: "broadcast_game_event", roomId: roomContext.roomId, matchId: roomContext.matchId,
+          eventId: value.eventId, eventType: value.eventType, seq: value.seq, data: value.data },
+      }).then(({ data, error }) => {
+        if (!alive || (!error && data?.sent)) return;
+        iframeRef.current?.contentWindow?.postMessage({
+          type: "grisan-universe:room-send-error", eventId: value.eventId,
+          message: data?.error || error?.message || "Pembaruan room belum terkirim.",
+        }, window.location.origin);
+      });
+    };
+    const connect = async () => {
+      const { data } = await supabase.auth.getSession();
+      if (!alive || !data.session) return;
+      await supabase.realtime.setAuth(data.session.access_token);
+      channel = supabase.channel("racing-room:" + roomContext.roomId, {
+        config: { private: true, broadcast: { self: false } },
+      });
+      channel.on("broadcast", { event: "room_game_event" }, ({ payload }) => {
+        if (!alive || !payload || payload.roomId !== roomContext.roomId ||
+            payload.matchId !== roomContext.matchId || payload.gameSlug !== slug ||
+            typeof payload.senderId !== "string" || typeof payload.eventId !== "string" ||
+            typeof payload.eventType !== "string" || !Number.isSafeInteger(payload.seq) ||
+            !payload.data || typeof payload.data !== "object" || Array.isArray(payload.data)) return;
+        iframeRef.current?.contentWindow?.postMessage({
+          type: "grisan-universe:room-event", ...payload,
+        }, window.location.origin);
+      });
+      window.addEventListener("message", onRoomMessage);
+      channel.subscribe();
+    };
+    void connect().catch(() => {
+      if (alive) setNotice("Sinkronisasi room terputus. Permainan lokal tetap berjalan.");
+    });
+    return () => {
+      alive = false;
+      window.removeEventListener("message", onRoomMessage);
+      if (channel) void supabase.removeChannel(channel);
+    };
+  }, [roomContext, sessionId, slug]);
+
   const handledSessionsRef = useRef<Set<string>>(new Set());
   const queuedSessionsRef = useRef<Set<string>>(new Set());
   const saveQueueRef = useRef<GameResult[]>([]);
@@ -293,10 +350,29 @@ export default function UniverseGamePlayerPage() {
     return () => window.removeEventListener("message", onMessage);
   }, [slug, sessionId, trackSave]);
 
+  const sendRoomContextToGame = () => {
+    if (!roomContext) return;
+    const doc = iframeRef.current?.contentDocument;
+    if (!doc) return;
+    const sendContext = () => iframeRef.current?.contentWindow?.postMessage({
+      type: "grisan-universe:room-context", slug, ...roomContext,
+    }, window.location.origin);
+    if (doc.getElementById("grisan-room-game-sync-bridge")) { sendContext(); return; }
+    const script = doc.createElement("script");
+    script.id = "grisan-room-game-sync-bridge";
+    script.src = "/games/room-game-sync-bridge.js";
+    script.onload = sendContext;
+    doc.head.appendChild(script);
+  };
+
   const sendSessionToGame = () => {
     if (isAdapterGame) {
       const doc = iframeRef.current?.contentDocument;
-      if (!doc || doc.getElementById("grisan-native-result-adapter")) return;
+      if (!doc) return;
+      if (doc.getElementById("grisan-native-result-adapter")) {
+        sendRoomContextToGame();
+        return;
+      }
       const bridge = doc.createElement("script");
       bridge.src = "/games/universe-result-bridge.js";
       bridge.onload = () => {
@@ -305,16 +381,12 @@ export default function UniverseGamePlayerPage() {
         adapter.src = "/games/native-game-result-adapter.js?slug=" + encodeURIComponent(slug);
         adapter.onload = () => {
           const target = iframeRef.current?.contentWindow;
-          target?.postMessage(
-            { type: "grisan-universe:game-session", slug, sessionId },
+          target?.postMessage({ type: "grisan-universe:game-session", slug, sessionId }, window.location.origin);
+          if (isAethelgard) target?.postMessage(
+            { type: "grisan-universe:aethelgard-question-bank", questionBank: aethelgardQuestionBank },
             window.location.origin
           );
-          if (isAethelgard) {
-            target?.postMessage(
-              { type: "grisan-universe:aethelgard-question-bank", questionBank: aethelgardQuestionBank },
-              window.location.origin
-            );
-          }
+          sendRoomContextToGame();
         };
         doc.body.appendChild(adapter);
       };
@@ -325,6 +397,7 @@ export default function UniverseGamePlayerPage() {
       { type: "grisan-universe:game-session", slug, sessionId },
       window.location.origin
     );
+    sendRoomContextToGame();
   };
 
   return (
