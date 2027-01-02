@@ -113,6 +113,25 @@ test("external adapters record final results for the remaining standalone games 
   }
 });
 
+
+test("Dikejar Macan and Charlie Sirkus distinguish victory from game over for objective rewards", () => {
+  for (const [slug, successScore] of [["dikejar-macan", "450"], ["charlie-sirkus-3d", "620"]]) {
+    const hidden = { classList: { contains: () => true } };
+    const victory = { classList: { contains: (name) => name === "hidden" } };
+    const { observers, calls } = runAdapter(slug, {
+      "gameover-screen": hidden,
+      "victory-screen": victory,
+      "go-score": { textContent: "180" },
+      "vic-score": { textContent: successScore },
+    });
+    victory.classList.contains = () => false;
+    observers[0].callback();
+    assert.equal(calls[0][0], "submit");
+    assert.equal(calls[0][1].score, Number(successScore));
+    assert.equal(calls[0][1].metrics.objectiveCompleted, true);
+  }
+});
+
 test("Aethelgard 2D reports the existing mission completion text while retaining its question-bank flow", () => {
   const dialog = { textContent: "Misi belum selesai." };
   const { observers, calls } = runAdapter("aethelgard-edu-rpg", {
