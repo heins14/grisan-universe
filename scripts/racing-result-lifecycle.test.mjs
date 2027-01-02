@@ -98,7 +98,8 @@ test("room is marked finished only when every started race attempt is completed 
   const game = await read("../supabase/functions/racing-game/index.ts");
   assert.match(game, /attempts\?\.length>=2&&attempts\.every\(\(item:\{status:string\}\)=>\["completed","failed"\]\.includes\(item\.status\)\)/);
   assert.match(game, /update\(\{status:"finished",updated_at:new Date\(\)\.toISOString\(\)\}\)/);
-  assert.match(game, /\.eq\("id",roomId\)\.in\("status",\["starting","racing"\]\)/);\n  assert.match(game, /admin\.rpc\("award_grisan_room_placement_points"/);
+  assert.match(game, /\.eq\("id",roomId\)\.in\("status",\["starting","racing"\]\)/);
+  assert.match(game, /admin\.rpc\("award_grisan_room_placement_points"/);
 });
 
 test("room result panel shows interim and final outcomes without ranking unfinished players", async () => {
