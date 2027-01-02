@@ -4,7 +4,6 @@
   const slug = new URLSearchParams(document.currentScript?.src.split("?")[1] || "").get("slug");
   const configs = {
     "aethelgard-edu-rpg-3d": { kind: "aethelgard3d" },
-    "aethelgard-edu-rpg": { kind: "aethelgard2d" },
     "legenda-pecahan-3d": { kind: "overlay", id: "gameover-modal", scoreId: "mvp-score" },
     "tarik-tambang-3d": { kind: "overlay", id: "finish", scoreId: "winnerText", scoreMode: "sum" },
     "tarik-tambang-3d-v2": { kind: "overlay", id: "win-screen", scoreIds: ["win-score-blue", "win-score-red"], scoreMode: "sum" },
@@ -81,6 +80,5 @@
   };
 
   if (config.kind === "aethelgard3d") observeAethelgard("Kamu sudah menyelesaikan misi utama!");
-  else if (config.kind === "aethelgard2d") observeAethelgard("Luar biasa! Kamu sangat cerdas dan pemberani!");
   else observeOverlay();
 })();
