@@ -47,7 +47,7 @@ test("gender silhouette, full-direction hair, ears, and integrated lower-body op
   assert.match(model, /feminine \? 0\.78 : 0\.68/);
   assert.match(model, /Ears have outer and inner surfaces/);
   assert.match(model, /back of head/);
-  assert.match(model, /Side panels begin slightly inside the crown/);
+  assert.match(model, /Side panels are oriented as true left\/right walls/);
   assert.match(model, /leg\.position\.set\([^;]+0\.57/);
   assert.match(model, /bottomStyle === "skirt"/);
   for (const style of ["braids", "undercut", "wavy"]) {
