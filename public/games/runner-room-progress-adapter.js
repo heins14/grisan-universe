@@ -27,6 +27,12 @@
       gameOverId: "gameover-screen",
       victoryId: "victory-screen",
     },
+    "serpentine-3d": {
+      scoreId: "score",
+      startId: "start",
+      pauseId: "pause",
+      gameOverId: "end",
+    },
   };
   const config = configs[slug];
   if (!config) return;
@@ -44,7 +50,7 @@
   };
   const lives = () => {
     const node = element(config.livesId);
-    if (!node) return null;
+    if (!node || slug === "serpentine-3d") return null;
     if (slug === "dikejar-macan") {
       const hearts = (node.textContent || "").match(/❤️/g);
       return hearts ? Math.min(3, hearts.length) : 0;
@@ -52,6 +58,7 @@
     return Math.min(3, node.querySelectorAll("span:not(.opacity-25)").length);
   };
   const progress = () => {
+    if (slug === "serpentine-3d") return Math.max(0, Math.min(500, Math.floor(number(config.scoreId) / 10)));
     const node = element(config.progressId);
     if (!node) return 0;
     if (slug === "dikejar-macan") {
@@ -62,6 +69,10 @@
   };
   const readStatus = () => {
     if (visible(config.gameOverId) || visible(config.victoryId)) return "finished";
+    if (slug === "serpentine-3d") {
+      if (visible(config.startId)) return "ready";
+      return element(config.pauseId)?.textContent?.trim() === "▶" ? "paused" : "playing";
+    }
     if (visible(config.pauseId)) return "paused";
     if (visible(config.startId)) return "ready";
     return "playing";

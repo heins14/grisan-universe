@@ -212,6 +212,7 @@ export const universeGames: UniverseGame[] = [
   {
     id: "serpentine-3d",
     href: "/games/play/serpentine-3d?launch=%2Fgames%2Fserpentine-3d.html",
+    roomHref: "/lounge?game=serpentine-3d",
     title: "Serpentine 3D",
     subtitle: "Ular Matematika",
     description: "Jelajahi taman 3D, makan apel, dan jawab kuis matematika untuk menambah panjang ular.",
@@ -219,7 +220,7 @@ export const universeGames: UniverseGame[] = [
     theme: "jungle",
     tag: "MATEMATIKA",
     playMode: "solo",
-    launchMode: "standalone",
+    launchMode: "both",
     resultPolicy: "record-on-finish",
     enabled: true,
   },
