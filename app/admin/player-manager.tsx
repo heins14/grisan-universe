@@ -37,11 +37,10 @@ export default function PlayerManager(){
   setCredentials(data.credentials);setNotice(data.message??"Akun pengelola berhasil dibuat.");setAdminCode("");setAdminName("");setAdminPin("");
  }
  async function resetSelectedPlayers(){
-  const chosen=players.filter(player=>selectedUsernames.includes(player.username));
-  if(!chosen.length)return;
+  if(!selectedUsernames.length)return;
   if(!window.confirm("Reset PIN untuk "+selectedUsernames.length+" peserta terpilih? PIN lama mereka akan langsung tidak berlaku."))return;
   setBusy(true);setError("");setNotice("");setFailures([]);setCredentials([]);
-  const {data,error:err}=await createClient().functions.invoke<Result>("admin-player-management",{body:{action:"reset-passwords",players:chosen.map(player=>({username:player.username}))}});
+  const {data,error:err}=await createClient().functions.invoke<Result>("admin-player-management",{body:{action:"reset-passwords",players:selectedUsernames.map(username=>({username}))}});
   setBusy(false);
   if(err||data?.error){setError(data?.error??await errorText(err,"Reset PIN peserta terpilih belum berhasil."));return}
   setCredentials(data?.credentials??[]);setFailures(data?.failed??[]);setNotice(data?.message??"Reset PIN peserta terpilih selesai.");setSelectedUsernames([]);setTab("kartu");
