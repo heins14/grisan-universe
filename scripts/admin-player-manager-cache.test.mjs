@@ -54,10 +54,10 @@ test("selected player reset uses the existing targeted PIN endpoint and supports
 
 
 test("additional administrators are provisioned server-side with an admin profile and rollback on profile failure", () => {
-  assert.match(source, /Tambah pengelola \\/ admin/);
-  assert.match(source, /action:"create-admin"/);
-  assert.match(backend, /if\\(body\\.action==="create-admin"\\)/);
-  assert.match(backend, /role:"admin",class_id:null/);
-  assert.match(backend, /account_type:"admin"/);
-  assert.match(backend, /await admin\\.auth\\.admin\\.deleteUser\\(created\\.user\\.id\\)/);
+  assert.ok(source.includes("Tambah pengelola / admin"));
+  assert.ok(source.includes('action:"create-admin"'));
+  assert.ok(backend.includes('if(body.action==="create-admin")'));
+  assert.ok(backend.includes('role:"admin",class_id:null'));
+  assert.ok(backend.includes('account_type:"admin"'));
+  assert.ok(backend.includes('await admin.auth.admin.deleteUser(created.user.id)'));
 });
