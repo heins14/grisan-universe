@@ -1,5 +1,24 @@
 -- Batch #218: transparent participation, answer and podium rewards.
--- Every submitted casual-game result receives 5 participation XP, plus the
+-- Native standalone games report completion and keep their original score separately.
+-- They receive the participation baseline; their unlike native score scales are not
+-- misrepresented as quiz answers or compared across games.
+update public.universe_games
+set points_per_correct = 0, updated_at = now()
+where slug in (
+  'aethelgard-edu-rpg',
+  'aethelgard-edu-rpg-3d',
+  'legenda-pecahan-3d',
+  'tarik-tambang-3d',
+  'tarik-tambang-3d-v2',
+  'kotak-ilmu-racing-v1',
+  'kotak-ilmu-racing-v2',
+  'monopoli-edukasi-3d',
+  'ular-pecahan-fraction-io',
+  'serpentine-3d',
+  'tantangan-ingatan'
+);
+
+-- Every submitted casual-game result receives 10 participation XP, plus the
 -- existing per-correct-answer rate. Grisan Circuit keeps its BOOST reward.
 
 create or replace function public.complete_universe_game_session(
@@ -64,7 +83,7 @@ begin
   end loop;
 
   -- Participation is always rewarded; each verified correct answer adds XP.
-  reward_points := 5 + correct_total * target.points_per_correct;
+  reward_points := 10 + correct_total * target.points_per_correct;
 
   update public.universe_game_sessions
   set status = 'completed',
@@ -79,7 +98,7 @@ begin
   )
   values (
     target.player_id, reward_points, 'universe_game',
-    format('%s: 5 XP partisipasi + %s/%s jawaban benar', target.game_title, correct_total, target.total_questions),
+    format('%s: 10 XP partisipasi + %s/%s jawaban benar', target.game_title, correct_total, target.total_questions),
     'universe-game:' || target.id::text, target.season_id
   )
   on conflict (reference_key) do nothing;
@@ -121,7 +140,7 @@ begin
     raise exception 'invalid_racing_result';
   end if;
   if target.attempt_type <> 'qualification' then
-    reward_points := 5 + p_correct_count * 10 + floor(p_boost::numeric / 10)::integer;
+    reward_points := 10 + p_correct_count * 10 + floor(p_boost::numeric / 10)::integer;
   end if;
   if target.attempt_type = 'race' and target.room_id is not null then
     select started_at into race_started_at from public.racing_rooms where id = target.room_id;
@@ -134,7 +153,7 @@ begin
   if reward_points > 0 then
     insert into public.player_point_events(player_id, points_delta, activity_type, reason, reference_key, season_id)
     values(p_player_id, reward_points, 'grisan_racing',
-      format('Grisan Circuit: 5 XP partisipasi + %s/5 benar + BOOST %s%%', p_correct_count, p_boost),
+      format('Grisan Circuit: 10 XP partisipasi + %s/5 benar + BOOST %s%%', p_correct_count, p_boost),
       'racing:' || p_attempt_id::text, target.season_id)
     on conflict(reference_key) do nothing;
   end if;
@@ -164,10 +183,10 @@ begin
   if not found or target.status <> 'failed' or target.attempt_type = 'qualification' then
     return jsonb_build_object('awarded', false, 'pointsAwarded', 0);
   end if;
-  reward_points := 5 + greatest(0, target.correct_count) * 10 + floor(greatest(0, target.boost)::numeric / 10)::integer;
+  reward_points := 10 + greatest(0, target.correct_count) * 10 + floor(greatest(0, target.boost)::numeric / 10)::integer;
   insert into public.player_point_events(player_id, points_delta, activity_type, reason, reference_key, season_id)
   values(target.player_id, reward_points, 'grisan_racing',
-    format('Grisan Circuit: 5 XP partisipasi + %s/5 benar + BOOST %s%% (percobaan berakhir)', target.correct_count, target.boost),
+    format('Grisan Circuit: 10 XP partisipasi + %s/5 benar + BOOST %s%% (percobaan berakhir)', target.correct_count, target.boost),
     'racing:' || target.id::text, target.season_id)
   on conflict(reference_key) do nothing;
   get diagnostics inserted_rows = row_count;
