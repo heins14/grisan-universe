@@ -47,14 +47,6 @@
             border: 1px solid rgba(255, 255, 255, 0.15);
         }
     
-        /* Batch #220: thumb joystick and action button stay in opposite safe-area corners. */
-        .aethelgard-mobile-controls{position:fixed;inset:0;z-index:30;pointer-events:none}
-        .aethelgard-mobile-joystick{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:clamp(88px,22vw,112px);height:clamp(88px,22vw,112px);border:3px solid #fde68a88;border-radius:50%;background:radial-gradient(circle,#f59e0b66 0 26%,#0f172ac9 72%);box-shadow:0 8px 22px #0008;touch-action:none;user-select:none;pointer-events:auto;display:grid;place-items:center}
-        .aethelgard-joystick-knob{position:absolute;width:38%;height:38%;border:3px solid #fff;border-radius:50%;background:linear-gradient(145deg,#fde68a,#d97706);box-shadow:0 3px 10px #0009;pointer-events:none;transform:translate(0,0)}
-        .aethelgard-joystick-direction{position:absolute;color:#fff;font:900 12px/1 system-ui;text-shadow:0 1px 4px #000;pointer-events:none}
-        .aethelgard-joystick-direction.up{top:7px}.aethelgard-joystick-direction.down{bottom:7px}.aethelgard-joystick-direction.left{left:8px}.aethelgard-joystick-direction.right{right:8px}
-        #mobileInteractButton{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));width:clamp(54px,14vw,64px);height:clamp(54px,14vw,64px);border-radius:50%;border:2px solid #ffffffaa;background:linear-gradient(145deg,#fbbf24,#f97316);color:#172033;font-size:25px;font-weight:900;box-shadow:0 6px 16px #0008;pointer-events:auto;touch-action:manipulation}
-        @media(max-height:520px) and (orientation:landscape){.aethelgard-mobile-joystick{width:76px;height:76px}#mobileInteractButton{width:50px;height:50px;font-size:21px;bottom:max(8px,env(safe-area-inset-bottom))}}
     </style>
 </head>
 <body class="text-white h-screen w-screen relative overflow-hidden">
@@ -156,16 +148,20 @@
         </form>
     </div>
 
-    <!-- Mobile joystick + action button; independent corners allow multi-touch. -->
-    <div id="mobileControls" class="hidden aethelgard-mobile-controls">
-        <div id="mobileJoystick" class="aethelgard-mobile-joystick" role="group" aria-label="Joystick gerak">
-            <span class="aethelgard-joystick-direction up">▲</span>
-            <span class="aethelgard-joystick-direction right">▶</span>
-            <span class="aethelgard-joystick-direction down">▼</span>
-            <span class="aethelgard-joystick-direction left">◀</span>
-            <span id="mobileJoystickKnob" class="aethelgard-joystick-knob"></span>
+    <!-- Mobile Touch Controls (Visible on smaller screens) -->
+    <div id="mobileControls" class="hidden fixed bottom-4 right-4 z-20 flex items-end gap-3 sm:hidden">
+        <div class="grid grid-cols-3 gap-1.5 w-32 h-32 opacity-80">
+            <div></div>
+            <button data-dir="up" class="dpad-btn glass-panel rounded-xl flex items-center justify-center text-lg active:bg-amber-500/50">▲</button>
+            <div></div>
+            <button data-dir="left" class="dpad-btn glass-panel rounded-xl flex items-center justify-center text-lg active:bg-amber-500/50">◀</button>
+            <div class="glass-panel rounded-xl opacity-40"></div>
+            <button data-dir="right" class="dpad-btn glass-panel rounded-xl flex items-center justify-center text-lg active:bg-amber-500/50">▶</button>
+            <div></div>
+            <button data-dir="down" class="dpad-btn glass-panel rounded-xl flex items-center justify-center text-lg active:bg-amber-500/50">▼</button>
+            <div></div>
         </div>
-        <button id="mobileInteractButton" type="button" onclick="handleInteract()" aria-label="Aksi / interaksi">⚔️</button>
+        <button onclick="handleInteract()" class="w-16 h-16 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-slate-900 font-bold text-2xl shadow-lg border-2 border-white/50 active:scale-90 transition flex items-center justify-center mb-4">⚔️</button>
     </div>
 
     <!-- Desktop Interact Hint -->
@@ -491,43 +487,15 @@
             keys[e.key.toLowerCase()] = false;
         });
 
-        // Mobile joystick: pointer capture keeps movement stable while the other thumb interacts.
-        const mobileJoystick = document.getElementById('mobileJoystick');
-        const mobileJoystickKnob = document.getElementById('mobileJoystickKnob');
-        let mobileJoystickPointer = null;
-        function updateMobileJoystick(event) {
-            if (mobileJoystickPointer !== event.pointerId || !gameRunning) return;
-            const rect = mobileJoystick.getBoundingClientRect();
-            const max = Math.max(1, Math.min(rect.width, rect.height) * 0.31);
-            let dx = event.clientX - (rect.left + rect.width / 2);
-            let dy = event.clientY - (rect.top + rect.height / 2);
-            const distance = Math.hypot(dx, dy);
-            if (distance > max) { dx = dx / distance * max; dy = dy / distance * max; }
-            mobileJoystickKnob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-            const deadzone = max * 0.2;
-            touchDir.left = dx < -deadzone;
-            touchDir.right = dx > deadzone;
-            touchDir.up = dy < -deadzone;
-            touchDir.down = dy > deadzone;
-        }
-        function resetMobileJoystick(event) {
-            if (event && mobileJoystickPointer !== event.pointerId) return;
-            mobileJoystickPointer = null;
-            ['left','right','up','down'].forEach(direction => { touchDir[direction] = false; });
-            mobileJoystickKnob.style.transform = 'translate(0,0)';
-        }
-        mobileJoystick.addEventListener('pointerdown', event => {
-            if (mobileJoystickPointer !== null) return;
-            event.preventDefault();
-            mobileJoystickPointer = event.pointerId;
-            mobileJoystick.setPointerCapture(event.pointerId);
-            updateMobileJoystick(event);
+        // Mobile D-pad
+        document.querySelectorAll('.dpad-btn').forEach(btn => {
+            const dir = btn.dataset.dir;
+            btn.addEventListener('touchstart', e => { e.preventDefault(); touchDir[dir] = true; });
+            btn.addEventListener('touchend', e => { e.preventDefault(); touchDir[dir] = false; });
+            btn.addEventListener('mousedown', () => touchDir[dir] = true);
+            btn.addEventListener('mouseup', () => touchDir[dir] = false);
+            btn.addEventListener('mouseleave', () => touchDir[dir] = false);
         });
-        mobileJoystick.addEventListener('pointermove', updateMobileJoystick);
-        mobileJoystick.addEventListener('pointerup', resetMobileJoystick);
-        mobileJoystick.addEventListener('pointercancel', resetMobileJoystick);
-        mobileJoystick.addEventListener('lostpointercapture', resetMobileJoystick);
-        window.addEventListener('blur', () => resetMobileJoystick());
 
         // --- MULAI GAME ---
         function startGame() {
