@@ -108,7 +108,7 @@ test("voxel face choices produce distinct geometry and every hairstyle has top, 
     assert.ok(thumbnail.includes(`c.handStyle === "${style}"`), `thumbnail missing hand style ${style}`);
     assert.ok(model.includes(`handStyle === "${style}"`), `3D model missing hand style ${style}`);
   }
-  assert.match(model, /const hairBack = \(\) => block/);
+  assert.match(model, /const hairBack = \(\) => \{/);
   assert.match(model, /const hairSides = \(length: number/);
   assert.match(model, /for \(let finger = 0; finger < 4; finger\+\+\)/);
   assert.match(model, /const thumb = new THREE\.Mesh/);
