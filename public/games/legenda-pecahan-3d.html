@@ -2593,21 +2593,45 @@
     }
     const focusButton = document.getElementById('btn-focus');
     function syncFocusButton() {
-      const active = Boolean(document.fullscreenElement);
+      const active = Boolean(document.fullscreenElement) || document.body.dataset.focusFallback === 'true';
       focusButton.textContent = active ? '⤢' : '⛶';
-      focusButton.title = active ? 'Keluar dari layar penuh' : 'Mode fokus / layar penuh';
+      focusButton.title = active ? 'Keluar dari mode fokus' : 'Mode fokus / layar penuh';
       focusButton.setAttribute('aria-label', focusButton.title);
     }
     focusButton.addEventListener('click', async () => {
-      try {
-        if (document.fullscreenElement) await document.exitFullscreen();
-        else await document.documentElement.requestFullscreen();
-      } catch (error) {
-        if (typeof showToast === 'function') showToast('Mode layar penuh tidak didukung browser ini.');
+      if (document.fullscreenElement) {
+        try { await document.exitFullscreen(); } catch (_) {}
+        document.body.dataset.focusFallback = 'false';
+        document.body.classList.remove('focus-mode');
+      } else if (document.body.dataset.focusFallback === 'true') {
+        document.body.dataset.focusFallback = 'false';
+        document.body.classList.remove('focus-mode');
+      } else if (document.documentElement.requestFullscreen) {
+        try {
+          await document.documentElement.requestFullscreen();
+          if (screen.orientation && screen.orientation.lock) {
+            try { await screen.orientation.lock('landscape'); } catch (_) {}
+          }
+        } catch (_) {
+          document.body.dataset.focusFallback = 'true';
+          document.body.classList.add('focus-mode');
+          if (typeof showToast === 'function') showToast('Mode fokus aktif. Browser ini membatasi layar penuh; coba putar HP ke landscape.');
+        }
+      } else {
+        document.body.dataset.focusFallback = 'true';
+        document.body.classList.add('focus-mode');
+        if (typeof showToast === 'function') showToast('Mode fokus aktif. Putar HP ke landscape untuk area bermain lebih luas.');
       }
       syncFocusButton();
     });
-    document.addEventListener('fullscreenchange', syncFocusButton);
+    document.addEventListener('fullscreenchange', () => {
+      if (document.fullscreenElement) {
+        document.body.dataset.focusFallback = 'false';
+        document.body.classList.remove('focus-mode');
+      }
+      syncFocusButton();
+    });
+    syncFocusButton();
     document.getElementById('btn-pause').addEventListener('click', () => setPaused(!isPaused));
     document.getElementById('btn-resume').addEventListener('click', () => setPaused(false));
     document.getElementById('btn-restart').addEventListener('click', () => { setPaused(false); setupMatch(); });
