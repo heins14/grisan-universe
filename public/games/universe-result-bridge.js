@@ -36,6 +36,10 @@
           result.answers.length > 5 ||
           result.answers.some((answer) => !Number.isInteger(answer) || answer < 0 || answer > 3)) return false;
       roundCompleted = true;
+      window.GrisanUniverseRoom?.send("player_finished", {
+        score: Number.isInteger(result.score) ? result.score : 0,
+        answerCount: result.answers.length,
+      });
       window.parent.postMessage({
         type: "grisan-universe:game-complete",
         slug: activeSession.slug,

@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { normalizeMessageText } from "../_shared/message-validation.js";
+import { validateRoomGameEvent } from "../_shared/room-game-protocol.mjs";
 
 // Keep this server-side allowlist aligned with lib/games/room-catalog.json.
 const SELECTABLE_ROOM_GAME_SLUGS = new Set(["grisan-circuit", "misi-pulau", "dikejar-macan", "charlie-sirkus-3d"]);
@@ -114,6 +115,7 @@ async function cleanupExpiredRooms(admin: any) {
 
 // Best-effort per Edge Function instance; neither chat nor rate-limit history is persisted.
 const chatWindows = new Map<string, number[]>();
+const gameEventWindows = new Map<string, number[]>();
 function takeChatSlot(playerId: string) {
   const now = Date.now();
   const recent = (chatWindows.get(playerId) || []).filter((time) => now - time < 10000);
@@ -332,6 +334,42 @@ Deno.serve(async (req: Request) => {
     try { await channel.send({ type: "broadcast", event: "room_changed", payload: { roomId } }); }
     finally { await admin.removeChannel(channel); }
     return reply({ finished: true });
+  }
+
+  if (action === "broadcast_game_event") {
+    const roomId = typeof body.roomId === "string" ? body.roomId : "";
+    const matchId = typeof body.matchId === "string" ? body.matchId : "";
+    if (!/^[0-9a-f-]{36}$/i.test(roomId) || !/^[0-9a-f-]{36}$/i.test(matchId)) return reply({ error: "Room atau ronde tidak valid." }, 400);
+    const [{ data: room, error: roomError }, { data: membership, error: memberError }] = await Promise.all([
+      admin.from("racing_rooms").select("id,game_slug,active_match_id,status,host_player_id").eq("id", roomId).maybeSingle(),
+      admin.from("racing_room_players").select("player_id").eq("room_id", roomId).eq("player_id", userId).maybeSingle(),
+    ]);
+    if (roomError || memberError) return reply({ error: "Status room belum dapat diperiksa." }, 503);
+    if (!room || !membership) return reply({ error: "Kamu bukan anggota room ini." }, 403);
+    if (!isSelectableRoomGame(room.game_slug)) return reply({ error: "Game ini belum mendukung sinkronisasi room." }, 409);
+    if (room.active_match_id !== matchId || !["starting", "racing"].includes(room.status)) return reply({ error: "Ronde room sudah berubah atau selesai." }, 409);
+    const event = { roomId, matchId, gameSlug: room.game_slug, playerId: userId, eventId: body.eventId, eventType: body.eventType, seq: body.seq, data: body.data, isHost: room.host_player_id === userId };
+    const validationError = validateRoomGameEvent(event);
+    if (validationError) return reply({ error: "Pesan sinkronisasi tidak valid.", code: validationError }, 400);
+    const now = Date.now();
+    const recent = (gameEventWindows.get(userId) || []).filter((time) => now - time < 1000);
+    if (recent.length >= 12) return reply({ error: "Terlalu banyak pembaruan. Coba sebentar lagi." }, 429);
+    recent.push(now);
+    gameEventWindows.set(userId, recent);
+    if (gameEventWindows.size > 500) for (const [id, times] of gameEventWindows) if (!times.length || now - times[times.length - 1] > 60000) gameEventWindows.delete(id);
+    const payload = { roomId, matchId, gameSlug: room.game_slug, senderId: userId, eventId: body.eventId, eventType: body.eventType, seq: body.seq, data: body.data, sentAt: new Date(now).toISOString() };
+    const channel = admin.channel("racing-room:" + roomId, { config: { private: true, broadcast: { self: false } } });
+    let sendOk = false;
+    try {
+      const sendResult = await channel.httpSend("room_game_event", payload);
+      sendOk = sendResult.success === true;
+    } catch {
+      sendOk = false;
+    } finally {
+      await admin.removeChannel(channel);
+    }
+    if (!sendOk) return reply({ error: "Pembaruan permainan belum terkirim." }, 503);
+    return reply({ sent: true, eventId: body.eventId, seq: body.seq });
   }
 
   if (action === "chat") {

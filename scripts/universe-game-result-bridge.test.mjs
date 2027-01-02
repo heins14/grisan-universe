@@ -23,6 +23,7 @@ test("iframe bridge only accepts a parent session and submits answer indexes", a
   assert.match(bridge, /grisan-universe:game-session/);
   assert.match(bridge, /sessionId: activeSession\.sessionId/);
   assert.match(bridge, /answers: result\.answers\.slice\(\)/);
+  assert.match(bridge, /GrisanUniverseRoom\?\.send\("player_finished"/);
   assert.match(bridge, /result\.answers\.length > 5/);
   assert.doesNotMatch(bridge, /points:/);
 });
