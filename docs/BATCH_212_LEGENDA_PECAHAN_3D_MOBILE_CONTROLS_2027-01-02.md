@@ -39,6 +39,9 @@ Hanya presentasi kontrol HUD:
 - Commit presentasi: `adf4546aac9dbaebb2ec4f059ba453a20006bac0`.
 - CI pertama menemukan satu tes lama yang mengharuskan file Legenda selalu byte-for-byte identik dengan unggahan awal. Karena perubahan HUD mobile ini memang diminta secara eksplisit, tes diperbarui agar mengizinkan hanya blok HUD berbeda, sementara seluruh bagian di luar HUD dan seluruh blok script harus tetap identik.
 - Perbaikan tes preservation: `scripts/aethelgard-legenda-3d.test.mjs`.
-- CI ulang untuk commit tes terbaru: menunggu pemicu/hasil GitHub Actions; belum dinyatakan lulus.
-- Verifikasi deployment: menunggu CI lulus.
-- Arsip final: menunggu workflow arsip berhasil.
+- PR #225 berhasil di-merge ke `main`; merge commit: `97ee81709cd66043ddfad0f14d61701f5c08865c`.
+- CI PR sukses pada run [53251604425](https://github.com/heins14/grisan-universe/actions/runs/53251604425): 530/530 game/regression tests, Content Pack tests, Content Pack validation, TypeScript check, dan production build lulus.
+- CI push ke `main` juga sukses pada run [53251694427](https://github.com/heins14/grisan-universe/actions/runs/53251694427).
+- Deployment production Vercel READY: `dpl_5keUr86NN1YmsT7qp4efjXS1NpZz`; alias `https://mini-universe.vercel.app`.
+- Arsip kode berhasil dibuat pada workflow [53251694471](https://github.com/heins14/grisan-universe/actions/runs/53251694471), artifact ID `18447226051`, ukuran 1,402,928 byte, SHA-256 `67211d0855a3ce972896ff62caa783c260c45e2e9f1924111a3d9a356d4ce107` (retensi hingga 2 April 2027).
+- Verifikasi fisik multi-touch di perangkat HP belum dilakukan; CI memverifikasi kode, batas perubahan, regresi game, TypeScript, dan build. Uji sentuh fisik tetap menjadi pemeriksaan perangkat, bukan penghalang untuk menyelesaikan tes kode.
