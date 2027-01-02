@@ -63,7 +63,7 @@ Rumus:
 
 `XP = 10 + (jawaban\_benar \times 10) + bonus\_objective + bonus\_rekor\_waktu`
 
-Bonus objective dan rekor waktu hanya muncul jika objective berhasil diselesaikan. Jika game berakhir tanpa objective selesai, pemain tetap mendapat partisipasi dan poin dari jawaban benar yang sudah dilakukan.
+Bonus objective dan rekor waktu hanya muncul jika objective berhasil diselesaikan. Jika game berakhir tanpa objective selesai, pemain tetap mendapat partisipasi dan poin dari jawaban benar yang sudah dilakukan. Untuk game yang status akhirnya belum bisa dipetakan secara murni ke objective belajar, bonus objective/rekor waktu dinonaktifkan; partisipasi dan jawaban benar tetap dihitung.
 
 ### Metrik per mekanisme
 
@@ -76,7 +76,7 @@ Tantangan Ingatan menghitung pasangan benar dari total enam pasangan. Game kuis 
 
 Grisan Circuit tetap menggunakan perhitungan BOOST dan podium yang sudah ada. Misi Pulau tetap memakai formula penyelesaian khusus yang sudah berjalan.
 
-Server membatasi jumlah metrik, durasi, skor, dan daftar slug; RPC native idempotent melalui reference key. Metrik jawaban berasal dari event game di browser dan bukan bukti kriptografis per jawaban. Ini menjaga integrasi tetap ringan; validasi bank soal server-side penuh dapat menjadi tahap terpisah jika dibutuhkan.
+Server membatasi jumlah metrik, durasi, skor, dan daftar slug; RPC native idempotent melalui reference key. Metrik jawaban berasal dari event game di browser dan bukan bukti kriptografis per jawaban. Ini menjaga integrasi tetap ringan; validasi bank soal server-side penuh dapat menjadi tahap terpisah jika dibutuhkan. Dikejar Macan dan Charlie Sirkus ditambahkan ke registry native dengan `points_per_correct=0` agar tidak ada jawaban dummy yang menghasilkan XP; nilai benar dihitung dari event kuis yang benar-benar terjadi.
 
 ### Rekor waktu
 
