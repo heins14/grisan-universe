@@ -81,7 +81,7 @@ test("Hall of Fame and Lounge explain the current XP rules", async () => {
   const lounge = await read("../app/lounge/leaderboard.tsx");
   for (const source of [page, lounge]) {
     assert.match(source, /10 XP partisipasi/);
-    assert.match(source, /10 XP untuk setiap jawaban benar/);
+    assert.match(source, /10 per jawaban benar/);
     assert.match(source, /juara 1 \+15, juara 2 \+10, juara 3 \+5/);
   }
 });
@@ -96,4 +96,15 @@ test("leaving a race room still records failed-attempt effort and supports retry
   assert.match(action, /departedAttempt\?\.status === "failed"/);
   assert.match(action, /admin\.rpc\("award_failed_racing_attempt_effort"/);
   assert.match(action, /pointsSyncPending/);
+});
+
+test("native standalone games receive participation XP without fabricated quiz-answer credit", async () => {
+  const sql = await read("../supabase/migrations/20270102080000_fair_universe_points_and_race_podium.sql");
+  for (const slug of [
+    "aethelgard-edu-rpg", "aethelgard-edu-rpg-3d", "legenda-pecahan-3d",
+    "tarik-tambang-3d", "tarik-tambang-3d-v2", "kotak-ilmu-racing-v1",
+    "kotak-ilmu-racing-v2", "monopoli-edukasi-3d", "ular-pecahan-fraction-io",
+    "serpentine-3d", "tantangan-ingatan"
+  ]) assert.ok(sql.includes("'" + slug + "'"), "missing native game reward policy: " + slug);
+  assert.match(sql, /set points_per_correct = 0/);
 });
