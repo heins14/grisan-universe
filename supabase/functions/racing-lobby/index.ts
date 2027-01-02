@@ -420,7 +420,18 @@ Deno.serve(async (req: Request) => {
       if (!["left", "room_deleted", "not_member", "not_found"].includes(result)) {
         return reply({ error: "Status keluar room belum dapat dipastikan. Coba segarkan." }, 409);
       }
-      return reply({ left: true, alreadyLeft: result === "not_member" || result === "not_found" });
+      const { data: departedAttempt, error: attemptError } = await admin.from("racing_attempts")
+        .select("id,attempt_type,status").eq("room_id", roomId).eq("player_id", userId)
+        .eq("attempt_type", "race").maybeSingle();
+      if (attemptError) return reply({ left: true, pointsSyncPending: true });
+      let pointsSyncPending = false;
+      if (departedAttempt?.status === "failed") {
+        const { error: rewardError } = await admin.rpc("award_failed_racing_attempt_effort", {
+          p_attempt_id: departedAttempt.id, p_player_id: userId,
+        });
+        pointsSyncPending = Boolean(rewardError);
+      }
+      return reply({ left: true, alreadyLeft: result === "not_member" || result === "not_found", pointsSyncPending });
     }
 
     const room = await getRoom(admin, roomId);
