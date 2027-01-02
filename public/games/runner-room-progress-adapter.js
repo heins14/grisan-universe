@@ -36,7 +36,7 @@
     "ular-pecahan-fraction-io": {
       scoreId: "hudScore",
       progressId: "hudQuestionNum",
-      progressPattern: /Soal\s+(\\d+)\s*\/\s*(\\d+)/i,
+      progressPattern: /Soal\s+(\d+)\s*\/\s*(\d+)/i,
       finalCorrectId: "finalCorrect",
       startId: "startScreen",
       gameOverId: "gameOverScreen",
