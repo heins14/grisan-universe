@@ -46,10 +46,10 @@ test("native adapter reports Aethelgard mission completion without modifying the
   assert.equal(calls.length, 1);
   assert.equal(calls[0][0], "submit");
   assert.equal(calls[0][1].slug, "aethelgard-edu-rpg-3d");
-  assert.equal(calls[0][1].metrics.objectiveCompleted, false);
+  assert.equal(calls[0][1].metrics.objectiveCompleted, true);
   assert.deepEqual(Array.from(calls[0][1].answers), []);
   assert.equal(JSON.stringify(calls[0][1].metrics), JSON.stringify({
-    correctCount: 0, totalQuestions: 0, objectiveCompleted: false, elapsedMs: 1,
+    correctCount: 0, totalQuestions: 0, objectiveCompleted: true, elapsedMs: 1,
   }));
 });
 
@@ -73,7 +73,7 @@ test("Aethelgard 3D quiz feedback is counted by the external adapter without sou
   observers[1].callback();
   assert.equal(calls[0][1].metrics.correctCount, 1);
   assert.equal(calls[0][1].metrics.totalQuestions, 1);
-  assert.equal(calls[0][1].metrics.objectiveCompleted, false);
+  assert.equal(calls[0][1].metrics.objectiveCompleted, true);
 });
 
 test("native adapter reports Legenda Pecahan match end and requests a fresh platform session on replay", async () => {
@@ -95,7 +95,7 @@ test("native adapter reports Legenda Pecahan match end and requests a fresh plat
   assert.equal(calls[0][1].score, 240);
   assert.equal(calls[0][1].metrics.correctCount, 1);
   assert.equal(calls[0][1].metrics.totalQuestions, 1);
-  assert.equal(calls[0][1].metrics.objectiveCompleted, false);
+  assert.equal(calls[0][1].metrics.objectiveCompleted, true);
   classes.add("hidden");
   observers[1].callback();
   await Promise.resolve();
@@ -156,7 +156,7 @@ test("Aethelgard 2D reports the existing mission completion text while retaining
   observers[0].callback();
   assert.equal(calls[0][0], "submit");
   assert.equal(calls[0][1].score, 85);
-  assert.equal(calls[0][1].metrics.objectiveCompleted, false);
+  assert.equal(calls[0][1].metrics.objectiveCompleted, true);
 });
 
 test("catalog launches both untouched source files through the external adapter", async () => {
@@ -196,4 +196,46 @@ test("server registry seeds one fixed completion event per native game; source r
   assert.ok(edge.includes("body.score"));
   assert.ok(edge.includes("native_score: nativeScore"));
   assert.match(edge, /if \(sessionInfo\.game_slug\)/);
+  const adapter = await read("../public/games/native-game-result-adapter.js");
+  assert.doesNotMatch(adapter, /objectiveDisabled: true/);
+  assert.match(adapter, /objectiveId: "go-title"/);
+  const fairRewards = await read("../supabase/migrations/20270102130000_fair_game_score_conversion.sql");
+  assert.match(fairRewards, /score_bonus := least\(50, floor\(p_native_score::numeric \/ 100\)::integer\)/);
+  assert.match(fairRewards, /reward_points := 10 \+ \(p_correct_count \* 10\) \+ objective_bonus \+ time_bonus \+ score_bonus/);
+  assert.match(fairRewards, /scoreBonus/);
+});
+
+
+test("native game score conversion is consistent, additive, and softly capped", () => {
+  const convert = score => Math.min(50, Math.floor(score / 100));
+  assert.equal(convert(0), 0);
+  assert.equal(convert(99), 0);
+  assert.equal(convert(100), 1);
+  assert.equal(convert(1250), 12);
+  assert.equal(convert(5000), 50);
+  assert.equal(convert(900000), 50);
+  const total = (correct, score, objective = 0, record = 0) =>
+    10 + correct * 10 + objective + record + convert(score);
+  assert.equal(total(3, 1250, 10, 10), 72);
+  assert.equal(total(0, 900000), 60);
+  assert.equal(total(5, 0), 60);
+});
+
+test("Legenda Pecahan grants objective bonus only when the final result is a win", () => {
+  for (const [title, expected] of [
+    ["KEMENANGAN TIM BIRU!", true],
+    ["TIM MERAH MENANG!", true],
+    ["PERTANDINGAN BERAKHIR", false],
+  ]) {
+    const classes = new Set(["hidden"]);
+    const modal = { classList: { contains: name => classes.has(name) } };
+    const { observers, calls } = runAdapter("legenda-pecahan-3d", {
+      "gameover-modal": modal,
+      "mvp-score": { textContent: "240 Poin" },
+      "go-title": { textContent: title },
+    });
+    classes.delete("hidden");
+    observers[0].callback();
+    assert.equal(calls[0][1].metrics.objectiveCompleted, expected, title);
+  }
 });

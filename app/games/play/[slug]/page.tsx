@@ -27,6 +27,7 @@ type SavedResult = {
   nativeScore: number;
   objectiveBonus?: number;
   timeBonus?: number;
+  scoreBonus?: number;
   elapsedMs?: number;
 };
 
@@ -284,6 +285,7 @@ export default function UniverseGamePlayerPage() {
             nativeScore?: number;
             objectiveBonus?: number;
             timeBonus?: number;
+            scoreBonus?: number;
             elapsedMs?: number;
           } | undefined;
           handledSessionsRef.current.add(result.sessionId);
@@ -298,6 +300,7 @@ export default function UniverseGamePlayerPage() {
             nativeScore: Number(response?.nativeScore ?? 0),
             objectiveBonus: Number(response?.objectiveBonus ?? 0),
             timeBonus: Number(response?.timeBonus ?? 0),
+            scoreBonus: Number(response?.scoreBonus ?? 0),
             elapsedMs: Number(response?.elapsedMs ?? 0),
           });
           setNotice("Poin permainan berhasil dicatat! Mau main lagi?");
@@ -547,6 +550,7 @@ export default function UniverseGamePlayerPage() {
             {isAdapterGame ? " · Skor game " + saved.nativeScore : ""}
             {saved.objectiveBonus ? " · Objective +" + saved.objectiveBonus + " XP" : ""}
             {saved.timeBonus ? " · Rekor waktu +" + saved.timeBonus + " XP" : ""}
+            {saved.scoreBonus ? " · Konversi skor game +" + saved.scoreBonus + " XP" : ""}
             {saved.elapsedMs ? " · " + Math.floor(saved.elapsedMs / 60000).toString().padStart(2, "0") + ":" + Math.floor((saved.elapsedMs % 60000) / 1000).toString().padStart(2, "0") : ""}
             {saved.duplicate ? " · hasil sebelumnya sudah tercatat" : ""}
           </p>}
