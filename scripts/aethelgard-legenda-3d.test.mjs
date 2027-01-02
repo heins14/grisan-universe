@@ -74,6 +74,7 @@ for (const game of games) {
       assert.match(integrated, /#btn-s1\s*\{[\s\S]*?right: 98px !important/);
       assert.match(integrated, /#btn-recall\s*\{[\s\S]*?left: 50% !important;[\s\S]*?transform: translateX\(-50%\)/);
       assert.match(integrated, /button\.addEventListener\('pointerdown', event => \{[\s\S]*?event\.pointerType !== 'touch'[\s\S]*?action\(\);/);
+      assert.match(integrated, /let touchHandledAt = Number\.NEGATIVE_INFINITY;/);
       assert.match(integrated, /joyZone\.addEventListener\('pointerdown', e => \{[\s\S]*?if \(joyActive\) return;[\s\S]*?setPointerCapture\(e\.pointerId\)/);
       assert.doesNotMatch(integrated, /!e\.isPrimary && joyPointerId/);
       assert.match(integrated, /@media \(orientation: landscape\) and \(max-height: 500px\)/);
