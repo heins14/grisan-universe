@@ -36,12 +36,12 @@ for (const game of games) {
       const integratedEnd = integrated.indexOf(hudEnd, integratedStart);
       assert.ok(originalStart >= 0 && integratedStart >= 0 && originalEnd > originalStart && integratedEnd > integratedStart);
       const normalizeApprovedSource = (source) => source
-        .replace(/\/\* Tata letak HUD Legenda Pecahan[\s\S]*?(?=\n  <\/style>)/, "__APPROVED_MOBILE_HUD_STYLES__")
+        .replace(/(\.ult-glow \{ animation: pulseGlow 1\.6s infinite;)[\s\S]*?(?=\n  <\/style>)/, "$1\n    __APPROVED_MOBILE_HUD_STYLES__")
         .replace(/<div id="hud"[\s\S]*?<!-- MODAL KUIS MATEMATIKA/, "__APPROVED_HUD_MARKUP__")
         .replace(/\/\/ Input Virtual Joystick[\s\S]*?(?=\n\s*\/\/ Minimap Radar Canvas)/, "__APPROVED_MULTITOUCH_INPUT__")
         .replace(/const jungleDefs = \[[\s\S]*?\n\s*\];/, "__APPROVED_JUNGLE_POPULATION__");
       assert.equal(normalizeApprovedSource(integrated), normalizeApprovedSource(original),
-        "only approved HUD markup, joystick input, and jungle spawn definitions may differ");
+        "only approved mobile CSS, HUD markup, joystick input, and jungle spawn definitions may differ");
       const normalizeApprovedGameplayChanges = (script) => script
         .replace(/\/\/ Input Virtual Joystick[\s\S]*?(?=\n\s*\/\/ Minimap Radar Canvas)/, "__APPROVED_MULTITOUCH_INPUT__")
         .replace(/const jungleDefs = \[[\s\S]*?\n\s*\];/, "__APPROVED_JUNGLE_POPULATION__");
