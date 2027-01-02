@@ -33,6 +33,14 @@
       pauseId: "pause",
       gameOverId: "end",
     },
+    "ular-pecahan-fraction-io": {
+      scoreId: "hudScore",
+      progressId: "hudQuestionNum",
+      progressPattern: /Soal\s+(\d+)\s*\/\s*(\d+)/i,
+      finalCorrectId: "finalCorrect",
+      startId: "startScreen",
+      gameOverId: "gameOverScreen",
+    },
   };
   const config = configs[slug];
   if (!config) return;
@@ -57,7 +65,30 @@
     }
     return Math.min(3, node.querySelectorAll("span:not(.opacity-25)").length);
   };
-  const progress = () => {
+  const progress = (status) => {
+    if (slug === "ular-pecahan-fraction-io") {
+      const match = (element(config.progressId)?.textContent || "").match(config.progressPattern);
+      const question = match ? Number(match[1]) : null;
+      const total = match ? Number(match[2]) : 0;
+      if (status !== previousStatus) {
+        if (status === "ready") { fractionProgress = 0; lastFractionQuestion = null; }
+        if (status === "playing" && previousStatus !== "playing") {
+          fractionProgress = 0;
+          lastFractionQuestion = question;
+        }
+        previousStatus = status;
+      }
+      if (status === "playing" && question !== null && total > 0) {
+        if (lastFractionQuestion === null) lastFractionQuestion = question;
+        else if (question !== lastFractionQuestion) {
+          const delta = (question - lastFractionQuestion + total) % total;
+          if (delta > 0 && delta < total) fractionProgress = Math.min(500, fractionProgress + delta);
+          lastFractionQuestion = question;
+        }
+      }
+      if (status === "finished") fractionProgress = Math.min(500, number(config.finalCorrectId, fractionProgress));
+      return fractionProgress;
+    }
     if (slug === "serpentine-3d") return Math.max(0, Math.min(500, Math.floor(number(config.scoreId) / 10)));
     const node = element(config.progressId);
     if (!node) return 0;
@@ -78,6 +109,9 @@
     return "playing";
   };
 
+  let fractionProgress = 0;
+  let lastFractionQuestion = null;
+  let previousStatus = null;
   let lastSignature = "";
   let lastSentAt = 0;
   let active = true;
@@ -87,7 +121,7 @@
       kind: "runner-progress",
       score: number(config.scoreId),
       coins: number(config.coinsId),
-      progress: progress(),
+      progress: progress(readStatus()),
       lives: lives(),
       status: readStatus(),
     };

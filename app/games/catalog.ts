@@ -198,6 +198,7 @@ export const universeGames: UniverseGame[] = [
   {
     id: "ular-pecahan-fraction-io",
     href: "/games/play/ular-pecahan-fraction-io?launch=%2Fgames%2Fular-pecahan-fraction-io.html",
+    roomHref: "/lounge?game=ular-pecahan-fraction-io",
     title: "Ular Pecahan — Fraction.io",
     subtitle: "Arena Pecahan Kelas 6",
     description: "Kendalikan ular dengan joystick, kumpulkan jawaban pecahan yang benar, dan latih operasi pecahan sambil menjelajah arena.",
@@ -205,7 +206,7 @@ export const universeGames: UniverseGame[] = [
     theme: "school",
     tag: "MATEMATIKA",
     playMode: "solo",
-    launchMode: "standalone",
+    launchMode: "both",
     resultPolicy: "record-on-finish",
     enabled: true,
   },

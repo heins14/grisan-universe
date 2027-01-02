@@ -148,7 +148,7 @@ export default function UniverseGamePlayerPage() {
             uuidPattern.test(payload.senderId) &&
             Number.isSafeInteger(payload.data.score) && Number(payload.data.score) >= 0 &&
             Number.isSafeInteger(payload.data.coins) && Number(payload.data.coins) >= 0 &&
-            Number.isSafeInteger(payload.data.progress) && Number(payload.data.progress) >= 0 && Number(payload.data.progress) <= (slug === "serpentine-3d" ? 500 : 5) &&
+            Number.isSafeInteger(payload.data.progress) && Number(payload.data.progress) >= 0 && Number(payload.data.progress) <= (["serpentine-3d", "ular-pecahan-fraction-io"].includes(slug) ? 500 : 5) &&
             (payload.data.lives === null || (Number.isSafeInteger(payload.data.lives) && Number(payload.data.lives) >= 0 && Number(payload.data.lives) <= 3)) &&
             ["ready", "playing", "paused", "finished"].includes(String(payload.data.status))) {
           const progress: RoomPlayerProgress = {
@@ -399,7 +399,7 @@ export default function UniverseGamePlayerPage() {
     const doc = iframeRef.current?.contentDocument;
     if (!doc) return;
     const injectRunnerProgressAdapter = () => {
-      if (!["dikejar-macan", "charlie-sirkus-3d", "serpentine-3d"].includes(slug) ||
+      if (!["dikejar-macan", "charlie-sirkus-3d", "serpentine-3d", "ular-pecahan-fraction-io"].includes(slug) ||
           doc.getElementById("grisan-runner-room-progress-adapter")) return;
       const adapter = doc.createElement("script");
       adapter.id = "grisan-runner-room-progress-adapter";
@@ -484,7 +484,7 @@ export default function UniverseGamePlayerPage() {
 
       {roomContext && roomPlayerProgress.length > 0 && (
         <aside aria-label="Progres pemain lain di room" style={{
-          position: "fixed", zIndex: 18, top: 88, left: "50%", transform: "translateX(-50%)",
+          position: "fixed", zIndex: 18, top: slug === "ular-pecahan-fraction-io" ? 150 : 88, left: "50%", transform: "translateX(-50%)",
           width: "min(94vw, 340px)", maxHeight: "22vh", overflowY: "auto", pointerEvents: "none",
           padding: 8, borderRadius: 12, color: "#fff", background: "rgba(9, 20, 38, .88)",
           border: "1px solid rgba(253, 230, 138, .65)", boxShadow: "0 5px 20px #0007",
@@ -500,8 +500,8 @@ export default function UniverseGamePlayerPage() {
                 <strong>{player.score.toLocaleString("id-ID")} skor</strong>
               </div>
               <div style={{ color: "#dbeafe" }}>
-                {slug === "dikejar-macan" ? "Pos Kuis" : slug === "serpentine-3d" ? "Apel" : "Ring Api"} {player.progress}{slug === "serpentine-3d" ? "" : "/5"}
-                {slug !== "serpentine-3d" ? <>{" · "}🪙 {player.coins}</> : null}
+                {slug === "dikejar-macan" ? "Pos Kuis" : slug === "serpentine-3d" ? "Apel" : slug === "ular-pecahan-fraction-io" ? "Pecahan benar" : "Ring Api"} {player.progress}{slug === "serpentine-3d" || slug === "ular-pecahan-fraction-io" ? "" : "/5"}
+                {slug !== "serpentine-3d" && slug !== "ular-pecahan-fraction-io" ? <>{" · "}🪙 {player.coins}</> : null}
                 {player.lives !== null ? <>{" · "}❤️ {player.lives}</> : null}
                 {" · "}{player.status === "finished" ? "Selesai" : player.status === "paused" ? "Jeda" : player.status === "ready" ? "Siap" : "Bermain"}
               </div>

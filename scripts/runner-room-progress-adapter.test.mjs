@@ -135,3 +135,62 @@ test("Serpentine room support is external and the original 3D game remains untou
   const game = await read("../public/games/serpentine-3d.html");
   assert.doesNotMatch(game, /runner-room-progress-adapter|GrisanUniverseRoom/);
 });
+
+
+test("Fraction.io adapter publishes score, cumulative correct-answer progress, and local lifecycle", async () => {
+  const start = node("", false);
+  const gameOver = node("", true);
+  const question = node("• Soal 1/16");
+  const nodes = {
+    hudScore: node("0"),
+    hudQuestionNum: question,
+    finalCorrect: node("0"),
+    startScreen: start,
+    gameOverScreen: gameOver,
+  };
+  const result = await bootAdapter("ular-pecahan-fraction-io", nodes);
+  assert.deepEqual({ ...result.sent[0].data }, {
+    kind: "runner-progress", score: 0, coins: 0, progress: 0, lives: null, status: "ready",
+  });
+
+  start.classList.contains = (name) => name === "hidden";
+  result.tick();
+  assert.equal(result.sent.at(-1).data.status, "playing");
+  question.textContent = "• Soal 2/16";
+  nodes.hudScore.textContent = "25";
+  result.tick();
+  assert.equal(result.sent.at(-1).data.progress, 1);
+  assert.equal(result.sent.at(-1).data.score, 25);
+
+  question.textContent = "• Soal 3/16";
+  result.tick();
+  assert.equal(result.sent.at(-1).data.progress, 2);
+  question.textContent = "• Soal 16/16";
+  result.tick();
+  question.textContent = "• Soal 1/16";
+  result.tick();
+  assert.equal(result.sent.at(-1).data.progress, 16, "the natural 16-to-1 wrap counts as one new correct answer");
+
+  nodes.finalCorrect.textContent = "16";
+  gameOver.classList.contains = (name) => name !== "hidden";
+  result.tick();
+  assert.equal(result.sent.at(-1).data.status, "finished");
+  assert.equal(result.sent.at(-1).data.progress, 16);
+  result.adapter.stop();
+});
+
+test("Fraction.io room support uses only the external adapter and preserves its original arena runtime", async () => {
+  const page = await read("../app/games/play/[slug]/page.tsx");
+  const room = await read("../app/lounge/room.tsx");
+  const lobby = await read("../supabase/functions/racing-lobby/index.ts");
+  const migration = await read("../supabase/migrations/20270102040000_enable_ular_pecahan_fraction_io_rooms.sql");
+  assert.ok(page.includes('"ular-pecahan-fraction-io"'));
+  assert.ok(room.includes('"serpentine-3d", "ular-pecahan-fraction-io"'));
+  assert.ok(lobby.includes('"ular-pecahan-fraction-io"'));
+  assert.match(migration, /active_solo_attempt/);
+  assert.match(migration, /ular-pecahan-fraction-io/);
+  const game = await read("../public/games/ular-pecahan-fraction-io.html");
+  assert.doesNotMatch(game, /runner-room-progress-adapter|GrisanUniverseRoom/);
+  assert.match(game, /id="hudScore"/);
+  assert.match(game, /id="hudQuestionNum"/);
+});
