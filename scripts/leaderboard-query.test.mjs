@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { chunkPlayerIds, getLeaderboardRequestError } from "../supabase/functions/leaderboard/leaderboard-query.mjs";
 
 test("leaderboard player IDs are deduplicated and chunked without losing order", () => {
@@ -35,4 +36,23 @@ test("leaderboard request preflight succeeds when configuration and Authorizatio
     getLeaderboardRequestError({ url: "https://example.supabase.co", anon: "anon", service: "service", authHeader: "Bearer token" }),
     null,
   );
+});
+
+test("leaderboard copy matches the unified native-game reward rules", async () => {
+  const page = await readFile(new URL("../../app/leaderboard/page.tsx", import.meta.url), "utf8");
+  assert.ok(page.includes("Semua game mendapat poin partisipasi"));
+  assert.ok(page.includes("+10 per jawaban benar/pasangan"));
+  assert.ok(page.includes("+10 objective selesai"));
+  assert.ok(page.includes("+10 rekor waktu pribadi baru"));
+  assert.ok(page.includes("1 XP per 100 poin game (maksimal 50 XP per sesi)"));
+  assert.ok(page.includes("Grisan Circuit dan Misi Pulau tetap memakai rumus hadiah khusus masing-masing."));
+  assert.ok(!page.includes("Game non-kuis"));
+  assert.ok(!page.includes("Game kuis mendapat"));
+});
+
+test("overall leaderboard aggregates the official point ledger for the active season", async () => {
+  const edge = await readFile(new URL("../supabase/functions/leaderboard/index.ts", import.meta.url), "utf8");
+  assert.match(edge, /from\("player_point_events"\)[\s\S]*?select\("id,player_id,points_delta"\)[\s\S]*?eq\("season_id",activeSeason\.id\)/);
+  assert.match(edge, /totals\.set\(event\.player_id,\(totals\.get\(event\.player_id\)\?\?0\)\+event\.points_delta\)/);
+  assert.match(edge, /myRank:myIndex>=0\?myIndex\+1:null/);
 });
