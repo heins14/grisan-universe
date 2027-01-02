@@ -127,7 +127,7 @@ export const universeGames: UniverseGame[] = [
   },
   {
     id: "tarik-tambang-3d",
-    href: "/games/tarik-tambang-3d.html",
+    href: "/games/play/tarik-tambang-3d?launch=%2Fgames%2Ftarik-tambang-3d.html",
     title: "Tarik Tambang 3D",
     subtitle: "Rebutan Kuis Dua Tim",
     description: "Dua tim berebut menjawab soal matematika untuk menarik tali menuju garis lawan.",
@@ -183,7 +183,7 @@ export const universeGames: UniverseGame[] = [
   },
   {
     id: "monopoli-edukasi-3d",
-    href: "/games/monopoli-edukasi-3d",
+    href: "/games/play/monopoli-edukasi-3d?launch=%2Fgames%2Fmonopoli-edukasi-3d.html",
     title: "Monopoli Edukasi 3D",
     subtitle: "Petualangan Ilmu Kelas 6",
     description: "Jelajahi papan 3D, kelola properti, dan jawab kuis dalam mode solo vs AI atau bergantian di satu perangkat.",
@@ -197,7 +197,7 @@ export const universeGames: UniverseGame[] = [
   },
   {
     id: "ular-pecahan-fraction-io",
-    href: "/games/ular-pecahan-fraction-io",
+    href: "/games/play/ular-pecahan-fraction-io?launch=%2Fgames%2Fular-pecahan-fraction-io.html",
     title: "Ular Pecahan — Fraction.io",
     subtitle: "Arena Pecahan Kelas 6",
     description: "Kendalikan ular dengan joystick, kumpulkan jawaban pecahan yang benar, dan latih operasi pecahan sambil menjelajah arena.",
@@ -211,7 +211,7 @@ export const universeGames: UniverseGame[] = [
   },
   {
     id: "serpentine-3d",
-    href: "/games/serpentine-3d.html",
+    href: "/games/play/serpentine-3d?launch=%2Fgames%2Fserpentine-3d.html",
     title: "Serpentine 3D",
     subtitle: "Ular Matematika",
     description: "Jelajahi taman 3D, makan apel, dan jawab kuis matematika untuk menambah panjang ular.",
@@ -225,7 +225,7 @@ export const universeGames: UniverseGame[] = [
   },
   {
     id: "tantangan-ingatan",
-    href: "/games/tantangan-ingatan.html",
+    href: "/games/play/tantangan-ingatan?launch=%2Fgames%2Ftantangan-ingatan.html",
     title: "Tantangan Ingatan",
     subtitle: "Pasangkan Perkalian & Pembagian",
     description: "Buka kartu dan cocokkan operasi matematika dengan hasilnya dalam permainan ingatan yang santai.",
