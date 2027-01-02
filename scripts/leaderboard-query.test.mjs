@@ -39,7 +39,7 @@ test("leaderboard request preflight succeeds when configuration and Authorizatio
 });
 
 test("leaderboard copy matches the unified native-game reward rules", async () => {
-  const page = await readFile(new URL("../../app/leaderboard/page.tsx", import.meta.url), "utf8");
+  const page = await readFile(new URL("../app/leaderboard/page.tsx", import.meta.url), "utf8");
   assert.ok(page.includes("Semua game mendapat poin partisipasi"));
   assert.ok(page.includes("+10 per jawaban benar/pasangan"));
   assert.ok(page.includes("+10 objective selesai"));
