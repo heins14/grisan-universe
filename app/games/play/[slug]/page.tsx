@@ -365,6 +365,10 @@ export default function UniverseGamePlayerPage() {
     doc.head.appendChild(script);
   };
 
+  useEffect(() => {
+    if (roomContext && sessionId) sendRoomContextToGame();
+  }, [roomContext, sessionId, slug]);
+
   const sendSessionToGame = () => {
     if (isAdapterGame) {
       const doc = iframeRef.current?.contentDocument;
