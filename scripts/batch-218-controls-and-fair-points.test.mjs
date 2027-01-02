@@ -41,7 +41,7 @@ test("room announcements appear only when a message exists and can be dismissed"
   assert.match(room, /if \(incoming\.announcement\) setAnnouncement\(/);
   assert.match(room, /\{announcement \? <div className="lounge-announcement"/);
   assert.match(room, /className="lounge-announcement-dismiss"/);
-  assert.match(room, /onClick=\{\(\) => setAnnouncement\("\")\}/);
+  assert.ok(room.includes('onClick={() => setAnnouncement("")}'));
   assert.match(css, /\.lounge-announcement\{[^}]*top:50%;right:[^}]*left:auto/);
   assert.match(css, /\.lounge-announcement-dismiss\{/);
   assert.match(css, /pointer-events:auto/);
