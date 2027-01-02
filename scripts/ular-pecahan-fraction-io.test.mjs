@@ -84,7 +84,8 @@ test("new match, game over and browser focus loss reset held input", () => {
   assert.match(runtime, /window.addEventListener\("blur", resetControls\)/);
   assert.match(runtime, /function initWorld\(isPlayingNow = false\)[\s\S]*?resetControls\(\)/);
   assert.match(runtime, /function killPlayer\(reason\)[\s\S]*?resetControls\(\)/);
-  assert.match(runtime, /touchcancel/);
+  assert.match(runtime, /pointercancel/);
+  assert.match(runtime, /lostpointercapture/);
 });
 
 test("start, game-over, replay, question progression and power-ups remain wired", () => {
@@ -102,7 +103,7 @@ test("start, game-over, replay, question progression and power-ups remain wired"
 });
 
 test("joystick, keyboard, boost, mute, and hint controls are available", () => {
-  for (const marker of ["touchstart", "touchmove", "touchend", "touchcancel", "mousedown", "mousemove", "mouseup",
+  for (const marker of ["pointerdown", "pointermove", "pointerup", "pointercancel", "lostpointercapture", "setPointerCapture",
     "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Digit1", "Digit2", "Space",
     "btnMute"]) assert.ok(runtime.includes(marker), "missing control: " + marker);
 });
