@@ -61,6 +61,7 @@ export default function UniverseGamePlayerPage() {
     "aethelgard-edu-rpg",
     "tarik-tambang-3d",
     "kotak-ilmu-racing-v1",
+    "kotak-ilmu-racing-v1",
     "kotak-ilmu-racing-v2",
     "tarik-tambang-3d-v2",
     "monopoli-edukasi-3d",
@@ -500,7 +501,7 @@ export default function UniverseGamePlayerPage() {
                 <strong>{slug === "tantangan-ingatan" ? player.score + " langkah" : player.score.toLocaleString("id-ID") + " skor"}</strong>
               </div>
               <div style={{ color: "#dbeafe" }}>
-                {slug === "tantangan-ingatan" ? "Pasangan " + player.progress + "/6 · Waktu " + Math.floor(player.coins / 60).toString().padStart(2, "0") + ":" + (player.coins % 60).toString().padStart(2, "0") : (slug === "dikejar-macan" || slug === "kotak-ilmu-racing-v2" ? "Pos Kuis" : slug === "serpentine-3d" ? "Apel" : slug === "ular-pecahan-fraction-io" ? "Pecahan benar" : "Ring Api") + " " + player.progress + (slug === "serpentine-3d" || slug === "ular-pecahan-fraction-io" ? "" : "/5")}
+                {slug === "tantangan-ingatan" ? "Pasangan " + player.progress + "/6 · Waktu " + Math.floor(player.coins / 60).toString().padStart(2, "0") + ":" + (player.coins % 60).toString().padStart(2, "0") : (slug === "dikejar-macan" || slug === "kotak-ilmu-racing-v1" || slug === "kotak-ilmu-racing-v2" ? "Pos Kuis" : slug === "serpentine-3d" ? "Apel" : slug === "ular-pecahan-fraction-io" ? "Pecahan benar" : "Ring Api") + " " + player.progress + (slug === "serpentine-3d" || slug === "ular-pecahan-fraction-io" ? "" : "/5")}
                 {slug !== "serpentine-3d" && slug !== "ular-pecahan-fraction-io" && slug !== "tantangan-ingatan" ? <>{" · "}🪙 {player.coins}</> : null}
                 {player.lives !== null ? <>{" · "}❤️ {player.lives}</> : null}
                 {" · "}{player.status === "finished" ? "Selesai" : player.status === "paused" ? "Jeda" : player.status === "ready" ? "Siap" : "Bermain"}
