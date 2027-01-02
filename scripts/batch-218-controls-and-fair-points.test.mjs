@@ -108,3 +108,8 @@ test("native standalone games receive participation XP without fabricated quiz-a
   ]) assert.ok(sql.includes("'" + slug + "'"), "missing native game reward policy: " + slug);
   assert.match(sql, /set points_per_correct = 0/);
 });
+
+test("session completion response reports the same participation baseline that is written to the ledger", async () => {
+  const sql = await read("../supabase/migrations/20270102080000_fair_universe_points_and_race_podium.sql");
+  assert.match(sql, /'pointsAwarded', reward_points, 'participationPoints', 10/);
+});
