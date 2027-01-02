@@ -106,7 +106,7 @@ begin
   return jsonb_build_object(
     'sessionId', target.id, 'status', 'completed',
     'correctCount', correct_total, 'totalQuestions', target.total_questions,
-    'pointsAwarded', reward_points, 'participationPoints', 5,
+    'pointsAwarded', reward_points, 'participationPoints', 10,
     'completedAt', p_completed_at
   );
 end;
