@@ -144,6 +144,44 @@ export type Database = {
         Update: { id?: string; school_name?: string; name?: string; created_at?: string }
         Relationships: []
       }
+      universe_seasons: {
+        Row: {
+          id: string
+          name: string
+          status: string
+          starts_at: string
+          ends_at: string | null
+          created_by: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          name: string
+          status?: string
+          starts_at?: string
+          ends_at?: string | null
+          created_by?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          name?: string
+          status?: string
+          starts_at?: string
+          ends_at?: string | null
+          created_by?: string | null
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "universe_seasons_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "game_profiles"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
       player_point_events: {
         Row: {
           id: string
@@ -152,6 +190,7 @@ export type Database = {
           activity_type: string
           reason: string
           reference_key: string | null
+          season_id: string | null
           created_at: string
         }
         Insert: {
@@ -161,6 +200,7 @@ export type Database = {
           activity_type: string
           reason: string
           reference_key?: string | null
+          season_id?: string | null
           created_at?: string
         }
         Update: {
@@ -170,6 +210,7 @@ export type Database = {
           activity_type?: string
           reason?: string
           reference_key?: string | null
+          season_id?: string | null
           created_at?: string
         }
         Relationships: [

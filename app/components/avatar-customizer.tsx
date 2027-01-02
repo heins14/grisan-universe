@@ -13,6 +13,8 @@ const groups = {
   mouthStyle: { label: "Model mulut", items: [["smile", "☺️", "Senyum"], ["grin", "😁", "Lebar"], ["neutral", "😐", "Datar"], ["open", "😮", "Terbuka"]] },
   expression: { label: "Ekspresi wajah", items: [["happy", "😊", "Senang"], ["calm", "😌", "Tenang"], ["excited", "🤩", "Antusias"], ["curious", "🤔", "Penasaran"], ["serious", "😐", "Serius"], ["surprised", "😮", "Terkejut"]] },
   faceShape: { label: "Bentuk kepala & wajah", items: [["oval", "🙂", "Oval"], ["round", "😊", "Bulat"], ["square", "😎", "Kotak"], ["heart", "💗", "Hati"]] },
+  handStyle: { label: "Bentuk tangan pixel", items: [["block", "🟫", "Kubus"], ["mitten", "🧤", "Sarung tangan"], ["fingers", "🖐️", "Jari pixel"], ["glove", "🥊", "Sarung tangan warna"]] },
+  armStyle: { label: "Model lengan pixel", items: [["classic", "🟦", "Classic · 4 pixel"], ["slim", "🟪", "Slim · 3 pixel"]] },
   bottomStyle: { label: "Model pakaian bawahan", items: [["pants", "👖", "Celana panjang"], ["joggers", "🏃", "Jogger"], ["shorts", "🩳", "Celana pendek"], ["skirt", "👗", "Rok"], ["leggings", "🧘", "Legging"], ["cargo", "🧰", "Cargo"]] },
   outfitStyle: { label: "Model pakaian atasan", items: [["tee", "👕", "Kaos"], ["hoodie", "🧥", "Hoodie"], ["jacket", "🥼", "Jaket"], ["overalls", "👖", "Overall"], ["varsity", "🏫", "Varsity"], ["dress", "👗", "Gaun"], ["spacesuit", "🚀", "Baju astronot"], ["robe", "🧙", "Jubah"]] },
   accessory: { label: "Aksesori kepala & wajah", items: [["none", "🙂", "Tanpa"], ["cap", "🧢", "Topi"], ["beanie", "🎿", "Kupluk"], ["headphones", "🎧", "Headphone"], ["glasses", "👓", "Kacamata"], ["bow", "🎀", "Pita"], ["crown", "👑", "Mahkota"], ["comet", "☄️", "Komet"], ["leaf", "🍃", "Daun"], ["star", "⭐", "Bintang"]] },
@@ -32,7 +34,7 @@ type GroupKey = keyof typeof groups;
 type ColorKey = keyof typeof colors;
 type TabKey = "character" | "face" | "clothing" | "accessories";
 const tabs: { id: TabKey; label: string; groups: GroupKey[]; colors: ColorKey[] }[] = [
-  { id: "character", label: "Karakter", groups: ["genderStyle", "hairStyle"], colors: ["skinColor", "hairColor"] },
+  { id: "character", label: "Karakter", groups: ["genderStyle", "hairStyle", "armStyle", "handStyle"], colors: ["skinColor", "hairColor"] },
   { id: "face", label: "Wajah", groups: ["faceShape", "eyeStyle", "eyebrowStyle", "noseStyle", "mouthStyle", "expression"], colors: ["eyeColor"] },
   { id: "clothing", label: "Pakaian", groups: ["outfitStyle", "bottomStyle"], colors: ["shirtColor", "pantsColor", "shoeColor"] },
   { id: "accessories", label: "Aksesori", groups: ["accessory", "wearable"], colors: ["accessoryColor"] },

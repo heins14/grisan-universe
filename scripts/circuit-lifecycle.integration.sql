@@ -9,6 +9,13 @@ declare
   room_guest uuid := gen_random_uuid();
   solo_attempt_id uuid;
   test_room_id uuid;
+  podium_room_id uuid;
+  podium_host_attempt uuid;
+  podium_guest_attempt uuid;
+  podium_start jsonb;
+  podium_awards jsonb;
+  podium_event_count integer;
+  podium_points integer;
   first_start jsonb;
   retry_start jsonb;
   room_question jsonb := jsonb_build_object(
@@ -116,6 +123,9 @@ begin
   if point_event_count <> 1 then
     raise exception 'integration_failed: point ledger contains % rows for one attempt', point_event_count;
   end if;
+  if (select points_delta from public.player_point_events where reference_key = 'racing:' || solo_attempt_id::text) <> 57 then
+    raise exception 'integration_failed: Solo ledger does not match 10 participation + 4 correct + 70 BOOST';
+  end if;
 
   -- Leave closes active room attempts and keeps the room lifecycle consistent.
   if public.leave_racing_room(test_room_id, room_host) <> 'left' then
@@ -129,6 +139,44 @@ begin
     where player_id in (room_host, room_guest) and status = 'active'
   ) then
     raise exception 'integration_failed: leaving the room orphaned an active attempt';
+  end if;
+
+  -- A second room exercises the full result -> base ledger -> podium ledger path.
+  podium_room_id := public.create_racing_room('GHJ234', room_host, 3::smallint, 'grisan-circuit');
+  join_result := public.join_racing_room(podium_room_id, room_guest);
+  if join_result <> 'joined' then raise exception 'integration_failed: podium guest could not join'; end if;
+  podium_start := public.start_racing_room(
+    podium_room_id, room_host,
+    jsonb_build_object(room_host::text, room_question, room_guest::text, room_question)
+  );
+  if podium_start ->> 'status' <> 'starting' then raise exception 'integration_failed: podium room did not start'; end if;
+  select id into podium_host_attempt from public.racing_attempts where room_id=podium_room_id and player_id=room_host and attempt_type='race';
+  select id into podium_guest_attempt from public.racing_attempts where room_id=podium_room_id and player_id=room_guest and attempt_type='race';
+  update public.racing_attempts set current_round=5 where id in (podium_host_attempt,podium_guest_attempt);
+  if public.complete_racing_attempt(podium_host_attempt,room_host,5::smallint,4::smallint,70::smallint,now()) is distinct from true then
+    raise exception 'integration_failed: podium host result did not complete';
+  end if;
+  if public.complete_racing_attempt(podium_guest_attempt,room_guest,5::smallint,3::smallint,80::smallint,now()) is distinct from true then
+    raise exception 'integration_failed: podium guest result did not complete';
+  end if;
+  update public.racing_rooms set status='finished' where id=podium_room_id;
+  podium_awards := public.award_grisan_room_placement_points(podium_room_id);
+  if podium_awards ->> 'awarded' is distinct from 'true' or podium_awards ->> 'newAwards' is distinct from '2' then
+    raise exception 'integration_failed: first podium ledger award failed (%).', podium_awards;
+  end if;
+  podium_awards := public.award_grisan_room_placement_points(podium_room_id);
+  if podium_awards ->> 'newAwards' is distinct from '0' then
+    raise exception 'integration_failed: duplicate podium call issued another reward';
+  end if;
+  select count(*),coalesce(sum(points_delta),0) into podium_event_count,podium_points
+  from public.player_point_events
+  where reference_key like 'racing-room-podium:' || podium_room_id::text || ':%';
+  if podium_event_count <> 2 or podium_points <> 25 then
+    raise exception 'integration_failed: podium ledger mismatch, rows %, points %', podium_event_count,podium_points;
+  end if;
+  if (select points_delta from public.player_point_events where reference_key='racing-room-podium:'||podium_room_id::text||':'||room_host::text) <> 15
+     or (select points_delta from public.player_point_events where reference_key='racing-room-podium:'||podium_room_id::text||':'||room_guest::text) <> 10 then
+    raise exception 'integration_failed: podium order/bonus does not match race results';
   end if;
 end;
 $$;

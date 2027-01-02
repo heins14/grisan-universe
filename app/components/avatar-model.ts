@@ -12,6 +12,8 @@ export type AvatarConfig = {
   mouthStyle: "smile" | "grin" | "neutral" | "open";
   expression: "happy" | "calm" | "excited" | "curious" | "serious" | "surprised";
   faceShape: "round" | "oval" | "square" | "heart";
+  handStyle?: "block" | "mitten" | "fingers" | "glove";
+  armStyle?: "classic" | "slim";
   shirtColor: string;
   pantsColor: string;
   shoeColor: string;
@@ -25,7 +27,7 @@ export type AvatarConfig = {
 export const DEFAULT_AVATAR_CONFIG: AvatarConfig = {
   genderStyle: "masculine", skinColor: "#f5c49e", hairStyle: "short",
   hairColor: "#49352e", eyeColor: "#3b5273", eyeStyle: "round", eyebrowStyle: "soft",
-  noseStyle: "small", mouthStyle: "smile", expression: "happy", faceShape: "oval", shirtColor: "#ff875f",
+  noseStyle: "small", mouthStyle: "smile", expression: "happy", faceShape: "oval", handStyle: "fingers", armStyle: "classic", shirtColor: "#ff875f",
   pantsColor: "#344b70", shoeColor: "#f7f8ff", outfitStyle: "tee",
   accessory: "cap", accessoryColor: "#ffd45c", bottomStyle: "pants", wearable: "none",
 };
@@ -38,6 +40,9 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
   const pants = mat(c.pantsColor), shoes = mat(c.shoeColor), eyes = mat(c.eyeColor);
   const accent = mat(c.accessoryColor), dark = mat("#34415f");
   const bottomStyle = c.bottomStyle ?? "pants";
+  const handStyle = c.handStyle ?? "fingers";
+  const armStyle = c.armStyle ?? "classic";
+  const armWidth = armStyle === "classic" ? 0.25 : armStyle === "slim" ? 0.2 : 0.25;
   const lowerMaterial = bottomStyle === "skirt" || bottomStyle === "shorts" ? skin : pants;
   const add = (geometry: THREE.BufferGeometry, material: THREE.Material, x = 0, y = 0, z = 0) => {
     const mesh = new THREE.Mesh(geometry, material);
@@ -129,132 +134,211 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
     block(0.055, 0.055, 0.025, accent, 0.19, 1.25, 0.28);
   }
 
-  // Head, neck and face use square geometry for a consistent Roblox/voxel read.
+  // Papercraft/voxel head: six-sided head with separately modeled face planes.
   block(0.22, 0.18, 0.2, skin, 0, 1.59, 0);
-  const faceWidth = c.faceShape === "round" ? 0.74 : c.faceShape === "heart" ? 0.69 : c.faceShape === "square" ? 0.76 : feminine ? 0.68 : 0.72;
-  const faceHeight = c.faceShape === "round" ? 0.68 : c.faceShape === "oval" ? 0.76 : 0.72;
+  const faceWidth = c.faceShape === "round" ? 0.72 : c.faceShape === "heart" ? 0.78 : c.faceShape === "square" ? 0.8 : feminine ? 0.68 : 0.72;
+  const faceHeight = c.faceShape === "round" ? 0.7 : c.faceShape === "oval" || c.faceShape === "heart" ? 0.78 : 0.72;
   const head = block(faceWidth, faceHeight, 0.64, skin, 0, 2.02, 0);
-  if (c.faceShape === "heart") block(faceWidth * 0.82, 0.2, 0.66, skin, 0, 1.78, 0.015);
-  if (c.faceShape === "square") head.scale.set(1, 1, 1.04);
-  // Ears have outer and inner surfaces so they read from front, side, and three-quarter views.
+  const headVertices = head.geometry.attributes.position;
+  for (let vertex = 0; vertex < headVertices.count; vertex++) {
+    const y = headVertices.getY(vertex);
+    const taper = c.faceShape === "heart"
+      ? (y < 0 ? 0.58 : y < 0.2 ? 0.86 : 1)
+      : c.faceShape === "oval"
+        ? (y < 0 ? 0.84 : 1)
+        : c.faceShape === "round" ? 0.94 : 1;
+    headVertices.setX(vertex, headVertices.getX(vertex) * taper);
+  }
+  headVertices.needsUpdate = true;
+  head.geometry.computeVertexNormals();
+  if (c.faceShape === "square") head.scale.set(1.04, 1, 1.05);
+  // Ears have outer and inner surfaces for clear side and three-quarter views.
   const earInner = mat(c.skinColor);
-  earInner.color.multiplyScalar(0.78);
+  earInner.color.multiplyScalar(0.72);
   for (const side of [-1, 1]) {
-    block(0.13, 0.2, 0.16, skin, side * 0.39, 2.0, -0.005);
-    block(0.035, 0.09, 0.04, earInner, side * 0.455, 2.0, 0.075);
+    block(0.14, 0.2, 0.18, skin, side * (faceWidth / 2 + 0.005), 2.0, -0.005);
+    block(0.045, 0.1, 0.045, earInner, side * (faceWidth / 2 + 0.075), 2.0, 0.075);
   }
-  // Facial features are separate meshes so each option changes the actual 3D face.
+
+  // Pixel eyes and eyebrows: each option changes shape, scale and/or construction.
   for (const side of [-1, 1]) {
-    const eyeY = c.eyeStyle === "sleepy" ? 2.075 : 2.08;
-    const eyeWidth = c.eyeStyle === "wide" || c.eyeStyle === "anime" ? 0.105 : 0.075;
-    const eyeHeight = c.eyeStyle === "sleepy" || c.expression === "serious" ? 0.035 : c.eyeStyle === "anime" ? 0.12 : 0.075;
-    block(eyeWidth, eyeHeight, 0.045, eyes, side * 0.16, eyeY, 0.337);
-    if (c.eyeStyle === "anime") block(0.035, 0.045, 0.018, mat("#ffffff"), side * 0.16 - 0.018, eyeY + 0.018, 0.364);
-    const browWidth = c.eyebrowStyle === "thick" ? 0.14 : 0.11;
-    const browY = c.expression === "curious" && side === 1 ? 2.22 : 2.2;
-    const brow = block(browWidth, c.eyebrowStyle === "thick" ? 0.045 : 0.025, 0.04, hair, side * 0.16, browY, 0.34);
-    if (c.eyebrowStyle === "arched" || (c.expression === "excited" && side === 1)) brow.rotation.z = side * -0.16;
-    if (c.eyebrowStyle === "soft") brow.scale.x = 0.9;
+    const eyeX = side * 0.16;
+    const eyeY = c.expression === "calm" ? 2.055 : 2.075;
+    if (c.eyeStyle === "round") {
+      block(0.085, c.expression === "surprised" ? 0.12 : c.expression === "serious" ? 0.035 : 0.085, 0.05, eyes, eyeX, eyeY, 0.345);
+    } else if (c.eyeStyle === "wide") {
+      block(0.13, c.expression === "surprised" ? 0.11 : c.expression === "serious" ? 0.035 : 0.075, 0.05, eyes, eyeX, eyeY, 0.345);
+      block(0.035, 0.025, 0.02, mat("#ffffff"), eyeX - 0.025, 2.09, 0.374);
+    } else if (c.eyeStyle === "sleepy") {
+      block(0.12, c.expression === "surprised" ? 0.07 : 0.035, 0.055, eyes, eyeX, eyeY, 0.345);
+      block(0.13, 0.018, 0.035, hair, eyeX, 2.092, 0.36);
+    } else if (c.eyeStyle === "anime") {
+      block(0.11, c.expression === "surprised" ? 0.17 : 0.14, 0.055, eyes, eyeX, eyeY, 0.345);
+      block(0.04, 0.055, 0.025, mat("#ffffff"), eyeX - 0.02, 2.105, 0.377);
+      block(0.025, 0.035, 0.02, dark, eyeX + 0.015, 2.045, 0.377);
+    }
+    const browY = c.expression === "curious" && side === 1 ? 2.23 : c.expression === "surprised" ? 2.235 : c.expression === "excited" ? 2.22 : 2.19;
+    if (c.eyebrowStyle === "straight") block(0.13, 0.022, 0.045, hair, eyeX, browY, 0.345);
+    else if (c.eyebrowStyle === "thick") block(0.15, 0.055, 0.05, hair, eyeX, browY, 0.345);
+    else if (c.eyebrowStyle === "arched") {
+      block(0.045, 0.035, 0.045, hair, eyeX - side * 0.045, browY, 0.345);
+      block(0.045, 0.055, 0.045, hair, eyeX, browY + 0.018, 0.345);
+      block(0.045, 0.035, 0.045, hair, eyeX + side * 0.045, browY, 0.345);
+    } else if (c.eyebrowStyle === "soft") {
+      block(0.04, 0.025, 0.045, hair, eyeX - side * 0.045, browY - 0.008, 0.345);
+      block(0.06, 0.035, 0.045, hair, eyeX, browY + 0.008, 0.345);
+      block(0.04, 0.025, 0.045, hair, eyeX + side * 0.045, browY - 0.008, 0.345);
+    }
   }
-  if (c.noseStyle === "button") {
-    const nose = add(new THREE.SphereGeometry(0.055, 8, 6), skin, 0, 1.96, 0.36);
-    nose.scale.set(1, 0.8, 0.7);
+
+  // Nose styles are readable from the front and three-quarter views.
+  if (c.noseStyle === "small") block(0.045, 0.07, 0.065, skin, 0, 1.96, 0.365);
+  else if (c.noseStyle === "button") {
+    block(0.09, 0.07, 0.09, skin, 0, 1.955, 0.39);
+    block(0.025, 0.02, 0.018, earInner, -0.018, 1.94, 0.438);
+    block(0.025, 0.02, 0.018, earInner, 0.018, 1.94, 0.438);
   } else if (c.noseStyle === "wide") {
-    block(0.12, 0.06, 0.07, skin, 0, 1.95, 0.36);
-  } else {
-    block(0.055, 0.08, 0.05, skin, 0, 1.96, 0.36);
+    block(0.14, 0.065, 0.08, skin, 0, 1.95, 0.39);
+    block(0.035, 0.025, 0.02, earInner, -0.045, 1.93, 0.435);
+    block(0.035, 0.025, 0.02, earInner, 0.045, 1.93, 0.435);
   }
-  const mouthY = c.expression === "surprised" ? 1.8 : 1.82;
-  if (c.mouthStyle === "open" || c.expression === "excited" || c.expression === "surprised") {
-    const mouth = add(new THREE.SphereGeometry(c.expression === "surprised" ? 0.075 : 0.065, 8, 6), dark, 0, mouthY, 0.35);
-    mouth.scale.set(c.expression === "surprised" ? 0.75 : 1.35, c.expression === "surprised" ? 1.3 : 0.8, 0.35);
-  } else {
-    const smile = add(new THREE.BoxGeometry(c.mouthStyle === "grin" ? 0.23 : 0.17, 0.025, 0.035), dark, 0, mouthY, 0.35);
-    if (c.mouthStyle === "smile" || c.expression === "happy") smile.rotation.z = Math.PI;
-    if (c.mouthStyle === "neutral" || c.expression === "serious" || c.expression === "calm") smile.rotation.z = 0;
-  }
-  if (c.expression === "curious") block(0.06, 0.025, 0.025, dark, 0.12, 1.82, 0.35);
 
-  // Full hair cap, side locks, and rear panel create a real silhouette from every angle.
-  const cap = block(0.78, 0.2, 0.7, hair, 0, 2.43, -0.01);
-  block(0.78, 0.12, 0.16, hair, 0, 2.31, 0.28);
-  block(0.68, 0.56, 0.16, hair, 0, 2.08, -0.34); // back of head
-  for (const side of [-1, 1]) {
-    block(0.12, 0.25, 0.18, hair, side * 0.34, 2.28, 0.02); // sideburn
+  // Pixel mouth: smile, grin, neutral and open have visibly different silhouettes.
+  const mouthY = c.expression === "surprised" ? 1.79 : c.expression === "excited" ? 1.81 : 1.82;
+  if (c.mouthStyle === "open" || c.expression === "surprised" || c.expression === "excited") {
+    block(c.expression === "surprised" ? 0.09 : 0.16, c.expression === "surprised" ? 0.13 : 0.1, 0.045, dark, 0, mouthY, 0.365);
+    if (c.expression === "excited") block(0.09, 0.025, 0.02, mat("#f28b9a"), 0, mouthY - 0.025, 0.392);
+  } else if (c.mouthStyle === "grin") {
+    block(0.24, 0.075, 0.045, dark, 0, mouthY, 0.365);
+    block(0.17, 0.025, 0.02, mat("#fff5e8"), 0, mouthY + 0.022, 0.392);
+    block(0.025, 0.045, 0.02, dark, -0.12, mouthY + 0.015, 0.392);
+    block(0.025, 0.045, 0.02, dark, 0.12, mouthY + 0.015, 0.392);
+  } else if (c.mouthStyle === "neutral" || c.expression === "serious" || c.expression === "calm") {
+    block(0.15, 0.025, 0.04, dark, 0, mouthY, 0.365);
+  } else if (c.mouthStyle === "smile") {
+    block(0.16, 0.025, 0.04, dark, 0, mouthY, 0.365);
+    block(0.04, 0.025, 0.04, dark, -0.06, mouthY + 0.018, 0.365);
+    block(0.04, 0.025, 0.04, dark, 0.06, mouthY + 0.018, 0.365);
   }
-  if (c.hairStyle === "curly" || c.hairStyle === "wavy") {
-    for (const x of [-0.3, -0.1, 0.1, 0.3]) {
-      block(0.18, 0.18, 0.2, hair, x, 2.53, 0.12);
-      if (c.hairStyle === "wavy") {
-        block(0.16, 0.34, 0.22, hair, x * 1.12, 2.17, -0.02);
-      }
-    }
+  if (c.expression === "happy") {
+    const blush = mat("#e99b87");
+    block(0.07, 0.035, 0.025, blush, -0.25, 1.91, 0.345);
+    block(0.07, 0.035, 0.025, blush, 0.25, 1.91, 0.345);
   }
-  if (c.hairStyle === "long" || c.hairStyle === "bob") {
-    const length = c.hairStyle === "long" ? 0.88 : 0.42;
-    for (const side of [-1, 1]) {
-      block(0.18, length, 0.62, hair, side * 0.34, 2.06 - length / 2, -0.02);
-      block(0.17, length, 0.2, hair, side * 0.34, 2.06 - length / 2, 0.22);
-    }
-    if (c.hairStyle === "long") block(0.62, 0.42, 0.18, hair, 0, 1.68, -0.34);
-  }
-  if (c.hairStyle === "ponytail") {
-    block(0.22, 0.22, 0.2, hair, 0.28, 2.18, -0.35);
-    block(0.2, 0.62, 0.2, hair, 0.3, 1.82, -0.42);
-    block(0.24, 0.12, 0.22, accent, 0.3, 2.12, -0.42);
-    block(0.16, 0.3, 0.55, hair, -0.34, 2.08, -0.02);
-  }
-  if (c.hairStyle === "bun") block(0.25, 0.22, 0.25, hair, 0, 2.64, -0.22);
-  if (c.hairStyle === "afro") {
-    for (const x of [-0.3, -0.1, 0.1, 0.3]) for (const z of [-0.18, 0.08]) block(0.2, 0.2, 0.2, hair, x, 2.53, z);
-    block(0.76, 0.18, 0.66, hair, 0, 2.45, -0.02);
-  }
-  if (c.hairStyle === "mohawk") {
-    block(0.18, 0.34, 0.62, hair, 0, 2.58, -0.02);
-    block(0.18, 0.18, 0.2, hair, 0, 2.79, -0.02);
-  }
-  if (c.hairStyle === "sidepart") {
-    block(0.42, 0.12, 0.58, hair, -0.17, 2.52, 0.02);
-    block(0.18, 0.1, 0.3, hair, 0.2, 2.48, 0.12);
-    block(0.14, 0.22, 0.2, hair, 0.34, 2.23, 0.02);
-  }
-  if (c.hairStyle === "twinbun") {
-    for (const x of [-0.28, 0.28]) {
-      block(0.24, 0.22, 0.24, hair, x, 2.62, -0.16);
-      block(0.12, 0.08, 0.12, accent, x, 2.73, -0.16);
-      block(0.12, 0.32, 0.16, hair, x, 2.16, -0.04);
-    }
-  }
-  if (c.hairStyle === "braids") {
-    for (const side of [-1, 1]) {
-      for (let segment = 0; segment < 4; segment++) {
-        block(0.16, 0.2, 0.18, hair, side * 0.36, 2.12 - segment * 0.2, 0.02);
-      }
-      block(0.18, 0.1, 0.18, accent, side * 0.36, 1.28, 0.02);
-      block(0.16, 0.22, 0.18, hair, side * 0.36, 2.34, -0.02);
-    }
-  }
-  if (c.hairStyle === "undercut") {
-    for (const side of [-1, 1]) block(0.12, 0.12, 0.56, dark, side * 0.34, 2.35, -0.02);
-    block(0.38, 0.2, 0.62, hair, -0.08, 2.55, 0.0);
-  }
-  // "spiky" is deliberately a short block haircut for old saved profiles.
-  if (c.hairStyle === "spiky") cap.scale.set(1, 0.8, 1);
 
-  // Arms include full sleeves and hands; style changes affect sleeves as well as torso.
+  // Hair volumes follow the papercraft head faces: top, left/right sides and back.
+  // back of head: a separate rear hair panel for side and rear views.
+  const hairBack = () => block(0.66, 0.56, 0.18, hair, 0, 2.08, -0.35);
+  // sideburns and side panels: separate left/right voxel strips frame the ears.
+  const hairSides = (length: number, depth = 0.2) => {
+    for (const side of [-1, 1]) {
+      block(0.16, length, depth, hair, side * 0.35, 2.12 - length / 2, -0.005);
+      block(0.12, length * 0.78, 0.16, hair, side * 0.39, 2.12 - length / 2, 0.12);
+    }
+  };
+  const fringe = (style: "flat" | "swept" | "spiky" = "flat") => {
+    if (style === "flat") block(0.74, 0.12, 0.18, hair, 0, 2.31, 0.29);
+    if (style === "swept") {
+      block(0.48, 0.14, 0.2, hair, -0.13, 2.32, 0.29);
+      block(0.2, 0.12, 0.18, hair, 0.2, 2.28, 0.29);
+    }
+    if (style === "spiky") for (const x of [-0.25, -0.08, 0.1, 0.27]) block(0.13, 0.22, 0.16, hair, x, 2.36, 0.24);
+  };
+  if (c.hairStyle === "short") {
+    hairBack(); hairSides(0.28, 0.18);
+    block(0.76, 0.2, 0.68, hair, 0, 2.43, -0.005); fringe("flat");
+  } else if (c.hairStyle === "spiky") {
+    hairBack(); hairSides(0.22, 0.16);
+    block(0.72, 0.16, 0.58, hair, 0, 2.42, -0.02); fringe("spiky");
+  } else if (c.hairStyle === "curly" || c.hairStyle === "wavy") {
+    hairBack(); hairSides(c.hairStyle === "wavy" ? 0.58 : 0.34, 0.2);
+    for (const x of [-0.3, -0.1, 0.1, 0.3]) for (const z of [-0.2, 0.02, 0.22]) {
+      if (c.hairStyle === "curly" || z >= 0.02) block(0.2, 0.2, 0.2, hair, x, 2.48 + (x === 0 ? 0.035 : 0), z);
+    }
+    if (c.hairStyle === "wavy") for (const side of [-1, 1]) {
+      block(0.16, 0.18, 0.18, hair, side * 0.36, 2.34, 0.2);
+      block(0.16, 0.18, 0.18, hair, side * 0.36, 2.12, 0.2);
+    }
+  } else if (c.hairStyle === "long") {
+    hairBack(); hairSides(1.0, 0.24);
+    block(0.78, 0.22, 0.68, hair, 0, 2.43, -0.01); fringe("swept");
+    block(0.58, 0.26, 0.18, hair, 0, 1.56, -0.35);
+  } else if (c.hairStyle === "bob") {
+    hairBack(); hairSides(0.52, 0.25);
+    block(0.78, 0.22, 0.68, hair, 0, 2.43, -0.01); fringe("flat");
+    block(0.58, 0.18, 0.22, hair, 0, 1.83, -0.34);
+  } else if (c.hairStyle === "ponytail") {
+    hairSides(0.3, 0.18);
+    block(0.72, 0.2, 0.66, hair, 0, 2.43, -0.02); fringe("swept");
+    block(0.28, 0.26, 0.25, hair, 0.28, 2.2, -0.42);
+    block(0.22, 0.62, 0.22, hair, 0.3, 1.78, -0.5);
+    block(0.25, 0.1, 0.24, accent, 0.3, 2.06, -0.5);
+  } else if (c.hairStyle === "bun") {
+    hairBack(); hairSides(0.28, 0.18);
+    block(0.78, 0.2, 0.68, hair, 0, 2.43, -0.01); fringe("flat");
+    block(0.34, 0.3, 0.32, hair, 0, 2.66, -0.28);
+  } else if (c.hairStyle === "afro") {
+    hairBack();
+    for (const x of [-0.34, -0.17, 0, 0.17, 0.34]) for (const z of [-0.2, 0, 0.2]) block(0.2, 0.2, 0.2, hair, x, 2.47, z);
+    hairSides(0.34, 0.2);
+  } else if (c.hairStyle === "mohawk") {
+    hairBack(); hairSides(0.2, 0.15);
+    block(0.22, 0.34, 0.68, hair, 0, 2.58, -0.01);
+    for (const z of [-0.24, -0.06, 0.12, 0.28]) block(0.2, 0.14, 0.18, hair, 0, 2.78, z);
+  } else if (c.hairStyle === "sidepart") {
+    hairBack(); hairSides(0.25, 0.16);
+    block(0.78, 0.2, 0.68, hair, 0, 2.43, -0.01); fringe("swept");
+    block(0.24, 0.12, 0.32, hair, 0.27, 2.31, 0.12);
+  } else if (c.hairStyle === "twinbun") {
+    hairBack(); hairSides(0.38, 0.2);
+    block(0.76, 0.18, 0.66, hair, 0, 2.42, -0.01); fringe("flat");
+    for (const x of [-0.3, 0.3]) {
+      block(0.28, 0.28, 0.28, hair, x, 2.64, -0.2);
+      block(0.12, 0.1, 0.12, accent, x, 2.78, -0.2);
+    }
+  } else if (c.hairStyle === "braids") {
+    hairBack(); block(0.76, 0.2, 0.68, hair, 0, 2.43, -0.01); fringe("flat");
+    for (const side of [-1, 1]) {
+      for (let segment = 0; segment < 5; segment++) block(0.17, 0.2, 0.19, hair, side * 0.37, 2.17 - segment * 0.19, 0.02);
+      block(0.2, 0.1, 0.2, accent, side * 0.37, 1.16, 0.02);
+    }
+  } else if (c.hairStyle === "undercut") {
+    hairBack();
+    for (const side of [-1, 1]) block(0.11, 0.18, 0.58, dark, side * 0.35, 2.36, -0.01);
+    block(0.52, 0.22, 0.68, hair, -0.1, 2.48, -0.01); fringe("swept");
+  }
+
+  // Pixel sleeves, cuffs and hands. Fingers are individual voxel blocks.
   const arms: THREE.Group[] = [];
   for (const side of [-1, 1]) {
     const arm = new THREE.Group();
-    arm.position.set(side * (c.genderStyle === "feminine" ? 0.41 : 0.43), 1.37, 0);
+    arm.position.set(side * (feminine ? 0.41 : 0.43), 1.37, 0);
     const sleeveMaterial = c.outfitStyle === "jacket" ? accent : shirt;
-    const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.58, 0.34), sleeveMaterial);
-    sleeve.position.y = -0.24;
-    arm.add(sleeve);
-    const hand = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.2, 0.24), skin);
-    hand.position.set(side * 0.015, -0.61, 0.015);
-    arm.add(hand);
-    root.add(arm);
-    arms.push(arm);
+    const sleeve = new THREE.Mesh(new THREE.BoxGeometry(armWidth, 0.58, 0.34), sleeveMaterial);
+    sleeve.position.y = -0.24; arm.add(sleeve);
+    const cuff = new THREE.Mesh(new THREE.BoxGeometry(armWidth + 0.02, 0.08, 0.36), c.outfitStyle === "jacket" ? dark : shirt);
+    cuff.position.y = -0.5; arm.add(cuff);
+    if (handStyle === "mitten") {
+      const hand = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.23, 0.25), skin);
+      hand.position.set(side * 0.015, -0.64, 0.015); arm.add(hand);
+    } else if (handStyle === "glove") {
+      const hand = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.22, 0.25), accent);
+      hand.position.set(side * 0.015, -0.64, 0.015); arm.add(hand);
+      const palm = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.1, 0.26), skin);
+      palm.position.set(side * 0.015, -0.69, 0.025); arm.add(palm);
+    } else {
+      const palm = new THREE.Mesh(new THREE.BoxGeometry(handStyle === "block" ? 0.22 : 0.2, 0.18, 0.25), skin);
+      palm.position.set(side * 0.015, -0.64, 0.015); arm.add(palm);
+      if (handStyle === "fingers") {
+        for (let finger = 0; finger < 4; finger++) {
+          const digit = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.11 + (finger % 2) * 0.02, 0.12), skin);
+          digit.position.set(-0.07 + finger * 0.047, -0.77 - (finger % 2) * 0.01, 0.06); arm.add(digit);
+        }
+        const thumb = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.12, 0.12), skin);
+        thumb.position.set(side * 0.13, -0.67, 0.04); arm.add(thumb);
+      }
+    }
+    root.add(arm); arms.push(arm);
   }
 
   // Optional second slot: wearable accessories can combine with head/face accessories.

@@ -57,3 +57,17 @@ test("overall leaderboard aggregates the official point ledger for the active se
   assert.match(edge, /totals\.set\(event\.player_id,\(totals\.get\(event\.player_id\)\?\?0\)\+event\.points_delta\)/);
   assert.match(edge, /myRank:myIndex>=0\?myIndex\+1:null/);
 });
+
+
+test("profile total points and overall Hall of Fame use the same active-season ledger while history stays complete", async () => {
+  const profile = await readFile(new URL("../app/profile/page.tsx", import.meta.url), "utf8");
+  const edge = await readFile(new URL("../supabase/functions/leaderboard/index.ts", import.meta.url), "utf8");
+  assert.match(profile, /from\("universe_seasons"\)[\s\S]*?eq\("status","active"\)/);
+  assert.match(profile, /select\("points_delta,activity_type,reason,created_at,season_id,id"\)/);
+  assert.match(profile, /events\.filter\(event=>event\.season_id===activeSeason\.id\)/);
+  assert.match(profile, /Poin musim aktif/);
+  assert.match(edge, /from\("player_point_events"\)[\s\S]*?eq\("season_id",activeSeason\.id\)/);
+  assert.match(edge, /totals\.set\(event\.player_id,\(totals\.get\(event\.player_id\)\?\?0\)\+event\.points_delta\)/);
+  const historyQuery = profile.slice(profile.indexOf('from("player_point_events")'), profile.indexOf('if(pageError)'));
+  assert.doesNotMatch(historyQuery, /eq\("season_id"/);
+});

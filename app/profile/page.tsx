@@ -12,16 +12,17 @@ export default async function PlayerProfilePage({searchParams}:ProfilePageProps)
  const {saved,error:formError}=await searchParams,supabase=await createClient(),{data}=await supabase.auth.getClaims(),userId=data?.claims?.sub;
  if(typeof userId!=="string")redirect("/login");
  const {data:profile,error}=await supabase.from("game_profiles").select("username,display_name,avatar_key,avatar_config,role,class_id,class:game_classes(name,school_name)").eq("id",userId).maybeSingle();
- const pointEvents:{points_delta:number;activity_type:string;reason:string;created_at:string}[]=[];
+ const {data:activeSeason,error:seasonError}=await supabase.from("universe_seasons").select("id,name").eq("status","active").maybeSingle();
+ const pointEvents:{points_delta:number;activity_type:string;reason:string;created_at:string;season_id:string|null}[]=[];
  let pointHistoryError=false;
  for(let from=0;;from+=1000){
-  const {data:page,error:pageError}=await supabase.from("player_point_events").select("points_delta,activity_type,reason,created_at,id").eq("player_id",userId).order("created_at",{ascending:false}).order("id",{ascending:false}).range(from,from+999);
+  const {data:page,error:pageError}=await supabase.from("player_point_events").select("points_delta,activity_type,reason,created_at,season_id,id").eq("player_id",userId).order("created_at",{ascending:false}).order("id",{ascending:false}).range(from,from+999);
   if(pageError){pointHistoryError=true;break;}
-  pointEvents.push(...(page??[]).map(({points_delta,activity_type,reason,created_at})=>({points_delta,activity_type,reason,created_at})));
+  pointEvents.push(...(page??[]).map(({points_delta,activity_type,reason,created_at,season_id})=>({points_delta,activity_type,reason,created_at,season_id})));
   if(!page||page.length<1000)break;
  }
  if(error||!profile)return <main className="auth-shell"><section className="auth-card"><span className="eyebrow">AKUN BELUM SIAP</span><h1>Profil pemain belum tersedia</h1><p className="auth-description">Hubungi pengelola untuk menyelesaikan penyiapan akun Grisan Universe.</p><form action={logoutPlayer}><button className="auth-submit" type="submit">Keluar dari akun</button></form></section></main>;
- const currentAvatar=avatars.find(a=>a.key===profile.avatar_key)??avatars[0],events=pointEvents,totalPoints=events.reduce((sum,event)=>sum+event.points_delta,0);
+ const currentAvatar=avatars.find(a=>a.key===profile.avatar_key)??avatars[0],events=pointEvents,totalPoints=activeSeason&&!seasonError?events.filter(event=>event.season_id===activeSeason.id).reduce((sum,event)=>sum+event.points_delta,0):null;
  const avatarConfig=(profile.avatar_config??{genderStyle:"masculine",skinColor:"#f5c49e",hairStyle:"short",hairColor:"#49352e",eyeColor:"#3b5273",shirtColor:"#ff875f",pantsColor:"#344b70",shoeColor:"#f7f8ff",outfitStyle:"tee",accessory:"cap",accessoryColor:"#ffd45c"}) as AvatarConfig;
 
  return <main className="auth-shell profile-workspace"><section className="auth-card profile-card profile-edit-card profile-wide-card">
@@ -29,7 +30,7 @@ export default async function PlayerProfilePage({searchParams}:ProfilePageProps)
   <Link className="profile-return-lounge" href="/lounge">← Kembali ke Lounge</Link>
   <span className="eyebrow">PLAYER PROFILE</span><h1>Kenali Explorer-mu</h1><p className="auth-description">Bangun karakter khasmu. Pilih gaya, rambut, pakaian, warna, dan aksesori; semua pilihan bebas dipadukan.</p>
   {saved==="1"?<p className="profile-success" role="status">Profil berhasil diperbarui.</p>:null}{formError?<p className="auth-error" role="alert">Nama atau pilihan avatar belum sesuai. Coba periksa kembali.</p>:null}
-  <div className="player-record-summary"><div><span>Kelas</span><strong>{profile.class?.name??"Belum ditentukan"}</strong><small>{profile.class?.school_name??"Hubungi pengelola untuk penempatan kelas"}</small></div><div><span>Total poin</span><strong>{pointHistoryError?"—":totalPoints.toLocaleString("id-ID")}</strong><small>poin terkumpul</small></div></div>
+  <div className="player-record-summary"><div><span>Kelas</span><strong>{profile.class?.name??"Belum ditentukan"}</strong><small>{profile.class?.school_name??"Hubungi pengelola untuk penempatan kelas"}</small></div><div><span>Poin musim aktif</span><strong>{pointHistoryError||totalPoints===null?"—":totalPoints.toLocaleString("id-ID")}</strong><small>{activeSeason?.name??"Musim belum tersedia"}</small></div></div>
   <div className="profile-content-grid"><form className="auth-form profile-form" action={updatePlayerProfile}><label htmlFor="displayName">Nama tampilan</label><input id="displayName" name="displayName" type="text" minLength={1} maxLength={40} defaultValue={profile.display_name} required/>
    <input type="hidden" name="avatarKey" value={currentAvatar.key}/>
    <p className="profile-avatar-help">Ubah penampilan dan lihat hasil karakter 3D secara langsung. Simpan jika sudah cocok.</p>
