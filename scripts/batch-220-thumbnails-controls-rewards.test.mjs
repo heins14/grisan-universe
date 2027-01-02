@@ -46,16 +46,12 @@ test("Lounge cards render the per-game artwork instead of emoji-only placeholder
   assert.match(css, /safe-area/);
 });
 
-test("Aethelgard 2D uses a left-side pointer joystick and an independent right-side action button", async () => {
+test("Aethelgard 2D retains its original D-pad and independent interaction button", async () => {
   const html = await read("../public/games/aethelgard-edu-rpg.html");
-  assert.match(html, /id="mobileJoystick"/);
-  assert.match(html, /id="mobileInteractButton"/);
-  assert.match(html, /left:max\(12px,env\(safe-area-inset-left\)\)/);
-  assert.match(html, /right:max\(14px,env\(safe-area-inset-right\)\)/);
-  assert.match(html, /setPointerCapture\(event\.pointerId\)/);
-  assert.match(html, /pointercancel/);
-  assert.match(html, /lostpointercapture/);
-  assert.doesNotMatch(html, /class="dpad-btn/);
+  assert.match(html, /data-dir="up"/);
+  assert.match(html, /class="dpad-btn/);
+  assert.match(html, /onclick="handleInteract\(\)"/);
+  assert.doesNotMatch(html, /id="mobileJoystick"/);
 });
 
 test("Fraction.io joystick and boost support independent multi-touch pointer lifecycles", async () => {
