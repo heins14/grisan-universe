@@ -117,8 +117,9 @@ test("Misi Pulau keeps its joystick and camera controls independent and inside n
   const css = await read("../app/globals.css");
   assert.match(world, /joystickPointerId/);
   assert.match(world, /setPointerCapture/);
-  assert.match(world, /onPointerCancel/);
-  assert.match(world, /onLostPointerCapture/);
+  assert.match(world, /addEventListener\("pointercancel",joystickEnd\)/);
+  assert.match(world, /addEventListener\("lostpointercapture",joystickEnd\)/);
+  assert.match(world, /addEventListener\("pointercancel",cameraPointerEnd\)/);
   assert.match(world, /cameraPointers/);
   assert.match(css, /\.misi-pulau-joystick\{left:max\(18px,env\(safe-area-inset-left\)\)/);
   assert.match(css, /@media\(max-width:360px\)/);
