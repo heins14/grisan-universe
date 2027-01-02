@@ -248,6 +248,61 @@ test("Tantangan Ingatan room integration remains external to the original 3D mem
 });
 
 
+
+test("Kotak Ilmu Racing V1 shares score, coins, quiz progress and lifecycle without changing its controls", async () => {
+  const nodes = {
+    "hud-score": node("000321"),
+    "hud-coins": node("6"),
+    "hud-quiz-pos": node("1"),
+    "select-screen": node("", false),
+    "pause-screen": node("", true),
+    "result-screen": node("", true),
+  };
+  const result = await bootAdapter("kotak-ilmu-racing-v1", nodes);
+  assert.deepEqual({ ...result.sent[0].data }, {
+    kind: "runner-progress", score: 321, coins: 6, progress: 1, lives: null, status: "ready",
+  });
+
+  nodes["select-screen"].classList.contains = () => true;
+  result.tick();
+  assert.equal(result.sent.at(-1).data.status, "playing");
+  nodes["hud-score"].textContent = "000654";
+  nodes["hud-coins"].textContent = "11";
+  nodes["hud-quiz-pos"].textContent = "3";
+  result.tick();
+  assert.deepEqual({
+    score: result.sent.at(-1).data.score,
+    coins: result.sent.at(-1).data.coins,
+    progress: result.sent.at(-1).data.progress,
+  }, { score: 654, coins: 11, progress: 3 });
+
+  nodes["pause-screen"].classList.contains = (name) => name !== "hidden";
+  result.tick();
+  assert.equal(result.sent.at(-1).data.status, "paused");
+  nodes["pause-screen"].classList.contains = (name) => name === "hidden";
+  nodes["result-screen"].classList.contains = (name) => name !== "hidden";
+  result.tick();
+  assert.equal(result.sent.at(-1).data.status, "finished");
+  result.adapter.stop();
+});
+
+test("Kotak Ilmu Racing V1 room integration preserves its original game source", async () => {
+  const page = await read("../app/games/play/[slug]/page.tsx");
+  const room = await read("../app/lounge/room.tsx");
+  const lobby = await read("../supabase/functions/racing-lobby/index.ts");
+  const migration = await read("../supabase/migrations/20270102070000_enable_kotak_ilmu_racing_v1_rooms.sql");
+  const game = await read("../public/games/kotak-ilmu-racing-3d.html");
+  assert.ok(page.includes('"kotak-ilmu-racing-v1"'));
+  assert.ok(room.includes('"tantangan-ingatan", "kotak-ilmu-racing-v1", "kotak-ilmu-racing-v2"'));
+  assert.ok(lobby.includes('"tantangan-ingatan", "kotak-ilmu-racing-v1", "kotak-ilmu-racing-v2"'));
+  assert.match(migration, /active_solo_attempt/);
+  assert.match(migration, /kotak-ilmu-racing-v1/);
+  assert.doesNotMatch(game, /runner-room-progress-adapter|GrisanUniverseRoom/);
+  for (const id of ["hud-score", "hud-coins", "hud-quiz-pos", "select-screen", "pause-screen", "result-screen"]) {
+    assert.ok(game.includes('id="' + id + '"'), "missing HUD id " + id);
+  }
+});
+
 test("Kotak Ilmu Racing V2 shares score, coins, quiz progress and lifecycle without changing its controls", async () => {
   const nodes = {
     "hud-score": node("000123"),
