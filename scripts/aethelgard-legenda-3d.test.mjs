@@ -60,6 +60,12 @@ for (const game of games) {
       assert.match(integrated, /requestFullscreen\(\)/);
       assert.match(integrated, /exitFullscreen\(\)/);
       assert.match(integrated, /screen\.orientation\.lock\('landscape'\)/);
+      assert.match(integrated, /#hud\s*\{[^}]*z-index:\s*40\s*!important/);
+      assert.match(integrated, /#hud > div:first-child > div:nth-child\(3\) > div:first-child\s*\{[^}]*position:\s*fixed\s*!important[^}]*z-index:\s*82\s*!important/);
+      assert.match(integrated, /#btn-focus, #btn-pause\s*\{[^}]*visibility:\s*visible\s*!important[^}]*pointer-events:\s*auto\s*!important/);
+      assert.match(integrated, /#hud > div:first-child > div:nth-child\(3\) > div:nth-child\(2\)\s*\{[^}]*position:\s*fixed\s*!important[^}]*z-index:\s*76\s*!important/);
+      assert.match(integrated, /#minimap\s*\{[^}]*display:\s*block\s*!important[^}]*visibility:\s*visible\s*!important/);
+      assert.match(integrated, /@media \(max-width: 640px\) and \(orientation: landscape\) and \(max-height: 500px\)/);
       assert.match(integrated, /dataset\.focusFallback = 'true'/);
       assert.match(integrated, /@media \(max-width: 640px\)/);
       assert.match(integrated, /#joystick-zone\s*\{[\s\S]*?width: clamp\(88px, 25vw, 102px\);[\s\S]*?left: max\(6px, env\(safe-area-inset-left\)\) !important;[\s\S]*?right: auto !important;[\s\S]*?touch-action: none;/);
