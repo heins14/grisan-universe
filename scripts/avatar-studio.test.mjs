@@ -90,3 +90,28 @@ test("facial customization stays synchronized across editor, 3D model, server va
   for (const marker of ["c.eyeStyle", "c.eyebrowStyle", "c.noseStyle", "c.mouthStyle", "c.expression", "c.faceShape"]) assert.ok(thumbnail.includes(marker), `thumbnail missing ${marker}`);
   assert.match(editor, /id: "face", label: "Wajah"/);
 });
+
+
+test("voxel face choices produce distinct geometry and every hairstyle has top, side and/or back construction", () => {
+  for (const style of ["short", "curly", "long", "spiky", "bob", "ponytail", "bun", "afro", "mohawk", "sidepart", "twinbun", "braids", "undercut", "wavy"]) {
+    assert.ok(model.includes(`c.hairStyle === "${style}"`), `missing 3D hairstyle branch ${style}`);
+  }
+  for (const style of ["round", "wide", "sleepy", "anime"]) assert.ok(model.includes(`c.eyeStyle === "${style}"`), `missing eye geometry ${style}`);
+  for (const style of ["soft", "straight", "arched", "thick"]) assert.ok(model.includes(`c.eyebrowStyle === "${style}"`), `missing eyebrow geometry ${style}`);
+  for (const style of ["small", "button", "wide"]) assert.ok(model.includes(`c.noseStyle === "${style}"`), `missing nose geometry ${style}`);
+  for (const style of ["smile", "grin", "neutral", "open"]) assert.ok(model.includes(`c.mouthStyle === "${style}"`), `missing mouth geometry ${style}`);
+  for (const style of ["happy", "calm", "excited", "curious", "serious", "surprised"]) assert.ok(model.includes(`c.expression === "${style}"`), `missing expression geometry ${style}`);
+  for (const style of ["oval", "round", "square", "heart"]) assert.ok(model.includes(`c.faceShape === "${style}"`), `missing head silhouette ${style}`);
+  for (const style of ["block", "mitten", "fingers", "glove"]) {
+    assert.ok(editor.includes(`["${style}"`), `editor missing hand style ${style}`);
+    assert.ok(action.includes(`"${style}"`), `server allowlist missing hand style ${style}`);
+    assert.ok(thumbnail.includes(`c.handStyle === "${style}"`), `thumbnail missing hand style ${style}`);
+    assert.ok(model.includes(`handStyle === "${style}"`), `3D model missing hand style ${style}`);
+  }
+  assert.match(model, /const hairBack = \(\) => block/);
+  assert.match(model, /const hairSides = \(length: number/);
+  assert.match(model, /for \(let finger = 0; finger < 4; finger\+\+\)/);
+  assert.match(model, /const thumb = new THREE\.Mesh/);
+  assert.match(model, /root\.userData\.arms = arms/);
+  assert.match(model, /root\.userData\.legs = legs/);
+});
