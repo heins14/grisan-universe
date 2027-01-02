@@ -39,7 +39,7 @@ test("Lounge discovery follows the enabled Universe catalogue", () => {
 });
 
 test("only games with an explicit room link advertise MAIN BERSAMA", () => {
-  assert.ok(room.includes("{game.roomHref ? <Link className=\"lounge-world-room-link\""));
+  assert.ok(room.includes("{game.roomHref ? <Link className=\\"lounge-world-room-link\\""));
   assert.ok(room.includes("Tombol MAIN membuka permainan mandiri"));
 });
 
@@ -49,4 +49,19 @@ test("leaderboard API accepts only Universe and class scopes and never returns s
   assert.ok(!leaderboardApi.includes("school_name"));
   assert.ok(!leaderboardApi.includes("schoolName"));
   assert.ok(leaderboardApi.includes('scopeLabel:scope==="global"?"Global":(myClass?.name??"Kelas")'));
+});
+
+test("standalone Hall of Fame labels active-season points accurately", () => {
+  assert.ok(fullPage.includes('season?: { id: string; name: string; startsAt: string }'));
+  assert.ok(fullPage.includes("Musim aktif:"));
+  assert.ok(fullPage.includes("TOTAL POIN MUSIM"));
+  assert.ok(!fullPage.includes("TOTAL POIN AKUN"));
+  assert.ok(fullPage.includes("ledger hadiah resmi seluruh permainan pada musim aktif"));
+});
+
+test("leaderboard API totals only point events assigned to the active season", () => {
+  assert.ok(leaderboardApi.includes('.from("universe_seasons").select("id,name,starts_at").eq("status","active")'));
+  assert.ok(leaderboardApi.includes('.from("player_point_events").select("id,player_id,points_delta").eq("season_id",activeSeason.id)'));
+  assert.ok(leaderboardApi.includes("for(const event of eventResult.data??[])totals.set"));
+  assert.ok(leaderboardApi.includes("season:{id:activeSeason.id,name:activeSeason.name,startsAt:activeSeason.starts_at}"));
 });
