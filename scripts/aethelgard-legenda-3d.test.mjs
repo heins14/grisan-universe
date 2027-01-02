@@ -36,20 +36,33 @@ for (const game of games) {
       const integratedEnd = integrated.indexOf(hudEnd, integratedStart);
       assert.ok(originalStart >= 0 && integratedStart >= 0 && originalEnd > originalStart && integratedEnd > integratedStart);
       const normalizeApprovedSource = (source) => source
+        .replace(/(\.ult-glow \{ animation: pulseGlow 1\.6s infinite;)[\s\S]*?(?=\n  <\/style>)/, "$1\n    __APPROVED_MOBILE_HUD_STYLES__")
         .replace(/<div id="hud"[\s\S]*?<!-- MODAL KUIS MATEMATIKA/, "__APPROVED_HUD_MARKUP__")
         .replace(/\/\/ Input Virtual Joystick[\s\S]*?(?=\n\s*\/\/ Minimap Radar Canvas)/, "__APPROVED_MULTITOUCH_INPUT__")
-        .replace(/const jungleDefs = \[[\s\S]*?\n\s*\];/, "__APPROVED_JUNGLE_POPULATION__");
+        .replace(/const jungleDefs = \[[\s\S]*?\n\s*\];/, "__APPROVED_JUNGLE_POPULATION__")
+        .replace(/const focusButton = document\.getElementById\('btn-focus'\);[\s\S]*?document\.getElementById\('btn-pause'\)\.addEventListener\('click', \(\) => setPaused\(!isPaused\)\);|document\.getElementById\('btn-pause'\)\.addEventListener\('click', \(\) => setPaused\(!isPaused\)\);/, "__APPROVED_FULLSCREEN_FOCUS_CONTROL__");
       assert.equal(normalizeApprovedSource(integrated), normalizeApprovedSource(original),
-        "only approved HUD markup, joystick input, and jungle spawn definitions may differ");
+        "only approved mobile CSS, HUD markup, joystick input, and jungle spawn definitions may differ");
       const normalizeApprovedGameplayChanges = (script) => script
         .replace(/\/\/ Input Virtual Joystick[\s\S]*?(?=\n\s*\/\/ Minimap Radar Canvas)/, "__APPROVED_MULTITOUCH_INPUT__")
-        .replace(/const jungleDefs = \[[\s\S]*?\n\s*\];/, "__APPROVED_JUNGLE_POPULATION__");
+        .replace(/const jungleDefs = \[[\s\S]*?\n\s*\];/, "__APPROVED_JUNGLE_POPULATION__")
+        .replace(/const focusButton = document\.getElementById\('btn-focus'\);[\s\S]*?document\.getElementById\('btn-pause'\)\.addEventListener\('click', \(\) => setPaused\(!isPaused\)\);|document\.getElementById\('btn-pause'\)\.addEventListener\('click', \(\) => setPaused\(!isPaused\)\);/, "__APPROVED_FULLSCREEN_FOCUS_CONTROL__");
       const originalScripts = [...original.matchAll(/<script\b[\s\S]*?<\/script>/g)].map(x => normalizeApprovedGameplayChanges(x[0]));
       const integratedScripts = [...integrated.matchAll(/<script\b[\s\S]*?<\/script>/g)].map(x => normalizeApprovedGameplayChanges(x[0]));
       assert.deepEqual(integratedScripts, originalScripts,
         "only the approved joystick input block and jungle spawn definitions may differ in runtime scripts");
       assert.match(integrated, /id="joystick-zone"[^>]*w-24 h-24/);
       assert.match(integrated, /id="btn-mute"[^>]*fixed top-1\/2 right-2/);
+      assert.match(integrated, /@media \(max-width: 640px\)/);
+      assert.match(integrated, /id="btn-focus"/);
+      assert.match(integrated, /requestFullscreen\(\)/);
+      assert.match(integrated, /exitFullscreen\(\)/);
+      assert.match(integrated, /left: max\(10vw, env\(safe-area-inset-left\)\)/);
+      assert.match(integrated, /right: max\(10vw, env\(safe-area-inset-right\)\)/);
+      assert.match(integrated, /#minimap\s*\{[\s\S]*?width: clamp\(52px, 15vw, 64px\)/);
+      assert.match(integrated, /#btn-atk\s*\{[\s\S]*?width: 52px/);
+      assert.match(integrated, /#joystick-zone\s*\{[\s\S]*?width: clamp\(78px, 24vw, 92px\)/);
+      assert.match(integrated, /@media \(max-height: 500px\) and \(max-width: 900px\)/);
       assert.match(integrated, /addEventListener\('pointerdown'/);
       assert.match(integrated, /setPointerCapture\(e\.pointerId\)/);
       assert.match(integrated, /joyPointerId/);
@@ -74,4 +87,10 @@ test("both original 3D games remain separate catalogue entries", async () => {
   assert.match(catalog, /id: "legenda-pecahan-3d",/);
   assert.match(catalog, /href: "\/games\/play\/legenda-pecahan-3d\?launch=/);
   assert.match(catalog, /id: "aethelgard-edu-rpg",/);
+});
+
+
+test("Legenda Pecahan hides the floating Universe announcement while playing", async () => {
+  const wrapper = await read("../app/games/play/[slug]/page.tsx");
+  assert.match(wrapper, /slug === "legenda-pecahan-3d"\s*\?\s*<style>\{".universe-broadcast-widget\{display:none!important\}"\}<\/style>/);
 });
