@@ -64,6 +64,147 @@
       50% { box-shadow: 0 0 28px rgba(250,204,21,0.95); }
     }
     .ult-glow { animation: pulseGlow 1.6s infinite; }
+
+    /* Tata letak HUD Legenda Pecahan untuk layar HP; desktop/tablet tetap memakai ukuran asal. */
+    @media (max-width: 640px) {
+      #hud > div:first-child {
+        position: relative;
+        min-height: 78px;
+        padding: 5px 6px;
+        gap: 4px;
+        align-items: flex-start;
+      }
+      #hud > div:first-child > div:first-child {
+        width: clamp(126px, 39vw, 148px);
+        padding: 6px;
+        border-width: 1px;
+        border-radius: 12px;
+      }
+      #hud-lvl { font-size: 9px; padding: 1px 5px; }
+      #hud-hero-name { font-size: 10px; }
+      #hud-shield-tag { font-size: 8px; }
+      #hud > div:first-child > div:first-child > div:nth-child(2) {
+        height: 10px;
+        margin-bottom: 3px;
+      }
+      #hud-hp-text { font-size: 8px; }
+      #hud > div:first-child > div:first-child > div:nth-child(4) {
+        gap: 2px;
+        font-size: 8px;
+        line-height: 1.15;
+      }
+      #hud > div:first-child > div:nth-child(2) {
+        position: absolute;
+        top: 83px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 11;
+        width: max-content;
+        max-width: calc(100vw - 16px);
+        gap: 2px;
+      }
+      #hud > div:first-child > div:nth-child(2) > div:first-child {
+        gap: 7px;
+        padding: 3px 8px;
+        border-width: 1px;
+        font-size: 10px;
+      }
+      #hud-score-blue, #hud-score-red { font-size: 10px; }
+      #hud-timer { font-size: 10px; }
+      #hud-mp-badge { font-size: 8px; padding: 1px 7px; }
+      #hud > div:first-child > div:nth-child(3) {
+        gap: 4px;
+      }
+      #btn-pause {
+        width: 29px;
+        height: 29px;
+        border-width: 1px;
+        border-radius: 9px;
+        font-size: 11px;
+      }
+      #hud > div:first-child > div:nth-child(3) > div:nth-child(2) {
+        padding: 2px;
+        border-width: 1px;
+        border-radius: 10px;
+      }
+      #minimap {
+        width: clamp(52px, 15vw, 64px);
+        height: clamp(52px, 15vw, 64px);
+        border-radius: 7px;
+      }
+      #btn-mute {
+        top: 47%;
+        right: 5px;
+        width: 28px;
+        height: 28px;
+        border-width: 1px;
+        border-radius: 9px;
+        font-size: 11px;
+      }
+      #toast-box { top: 122px; max-width: calc(100vw - 24px); }
+      #toast-text { font-size: 10px; padding: 4px 9px; white-space: normal; text-align: center; }
+      #joystick-zone {
+        width: clamp(78px, 24vw, 92px);
+        height: clamp(78px, 24vw, 92px);
+        left: max(7px, env(safe-area-inset-left));
+        bottom: max(8px, env(safe-area-inset-bottom));
+        border-width: 1px;
+      }
+      #joystick-knob {
+        width: clamp(30px, 9vw, 36px);
+        height: clamp(30px, 9vw, 36px);
+      }
+      #hud > div:first-child ~ div.pointer-events-auto.fixed.bottom-2 {
+        width: clamp(126px, 38vw, 144px);
+        height: clamp(126px, 38vw, 144px);
+        right: max(7px, env(safe-area-inset-right));
+        bottom: max(8px, env(safe-area-inset-bottom));
+      }
+      #btn-recall { width: 30px; height: 30px; font-size: 9px; }
+      #btn-s1, #btn-s2 { width: 35px; height: 35px; font-size: 10px; }
+      #btn-s1 { bottom: 42px; left: 1px; }
+      #btn-s2 { top: 7px; left: 37px; }
+      #btn-ult { width: 40px; height: 40px; top: 3px; right: 0; font-size: 10px; }
+      #btn-atk { width: 52px; height: 52px; border-width: 3px; }
+      #btn-atk > span:first-child { font-size: 19px; }
+      #btn-atk > span:last-child { font-size: 8px; margin-top: 0; }
+      #btn-recall > span:first-child { font-size: 11px; }
+      #btn-s1 > span:first-child, #btn-s2 > span:first-child { font-size: 13px; }
+      #cd-s1, #cd-s2, #cd-ult { font-size: 8px; }
+      #death-overlay > div { padding: 14px 18px; border-width: 2px; border-radius: 18px; }
+      #death-overlay .text-3xl { font-size: 22px; }
+      #death-overlay .text-xl { font-size: 16px; }
+    }
+    @media (max-width: 380px) {
+      #hud > div:first-child > div:first-child { width: 124px; }
+      #hud > div:first-child > div:nth-child(2) { top: 80px; }
+      #minimap { width: 50px; height: 50px; }
+      #joystick-zone { width: 76px; height: 76px; }
+      #joystick-knob { width: 29px; height: 29px; }
+      #hud > div:first-child ~ div.pointer-events-auto.fixed.bottom-2 {
+        width: 122px;
+        height: 122px;
+      }
+      #btn-atk { width: 48px; height: 48px; }
+      #btn-ult { width: 37px; height: 37px; }
+      #btn-s1, #btn-s2 { width: 32px; height: 32px; }
+      #btn-s1 { bottom: 39px; }
+      #btn-s2 { left: 34px; }
+      #btn-recall { width: 28px; height: 28px; }
+    }
+    @media (max-height: 500px) and (max-width: 900px) {
+      #hud > div:first-child { min-height: 62px; }
+      #hud > div:first-child > div:nth-child(2) { top: 65px; }
+      #toast-box { top: 96px; }
+      #joystick-zone { width: 68px; height: 68px; }
+      #joystick-knob { width: 27px; height: 27px; }
+      #hud > div:first-child ~ div.pointer-events-auto.fixed.bottom-2 {
+        width: 116px;
+        height: 116px;
+      }
+      #btn-atk { width: 46px; height: 46px; }
+      #btn-ult { width: 35px; height: 35px; }
+    }
   </style>
 </head>
 <body>
