@@ -42,3 +42,21 @@ test("school metadata is hidden from player manager and class API projections", 
   assert.match(backend, /select\("school_name"\)\.order\("created_at",\{ascending:true\}\)/);
   assert.match(backend, /const schoolName=existingClass\?\.school_name\?\?"Sekolah Utama"/);
 });
+
+
+test("selected player reset uses the existing targeted PIN endpoint and supports up to 100 selected codes", () => {
+  assert.match(source, /selectedUsernames=useState<string\\[]>\\(\\[\\]\\)/);
+  assert.match(source, /Pilih semua di halaman ini/);
+  assert.match(source, /Reset PIN peserta terpilih/);
+  assert.match(source, /action:"reset-passwords",players:selectedUsernames\\.map\\(username=>\\(\\{username\\}\\)\\)\\)/);
+  assert.match(source, /current\\.length>=100/);
+});
+
+test("additional administrators are provisioned server-side with an admin profile and rollback on profile failure", () => {
+  assert.match(source, /Tambah pengelola \\/ admin/);
+  assert.match(source, /action:"create-admin"/);
+  assert.match(backend, /if\\(body\\.action==="create-admin"\\)/);
+  assert.match(backend, /role:"admin",class_id:null/);
+  assert.match(backend, /account_type:"admin"/);
+  assert.match(backend, /await admin\\.auth\\.admin\\.deleteUser\\(created\\.user\\.id\\)/);
+});
