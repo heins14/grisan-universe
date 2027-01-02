@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { normalizeMessageText } from "../_shared/message-validation.js";
-import { validateRoomGameEvent } from "../../../lib/games/room-game-protocol.mjs";
+import { validateRoomGameEvent } from "../_shared/room-game-protocol.mjs";
 
 // Keep this server-side allowlist aligned with lib/games/room-catalog.json.
 const SELECTABLE_ROOM_GAME_SLUGS = new Set(["grisan-circuit", "misi-pulau", "dikejar-macan", "charlie-sirkus-3d"]);
