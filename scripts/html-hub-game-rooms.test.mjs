@@ -15,12 +15,16 @@ test("HTML Hub Game room migration permits only the existing two games plus curr
   assert.match(fraction, /game_slug in \('grisan-circuit', 'misi-pulau', 'dikejar-macan', 'charlie-sirkus-3d', 'serpentine-3d', 'ular-pecahan-fraction-io'\)/);
   assert.match(fraction, /p_game_slug not in \('grisan-circuit', 'misi-pulau', 'dikejar-macan', 'charlie-sirkus-3d', 'serpentine-3d', 'ular-pecahan-fraction-io'\)/);
   assert.match(fraction, /active_solo_attempt/);
+  const memory = await read("../supabase/migrations/20270102050000_enable_tantangan_ingatan_rooms.sql");
+  assert.match(memory, /game_slug in \\('grisan-circuit', 'misi-pulau', 'dikejar-macan', 'charlie-sirkus-3d', 'serpentine-3d', 'ular-pecahan-fraction-io', 'tantangan-ingatan'\\)/);
+  assert.match(memory, /p_game_slug not in \\('grisan-circuit', 'misi-pulau', 'dikejar-macan', 'charlie-sirkus-3d', 'serpentine-3d', 'ular-pecahan-fraction-io', 'tantangan-ingatan'\\)/);
+  assert.match(memory, /active_solo_attempt/);
   assert.match(sql, /grant execute on function public\.create_racing_room\(text, uuid, smallint, text\)\s+to service_role/i);
 });
 
 test("lobby starts a shared HTML game with one room match id and broadcasts to members", async () => {
   const lobby = await read("../supabase/functions/racing-lobby/index.ts");
-  assert.match(lobby, /SELECTABLE_ROOM_GAME_SLUGS = new Set\(\["grisan-circuit", "misi-pulau", "dikejar-macan", "charlie-sirkus-3d", "serpentine-3d", "ular-pecahan-fraction-io"\]\)/);
+  assert.match(lobby, /SELECTABLE_ROOM_GAME_SLUGS = new Set\\(\\["grisan-circuit", "misi-pulau", "dikejar-macan", "charlie-sirkus-3d", "serpentine-3d", "ular-pecahan-fraction-io", "tantangan-ingatan"\\]\\)/);
   const start = lobby.slice(lobby.indexOf('if (action === "start_hub_game_room")'), lobby.indexOf('if (action === "start_misi_pulau")'));
   assert.match(start, /room\.hostPlayerId !== userId/);
   assert.match(start, /room\.players\.length < 2/);
@@ -51,7 +55,7 @@ test("shared-room game launch reuses the normal one-round result ledger and supp
 
 test("room catalog exposes both HTML games as playable shared-room choices", async () => {
   const catalog = JSON.parse(await read("../lib/games/room-catalog.json"));
-  for (const slug of ["dikejar-macan", "charlie-sirkus-3d", "serpentine-3d", "ular-pecahan-fraction-io"]) {
+  for (const slug of ["dikejar-macan", "charlie-sirkus-3d", "serpentine-3d", "ular-pecahan-fraction-io", "tantangan-ingatan"]) {
     assert.equal(catalog.find((game) => game.slug === slug)?.enabled, true);
   }
 });
