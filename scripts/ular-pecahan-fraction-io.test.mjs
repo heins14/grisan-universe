@@ -110,9 +110,9 @@ test("joystick, keyboard, boost, mute, and hint controls are available", () => {
 test("Fraction.io keeps its original local runtime while the Hub wrapper records final results", async () => {
   const catalog = await read("../app/games/catalog.ts");
   assert.ok(catalog.includes('href: "/games/play/ular-pecahan-fraction-io?launch='));
-  assert.ok(catalog.includes('href: "/games/ular-pecahan-fraction-io"'));
-  assert.ok(catalog.includes('href: "/games/ular-pecahan-fraction-io"'));
-  assert.ok(catalog.includes('href: "/games/ular-pecahan-fraction-io"'));
+  assert.ok(catalog.includes('href: "/games/play/ular-pecahan-fraction-io?launch='));
+  assert.ok(catalog.includes('href: "/games/play/ular-pecahan-fraction-io?launch='));
+  assert.ok(catalog.includes('href: "/games/play/ular-pecahan-fraction-io?launch='));
   assert.doesNotMatch(html, /supabase|fetch\(|XMLHttpRequest|GrisanUniverseResult/);
   const page = await read("../app/games/page.tsx");
   assert.match(page, /universeGames\.filter\(\(game\) => game\.enabled\)/);
