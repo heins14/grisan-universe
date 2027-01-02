@@ -6,8 +6,9 @@ import { buildAvatarModel, DEFAULT_AVATAR_CONFIG, type AvatarConfig } from "./av
 
 const groups = {
   genderStyle: { label: "Gaya karakter", items: [["masculine", "🧑", "Maskulin"], ["feminine", "👧", "Feminin"]] },
-  hairStyle: { label: "Model rambut", items: [["short", "✂️", "Pendek"], ["curly", "🌀", "Keriting"], ["long", "💇", "Panjang"], ["bob", "🌸", "Bob"], ["ponytail", "🎀", "Kuncir"], ["bun", "🍡", "Sanggul"], ["afro", "☁️", "Afro"], ["mohawk", "⚡", "Mohawk"], ["sidepart", "💈", "Belah samping"], ["twinbun", "🎀", "Dua sanggul"]] },
-  outfitStyle: { label: "Model pakaian", items: [["tee", "👕", "Kaos"], ["hoodie", "🧥", "Hoodie"], ["jacket", "🥼", "Jaket"], ["overalls", "👖", "Overall"], ["varsity", "🏫", "Varsity"], ["dress", "👗", "Gaun"], ["spacesuit", "🚀", "Baju astronot"], ["robe", "🧙", "Jubah"]] },
+  hairStyle: { label: "Model rambut", items: [["short", "✂️", "Pendek"], ["curly", "🌀", "Keriting"], ["long", "💇", "Panjang"], ["bob", "🌸", "Bob"], ["ponytail", "🎀", "Kuncir"], ["bun", "🍡", "Sanggul"], ["afro", "☁️", "Afro"], ["mohawk", "⚡", "Mohawk"], ["sidepart", "💈", "Belah samping"], ["twinbun", "🎀", "Dua sanggul"], ["braids", "🪢", "Kepang"], ["undercut", "💈", "Undercut"], ["wavy", "🌊", "Bergelombang"]] },
+  bottomStyle: { label: "Model pakaian bawahan", items: [["pants", "👖", "Celana panjang"], ["joggers", "🏃", "Jogger"], ["shorts", "🩳", "Celana pendek"], ["skirt", "👗", "Rok"], ["leggings", "🧘", "Legging"], ["cargo", "🧰", "Cargo"]] },
+  outfitStyle: { label: "Model pakaian atasan", items: [["tee", "👕", "Kaos"], ["hoodie", "🧥", "Hoodie"], ["jacket", "🥼", "Jaket"], ["overalls", "👖", "Overall"], ["varsity", "🏫", "Varsity"], ["dress", "👗", "Gaun"], ["spacesuit", "🚀", "Baju astronot"], ["robe", "🧙", "Jubah"]] },
   accessory: { label: "Aksesori kepala & wajah", items: [["none", "🙂", "Tanpa"], ["cap", "🧢", "Topi"], ["beanie", "🎿", "Kupluk"], ["headphones", "🎧", "Headphone"], ["glasses", "👓", "Kacamata"], ["bow", "🎀", "Pita"], ["crown", "👑", "Mahkota"], ["comet", "☄️", "Komet"], ["leaf", "🍃", "Daun"], ["star", "⭐", "Bintang"]] },
   wearable: { label: "Aksesori tambahan", items: [["none", "➖", "Tanpa"], ["scarf", "🧣", "Syal"], ["backpack", "🎒", "Ransel"], ["wings", "🪽", "Sayap"], ["necklace", "📿", "Kalung"], ["armband", "💪", "Gelang lengan"], ["utility-belt", "🧰", "Sabuk alat"]] },
 } as const;
@@ -26,7 +27,7 @@ type ColorKey = keyof typeof colors;
 type TabKey = "character" | "clothing" | "accessories";
 const tabs: { id: TabKey; label: string; groups: GroupKey[]; colors: ColorKey[] }[] = [
   { id: "character", label: "Karakter", groups: ["genderStyle", "hairStyle"], colors: ["skinColor", "hairColor", "eyeColor"] },
-  { id: "clothing", label: "Pakaian", groups: ["outfitStyle"], colors: ["shirtColor", "pantsColor", "shoeColor"] },
+  { id: "clothing", label: "Pakaian", groups: ["outfitStyle", "bottomStyle"], colors: ["shirtColor", "pantsColor", "shoeColor"] },
   { id: "accessories", label: "Aksesori", groups: ["accessory", "wearable"], colors: ["accessoryColor"] },
 ];
 
@@ -105,7 +106,10 @@ function Preview({ config }: { config: AvatarConfig }) {
       />
       <div className="avatar-preview-controls" style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: 8, padding: "8px 0" }}>
         <button type="button" aria-label="Putar avatar ke kiri" onClick={() => { rotation.current -= Math.PI / 4; }}>↶ Putar</button>
-        <button type="button" aria-label="Kembalikan arah avatar" onClick={() => { rotation.current = 0; }}>Tampak depan</button>
+        <button type="button" aria-label="Tampak kiri avatar" onClick={() => { rotation.current = -Math.PI / 2; }}>Kiri</button>
+        <button type="button" aria-label="Kembalikan arah avatar" onClick={() => { rotation.current = 0; }}>Depan</button>
+        <button type="button" aria-label="Tampak kanan avatar" onClick={() => { rotation.current = Math.PI / 2; }}>Kanan</button>
+        <button type="button" aria-label="Tampak belakang avatar" onClick={() => { rotation.current = Math.PI; }}>Belakang</button>
         <button type="button" aria-label="Putar avatar ke kanan" onClick={() => { rotation.current += Math.PI / 4; }}>Putar ↷</button>
       </div>
     </div>
