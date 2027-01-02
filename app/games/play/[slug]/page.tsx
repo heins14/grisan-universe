@@ -67,7 +67,6 @@ export default function UniverseGamePlayerPage() {
     "aethelgard-edu-rpg",
     "tarik-tambang-3d",
     "kotak-ilmu-racing-v1",
-    "kotak-ilmu-racing-v1",
     "kotak-ilmu-racing-v2",
     "tarik-tambang-3d-v2",
     "monopoli-edukasi-3d",
