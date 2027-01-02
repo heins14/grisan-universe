@@ -84,8 +84,8 @@ test("admin assignment explains the four-option requirement and catalogue launch
   const catalog = await readFile(new URL("../app/games/catalog.ts", import.meta.url), "utf8");
   assert.match(admin, /tarik-tambang-3d-v2.*Didukung saat ini: pilihan ganda dengan tepat 4 opsi teks tanpa gambar/s);
   assert.match(admin, /monopoli-edukasi-3d.*Didukung saat ini: pilihan ganda dengan tepat 4 opsi teks tanpa gambar/s);
-  assert.match(catalog, /id: "tarik-tambang-3d-v2"[\s\S]*?href: "\/games\/tarik-tambang-v2"/);
-  assert.match(catalog, /id: "monopoli-edukasi-3d"[\s\S]*?href: "\/games\/monopoli-edukasi-3d"/);
+  assert.match(catalog, /id: "tarik-tambang-3d-v2"[\s\S]*?href: "\/games\/play\/tarik-tambang-3d-v2\?launch=/);
+  assert.match(catalog, /id: "monopoli-edukasi-3d"[\s\S]*?href: "\/games\/play\/monopoli-edukasi-3d\?launch=/);
 });
 
 test("Kotak Racing V1 and V2 are supported by the same read-only game question-pack endpoint", async () => {
@@ -96,8 +96,8 @@ test("Kotak Racing V1 and V2 are supported by the same read-only game question-p
   const admin = await readFile(new URL("../app/admin/questions/question-bank.tsx", import.meta.url), "utf8");
   assert.ok(admin.includes('game.id==="kotak-ilmu-racing-v1"||game.id==="kotak-ilmu-racing-v2"'));
   const catalog = await readFile(new URL("../app/games/catalog.ts", import.meta.url), "utf8");
-  assert.ok(catalog.includes('href: "/games/kotak-ilmu-racing-v1"'));
-  assert.ok(catalog.includes('href: "/games/kotak-ilmu-racing-v2"'));
+  assert.ok(catalog.includes('href: "/games/play/kotak-ilmu-racing-v1?launch='));
+  assert.ok(catalog.includes('href: "/games/play/kotak-ilmu-racing-v2?launch='));
 });
 
 test("Ular Pecahan is supported by the read-only question-pack endpoint and admin assignment UI", async () => {
@@ -107,5 +107,5 @@ test("Ular Pecahan is supported by the read-only question-pack endpoint and admi
   const admin = await readFile(new URL("../app/admin/questions/question-bank.tsx", import.meta.url), "utf8");
   assert.ok(admin.includes('game.id==="ular-pecahan-fraction-io"'));
   const catalog = await readFile(new URL("../app/games/catalog.ts", import.meta.url), "utf8");
-  assert.ok(catalog.includes('href: "/games/ular-pecahan-fraction-io"'));
+  assert.ok(catalog.includes('href: "/games/play/ular-pecahan-fraction-io?launch='));
 });
