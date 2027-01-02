@@ -136,7 +136,7 @@ export const universeGames: UniverseGame[] = [
     tag: "REBUTAN TIM",
     playMode: "cooperative",
     launchMode: "standalone",
-    resultPolicy: "local-only",
+    resultPolicy: "record-on-finish",
     enabled: true,
   },
   {
@@ -192,7 +192,7 @@ export const universeGames: UniverseGame[] = [
     tag: "STRATEGI & MATEMATIKA",
     playMode: "turn-based",
     launchMode: "standalone",
-    resultPolicy: "local-only",
+    resultPolicy: "record-on-finish",
     enabled: true,
   },
   {
@@ -206,7 +206,7 @@ export const universeGames: UniverseGame[] = [
     tag: "MATEMATIKA",
     playMode: "solo",
     launchMode: "standalone",
-    resultPolicy: "local-only",
+    resultPolicy: "record-on-finish",
     enabled: true,
   },
   {
@@ -220,7 +220,7 @@ export const universeGames: UniverseGame[] = [
     tag: "MATEMATIKA",
     playMode: "solo",
     launchMode: "standalone",
-    resultPolicy: "local-only",
+    resultPolicy: "record-on-finish",
     enabled: true,
   },
   {
@@ -234,7 +234,7 @@ export const universeGames: UniverseGame[] = [
     tag: "MATEMATIKA",
     playMode: "solo",
     launchMode: "standalone",
-    resultPolicy: "local-only",
+    resultPolicy: "record-on-finish",
     enabled: true,
   },
 ];
