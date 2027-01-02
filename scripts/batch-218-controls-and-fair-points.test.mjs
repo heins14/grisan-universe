@@ -85,3 +85,15 @@ test("Hall of Fame and Lounge explain the current XP rules", async () => {
     assert.match(source, /juara 1 \+15, juara 2 \+10, juara 3 \+5/);
   }
 });
+
+test("leaving a race room still records failed-attempt effort and supports retry", async () => {
+  const lobby = await read("../supabase/functions/racing-lobby/index.ts");
+  const start = lobby.indexOf('if (action === "leave")');
+  const end = lobby.indexOf('const room = await getRoom(admin, roomId);', start);
+  const action = lobby.slice(start, end);
+  assert.match(action, /admin\.rpc\("leave_racing_room"/);
+  assert.match(action, /select\("id,attempt_type,status"\)/);
+  assert.match(action, /departedAttempt\?\.status === "failed"/);
+  assert.match(action, /admin\.rpc\("award_failed_racing_attempt_effort"/);
+  assert.match(action, /pointsSyncPending/);
+});
