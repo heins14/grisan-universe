@@ -25,6 +25,9 @@ type SavedResult = {
   correctCount: number;
   totalQuestions: number;
   nativeScore: number;
+  objectiveBonus?: number;
+  timeBonus?: number;
+  elapsedMs?: number;
 };
 
 type RoomPlayerProgress = {
@@ -277,6 +280,9 @@ export default function UniverseGamePlayerPage() {
             totalQuestions?: number;
             duplicate?: boolean;
             nativeScore?: number;
+            objectiveBonus?: number;
+            timeBonus?: number;
+            elapsedMs?: number;
           } | undefined;
           handledSessionsRef.current.add(result.sessionId);
           queuedSessionsRef.current.delete(result.sessionId);
@@ -288,6 +294,9 @@ export default function UniverseGamePlayerPage() {
             correctCount: Number(response?.correctCount ?? 0),
             totalQuestions: Number(response?.totalQuestions ?? result.answers.length),
             nativeScore: Number(response?.nativeScore ?? 0),
+            objectiveBonus: Number(response?.objectiveBonus ?? 0),
+            timeBonus: Number(response?.timeBonus ?? 0),
+            elapsedMs: Number(response?.elapsedMs ?? 0),
           });
           setNotice("Poin permainan berhasil dicatat! Mau main lagi?");
         } catch {
@@ -531,7 +540,14 @@ export default function UniverseGamePlayerPage() {
       {notice && (
         <aside role="status" style={{ position: "fixed", zIndex: 20, left: 12, right: 12, bottom: 12, maxWidth: 520, margin: "0 auto", padding: 14, borderRadius: 16, background: saved ? "#14532d" : "#7c2d12", boxShadow: "0 8px 30px #0008" }}>
           <strong>{notice}</strong>
-          {saved && <p style={{ margin: "6px 0 0" }}>+{saved.pointsAwarded} Poin Universe · {isAdapterGame ? "hasil permainan" : saved.correctCount + "/" + saved.totalQuestions + " benar"}{isAdapterGame ? (slug === "aethelgard-edu-rpg-3d" ? " · Gold " : " · Skor game ") + saved.nativeScore : ""}{saved.duplicate ? " · hasil sebelumnya sudah tercatat" : ""}</p>}
+          {saved && <p style={{ margin: "6px 0 0" }}>
+            +{saved.pointsAwarded} Poin Universe · {isAdapterGame ? saved.correctCount + "/" + saved.totalQuestions + " benar/pasangan" : saved.correctCount + "/" + saved.totalQuestions + " benar"}
+            {isAdapterGame ? " · Skor game " + saved.nativeScore : ""}
+            {saved.objectiveBonus ? " · Objective +" + saved.objectiveBonus + " XP" : ""}
+            {saved.timeBonus ? " · Rekor waktu +" + saved.timeBonus + " XP" : ""}
+            {saved.elapsedMs ? " · " + Math.floor(saved.elapsedMs / 60000).toString().padStart(2, "0") + ":" + Math.floor((saved.elapsedMs % 60000) / 1000).toString().padStart(2, "0") : ""}
+            {saved.duplicate ? " · hasil sebelumnya sudah tercatat" : ""}
+          </p>}
           {pending && !saving && !saved && (
             <button onClick={() => void drainSaveQueue()} style={{ marginTop: 10, padding: "8px 12px", borderRadius: 10, background: "#fff", color: "#7c2d12", fontWeight: 800 }}>
               Coba Simpan Lagi
