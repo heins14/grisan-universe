@@ -20,6 +20,7 @@
       if (typeof value.slug !== "string" || !UUID.test(value.roomId) || !UUID.test(value.matchId)) return;
       context = { slug: value.slug, roomId: value.roomId, matchId: value.matchId };
       emit("context", context);
+      window.GrisanUniverseRoom?.send("player_ready", { ready: true });
       return;
     }
     if (value.type === "grisan-universe:room-event" && context &&
