@@ -3,7 +3,7 @@
 Tanggal: 2 Januari 2027
 
 ## Tujuan
-Mengurangi dominasi ukuran virtual joystick dan tombol aksi pada layar HP serta memindahkan tombol speaker agar tidak mengganggu area kontrol kanan bawah.
+Mengurangi ukuran virtual joystick dan tombol aksi pada layar HP, memindahkan tombol speaker, mendukung input multi-touch, serta menambah kepadatan monster jungle.
 
 ## Batas perubahan
 Hanya presentasi kontrol HUD:
@@ -13,9 +13,13 @@ Hanya presentasi kontrol HUD:
 - Ukuran desktop/tablet pada breakpoint sm ke atas dipertahankan.
 - Tombol suara (speaker/mute) dipindahkan dari baris HUD kanan atas ke sisi kanan tengah layar, jauh dari cluster tombol aksi kanan bawah.
 - Ukuran ikon tombol disesuaikan agar proporsional dengan tombol mobile.
+- Joystick memakai Pointer Events dengan pointer capture dan identitas pointer khusus; melepas jari pada tombol aksi tidak lagi mereset joystick.
+- Tombol aksi memakai `touch-action: none` agar browser tidak mengambil alih gesture ketika joystick dan tombol ditekan bersamaan.
+- Monster jungle bertambah dari 8 menjadi 14 (6 tambahan Roh Mata Air/Golem Energi); tetap memakai sistem AI, target, reward, damage, dan respawn monster yang sudah ada.
 
 ## Yang tidak diubah
-- Tidak mengubah logika joystick, perhitungan arah, pointer/touch event, keyboard, skill, serangan, cooldown, damage, AI, hero, kamera, map, kuis, multiplayer, audio engine, pause, maupun hasil.
+- Tidak mengubah perhitungan arah joystick, keyboard, skill, serangan, cooldown, damage, AI hero/minion, hero, kamera, map, kuis, multiplayer, audio engine, pause, maupun hasil.
+- Perubahan input dibatasi pada blok listener joystick untuk mendukung pointer multi-touch; definisi spawn jungle ditambah tanpa mengubah AI/aturan monster.
 - Tidak mengubah alur permainan, data, penyimpanan, adapter room, dan integrasi Universe.
 - Tidak mengubah aset atau mekanik game selain kelas ukuran/posisi elemen HUD yang disebutkan.
 
@@ -28,6 +32,9 @@ Hanya presentasi kontrol HUD:
 6. Buat code archive final dan catat artifact serta SHA-256 di dokumen ini.
 
 ## Status
+- Multi-touch joystick + tombol aksi diterapkan dengan Pointer Events; input joystick hanya berhenti saat pointer joystick sendiri dilepas/dibatalkan.
+- Populasi monster jungle ditambah dari 8 menjadi 14; monster tambahan menggunakan entitas dan sistem perilaku yang sudah ada.
+- Tes preservation diperketat: hanya blok joystick input dan daftar spawn jungle yang boleh berbeda pada script; semua script lain dan bagian lain di luar HUD tetap identik.
 - Implementasi awal selesai pada branch `fix/legenda-pecahan-3d-mobile-controls-batch-212`.
 - Commit presentasi: `adf4546aac9dbaebb2ec4f059ba453a20006bac0`.
 - CI pertama menemukan satu tes lama yang mengharuskan file Legenda selalu byte-for-byte identik dengan unggahan awal. Karena perubahan HUD mobile ini memang diminta secara eksplisit, tes diperbarui agar mengizinkan hanya blok HUD berbeda, sementara seluruh bagian di luar HUD dan seluruh blok script harus tetap identik.
