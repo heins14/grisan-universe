@@ -1013,6 +1013,7 @@
         for (let i = fractionTiles.length - 1; i >= 0; i--) {
           const ft = fractionTiles[i];
           if (Math.hypot(player.x - ft.x, player.y - ft.y) < player.radius + ft.radius) {
+            window.dispatchEvent(new CustomEvent('grisan-native-answer', { detail: { correct: Boolean(ft.isCorrect) } }));
             if (ft.isCorrect) {
               const mult = player.timer2x > 0 ? 2 : 1;
               const gain = 25 * mult;
