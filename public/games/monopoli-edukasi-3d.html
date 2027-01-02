@@ -1133,6 +1133,7 @@
         b.addEventListener('click', () => {
           Array.from(optBox.children).forEach(el => el.disabled = true);
           answeredCorrect = idx === q.ans;
+          if (!player.isAI) window.dispatchEvent(new CustomEvent('grisan-native-answer', { detail: { correct: answeredCorrect } }));
           if (answeredCorrect) {
             sfx.playCorrect();
             b.className = 'p-3 rounded-2xl border-2 border-emerald-500 bg-emerald-100 font-bold text-emerald-900 flex items-center gap-2 text-sm';
