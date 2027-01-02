@@ -13,7 +13,7 @@ export type AvatarConfig = {
   accessory: "none" | "cap" | "beanie" | "headphones" | "glasses" | "bow" | "crown" | "comet" | "leaf" | "star";
   accessoryColor: string;
   bottomStyle?: "pants" | "joggers" | "shorts" | "skirt" | "leggings" | "cargo";
-  wearable?: "none" | "scarf" | "backpack" | "wings" | "necklace" | "armband" | "utility-belt";
+  wearable?: "none" | "scarf" | "backpack" | "wings" | "necklace" | "armband" | "utility-belt" | "earrings";
 };
 
 export const DEFAULT_AVATAR_CONFIG: AvatarConfig = {
@@ -31,7 +31,7 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
   const pants = mat(c.pantsColor), shoes = mat(c.shoeColor), eyes = mat(c.eyeColor);
   const accent = mat(c.accessoryColor), dark = mat("#34415f");
   const bottomStyle = c.bottomStyle ?? "pants";
-  const lowerMaterial = bottomStyle === "skirt" ? skin : pants;
+  const lowerMaterial = bottomStyle === "skirt" || bottomStyle === "shorts" ? skin : pants;
   const add = (geometry: THREE.BufferGeometry, material: THREE.Material, x = 0, y = 0, z = 0) => {
     const mesh = new THREE.Mesh(geometry, material);
     mesh.position.set(x, y, z);
@@ -46,17 +46,22 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
   for (const side of [-1, 1]) {
     const leg = new THREE.Group();
     leg.position.set(side * (c.genderStyle === "feminine" ? 0.18 : 0.19), 0.57, 0);
-    const legHeight = bottomStyle === "shorts" ? 0.36 : bottomStyle === "skirt" ? 0.7 : 0.72;
+    const legHeight = 0.72;
     const legWidth = bottomStyle === "leggings" ? 0.25 : 0.29;
     const trousers = new THREE.Mesh(new THREE.BoxGeometry(legWidth, legHeight, 0.34), lowerMaterial);
-    trousers.position.y = bottomStyle === "shorts" ? -0.04 : -0.21;
+    trousers.position.y = -0.21;
     leg.add(trousers);
+    if (bottomStyle === "shorts") {
+      const shorts = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.32, 0.37), pants);
+      shorts.position.set(0, -0.04, 0);
+      leg.add(shorts);
+    }
     if (bottomStyle === "joggers") {
       const cuff = new THREE.Mesh(new THREE.BoxGeometry(legWidth + 0.025, 0.09, 0.37), pants);
       cuff.position.y = -0.53;
       leg.add(cuff);
     }
-    if (bottomStyle === "cargo" && side !== 0) {
+    if (bottomStyle === "cargo") {
       const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.2, 0.12), accent);
       pocket.position.set(side * 0.13, -0.24, 0.2);
       leg.add(pocket);
@@ -244,6 +249,13 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
   if (wearable === "utility-belt") {
     block(0.76, 0.12, 0.48, accent, 0, 0.78, 0);
     block(0.13, 0.16, 0.08, dark, 0.25, 0.78, 0.27);
+  }
+  if (wearable === "earrings") {
+    for (const side of [-1, 1]) {
+      const earring = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.018, 6, 10), accent);
+      earring.position.set(side * 0.47, 1.9, 0.09);
+      root.add(earring);
+    }
   }
 
   // Accessories sit on the block head and stay inside its silhouette.
