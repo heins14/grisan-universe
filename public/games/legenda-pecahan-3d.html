@@ -373,13 +373,14 @@
       <!-- Kanan Atas: Tombol Pause + Minimap Radar -->
       <div class="pointer-events-auto flex flex-col items-end gap-2">
         <div class="flex items-center gap-1.5">
-          <button id="btn-mute" type="button" class="moba-btn w-9 h-9 rounded-xl bg-slate-900/85 border-2 border-slate-500 text-white text-sm flex items-center justify-center" title="Suara">🔊</button>
           <button id="btn-pause" type="button" class="moba-btn w-9 h-9 rounded-xl bg-amber-400 hover:bg-amber-300 border-2 border-amber-700 text-slate-950 font-extrabold text-sm flex items-center justify-center" title="Pause & Pengaturan">❚❚</button>
         </div>
         <div class="rounded-2xl overflow-hidden border-2 border-amber-400/80 bg-slate-950/90 shadow-xl p-1">
           <canvas id="minimap" width="128" height="128" class="w-24 h-24 sm:w-32 sm:h-32 rounded-xl block"></canvas>
         </div>
       </div>
+      <!-- Tombol suara dipindah ke sisi kanan tengah agar tidak bertumpuk dengan kontrol aksi bawah. -->
+      <button id="btn-mute" type="button" class="moba-btn pointer-events-auto fixed top-1/2 right-2 -translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-900/85 border-2 border-slate-500 text-white text-xs sm:text-sm flex items-center justify-center" title="Suara">🔊</button>
     </div>
 
     <!-- Toast Notifikasi Singkat Tengah Atas -->
@@ -400,34 +401,34 @@
     </div>
 
     <!-- Kiri Bawah: Virtual Joystick -->
-    <div id="joystick-zone" class="pointer-events-auto fixed bottom-5 left-5 sm:bottom-7 sm:left-7 w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-slate-900/55 border-2 border-sky-400/50 backdrop-blur-sm flex items-center justify-center shadow-xl">
-      <div id="joystick-knob" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-sky-400 to-blue-600 border-2 border-white/80 shadow-lg pointer-events-none"></div>
+    <div id="joystick-zone" class="pointer-events-auto fixed bottom-3 left-3 sm:bottom-7 sm:left-7 w-24 h-24 sm:w-36 sm:h-36 rounded-full bg-slate-900/55 border-2 border-sky-400/50 backdrop-blur-sm flex items-center justify-center shadow-xl">
+      <div id="joystick-knob" class="w-9 h-9 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-sky-400 to-blue-600 border-2 border-white/80 shadow-lg pointer-events-none"></div>
     </div>
 
     <!-- Kanan Bawah: Tombol Skill Melengkung ala MOBA -->
-    <div class="pointer-events-auto fixed bottom-5 right-5 sm:bottom-7 sm:right-7 w-48 h-48 sm:w-56 sm:h-56">
+    <div class="pointer-events-auto fixed bottom-2 right-2 sm:bottom-7 sm:right-7 w-36 h-36 sm:w-56 sm:h-56">
       <!-- Recall (B) -->
-      <button id="btn-recall" type="button" class="moba-btn absolute bottom-1 left-1 w-12 h-12 rounded-full bg-gradient-to-b from-cyan-500 to-blue-700 border-2 border-cyan-200 text-white font-bold text-[11px] flex flex-col items-center justify-center">
+      <button id="btn-recall" type="button" class="moba-btn absolute bottom-0 left-0 w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-gradient-to-b from-cyan-500 to-blue-700 border-2 border-cyan-200 text-white font-bold text-[11px] flex flex-col items-center justify-center">
         <span>🏠</span><span class="text-[9px] leading-none">B</span>
       </button>
       <!-- Skill 1 (Q) -->
-      <button id="btn-s1" type="button" class="moba-btn absolute bottom-16 left-2 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-b from-orange-500 to-red-700 border-2 border-orange-200 text-white font-bold flex flex-col items-center justify-center">
-        <span class="text-lg leading-none">🔥</span>
+      <button id="btn-s1" type="button" class="moba-btn absolute bottom-12 left-1 w-10 h-10 sm:bottom-16 sm:left-2 sm:w-16 sm:h-16 rounded-full bg-gradient-to-b from-orange-500 to-red-700 border-2 border-orange-200 text-white font-bold flex flex-col items-center justify-center">
+        <span class="text-sm sm:text-lg leading-none">🔥</span>
         <span id="cd-s1" class="text-[10px] font-extrabold">Q</span>
       </button>
       <!-- Skill 2 (E) - Perisai & Heal -->
-      <button id="btn-s2" type="button" class="moba-btn absolute top-3 left-14 w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-b from-emerald-500 to-teal-700 border-2 border-emerald-200 text-white font-bold flex flex-col items-center justify-center">
-        <span class="text-lg leading-none">🛡️</span>
+      <button id="btn-s2" type="button" class="moba-btn absolute top-2 left-10 w-10 h-10 sm:top-3 sm:left-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-b from-emerald-500 to-teal-700 border-2 border-emerald-200 text-white font-bold flex flex-col items-center justify-center">
+        <span class="text-sm sm:text-lg leading-none">🛡️</span>
         <span id="cd-s2" class="text-[10px] font-extrabold">E</span>
       </button>
       <!-- Ultimate Kuis (R) -->
-      <button id="btn-ult" type="button" class="moba-btn ult-glow absolute top-2 right-1 w-16 h-16 sm:w-[70px] sm:h-[70px] rounded-full bg-gradient-to-b from-amber-400 via-yellow-500 to-orange-600 border-3 border-yellow-100 text-slate-950 font-extrabold flex flex-col items-center justify-center">
-        <span class="text-xl leading-none">⚡</span>
+      <button id="btn-ult" type="button" class="moba-btn ult-glow absolute top-1 right-0 w-11 h-11 sm:top-2 sm:right-1 sm:w-[70px] sm:h-[70px] rounded-full bg-gradient-to-b from-amber-400 via-yellow-500 to-orange-600 border-3 border-yellow-100 text-slate-950 font-extrabold flex flex-col items-center justify-center">
+        <span class="text-base sm:text-xl leading-none">⚡</span>
         <span id="cd-ult" class="text-[10px] font-extrabold">ULT</span>
       </button>
       <!-- Serangan Dasar (Spasi) -->
-      <button id="btn-atk" type="button" class="moba-btn absolute bottom-1 right-1 w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-b from-blue-500 to-indigo-700 border-4 border-amber-300 text-white font-extrabold flex flex-col items-center justify-center">
-        <span class="text-2xl sm:text-3xl leading-none">⚔️</span>
+      <button id="btn-atk" type="button" class="moba-btn absolute bottom-0 right-0 w-14 h-14 sm:w-24 sm:h-24 rounded-full bg-gradient-to-b from-blue-500 to-indigo-700 border-4 border-amber-300 text-white font-extrabold flex flex-col items-center justify-center">
+        <span class="text-lg sm:text-3xl leading-none">⚔️</span>
         <span class="text-[10px] tracking-wider mt-0.5">SERANG</span>
       </button>
     </div>
@@ -2000,7 +2001,14 @@
         { type: 'spirit', x: 72,  z: 12,  name: 'Roh Mata Air', hp: 360, dmg: 26, gold: 85, xp: 90, respawn: 9 },
         { type: 'golem',  x: 12,  z: -72, name: 'Golem Energi', hp: 520, dmg: 34, gold: 120, xp: 125, respawn: 11 },
         { type: 'lord',   x: -38, z: -38, name: 'Lord Pecahan', hp: 920, dmg: 48, gold: 220, xp: 200, respawn: 12 },
-        { type: 'lord',   x: 38,  z: 38,  name: 'Lord Pecahan', hp: 920, dmg: 48, gold: 220, xp: 200, respawn: 12 }
+        { type: 'lord',   x: 38,  z: 38,  name: 'Lord Pecahan', hp: 920, dmg: 48, gold: 220, xp: 200, respawn: 12 },
+        // Tambahan monster jungle kecil; memakai AI, reward, dan respawn yang sama.
+        { type: 'spirit', x: -60, z: 30,  name: 'Roh Mata Air', hp: 300, dmg: 22, gold: 65, xp: 70, respawn: 10 },
+        { type: 'golem',  x: -24, z: -58, name: 'Golem Energi', hp: 440, dmg: 30, gold: 95, xp: 100, respawn: 11 },
+        { type: 'spirit', x: 30,  z: -60, name: 'Roh Mata Air', hp: 300, dmg: 22, gold: 65, xp: 70, respawn: 10 },
+        { type: 'golem',  x: 58,  z: -24, name: 'Golem Energi', hp: 440, dmg: 30, gold: 95, xp: 100, respawn: 11 },
+        { type: 'spirit', x: 60,  z: 30,  name: 'Roh Mata Air', hp: 300, dmg: 22, gold: 65, xp: 70, respawn: 10 },
+        { type: 'golem',  x: -30, z: 60,  name: 'Golem Energi', hp: 440, dmg: 30, gold: 95, xp: 100, respawn: 11 }
       ];
       jungleDefs.forEach(jd => {
         const mesh = buildJungleMonsterMesh(jd.type);
@@ -2471,10 +2479,10 @@
     });
     window.addEventListener('keyup', e => { keys[e.code] = false; });
 
-    // Input Virtual Joystick (Mouse & Touch + touchcancel)
+    // Input Virtual Joystick (Pointer Events: multi-touch + mouse)
     const joyZone = document.getElementById('joystick-zone');
     const joyKnob = document.getElementById('joystick-knob');
-    let joyActive = false, joyX = 0, joyY = 0;
+    let joyActive = false, joyPointerId = null, joyX = 0, joyY = 0;
     function updateJoy(clientX, clientY) {
       const rect = joyZone.getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
@@ -2487,17 +2495,24 @@
       joyX = dx / maxR;
       joyY = dy / maxR;
     }
-    function resetJoy() {
-      joyActive = false; joyX = 0; joyY = 0;
+    function resetJoy(pointerId) {
+      if (pointerId !== undefined && pointerId !== joyPointerId) return;
+      joyActive = false; joyPointerId = null; joyX = 0; joyY = 0;
       joyKnob.style.transform = 'translate(0px, 0px)';
     }
-    joyZone.addEventListener('mousedown', e => { joyActive = true; updateJoy(e.clientX, e.clientY); });
-    window.addEventListener('mousemove', e => { if (joyActive) updateJoy(e.clientX, e.clientY); });
-    window.addEventListener('mouseup', resetJoy);
-    joyZone.addEventListener('touchstart', e => { joyActive = true; updateJoy(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-    joyZone.addEventListener('touchmove', e => { if (joyActive) updateJoy(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-    joyZone.addEventListener('touchend', resetJoy);
-    joyZone.addEventListener('touchcancel', resetJoy);
+    joyZone.addEventListener('pointerdown', e => {
+      if (joyActive || !e.isPrimary && joyPointerId !== null) return;
+      joyActive = true;
+      joyPointerId = e.pointerId;
+      joyZone.setPointerCapture(e.pointerId);
+      updateJoy(e.clientX, e.clientY);
+    });
+    joyZone.addEventListener('pointermove', e => {
+      if (joyActive && e.pointerId === joyPointerId) updateJoy(e.clientX, e.clientY);
+    });
+    joyZone.addEventListener('pointerup', e => resetJoy(e.pointerId));
+    joyZone.addEventListener('pointercancel', e => resetJoy(e.pointerId));
+    joyZone.addEventListener('lostpointercapture', e => resetJoy(e.pointerId));
 
     // Minimap Radar Canvas
     const mmCanvas = document.getElementById('minimap');
