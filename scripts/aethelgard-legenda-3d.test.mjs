@@ -39,12 +39,14 @@ for (const game of games) {
         .replace(/(\.ult-glow \{ animation: pulseGlow 1\.6s infinite;)[\s\S]*?(?=\n  <\/style>)/, "$1\n    __APPROVED_MOBILE_HUD_STYLES__")
         .replace(/<div id="hud"[\s\S]*?<!-- MODAL KUIS MATEMATIKA/, "__APPROVED_HUD_MARKUP__")
         .replace(/\/\/ Input Virtual Joystick[\s\S]*?(?=\n\s*\/\/ Minimap Radar Canvas)/, "__APPROVED_MULTITOUCH_INPUT__")
-        .replace(/const jungleDefs = \[[\s\S]*?\n\s*\];/, "__APPROVED_JUNGLE_POPULATION__");
+        .replace(/const jungleDefs = \[[\s\S]*?\n\s*\];/, "__APPROVED_JUNGLE_POPULATION__")
+        .replace(/const focusButton = document\.getElementById\('btn-focus'\);[\s\S]*?document\.addEventListener\('fullscreenchange', syncFocusButton\);/, "__APPROVED_FULLSCREEN_FOCUS_CONTROL__");
       assert.equal(normalizeApprovedSource(integrated), normalizeApprovedSource(original),
         "only approved mobile CSS, HUD markup, joystick input, and jungle spawn definitions may differ");
       const normalizeApprovedGameplayChanges = (script) => script
         .replace(/\/\/ Input Virtual Joystick[\s\S]*?(?=\n\s*\/\/ Minimap Radar Canvas)/, "__APPROVED_MULTITOUCH_INPUT__")
-        .replace(/const jungleDefs = \[[\s\S]*?\n\s*\];/, "__APPROVED_JUNGLE_POPULATION__");
+        .replace(/const jungleDefs = \[[\s\S]*?\n\s*\];/, "__APPROVED_JUNGLE_POPULATION__")
+        .replace(/const focusButton = document\.getElementById\('btn-focus'\);[\s\S]*?document\.addEventListener\('fullscreenchange', syncFocusButton\);/, "__APPROVED_FULLSCREEN_FOCUS_CONTROL__");
       const originalScripts = [...original.matchAll(/<script\b[\s\S]*?<\/script>/g)].map(x => normalizeApprovedGameplayChanges(x[0]));
       const integratedScripts = [...integrated.matchAll(/<script\b[\s\S]*?<\/script>/g)].map(x => normalizeApprovedGameplayChanges(x[0]));
       assert.deepEqual(integratedScripts, originalScripts,
@@ -52,6 +54,11 @@ for (const game of games) {
       assert.match(integrated, /id="joystick-zone"[^>]*w-24 h-24/);
       assert.match(integrated, /id="btn-mute"[^>]*fixed top-1\/2 right-2/);
       assert.match(integrated, /@media \(max-width: 640px\)/);
+      assert.match(integrated, /id="btn-focus"/);
+      assert.match(integrated, /requestFullscreen\(\)/);
+      assert.match(integrated, /exitFullscreen\(\)/);
+      assert.match(integrated, /left: max\(10vw, env\(safe-area-inset-left\)\)/);
+      assert.match(integrated, /right: max\(10vw, env\(safe-area-inset-right\)\)/);
       assert.match(integrated, /#minimap\s*\{[\s\S]*?width: clamp\(52px, 15vw, 64px\)/);
       assert.match(integrated, /#btn-atk\s*\{[\s\S]*?width: 52px/);
       assert.match(integrated, /#joystick-zone\s*\{[\s\S]*?width: clamp\(78px, 24vw, 92px\)/);
