@@ -62,5 +62,5 @@ test("gender silhouette, full-direction hair, ears, and integrated lower-body op
   assert.match(editor, /Tampak belakang avatar/);
   assert.match(editor, /Tampak kiri avatar/);
   assert.match(editor, /Tampak kanan avatar/);
-  assert.match(thumb, /c\.genderStyle === "feminine"/);
+  assert.match(thumbnail, /c\.genderStyle === "feminine"/);
 });
