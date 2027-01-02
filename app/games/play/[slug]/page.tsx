@@ -28,6 +28,11 @@ const launchBySlug: Record<string, string> = {
   "aethelgard-edu-rpg": "/games/aethelgard-edu-rpg.html",
   "aethelgard-edu-rpg-3d": "/games/aethelgard-edu-rpg-3d.html",
   "legenda-pecahan-3d": "/games/legenda-pecahan-3d.html",
+  "tarik-tambang-3d": "/games/tarik-tambang-3d.html",
+  "monopoli-edukasi-3d": "/games/monopoli-edukasi-3d.html",
+  "ular-pecahan-fraction-io": "/games/ular-pecahan-fraction-io.html",
+  "serpentine-3d": "/games/serpentine-3d.html",
+  "tantangan-ingatan": "/games/tantangan-ingatan.html",
 };
 
 export default function UniverseGamePlayerPage() {
@@ -37,7 +42,7 @@ export default function UniverseGamePlayerPage() {
   const [roomReturnUrl, setRoomReturnUrl] = useState("/games");
   const safeLaunch = launchBySlug[slug] === launch ? launch : "";
   const isAethelgard = slug === "aethelgard-edu-rpg";
-  const isNative3DGame = slug === "aethelgard-edu-rpg-3d" || slug === "legenda-pecahan-3d";
+  const isNative3DGame = ["aethelgard-edu-rpg-3d", "legenda-pecahan-3d", "tarik-tambang-3d", "monopoli-edukasi-3d", "ular-pecahan-fraction-io", "serpentine-3d", "tantangan-ingatan"].includes(slug);
   const [aethelgardQuestionBank, setAethelgardQuestionBank] = useState<Record<string, { q: string; a: string; o: string[] }[]>>({});
 
   useEffect(() => {
