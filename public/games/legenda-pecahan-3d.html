@@ -2457,7 +2457,6 @@
     function handleQuizAnswer(chosenIdx, item) {
       const ok = chosenIdx === item.ans;
       quizTotal++;
-      window.dispatchEvent(new CustomEvent('grisan-native-answer', { detail: { correct: ok } }));
       if (ok) { quizCorrect++; sfx.correct(); } else { sfx.wrong(); }
 
       const autoNext = document.getElementById('quiz-auto-continue').checked;
