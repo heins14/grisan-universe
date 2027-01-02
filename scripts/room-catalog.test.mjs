@@ -10,6 +10,7 @@ test("only games that have a working room launch are selectable", () => {
   assert.equal(isSelectableRoomGame("charlie-sirkus-3d"), true);
   assert.equal(isSelectableRoomGame("serpentine-3d"), true);
   assert.equal(isSelectableRoomGame("ular-pecahan-fraction-io"), true);
+  assert.equal(isSelectableRoomGame("tantangan-ingatan"), true);
   assert.equal(isSelectableRoomGame("unknown-game"), false);
 });
 
@@ -20,8 +21,9 @@ test("catalog exposes the implemented cooperative room game", () => {
   assert.equal(getRoomGame("charlie-sirkus-3d")?.title, "Charlie Sirkus 3D");
   assert.equal(getRoomGame("serpentine-3d")?.title, "Serpentine 3D");
   assert.equal(getRoomGame("ular-pecahan-fraction-io")?.title, "Ular Pecahan — Fraction.io");
+  assert.equal(getRoomGame("tantangan-ingatan")?.title, "Tantangan Ingatan 3D");
   assert.equal(getRoomGame("unknown-game"), null);
-  assert.equal(ROOM_GAME_OPTIONS.filter((game) => game.enabled).length, 6);
+  assert.equal(ROOM_GAME_OPTIONS.filter((game) => game.enabled).length, 7);
 });
 
 test("Lounge room catalogue exactly matches enabled games with explicit room links in the Universe catalogue", () => {
