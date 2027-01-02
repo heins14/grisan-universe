@@ -239,3 +239,28 @@ test("Legenda Pecahan grants objective bonus only when the final result is a win
     assert.equal(calls[0][1].metrics.objectiveCompleted, expected, title);
   }
 });
+
+
+test("Legenda Pecahan counts the exact BENAR and KURANG TEPAT feedback rendered by the game", () => {
+  const classes = new Set(["hidden"]);
+  const modal = { classList: { contains: name => classes.has(name) } };
+  const feedback = { textContent: "", classList: { contains: name => name === "hidden" } };
+  const { observers, calls } = runAdapter("legenda-pecahan-3d", {
+    "gameover-modal": modal,
+    "mvp-score": { textContent: "240 Poin" },
+    "go-title": { textContent: "KEMENANGAN TIM BIRU!" },
+    "quiz-feedback": feedback,
+  });
+  feedback.classList.contains = () => false;
+  feedback.textContent = "✅ BENAR! Jawaban benar.";
+  observers[0].callback();
+  feedback.textContent = "❌ KURANG TEPAT. Coba lagi.";
+  observers[0].callback();
+  feedback.textContent = "✅ BENAR! Jawaban benar berikutnya.";
+  observers[0].callback();
+  classes.delete("hidden");
+  observers[1].callback();
+  assert.equal(calls[0][1].metrics.correctCount, 2);
+  assert.equal(calls[0][1].metrics.totalQuestions, 3);
+  assert.equal(calls[0][1].metrics.objectiveCompleted, true);
+});
