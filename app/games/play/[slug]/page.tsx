@@ -47,7 +47,6 @@ export default function UniverseGamePlayerPage() {
   const isAethelgard = slug === "aethelgard-edu-rpg";
   const isNative3DGame = slug === "aethelgard-edu-rpg-3d" || slug === "legenda-pecahan-3d";
   const isAdapterGame = isNative3DGame || [
-    "aethelgard-edu-rpg",
     "tarik-tambang-3d",
     "kotak-ilmu-racing-v1",
     "kotak-ilmu-racing-v2",
@@ -92,25 +91,14 @@ export default function UniverseGamePlayerPage() {
       try {
         const supabase = createClient();
         if (isAethelgard) {
-          const { data: bankData, error: bankError } = await supabase.functions.invoke("universe-games", {
+          const { data, error } = await supabase.functions.invoke("universe-games", {
             body: { action: "aethelgard-question-pack" },
           });
-          if (bankError || !bankData || bankData.error) throw new Error(bankData?.error || bankError?.message || "Bank soal Aethelgard belum dapat dimuat.");
-          if (bankData.questionBank && typeof bankData.questionBank === "object" && !Array.isArray(bankData.questionBank)) {
-            if (active) setAethelgardQuestionBank(bankData.questionBank);
+          if (error || !data || data.error) throw new Error(data?.error || error?.message || "Bank soal Aethelgard belum dapat dimuat.");
+          if (data.questionBank && typeof data.questionBank === "object" && !Array.isArray(data.questionBank)) {
+            if (active) setAethelgardQuestionBank(data.questionBank);
           } else {
             if (active) setAethelgardQuestionBank({});
-          }
-          const { data: sessionData, error: sessionError } = await supabase.functions.invoke("universe-games", {
-            body: { action: "start", slug },
-          });
-          if (sessionError || !sessionData || sessionData.error ||
-              typeof sessionData.sessionId !== "string" || !uuidPattern.test(sessionData.sessionId)) {
-            throw new Error(sessionData?.error || sessionError?.message || "Sesi hasil Aethelgard belum dapat dimulai.");
-          }
-          if (active) {
-            activeSessionIdRef.current = sessionData.sessionId;
-            setSessionId(sessionData.sessionId);
           }
           return;
         }
@@ -294,6 +282,13 @@ export default function UniverseGamePlayerPage() {
   }, [slug, sessionId, trackSave]);
 
   const sendSessionToGame = () => {
+    if (isAethelgard) {
+      iframeRef.current?.contentWindow?.postMessage(
+        { type: "grisan-universe:aethelgard-question-bank", questionBank: aethelgardQuestionBank },
+        window.location.origin
+      );
+      return;
+    }
     if (isAdapterGame) {
       const doc = iframeRef.current?.contentDocument;
       if (!doc || doc.getElementById("grisan-native-result-adapter")) return;
@@ -309,12 +304,6 @@ export default function UniverseGamePlayerPage() {
             { type: "grisan-universe:game-session", slug, sessionId },
             window.location.origin
           );
-          if (isAethelgard) {
-            target?.postMessage(
-              { type: "grisan-universe:aethelgard-question-bank", questionBank: aethelgardQuestionBank },
-              window.location.origin
-            );
-          }
         };
         doc.body.appendChild(adapter);
       };
