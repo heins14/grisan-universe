@@ -133,20 +133,22 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
 
   // Papercraft/voxel head: six-sided head with separately modeled face planes.
   block(0.22, 0.18, 0.2, skin, 0, 1.59, 0);
-  const faceWidth = c.faceShape === "round" ? 0.76 : c.faceShape === "heart" ? 0.72 : c.faceShape === "square" ? 0.8 : feminine ? 0.68 : 0.72;
-  const faceHeight = c.faceShape === "round" ? 0.68 : c.faceShape === "oval" ? 0.78 : 0.72;
+  const faceWidth = c.faceShape === "round" ? 0.72 : c.faceShape === "heart" ? 0.78 : c.faceShape === "square" ? 0.8 : feminine ? 0.68 : 0.72;
+  const faceHeight = c.faceShape === "round" ? 0.7 : c.faceShape === "oval" || c.faceShape === "heart" ? 0.78 : 0.72;
   const head = block(faceWidth, faceHeight, 0.64, skin, 0, 2.02, 0);
-  if (c.faceShape === "oval") block(faceWidth * 0.82, 0.12, 0.65, skin, 0, 1.72, 0.015);
-  if (c.faceShape === "round") block(faceWidth * 0.9, 0.12, 0.64, skin, 0, 1.78, 0.005);
-  if (c.faceShape === "heart") {
-    block(faceWidth * 1.02, 0.22, 0.64, skin, 0, 2.17, 0);
-    block(faceWidth * 0.78, 0.2, 0.64, skin, 0, 1.78, 0.01);
-    block(faceWidth * 0.55, 0.1, 0.64, skin, 0, 1.68, 0.015);
+  const headVertices = head.geometry.attributes.position;
+  for (let vertex = 0; vertex < headVertices.count; vertex++) {
+    const y = headVertices.getY(vertex);
+    const taper = c.faceShape === "heart"
+      ? (y < 0 ? 0.58 : y < 0.2 ? 0.86 : 1)
+      : c.faceShape === "oval"
+        ? (y < 0 ? 0.84 : 1)
+        : c.faceShape === "round" ? 0.94 : 1;
+    headVertices.setX(vertex, headVertices.getX(vertex) * taper);
   }
-  if (c.faceShape === "square") {
-    head.scale.set(1.04, 1, 1.05);
-    block(0.76, 0.12, 0.64, skin, 0, 1.69, 0);
-  }
+  headVertices.needsUpdate = true;
+  head.geometry.computeVertexNormals();
+  if (c.faceShape === "square") head.scale.set(1.04, 1, 1.05);
   // Ears have outer and inner surfaces for clear side and three-quarter views.
   const earInner = mat(c.skinColor);
   earInner.color.multiplyScalar(0.72);
