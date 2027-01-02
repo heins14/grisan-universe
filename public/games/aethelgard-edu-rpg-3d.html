@@ -1276,7 +1276,6 @@
         const joyZone = document.getElementById('joystickZone');
         const joyKnob = document.getElementById('joystickKnob');
         let joyActive = false;
-        let joyPointerId = null;
         let joyCenter = { x: 0, y: 0 };
 
         function updateJoystick(clientX, clientY) {
@@ -1297,10 +1296,7 @@
         }
 
         joyZone.addEventListener('pointerdown', e => {
-            if (joyPointerId !== null) return;
-            e.preventDefault();
             e.stopPropagation();
-            joyPointerId = e.pointerId;
             joyActive = true;
             const r = joyZone.getBoundingClientRect();
             joyCenter = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
@@ -1308,20 +1304,17 @@
             updateJoystick(e.clientX, e.clientY);
         });
         joyZone.addEventListener('pointermove', e => {
-            if (!joyActive || joyPointerId !== e.pointerId) return;
+            if (!joyActive) return;
             e.stopPropagation();
             updateJoystick(e.clientX, e.clientY);
         });
-        function resetJoystick(e) {
-            if (e && joyPointerId !== e.pointerId) return;
-            joyPointerId = null;
+        function resetJoystick() {
             joyActive = false;
             joyVec = { x: 0, y: 0 };
             joyKnob.style.transform = 'translate(-50%, -50%)';
         }
         joyZone.addEventListener('pointerup', resetJoystick);
         joyZone.addEventListener('pointercancel', resetJoystick);
-        joyZone.addEventListener('lostpointercapture', resetJoystick);
 
         // Keyboard
         window.addEventListener('keydown', e => {
