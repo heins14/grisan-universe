@@ -87,10 +87,11 @@ test("shoe color is applied to the front, side, heel/back and sole as one consis
   avatar.traverse((object) => {
     if (object.isMesh && object.name.startsWith("avatar-shoe-")) shoes.push(object);
   });
-  assert.deepEqual(
-    shoes.map((shoe) => shoe.name).sort(),
-    ["avatar-shoe-heel-back", "avatar-shoe-main", "avatar-shoe-sole", "avatar-shoe-toe"].sort(),
-  );
+  const expectedParts = ["avatar-shoe-heel-back", "avatar-shoe-main", "avatar-shoe-sole", "avatar-shoe-toe"];
+  assert.equal(shoes.length, expectedParts.length * 2, "both feet must contain all four shoe pieces");
+  for (const part of expectedParts) {
+    assert.equal(shoes.filter((shoe) => shoe.name === part).length, 2, `${part} must exist once per foot`);
+  }
   for (const shoe of shoes) {
     assert.equal(shoe.material.color.getHexString(), "ff875c", `${shoe.name} must use the selected shoe color`);
   }
