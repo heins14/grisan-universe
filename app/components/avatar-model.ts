@@ -13,6 +13,7 @@ export type AvatarConfig = {
   expression: "happy" | "calm" | "excited" | "curious" | "serious" | "surprised";
   faceShape: "round" | "oval" | "square" | "heart";
   handStyle?: "block" | "mitten" | "fingers" | "glove";
+  armStyle?: "classic" | "slim";
   shirtColor: string;
   pantsColor: string;
   shoeColor: string;
@@ -40,6 +41,8 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
   const accent = mat(c.accessoryColor), dark = mat("#34415f");
   const bottomStyle = c.bottomStyle ?? "pants";
   const handStyle = c.handStyle ?? "fingers";
+  const armStyle = c.armStyle ?? "classic";
+  const armWidth = armStyle === "slim" ? 0.2 : 0.25;
   const lowerMaterial = bottomStyle === "skirt" || bottomStyle === "shorts" ? skin : pants;
   const add = (geometry: THREE.BufferGeometry, material: THREE.Material, x = 0, y = 0, z = 0) => {
     const mesh = new THREE.Mesh(geometry, material);
@@ -311,9 +314,9 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
     const arm = new THREE.Group();
     arm.position.set(side * (feminine ? 0.41 : 0.43), 1.37, 0);
     const sleeveMaterial = c.outfitStyle === "jacket" ? accent : shirt;
-    const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.58, 0.34), sleeveMaterial);
+    const sleeve = new THREE.Mesh(new THREE.BoxGeometry(armWidth, 0.58, 0.34), sleeveMaterial);
     sleeve.position.y = -0.24; arm.add(sleeve);
-    const cuff = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.08, 0.36), c.outfitStyle === "jacket" ? dark : shirt);
+    const cuff = new THREE.Mesh(new THREE.BoxGeometry(armWidth + 0.02, 0.08, 0.36), c.outfitStyle === "jacket" ? dark : shirt);
     cuff.position.y = -0.5; arm.add(cuff);
     if (handStyle === "mitten") {
       const hand = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.23, 0.25), skin);
