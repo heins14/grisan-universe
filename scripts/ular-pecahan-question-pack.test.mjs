@@ -103,7 +103,7 @@ test("Hub and Lounge catalogue both open the fraction question-pack wrapper", as
   const lounge = await read("../app/lounge/room.tsx");
   const admin = await read("../app/admin/questions/question-bank.tsx");
   const page = await read("../app/games/ular-pecahan-fraction-io/page.tsx");
-  assert.ok(catalog.includes('href: "/games/ular-pecahan-fraction-io"'));
+  assert.ok(catalog.includes('href: "/games/play/ular-pecahan-fraction-io?launch='));
   assert.ok(lounge.includes("const loungeGames = universeGames.filter((game) => game.enabled)"));
   assert.ok(lounge.includes("href={game.href}"));
   assert.ok(admin.includes('game.id==="ular-pecahan-fraction-io"'));
