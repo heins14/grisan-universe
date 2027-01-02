@@ -2,6 +2,25 @@
 -- XP is intentionally simple and common across games; native score remains a separate
 -- game-specific record and is never treated as a number of correct answers.
 
+-- Add the two runner games to the native result registry with no synthetic quiz answer.
+insert into public.universe_games
+  (slug, title, description, launch_path, icon, sort_order, points_per_correct, question_pack)
+values
+  ('dikejar-macan', 'Dikejar Macan', 'Rekap jawaban kuis dan hasil sesi Dikejar Macan.', '/games/dikejar-macan.html', '🐅', 45, 0,
+   '[{"prompt":"Hasil sesi Dikejar Macan","options":["Selesai","Belum selesai"],"answerIndex":0,"explanation":"Poin benar dihitung dari event jawaban asli di game."}]'::jsonb),
+  ('charlie-sirkus-3d', 'Charlie Sirkus 3D', 'Rekap jawaban kuis dan hasil sesi Charlie Sirkus 3D.', '/games/sirkus-3d.html', '🎪', 46, 0,
+   '[{"prompt":"Hasil sesi Charlie Sirkus 3D","options":["Selesai","Belum selesai"],"answerIndex":0,"explanation":"Poin benar dihitung dari event jawaban asli di game."}]'::jsonb)
+on conflict (slug) do update
+set title = excluded.title,
+    description = excluded.description,
+    launch_path = excluded.launch_path,
+    icon = excluded.icon,
+    is_active = true,
+    sort_order = excluded.sort_order,
+    points_per_correct = 0,
+    question_pack = excluded.question_pack,
+    updated_at = now();
+
 alter table public.universe_game_sessions
   add column if not exists native_correct_count smallint not null default 0
     check (native_correct_count between 0 and 20),
