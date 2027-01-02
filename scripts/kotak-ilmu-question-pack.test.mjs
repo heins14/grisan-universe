@@ -98,8 +98,8 @@ test("the shared launch wrapper loads one snapshot, keeps built-in fallback, and
 test("Hub and Lounge catalogue links point to the question-pack launch wrappers", async () => {
   const catalog = await read("../app/games/catalog.ts");
   const lounge = await read("../app/lounge/room.tsx");
-  assert.ok(catalog.includes('href: "/games/kotak-ilmu-racing-v1"'));
-  assert.ok(catalog.includes('href: "/games/kotak-ilmu-racing-v2"'));
+  assert.ok(catalog.includes('href: "/games/play/kotak-ilmu-racing-v1?launch='));
+  assert.ok(catalog.includes('href: "/games/play/kotak-ilmu-racing-v2?launch='));
   assert.ok(lounge.includes("const loungeGames = universeGames.filter((game) => game.enabled)"));
   assert.ok(lounge.includes("href={game.href}"));
 });
