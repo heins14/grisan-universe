@@ -51,3 +51,10 @@ Status "terintegrasi" berarti jalur event dan pencatatan server tersedia di kode
 
 ## Prinsip rilis
 Tidak mengubah file HTML sumber game. Poin Universe adalah reward penyelesaian yang ditentukan server; skor asli game disimpan terpisah. Hasil disimpan sekali di akhir permainan melalui antrean non-blocking yang sudah tersedia.
+
+
+## Verifikasi lanjutan setelah audit awal
+- `supabase/functions/leaderboard/index.ts` uses `player_point_events` for mode `overall`; the dedicated `racing` and `mission` modes remain specialized best-run views.
+- `complete_racing_attempt` inserts the Circuit completion reward into `player_point_events`.
+- `record_misi_pulau_result` inserts the Misi Pulau completion reward into `player_point_events`.
+- Therefore these two games are already included in the overall Universe points Hall of Fame; no gameplay rewrite or replacement of their existing result lifecycle is needed.
