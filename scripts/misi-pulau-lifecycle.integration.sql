@@ -11,9 +11,13 @@ declare
   next_checkpoint jsonb;
   result jsonb;
   duplicate_result jsonb;
+  room_result jsonb;
+  room_duplicate jsonb;
   error_message text;
   checkpoint_count integer;
   point_event_count integer;
+  room_event_count integer;
+  ledger_points integer;
   started_at_ms bigint := floor(extract(epoch from clock_timestamp()) * 1000)::bigint;
 begin
   if not exists (select 1 from public.universe_seasons where status='active') then
@@ -102,6 +106,31 @@ begin
   where reference_key = 'misi-pulau:' || test_player::text || ':' || first_run::text;
   if point_event_count <> 1 then
     raise exception 'integration_failed: duplicate result created % point events', point_event_count;
+  end if;
+  if (select points_delta from public.player_point_events where reference_key = 'misi-pulau:' || test_player::text || ':' || first_run::text) <> 371 then
+    raise exception 'integration_failed: Solo ledger amount does not match the legacy time/error formula';
+  end if;
+
+  -- The room-mode record is a separate completed run, and the same ledger key
+  -- protects retries. The overall season total must equal the player's history sum.
+  room_result := public.record_misi_pulau_result(next_run, 180000, 20, 20, 2, 'room');
+  if room_result ->> 'ok' is distinct from 'true' or room_result ->> 'duplicate' is distinct from 'false' then
+    raise exception 'integration_failed: room-mode Misi Pulau result was not recorded';
+  end if;
+  room_duplicate := public.record_misi_pulau_result(next_run, 180000, 20, 20, 2, 'room');
+  if room_duplicate ->> 'duplicate' is distinct from 'true' then
+    raise exception 'integration_failed: room-mode duplicate result was not idempotent';
+  end if;
+  if (select mode from public.misi_pulau_records where player_id=test_player and run_id=next_run) <> 'room' then
+    raise exception 'integration_failed: room mode was not preserved in mission history';
+  end if;
+  select count(*),coalesce(sum(points_delta),0) into room_event_count,ledger_points
+  from public.player_point_events where player_id=test_player and season_id=(select id from public.universe_seasons where status='active');
+  if room_event_count <> 2 or ledger_points <> 725 then
+    raise exception 'integration_failed: season ledger/history sum mismatch, rows %, points %', room_event_count,ledger_points;
+  end if;
+  if (select count(*) from public.player_point_events where reference_key='misi-pulau:'||test_player::text||':'||next_run::text) <> 1 then
+    raise exception 'integration_failed: room result retry created a duplicate ledger event';
   end if;
 end;
 $$;
