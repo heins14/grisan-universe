@@ -131,7 +131,11 @@
         #minimapContainer:active {
             transform: scale(0.95);
         }
-    </style>
+    
+/* Batch #220 safe-area: keep the movement and action clusters inside the usable viewport. */
+#joystickContainer{bottom:max(12px,env(safe-area-inset-bottom))!important;left:max(12px,env(safe-area-inset-left))!important}
+#actionButtons{bottom:max(12px,env(safe-area-inset-bottom))!important;right:max(12px,env(safe-area-inset-right))!important}
+</style>
 </head>
 <body class="text-white">
 
