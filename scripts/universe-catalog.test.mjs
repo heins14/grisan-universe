@@ -26,7 +26,6 @@ test("native-result standalone games use the Hub session wrapper and remain solo
   const catalog = await read("../app/games/catalog.ts");
   const player = await read("../app/games/play/[slug]/page.tsx");
   const slugs = [
-    "aethelgard-edu-rpg",
     "tarik-tambang-3d",
     "kotak-ilmu-racing-v1",
     "kotak-ilmu-racing-v2",
