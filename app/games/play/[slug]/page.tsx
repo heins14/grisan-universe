@@ -67,6 +67,8 @@ export default function UniverseGamePlayerPage() {
   const isAethelgard = slug === "aethelgard-edu-rpg";
   const isNative3DGame = slug === "aethelgard-edu-rpg-3d" || slug === "legenda-pecahan-3d";
   const isAdapterGame = isNative3DGame || [
+    "dikejar-macan",
+    "charlie-sirkus-3d",
     "aethelgard-edu-rpg",
     "tarik-tambang-3d",
     "kotak-ilmu-racing-v1",
