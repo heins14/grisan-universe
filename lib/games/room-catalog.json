@@ -26,5 +26,12 @@
     "subtitle": "Tantangan sirkus bersama",
     "emoji": "🎪",
     "enabled": true
+  },
+  {
+    "slug": "serpentine-3d",
+    "title": "Serpentine 3D",
+    "subtitle": "Ular matematika dan progres apel bersama",
+    "emoji": "🐍",
+    "enabled": true
   }
 ]
