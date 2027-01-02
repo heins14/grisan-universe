@@ -29,7 +29,17 @@ Memastikan tampilan Hall of Fame menyatakan lingkup poin dengan benar, selaras d
 - Menegaskan halaman mandiri menampilkan season aktif dan label poin musim.
 - Menegaskan Edge Function hanya menjumlahkan event pada season aktif.
 - Menjaga scope Hall of Fame tetap Universe/global dan kelas, tanpa kolom sekolah.
-- Menjalankan full game/regression suite, Content Pack tests/validation, TypeScript, production build, Supabase Functions CI, dan database migration CI sebelum merge.
+- Menjalankan Mini Universe CI: seluruh game/regression suite, Content Pack tests/validation, TypeScript, dan production build. Supabase Functions CI serta database migration CI tidak diperlukan karena tidak ada perubahan Edge Function atau migration.
 
 ## Batas pengujian
 Pemeriksaan ini adalah audit source dan automated regression. Tidak mengklaim uji browser multi-akun/perangkat fisik. Tidak ada perubahan production database atau Supabase Edge Function pada batch ini.
+
+
+## Hasil verifikasi dan rilis
+- PR [#231](https://github.com/heins14/grisan-universe/pull/231) merged ke `main`; merge commit `c6ce5b6d4aa2a3fcb8f4dddfc3d65b66c9319934`.
+- PR CI run [53260076855](https://github.com/heins14/grisan-universe/actions/runs/53260076855): **535/535 tests lulus**, Content Pack tests/validation, TypeScript, dan production build sukses.
+- Main CI run [53260138968](https://github.com/heins14/grisan-universe/actions/runs/53260138968): sukses; seluruh pemeriksaan yang sama lulus.
+- Vercel Production deployment `dpl_6ACPQ9C7xNq1ytMX9FeTrmshSQSv`: **READY**, commit sesuai merge commit, alias `mini-universe.vercel.app` terpasang.
+- Tidak ada perubahan database, migration, atau Supabase Edge Function pada batch ini.
+- Pengujian browser lintas akun/perangkat dan perangkat fisik tidak diklaim; validasi batch ini berupa regression tests, type-check, dan production build.
+- Code Archive snapshot untuk commit kode Batch #217 dibuat setelah merge; dokumentasi final ini akan memicu snapshot lanjutan agar arsip mengikuti commit dokumentasi terbaru.
