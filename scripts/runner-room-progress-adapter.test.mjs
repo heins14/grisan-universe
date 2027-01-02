@@ -347,7 +347,7 @@ test("Kotak Ilmu Racing V2 room integration keeps the original racing HTML untou
   const migration = await read("../supabase/migrations/20270102060000_enable_kotak_ilmu_racing_v2_rooms.sql");
   const game = await read("../public/games/kotak-ilmu-racing-3d-v2.html");
   assert.ok(page.includes('"kotak-ilmu-racing-v2"'));
-  assert.ok(room.includes('"tantangan-ingatan", "kotak-ilmu-racing-v2"'));
+  assert.ok(room.includes('"tantangan-ingatan", "kotak-ilmu-racing-v1", "kotak-ilmu-racing-v2"'));
   assert.ok(lobby.includes('"kotak-ilmu-racing-v2"'));
   assert.match(migration, /active_solo_attempt/);
   assert.match(migration, /kotak-ilmu-racing-v2/);
