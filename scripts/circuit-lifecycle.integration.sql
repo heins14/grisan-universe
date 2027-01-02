@@ -142,7 +142,7 @@ begin
   end if;
 
   -- A second room exercises the full result -> base ledger -> podium ledger path.
-  podium_room_id := public.create_racing_room('GHI234', room_host, 3::smallint, 'grisan-circuit');
+  podium_room_id := public.create_racing_room('GHJ234', room_host, 3::smallint, 'grisan-circuit');
   join_result := public.join_racing_room(podium_room_id, room_guest);
   if join_result <> 'joined' then raise exception 'integration_failed: podium guest could not join'; end if;
   podium_start := public.start_racing_room(
