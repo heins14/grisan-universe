@@ -194,3 +194,55 @@ test("Fraction.io room support uses only the external adapter and preserves its 
   assert.match(game, /id="hudScore"/);
   assert.match(game, /id="hudQuestionNum"/);
 });
+
+
+test("Tantangan Ingatan adapter shares matched pairs, move count, elapsed time and finish state", async () => {
+  const start = node("", false);
+  const finish = node("", true);
+  const nodes = {
+    moves: node("7"),
+    timer: node("01:23"),
+    pairs: node("4/6"),
+    start,
+    finish,
+  };
+  const result = await bootAdapter("tantangan-ingatan", nodes);
+  assert.deepEqual({ ...result.sent[0].data }, {
+    kind: "runner-progress", score: 7, coins: 83, progress: 4, lives: null, status: "ready",
+  });
+
+  start.classList.contains = (name) => name === "hidden";
+  result.tick();
+  assert.equal(result.sent.at(-1).data.status, "playing");
+  nodes.moves.textContent = "9";
+  nodes.timer.textContent = "01:25";
+  nodes.pairs.textContent = "5/6";
+  result.tick();
+  assert.deepEqual({
+    moves: result.sent.at(-1).data.score,
+    elapsed: result.sent.at(-1).data.coins,
+    pairs: result.sent.at(-1).data.progress,
+  }, { moves: 9, elapsed: 85, pairs: 5 });
+
+  finish.classList.contains = (name) => name !== "hidden";
+  result.tick();
+  assert.equal(result.sent.at(-1).data.status, "finished");
+  result.adapter.stop();
+});
+
+test("Tantangan Ingatan room integration remains external to the original 3D memory game", async () => {
+  const page = await read("../app/games/play/[slug]/page.tsx");
+  const room = await read("../app/lounge/room.tsx");
+  const lobby = await read("../supabase/functions/racing-lobby/index.ts");
+  const migration = await read("../supabase/migrations/20270102050000_enable_tantangan_ingatan_rooms.sql");
+  const game = await read("../public/games/tantangan-ingatan.html");
+  assert.ok(page.includes('"tantangan-ingatan"'));
+  assert.ok(room.includes('"ular-pecahan-fraction-io", "tantangan-ingatan"'));
+  assert.ok(lobby.includes('"tantangan-ingatan"'));
+  assert.match(migration, /active_solo_attempt/);
+  assert.match(migration, /tantangan-ingatan/);
+  assert.doesNotMatch(game, /runner-room-progress-adapter|GrisanUniverseRoom/);
+  assert.match(game, /id="moves"/);
+  assert.match(game, /id="timer"/);
+  assert.match(game, /id="pairs"/);
+});
