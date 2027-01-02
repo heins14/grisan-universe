@@ -264,3 +264,56 @@ test("Legenda Pecahan counts the exact BENAR and KURANG TEPAT feedback rendered 
   assert.equal(calls[0][1].metrics.totalQuestions, 3);
   assert.equal(calls[0][1].metrics.objectiveCompleted, true);
 });
+
+
+test("every event-driven native adapter carries correct and wrong answer totals into its final session result", async () => {
+  const cases = [
+    ["aethelgard-edu-rpg", "public/games/aethelgard-edu-rpg.html", "npcModalText", "Luar biasa! Kamu sangat cerdas dan pemberani! Ini hadiahmu.", 2],
+    ["tarik-tambang-3d", "public/games/tarik-tambang-3d.html", "finish", "", 2],
+    ["tarik-tambang-3d-v2", "public/games/tarik-tambang-3d-v2.html", "win-screen", "", 2],
+    ["kotak-ilmu-racing-v1", "public/games/kotak-ilmu-racing-3d.html", "result-screen", "", 2],
+    ["kotak-ilmu-racing-v2", "public/games/kotak-ilmu-racing-3d-v2.html", "result-screen", "", 2],
+    ["monopoli-edukasi-3d", "public/games/monopoli-edukasi-3d.html", "end-modal", "", 2],
+    ["ular-pecahan-fraction-io", "public/games/ular-pecahan-fraction-io.html", "gameOverScreen", "", 2],
+    ["serpentine-3d", "public/games/serpentine-3d.html", "end", "", 2],
+    ["tantangan-ingatan", "public/games/tantangan-ingatan.html", "finish", "", 6],
+  ];
+  for (const [slug, sourcePath, modalId, completionText, expectedTotal] of cases) {
+    const source = await read("../" + sourcePath.replace(/^public\\//, ""));
+    assert.match(source, /grisan-native-answer/, slug + " source emits answer outcomes");
+    let visible = false;
+    const modal = { classList: { contains: name => name === "hidden" ? !visible : false } };
+    const elements = { [modalId]: modal, hudGold: { textContent: "40" }, winnerText: { textContent: "Skor akhir 2 - 3" }, pairs: { textContent: "6/6" }, finalScore: { textContent: "125" }, "win-score-blue": { textContent: "3" }, "win-score-red": { textContent: "2" }, "res-score": { textContent: "125" }, "winner-subtitle": { textContent: "Juara total 1.200 Koin" } };
+    if (completionText) elements.npcModalText = { textContent: "Misi belum selesai." };
+    const { observers, calls, listeners } = runAdapter(slug, elements);
+    const answerListener = listeners.find(([name]) => name === "grisan-native-answer")?.[1];
+    assert.equal(typeof answerListener, "function", slug + " registers answer telemetry");
+    answerListener({ detail: { correct: true } });
+    answerListener({ detail: { correct: false } });
+    if (completionText) {
+      elements.npcModalText.textContent = completionText;
+      observers[0].callback();
+    } else {
+      visible = true;
+      observers[0].callback();
+    }
+    assert.equal(calls.length, 1, slug + " submits once");
+    assert.equal(calls[0][1].metrics.correctCount, 1, slug + " records correct outcomes");
+    assert.equal(calls[0][1].metrics.totalQuestions, expectedTotal, slug + " records the configured question/pair total");
+    assert.equal(calls[0][1].answers.length, 0, slug + " uses native aggregate telemetry rather than synthetic answer indexes");
+  }
+});
+
+test("native adapter answer telemetry is bounded and a completed overlay cannot submit twice", () => {
+  let visible = false;
+  const modal = { classList: { contains: name => name === "hidden" ? !visible : false } };
+  const { observers, calls, listeners } = runAdapter("kotak-ilmu-racing-v1", { "result-screen": modal, "res-score": { textContent: "500" } });
+  const answerListener = listeners.find(([name]) => name === "grisan-native-answer")?.[1];
+  for (let index = 0; index < 25; index++) answerListener({ detail: { correct: index % 2 === 0 } });
+  visible = true;
+  observers[0].callback();
+  observers[0].callback();
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][1].metrics.totalQuestions, 20);
+  assert.equal(calls[0][1].metrics.correctCount, 10);
+});
