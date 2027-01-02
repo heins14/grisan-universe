@@ -26,18 +26,8 @@ for (const game of games) {
       read(game.publicFile),
     ]);
     if (game.name === "Aethelgard Edu-RPG 3D") {
-      const normalizeApprovedSource = (source) => source
-
-        .replace(/\/\/ Virtual Joystick[\s\S]*?(?=\n\s*\/\/ Keyboard)/, "__APPROVED_POINTER_JOYSTICK__")
-        .replace(/\s*window\.dispatchEvent\(new CustomEvent\('grisan-native-answer', \{ detail: \{ correct: selected === correct \} \}\)\);/, "");
-      assert.equal(normalizeApprovedSource(integrated), normalizeApprovedSource(original),
-        "only safe-area, pointer lifecycle, and answer telemetry controls may differ");
-      assert.match(integrated, /joyPointerId/);
-      assert.match(integrated, /lostpointercapture/);
-      const adapter = await read("../public/games/native-game-result-adapter.js");
-      assert.match(adapter, /quizFeedback/);
-      assert.match(adapter, /safe-area-inset-bottom/);
-      assert.match(adapter, /observeAnswerFeedback/);
+      assert.equal(integrated, original, "original Aethelgard 3D source remains untouched");
+    } else if (game.name === "Legenda Pecahan 3D") {
     } else if (game.name === "Legenda Pecahan 3D") {
       // This game has an explicitly approved mobile-HUD-only presentation adjustment.
       // Keep every byte outside the HUD unchanged and preserve all runtime scripts.
