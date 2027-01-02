@@ -97,6 +97,34 @@ test("mobile safe-area spacing is present on compact game HUDs and control clust
   }
 });
 
+
+test("Grisan Circuit steering uses pointer ownership so BOOST can be used with another finger", async () => {
+  const page = await read("../app/racing/page.tsx");
+  const css = await read("../app/globals.css");
+  assert.match(page, /onPointerDown=\{event =>/);
+  assert.match(page, /steeringPointerId\.current = event\.pointerId/);
+  assert.match(page, /setPointerCapture\(event\.pointerId\)/);
+  assert.match(page, /onPointerUp=\{handlePointerEnd\}/);
+  assert.match(page, /onPointerCancel=\{resetSteeringPointer\}/);
+  assert.match(page, /onLostPointerCapture=\{resetSteeringPointer\}/);
+  assert.doesNotMatch(page, /onTouchStart=/);
+  assert.match(css, /\.buto-scene-touch\{touch-action:pan-y\}/);
+  assert.match(css, /\.buto-playing \.buto-boost-button\{left:max\(10px,env\(safe-area-inset-left\)\)/);
+});
+
+test("Misi Pulau keeps its joystick and camera controls independent and inside narrow safe areas", async () => {
+  const world = await read("../app/games/misi-pulau/world.tsx");
+  const css = await read("../app/globals.css");
+  assert.match(world, /joystickPointerId/);
+  assert.match(world, /setPointerCapture/);
+  assert.match(world, /onPointerCancel/);
+  assert.match(world, /onLostPointerCapture/);
+  assert.match(world, /cameraPointers/);
+  assert.match(css, /\.misi-pulau-joystick\{left:max\(18px,env\(safe-area-inset-left\)\)/);
+  assert.match(css, /@media\(max-width:360px\)/);
+  assert.match(css, /\.misi-pulau-hud-challenge\{right:max\(8px,env\(safe-area-inset-right\)\);width:calc\(100% - 112px\)/);
+});
+
 test("all native game adapters emit answer outcome telemetry for correct-answer rewards", async () => {
   const sources = [
     ["../public/games/dikejar-macan.html", /grisan-native-answer/],
