@@ -34,6 +34,7 @@ export default function AvatarThumbnail({ config, avatarKey = "explorer-01", nam
       {c.wearable === "utility-belt" ? <rect x="31" y="65" width="34" height="5" fill={c.accessoryColor} /> : null}
       <rect x="42" y="39" width="12" height="12" fill={c.skinColor} />
       {c.wearable === "armband" ? <><rect x="18" y="60" width="12" height="4" fill={c.accessoryColor} /><rect x="66" y="60" width="12" height="4" fill={c.accessoryColor} /></> : null}
+      {c.wearable === "earrings" ? <><circle cx="24" cy="38" r="2.5" fill={c.accessoryColor} /><circle cx="72" cy="38" r="2.5" fill={c.accessoryColor} /></> : null}
       <rect x="28" y="18" width="40" height="36" rx={c.genderStyle === "feminine" ? 8 : 5} fill={c.skinColor} />
       <rect x="23" y="31" width="6" height="10" rx="2" fill={c.skinColor} />
       <rect x="67" y="31" width="6" height="10" rx="2" fill={c.skinColor} />
