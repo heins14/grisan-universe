@@ -620,11 +620,13 @@ html:has(.buto-playing),body:has(.buto-playing){height:100%;overflow:hidden}
 .room-empty-state strong{color:#fff;font-size:1rem}
 .room-browser-error{color:#ffd5d5;text-align:center;font-size:.8rem}
 .room-browser-profile-link{display:block;margin-top:20px;color:#c9e5f3;text-align:center;text-decoration:none;font-size:.78rem;font-weight:800}
-.lounge-announcement{position:absolute;z-index:15;top:68px;left:50%;display:flex;align-items:center;gap:12px;width:min(620px,calc(100% - 28px));padding:10px 16px;border:1px solid #fff8;border-radius:15px;background:#ffe16a;color:#25354a;box-shadow:0 8px 25px #071b2366;transform:translateX(-50%);overflow:hidden}
-.lounge-announcement>span{font-size:1.35rem}
+.lounge-announcement{position:absolute;z-index:15;top:50%;right:clamp(12px,2vw,28px);left:auto;display:flex;align-items:center;gap:10px;width:min(320px,calc(100% - 24px));padding:10px 38px 10px 13px;border:1px solid #fff8;border-radius:15px;background:#ffe16a;color:#25354a;box-shadow:0 8px 25px #071b2366;transform:translateY(-50%);overflow:hidden;pointer-events:auto}
+.lounge-announcement>span{font-size:1.2rem;flex:0 0 auto}
 .lounge-announcement>div{display:flex;min-width:0;flex-direction:column;gap:2px}
 .lounge-announcement b{font-size:.57rem;letter-spacing:.12em}
-.lounge-announcement strong{overflow:hidden;font-size:.78rem;text-overflow:ellipsis;white-space:nowrap}
+.lounge-announcement strong{overflow:hidden;font-size:.74rem;text-overflow:ellipsis;white-space:nowrap}
+.lounge-announcement-dismiss{position:absolute;top:5px;right:6px;display:grid;place-items:center;width:26px;height:26px;border:0;border-radius:8px;background:#25354a18;color:#25354a;font-size:20px;font-weight:900;line-height:1;cursor:pointer}
+.lounge-announcement-dismiss:hover{background:#25354a28}
 .lounge-room-sidebar{position:absolute;z-index:7;top:88px;right:18px;width:min(245px,calc(100% - 36px));max-height:42%;overflow:auto;padding:13px;border:1px solid #ffffff50;border-radius:17px;background:#102b32c9;color:#fff;backdrop-filter:blur(12px)}
 .lounge-sidebar-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .lounge-sidebar-heading strong{font-size:.68rem;letter-spacing:.1em}
