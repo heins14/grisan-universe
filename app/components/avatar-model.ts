@@ -160,20 +160,21 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
   // Pixel eyes and eyebrows: each option changes shape, scale and/or construction.
   for (const side of [-1, 1]) {
     const eyeX = side * 0.16;
+    const eyeY = c.expression === "calm" ? 2.055 : 2.075;
     if (c.eyeStyle === "round") {
-      block(0.085, 0.085, 0.05, eyes, eyeX, 2.075, 0.345);
+      block(0.085, c.expression === "surprised" ? 0.12 : c.expression === "serious" ? 0.035 : 0.085, 0.05, eyes, eyeX, eyeY, 0.345);
     } else if (c.eyeStyle === "wide") {
-      block(0.13, 0.075, 0.05, eyes, eyeX, 2.075, 0.345);
+      block(0.13, c.expression === "surprised" ? 0.11 : c.expression === "serious" ? 0.035 : 0.075, 0.05, eyes, eyeX, eyeY, 0.345);
       block(0.035, 0.025, 0.02, mat("#ffffff"), eyeX - 0.025, 2.09, 0.374);
     } else if (c.eyeStyle === "sleepy") {
-      block(0.12, 0.035, 0.055, eyes, eyeX, 2.065, 0.345);
+      block(0.12, c.expression === "surprised" ? 0.07 : 0.035, 0.055, eyes, eyeX, eyeY, 0.345);
       block(0.13, 0.018, 0.035, hair, eyeX, 2.092, 0.36);
     } else if (c.eyeStyle === "anime") {
-      block(0.11, 0.14, 0.055, eyes, eyeX, 2.08, 0.345);
+      block(0.11, c.expression === "surprised" ? 0.17 : 0.14, 0.055, eyes, eyeX, eyeY, 0.345);
       block(0.04, 0.055, 0.025, mat("#ffffff"), eyeX - 0.02, 2.105, 0.377);
       block(0.025, 0.035, 0.02, dark, eyeX + 0.015, 2.045, 0.377);
     }
-    const browY = c.expression === "curious" && side === 1 ? 2.23 : c.expression === "surprised" ? 2.235 : 2.19;
+    const browY = c.expression === "curious" && side === 1 ? 2.23 : c.expression === "surprised" ? 2.235 : c.expression === "excited" ? 2.22 : 2.19;
     if (c.eyebrowStyle === "straight") block(0.13, 0.022, 0.045, hair, eyeX, browY, 0.345);
     else if (c.eyebrowStyle === "thick") block(0.15, 0.055, 0.05, hair, eyeX, browY, 0.345);
     else if (c.eyebrowStyle === "arched") {
