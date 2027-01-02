@@ -30,7 +30,7 @@ Memperluas pola room-progress Batch #205/#206 ke Serpentine 3D agar pemain dalam
 - CI penuh wajib lulus: seluruh game tests, Content Pack tests/validation, TypeScript, production build, dan Supabase Functions checks.
 
 ## Database dan deployment
-- Tidak memerlukan migration database baru karena slug Serpentine 3D sudah terdaftar dari Batch #204.
+- Menambahkan migration `20270102030000_enable_serpentine_3d_rooms.sql` untuk memperluas constraint `racing_rooms.game_slug` dan RPC `create_racing_room`. Registry `universe_games` tidak perlu diubah karena slug Serpentine sudah terdaftar dari Batch #204.
 - Perubahan Edge Function `racing-lobby` harus dideploy setelah CI lulus.
 - Vercel production hanya setelah PR merge dan CI main berhasil.
 - Arsip kode dijalankan setelah seluruh dokumentasi deployment dan checksum diperbarui.
