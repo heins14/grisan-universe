@@ -30,5 +30,8 @@ Hanya presentasi kontrol HUD:
 ## Status
 - Implementasi awal selesai pada branch `fix/legenda-pecahan-3d-mobile-controls-batch-212`.
 - Commit presentasi: `adf4546aac9dbaebb2ec4f059ba453a20006bac0`.
-- CI dan verifikasi deployment: menunggu hasil PR.
+- CI pertama menemukan satu tes lama yang mengharuskan file Legenda selalu byte-for-byte identik dengan unggahan awal. Karena perubahan HUD mobile ini memang diminta secara eksplisit, tes diperbarui agar mengizinkan hanya blok HUD berbeda, sementara seluruh bagian di luar HUD dan seluruh blok script harus tetap identik.
+- Perbaikan tes preservation: `scripts/aethelgard-legenda-3d.test.mjs`.
+- CI ulang untuk commit tes terbaru: menunggu pemicu/hasil GitHub Actions; belum dinyatakan lulus.
+- Verifikasi deployment: menunggu CI lulus.
 - Arsip final: menunggu workflow arsip berhasil.
