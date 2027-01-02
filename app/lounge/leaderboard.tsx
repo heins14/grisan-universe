@@ -183,6 +183,13 @@ export default function LoungeLeaderboard() {
         {" · "}
         {mode === "overall" ? "Sumber: player_point_events" : mode === "racing" ? "Sumber: racing_attempts selesai" : "Sumber: misi_pulau_records"}
       </small>
+      {mode === "overall" ? (
+        <p className="lounge-leaderboard-explainer">
+          Aturan XP: 5 untuk partisipasi setiap hasil yang dikirim + 10 untuk tiap jawaban benar.
+          Grisan Circuit room memberi bonus podium: juara 1 +15, juara 2 +10, juara 3 +5.
+          Pemain lain tetap memperoleh XP partisipasi, jawaban benar, dan BOOST.
+        </p>
+      ) : null}
     </section>
   );
 }
