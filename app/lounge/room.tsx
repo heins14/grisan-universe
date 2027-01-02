@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -515,7 +516,8 @@ export default function LoungeRoom() {
         <div className="lounge-world-portals">
           <div className="lounge-world-grid">{loungeGames.map((game) => <article className={`lounge-world-card lounge-world-${game.theme}`} key={game.id}>
             <div className="lounge-world-art" data-game={game.id} aria-hidden="true">
-              <span>{game.emoji}</span><i className="lounge-art-orbit"/><i className="lounge-art-ground"/><small>{game.tag}</small>
+              <Image src={game.thumbnail} alt="" fill sizes="(max-width: 600px) 50px, (max-width: 900px) 94px, 160px" unoptimized priority={false}/>
+              <small>{game.tag}</small>
             </div>
             <div className="lounge-world-copy">
               <small>{game.tag}</small>
