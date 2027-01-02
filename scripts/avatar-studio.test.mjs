@@ -66,3 +66,27 @@ test("gender silhouette, full-direction hair, ears, and integrated lower-body op
   assert.match(model, /bottomStyle === "shorts"[\s\S]*?const shorts = new THREE\.Mesh/);
   assert.match(model, /wearable === "earrings"/);
 });
+
+
+test("facial customization stays synchronized across editor, 3D model, server validation, and thumbnail", () => {
+  const options = {
+    eyeStyle: ["round", "wide", "sleepy", "anime"],
+    eyebrowStyle: ["soft", "straight", "arched", "thick"],
+    noseStyle: ["button", "small", "wide"],
+    mouthStyle: ["smile", "grin", "neutral", "open"],
+    expression: ["happy", "calm", "excited", "curious", "serious", "surprised"],
+    faceShape: ["round", "oval", "square", "heart"],
+  };
+  for (const [field, values] of Object.entries(options)) {
+    assert.match(model, new RegExp(field + `:\\\\s*"`));
+    assert.match(action, new RegExp(field + `:\\\\[`));
+    assert.match(editor, new RegExp(field + `:\\\\s*\\\\{ label:`));
+    for (const value of values) {
+      assert.ok(editor.includes(`["${value}"`), `editor missing ${field}=${value}`);
+      assert.ok(action.includes(`"${value}"`), `server allowlist missing ${field}=${value}`);
+    }
+  }
+  for (const marker of ["c.eyeStyle", "c.eyebrowStyle", "c.noseStyle", "c.mouthStyle", "c.expression"]) assert.ok(model.includes(marker), `3D face missing ${marker}`);
+  for (const marker of ["c.eyeStyle", "c.eyebrowStyle", "c.noseStyle", "c.mouthStyle", "c.expression"]) assert.ok(thumbnail.includes(marker), `thumbnail missing ${marker}`);
+  assert.match(editor, /id: "face", label: "Wajah"/);
+});
