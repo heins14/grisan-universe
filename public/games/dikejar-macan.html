@@ -50,7 +50,10 @@
       opacity: 0;
       transition: opacity 0.15s ease-out;
     }
-  </style>
+  
+/* Batch #220 keep runner controls clear of device safe areas. */
+#runner-joystick{bottom:max(12px,env(safe-area-inset-bottom))!important;right:max(12px,env(safe-area-inset-right))!important}
+</style>
 </head>
 <body>
   <a href="/games" aria-label="Kembali ke Hub Game" style="position:fixed;z-index:1000;left:12px;bottom:12px;padding:10px 14px;border:2px solid rgba(255,255,255,.7);border-radius:14px;background:rgba(10,35,32,.9);color:#fff;font:700 14px system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 16px #0006;backdrop-filter:blur(8px)" onclick="event.stopPropagation()">← HUB GAME</a>
