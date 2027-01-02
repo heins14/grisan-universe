@@ -22,6 +22,30 @@ test("all existing standalone and mixed-mode games are discoverable in the share
   assert.match(catalog, /id: "misi-pulau"[\s\S]*?href: "\/games\/misi-pulau\?solo=1"[\s\S]*?roomHref: "\/lounge\?game=misi-pulau"/);
 });
 
+test("native-result standalone games use the Hub session wrapper and remain solo/local where originally designed", async () => {
+  const catalog = await read("../app/games/catalog.ts");
+  const player = await read("../app/games/play/[slug]/page.tsx");
+  const slugs = [
+    "aethelgard-edu-rpg",
+    "tarik-tambang-3d",
+    "kotak-ilmu-racing-v1",
+    "kotak-ilmu-racing-v2",
+    "tarik-tambang-3d-v2",
+    "monopoli-edukasi-3d",
+    "ular-pecahan-fraction-io",
+    "serpentine-3d",
+    "tantangan-ingatan",
+  ];
+  for (const slug of slugs) {
+    assert.match(catalog, new RegExp('id: "' + slug + '"[\\s\\S]*?href: "/games/play/' + slug + '\\?launch='));
+    assert.match(catalog, new RegExp('id: "' + slug + '"[\\s\\S]*?resultPolicy: "record-on-finish"'));
+    assert.match(player, new RegExp('"' + slug + '": "/games/'));
+  }
+  assert.match(player, /const isAdapterGame = isNative3DGame/);
+  assert.match(player, /native-game-result-adapter\\.js\\?slug=/);
+  assert.match(player, /body: \{ action: "start", slug \}/);
+});
+
 test("every shared catalogue room shortcut exists in the room game picker", async () => {
   const catalog = await read("../app/games/catalog.ts");
   const rooms = JSON.parse(await read("../lib/games/room-catalog.json"));
