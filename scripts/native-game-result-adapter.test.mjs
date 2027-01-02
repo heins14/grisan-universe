@@ -317,3 +317,20 @@ test("native adapter answer telemetry is bounded and a completed overlay cannot 
   assert.equal(calls[0][1].metrics.totalQuestions, 20);
   assert.equal(calls[0][1].metrics.correctCount, 10);
 });
+
+
+test("feedback-based native adapters also stop counting after the twentieth answer", () => {
+  const feedback = { textContent: "", classList: { contains: name => name === "hidden" } };
+  const dialog = { textContent: "Misi belum selesai." };
+  const { observers, calls } = runAdapter("aethelgard-edu-rpg-3d", { quizFeedback: feedback, npcModalText: dialog, hudGold: { textContent: "80" } });
+  feedback.classList.contains = () => false;
+  for (let index = 0; index < 25; index++) {
+    feedback.textContent = (index % 2 === 0 ? "Benar!" : "Salah!") + " Jawaban " + index;
+    observers[0].callback();
+  }
+  dialog.textContent = "Kamu sudah menyelesaikan misi utama!";
+  observers[1].callback();
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][1].metrics.totalQuestions, 20);
+  assert.equal(calls[0][1].metrics.correctCount, 10);
+});
