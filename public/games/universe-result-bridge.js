@@ -32,20 +32,30 @@
   window.GrisanUniverseResult = {
     submit(result) {
       if (window.parent === window || !activeSession || !result || roundCompleted) return false;
+      const metrics = result.metrics;
+      const validMetrics = !metrics || (
+        Number.isInteger(metrics.correctCount) && metrics.correctCount >= 0 && metrics.correctCount <= 20 &&
+        Number.isInteger(metrics.totalQuestions) && metrics.totalQuestions >= 0 && metrics.totalQuestions <= 20 &&
+        metrics.correctCount <= metrics.totalQuestions &&
+        typeof metrics.objectiveCompleted === "boolean" &&
+        Number.isInteger(metrics.elapsedMs) && metrics.elapsedMs >= 1 && metrics.elapsedMs <= 7200000
+      );
       if (result.slug !== activeSession.slug || !Array.isArray(result.answers) ||
           result.answers.length > 5 ||
-          result.answers.some((answer) => !Number.isInteger(answer) || answer < 0 || answer > 3)) return false;
+          result.answers.some((answer) => !Number.isInteger(answer) || answer < 0 || answer > 3) ||
+          !validMetrics) return false;
       roundCompleted = true;
       window.GrisanUniverseRoom?.send("player_finished", {
         score: Number.isInteger(result.score) ? result.score : 0,
-        answerCount: result.answers.length,
+        answerCount: metrics?.totalQuestions ?? result.answers.length,
       });
       window.parent.postMessage({
         type: "grisan-universe:game-complete",
         slug: activeSession.slug,
         sessionId: activeSession.sessionId,
         answers: result.answers.slice(),
-        score: Number.isInteger(result.score) ? result.score : 0
+        score: Number.isInteger(result.score) ? result.score : 0,
+        ...(metrics ? { metrics: { ...metrics } } : {})
       }, window.location.origin);
       return true;
     },
