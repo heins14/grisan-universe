@@ -136,6 +136,7 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
   const faceWidth = c.faceShape === "round" ? 0.76 : c.faceShape === "heart" ? 0.72 : c.faceShape === "square" ? 0.8 : feminine ? 0.68 : 0.72;
   const faceHeight = c.faceShape === "round" ? 0.68 : c.faceShape === "oval" ? 0.78 : 0.72;
   const head = block(faceWidth, faceHeight, 0.64, skin, 0, 2.02, 0);
+  if (c.faceShape === "oval") block(faceWidth * 0.82, 0.12, 0.65, skin, 0, 1.72, 0.015);
   if (c.faceShape === "round") block(faceWidth * 0.9, 0.12, 0.64, skin, 0, 1.78, 0.005);
   if (c.faceShape === "heart") {
     block(faceWidth * 1.02, 0.22, 0.64, skin, 0, 2.17, 0);
@@ -146,6 +147,7 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
     head.scale.set(1.04, 1, 1.05);
     block(0.76, 0.12, 0.64, skin, 0, 1.69, 0);
   }
+  // Ears have outer and inner surfaces for clear side and three-quarter views.
   const earInner = mat(c.skinColor);
   earInner.color.multiplyScalar(0.72);
   for (const side of [-1, 1]) {
@@ -164,7 +166,7 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
     } else if (c.eyeStyle === "sleepy") {
       block(0.12, 0.035, 0.055, eyes, eyeX, 2.065, 0.345);
       block(0.13, 0.018, 0.035, hair, eyeX, 2.092, 0.36);
-    } else {
+    } else if (c.eyeStyle === "anime") {
       block(0.11, 0.14, 0.055, eyes, eyeX, 2.08, 0.345);
       block(0.04, 0.055, 0.025, mat("#ffffff"), eyeX - 0.02, 2.105, 0.377);
       block(0.025, 0.035, 0.02, dark, eyeX + 0.015, 2.045, 0.377);
@@ -176,7 +178,7 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
       block(0.045, 0.035, 0.045, hair, eyeX - side * 0.045, browY, 0.345);
       block(0.045, 0.055, 0.045, hair, eyeX, browY + 0.018, 0.345);
       block(0.045, 0.035, 0.045, hair, eyeX + side * 0.045, browY, 0.345);
-    } else {
+    } else if (c.eyebrowStyle === "soft") {
       block(0.04, 0.025, 0.045, hair, eyeX - side * 0.045, browY - 0.008, 0.345);
       block(0.06, 0.035, 0.045, hair, eyeX, browY + 0.008, 0.345);
       block(0.04, 0.025, 0.045, hair, eyeX + side * 0.045, browY - 0.008, 0.345);
@@ -207,10 +209,15 @@ export function buildAvatarModel(c: AvatarConfig, index = 0) {
     block(0.025, 0.045, 0.02, dark, 0.12, mouthY + 0.015, 0.392);
   } else if (c.mouthStyle === "neutral" || c.expression === "serious" || c.expression === "calm") {
     block(0.15, 0.025, 0.04, dark, 0, mouthY, 0.365);
-  } else {
+  } else if (c.mouthStyle === "smile") {
     block(0.16, 0.025, 0.04, dark, 0, mouthY, 0.365);
     block(0.04, 0.025, 0.04, dark, -0.06, mouthY + 0.018, 0.365);
     block(0.04, 0.025, 0.04, dark, 0.06, mouthY + 0.018, 0.365);
+  }
+  if (c.expression === "happy") {
+    const blush = mat("#e99b87");
+    block(0.07, 0.035, 0.025, blush, -0.25, 1.91, 0.345);
+    block(0.07, 0.035, 0.025, blush, 0.25, 1.91, 0.345);
   }
 
   // Hair volumes follow the papercraft head faces: top, left/right sides and back.
