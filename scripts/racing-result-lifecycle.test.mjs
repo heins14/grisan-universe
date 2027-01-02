@@ -44,7 +44,7 @@ test("Circuit points use the server result and a unique attempt ledger key", asy
   assert.match(migration, /grant execute on function public\.complete_racing_attempt[\s\S]*?to service_role/i);
 });
 
-test("leaving or explicitly failing a Circuit attempt closes it without awarding completion points", async () => {
+test("leaving or explicitly failing a Circuit attempt closes it and awards effort points without completion points", async () => {
   const handler = await read("../supabase/functions/racing-game/index.ts");
   const failStart = handler.indexOf('if(body.action==="fail")');
   const answerStart = handler.indexOf('if(body.action==="answer")');
@@ -52,7 +52,7 @@ test("leaving or explicitly failing a Circuit attempt closes it without awarding
   const failAction = handler.slice(failStart, answerStart);
   assert.match(failAction, /admin\.rpc\("fail_racing_attempt"/);
   assert.match(failAction, /p_player_id:userData\.user\.id/);
-  assert.doesNotMatch(failAction, /player_point_events|complete_racing_attempt/);
+  assert.match(failAction, /admin\.rpc\("award_failed_racing_attempt_effort"/);\n  assert.doesNotMatch(failAction, /player_point_events|complete_racing_attempt/);
 
   const leave = await read("../supabase/migrations/20261223050000_allow_safe_room_exit_during_any_phase.sql");
   const start = leave.toLowerCase().indexOf("create or replace function public.leave_racing_room");
@@ -97,7 +97,7 @@ test("room is marked finished only when every started race attempt is completed 
   const game = await read("../supabase/functions/racing-game/index.ts");
   assert.match(game, /attempts\?\.length>=2&&attempts\.every\(\(item:\{status:string\}\)=>\["completed","failed"\]\.includes\(item\.status\)\)/);
   assert.match(game, /update\(\{status:"finished",updated_at:new Date\(\)\.toISOString\(\)\}\)/);
-  assert.match(game, /\.eq\("id",roomId\)\.in\("status",\["starting","racing"\]\)/);
+  assert.match(game, /\.eq\("id",roomId\)\.in\("status",\["starting","racing"\]\)/);\n  assert.match(game, /admin\.rpc\("award_grisan_room_placement_points"/);
 });
 
 test("room result panel shows interim and final outcomes without ranking unfinished players", async () => {
