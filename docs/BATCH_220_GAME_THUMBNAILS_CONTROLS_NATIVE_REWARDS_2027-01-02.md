@@ -22,6 +22,8 @@ Aset tersebut adalah ilustrasi scene khusus yang disusun dari mekanisme dan elem
 
 - Aethelgard Edu-RPG 2D: D-pad dan tombol interaksi asli dipertahankan; tidak dipaksa menjadi joystick karena source kontrol lama belum memiliki lifecycle Pointer Events yang cukup untuk mengganti kontrol tanpa risiko regresi.
 - Ular Pecahan — Fraction.io: joystick dan boost sekarang memakai Pointer Events dengan pointer ID masing-masing; boost dapat ditahan bersamaan dengan steering. Layout mengecil untuk viewport sangat sempit.
+- Grisan Circuit: swipe kemudi dipindahkan ke Pointer Events dengan satu pointer steering aktif; tombol BOOST berada di luar area capture sehingga bisa digunakan dengan jari lain. Swipe tetap dipertahankan karena balapan memakai perpindahan jalur diskret, bukan steering analog.
+- Misi Pulau: joystick dan kamera multi-pointer yang sudah ada dipertahankan; HUD, joystick, challenge panel, dan camera pad kini menghormati safe-area. Pada layar sangat sempit, joystick dan panel challenge diperkecil agar tidak saling tumpang tindih.
 - Aethelgard Edu-RPG 3D: source asli dipertahankan tanpa perubahan kontrol; quiz feedback dibaca dari adapter eksternal untuk menghitung jawaban benar.
 - Monopoli Edukasi 3D: drag kamera mengikat pointer ID dan memakai pointer capture, sehingga sentuhan kedua tidak mengubah drag yang sedang berjalan.
 - Dikejar Macan, Charlie Sirkus 3D, Kotak Ilmu Racing V1/V2, Legenda Pecahan 3D: pola joystick/pointer lifecycle yang sudah ada dipertahankan; safe-area ditambahkan pada beberapa cluster.
@@ -33,8 +35,8 @@ Aset tersebut adalah ilustrasi scene khusus yang disusun dari mekanisme dan elem
 |---|---|---|
 | Dikejar Macan | Joystick 4 arah | Pointer capture; tombol aksi tidak terpisah karena jump/duck merupakan arah joystick |
 | Charlie Sirkus 3D | Joystick pindah jalur + lompat | Pointer capture; input dua jari |
-| Grisan Circuit | Kontrol balap khusus | Sistem sendiri; audit viewport lanjutan masih perlu dilakukan |
-| Misi Pulau | Joystick + tap gerak | Sistem sendiri; tidak diubah |
+| Grisan Circuit | Swipe pindah jalur + tombol BOOST | Pointer capture untuk steering; BOOST tetap bisa dipakai terpisah; safe-area untuk landscape pendek |
+| Misi Pulau | Joystick + kamera multi-pointer | Pointer capture/cancel; safe-area dan layout sempit diperbaiki |
 | Aethelgard Edu-RPG 2D | D-pad + aksi | Kontrol asli dipertahankan; lifecycle multi-touch lanjutan belum diklaim |
 | Aethelgard Edu-RPG 3D | Joystick + aksi | Source asli dipertahankan; hasil quiz diamati oleh adapter eksternal |
 | Legenda Pecahan 3D | Joystick + skill/aksi | Multi-pointer dari batch sebelumnya; HUD visibility dari batch #216 |
