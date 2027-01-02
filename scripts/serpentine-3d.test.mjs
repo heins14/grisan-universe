@@ -51,14 +51,14 @@ test("answer and local best score validation are safe", () => {
   assert.equal(getBestScore("-3"), 0);
   assert.equal(getBestScore("NaN"), 0);
 });
-test("3D game is registered, touch accessible, local-only and has no backend calls", async () => {
+test("3D game is registered and touch accessible; external wrapper records results without editing its source", async () => {
   const [catalog, html] = await Promise.all([
     readFile(new URL("../app/games/catalog.ts", import.meta.url), "utf8"),
     readFile(new URL("../public/games/serpentine-3d.html", import.meta.url), "utf8"),
   ]);
   assert.match(catalog, /id: "serpentine-3d"/);
-  assert.match(catalog, /href: "\/games\/serpentine-3d\.html"/);
-  assert.match(catalog, /resultPolicy: "local-only"/);
+  assert.match(catalog, /href: "\/games\/play\/serpentine-3d\?launch=/);
+  assert.match(catalog, /resultPolicy: "record-on-finish"/);
   assert.match(html, /THREE\.WebGLRenderer/);
   assert.match(html, /\.joy/);
   assert.match(html, /pointerdown/);
@@ -128,7 +128,7 @@ test("Serpentine disposes replaced 3D resources and reports renderer initializat
  assert.ok(html.includes("WebGLRenderer"));
 });
 
-test("Serpentine keeps the same local-only question, score, and control flow", async () => {
+test("Serpentine keeps the same question, score, and control flow with external result tracking", async () => {
  const html=await readFile(new URL("../public/games/serpentine-3d.html",import.meta.url),"utf8");
  assert.ok(html.includes("showQuiz()"));
  assert.ok(html.includes("resolveAnswerOutcome(q,choice,score,stepDelay)"));

@@ -81,7 +81,7 @@ test("3D game is registered, touch-ready, and avoids backend traffic", async () 
     readFile(new URL("../public/games/tarik-tambang-3d.html", import.meta.url), "utf8"),
   ]);
   assert.match(catalog, /id: "tarik-tambang-3d"/);
-  assert.match(catalog, /href: "\/games\/tarik-tambang-3d\.html"/);
+  assert.match(catalog, /href: "\/games\/play\/tarik-tambang-3d\?launch=/);
   assert.match(catalog, /playMode: "cooperative"/);
   assert.match(html, /THREE\.WebGLRenderer/);
   assert.match(html, /pointer|click/);

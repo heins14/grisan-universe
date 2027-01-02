@@ -107,12 +107,13 @@ test("joystick, keyboard, boost, mute, and hint controls are available", () => {
     "btnMute"]) assert.ok(runtime.includes(marker), "missing control: " + marker);
 });
 
-test("Fraction.io remains local-only with no backend traffic and is registered in the Hub", async () => {
-  const catalog = await read("../app/games/catalog.ts");
-  assert.ok(catalog.includes('href: "/games/ular-pecahan-fraction-io"'));
-  assert.ok(catalog.includes('href: "/games/ular-pecahan-fraction-io"'));
-  assert.ok(catalog.includes('href: "/games/ular-pecahan-fraction-io"'));
-  assert.ok(catalog.includes('href: "/games/ular-pecahan-fraction-io"'));
+test("Fraction.io keeps its original local runtime while the Hub wrapper records final results", async () => {
+  const [catalog, html] = await Promise.all([
+    read("../app/games/catalog.ts"),
+    read("../public/games/ular-pecahan-fraction-io.html"),
+  ]);
+  assert.ok(catalog.includes('href: "/games/play/ular-pecahan-fraction-io?launch=%2Fgames%2Fular-pecahan-fraction-io.html"'));
+  assert.match(catalog, /id: "ular-pecahan-fraction-io"[\s\S]*?resultPolicy: "record-on-finish"/);
   assert.doesNotMatch(html, /supabase|fetch\(|XMLHttpRequest|GrisanUniverseResult/);
   const page = await read("../app/games/page.tsx");
   assert.match(page, /universeGames\.filter\(\(game\) => game\.enabled\)/);

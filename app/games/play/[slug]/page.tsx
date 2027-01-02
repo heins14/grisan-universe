@@ -28,6 +28,14 @@ const launchBySlug: Record<string, string> = {
   "aethelgard-edu-rpg": "/games/aethelgard-edu-rpg.html",
   "aethelgard-edu-rpg-3d": "/games/aethelgard-edu-rpg-3d.html",
   "legenda-pecahan-3d": "/games/legenda-pecahan-3d.html",
+  "tarik-tambang-3d": "/games/tarik-tambang-3d.html",
+  "kotak-ilmu-racing-v1": "/games/kotak-ilmu-racing-3d.html",
+  "kotak-ilmu-racing-v2": "/games/kotak-ilmu-racing-3d-v2.html",
+  "tarik-tambang-3d-v2": "/games/tarik-tambang-3d-v2.html",
+  "monopoli-edukasi-3d": "/games/monopoli-edukasi-3d.html",
+  "ular-pecahan-fraction-io": "/games/ular-pecahan-fraction-io.html",
+  "serpentine-3d": "/games/serpentine-3d.html",
+  "tantangan-ingatan": "/games/tantangan-ingatan.html",
 };
 
 export default function UniverseGamePlayerPage() {
@@ -38,6 +46,17 @@ export default function UniverseGamePlayerPage() {
   const safeLaunch = launchBySlug[slug] === launch ? launch : "";
   const isAethelgard = slug === "aethelgard-edu-rpg";
   const isNative3DGame = slug === "aethelgard-edu-rpg-3d" || slug === "legenda-pecahan-3d";
+  const isAdapterGame = isNative3DGame || [
+    "aethelgard-edu-rpg",
+    "tarik-tambang-3d",
+    "kotak-ilmu-racing-v1",
+    "kotak-ilmu-racing-v2",
+    "tarik-tambang-3d-v2",
+    "monopoli-edukasi-3d",
+    "ular-pecahan-fraction-io",
+    "serpentine-3d",
+    "tantangan-ingatan",
+  ].includes(slug);
   const [aethelgardQuestionBank, setAethelgardQuestionBank] = useState<Record<string, { q: string; a: string; o: string[] }[]>>({});
 
   useEffect(() => {
@@ -73,14 +92,25 @@ export default function UniverseGamePlayerPage() {
       try {
         const supabase = createClient();
         if (isAethelgard) {
-          const { data, error } = await supabase.functions.invoke("universe-games", {
+          const { data: bankData, error: bankError } = await supabase.functions.invoke("universe-games", {
             body: { action: "aethelgard-question-pack" },
           });
-          if (error || !data || data.error) throw new Error(data?.error || error?.message || "Bank soal Aethelgard belum dapat dimuat.");
-          if (data.questionBank && typeof data.questionBank === "object" && !Array.isArray(data.questionBank)) {
-            if (active) setAethelgardQuestionBank(data.questionBank);
+          if (bankError || !bankData || bankData.error) throw new Error(bankData?.error || bankError?.message || "Bank soal Aethelgard belum dapat dimuat.");
+          if (bankData.questionBank && typeof bankData.questionBank === "object" && !Array.isArray(bankData.questionBank)) {
+            if (active) setAethelgardQuestionBank(bankData.questionBank);
           } else {
             if (active) setAethelgardQuestionBank({});
+          }
+          const { data: sessionData, error: sessionError } = await supabase.functions.invoke("universe-games", {
+            body: { action: "start", slug },
+          });
+          if (sessionError || !sessionData || sessionData.error ||
+              typeof sessionData.sessionId !== "string" || !uuidPattern.test(sessionData.sessionId)) {
+            throw new Error(sessionData?.error || sessionError?.message || "Sesi hasil Aethelgard belum dapat dimulai.");
+          }
+          if (active) {
+            activeSessionIdRef.current = sessionData.sessionId;
+            setSessionId(sessionData.sessionId);
           }
           return;
         }
@@ -264,7 +294,7 @@ export default function UniverseGamePlayerPage() {
   }, [slug, sessionId, trackSave]);
 
   const sendSessionToGame = () => {
-    if (isNative3DGame) {
+    if (isAdapterGame) {
       const doc = iframeRef.current?.contentDocument;
       if (!doc || doc.getElementById("grisan-native-result-adapter")) return;
       const bridge = doc.createElement("script");
@@ -274,21 +304,21 @@ export default function UniverseGamePlayerPage() {
         adapter.id = "grisan-native-result-adapter";
         adapter.src = "/games/native-game-result-adapter.js?slug=" + encodeURIComponent(slug);
         adapter.onload = () => {
-          iframeRef.current?.contentWindow?.postMessage(
+          const target = iframeRef.current?.contentWindow;
+          target?.postMessage(
             { type: "grisan-universe:game-session", slug, sessionId },
             window.location.origin
           );
+          if (isAethelgard) {
+            target?.postMessage(
+              { type: "grisan-universe:aethelgard-question-bank", questionBank: aethelgardQuestionBank },
+              window.location.origin
+            );
+          }
         };
         doc.body.appendChild(adapter);
       };
       doc.head.appendChild(bridge);
-      return;
-    }
-    if (isAethelgard) {
-      iframeRef.current?.contentWindow?.postMessage(
-        { type: "grisan-universe:aethelgard-question-bank", questionBank: aethelgardQuestionBank },
-        window.location.origin
-      );
       return;
     }
     iframeRef.current?.contentWindow?.postMessage(
@@ -323,7 +353,7 @@ export default function UniverseGamePlayerPage() {
       {notice && (
         <aside role="status" style={{ position: "fixed", zIndex: 20, left: 12, right: 12, bottom: 12, maxWidth: 520, margin: "0 auto", padding: 14, borderRadius: 16, background: saved ? "#14532d" : "#7c2d12", boxShadow: "0 8px 30px #0008" }}>
           <strong>{notice}</strong>
-          {saved && <p style={{ margin: "6px 0 0" }}>+{saved.pointsAwarded} Poin Universe · {saved.correctCount}/{saved.totalQuestions} benar{isNative3DGame ? (slug === "aethelgard-edu-rpg-3d" ? " · Gold " : " · Skor game ") + saved.nativeScore : ""}{saved.duplicate ? " · hasil sebelumnya sudah tercatat" : ""}</p>}
+          {saved && <p style={{ margin: "6px 0 0" }}>+{saved.pointsAwarded} Poin Universe · {saved.correctCount}/{saved.totalQuestions} benar{isAdapterGame ? (slug === "aethelgard-edu-rpg-3d" ? " · Gold " : " · Skor game ") + saved.nativeScore : ""}{saved.duplicate ? " · hasil sebelumnya sudah tercatat" : ""}</p>}
           {pending && !saving && !saved && (
             <button onClick={() => void drainSaveQueue()} style={{ marginTop: 10, padding: "8px 12px", borderRadius: 10, background: "#fff", color: "#7c2d12", fontWeight: 800 }}>
               Coba Simpan Lagi

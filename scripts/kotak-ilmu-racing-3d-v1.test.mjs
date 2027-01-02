@@ -64,12 +64,12 @@ test("bot slowdown affects the selected bot only; the race no longer has an unfa
  assert.doesNotMatch(html,/Soal Bonus Senjata/);
 });
 
-test("Hub registers V1 separately from V2 and does not claim online rooms or server scoring", async () => {
+test("Hub registers V1 separately from V2, keeps solo mode, and tracks its final result", async () => {
  const catalog=await read("../app/games/catalog.ts");
- assert.ok(catalog.includes('href: "/games/kotak-ilmu-racing-v1"'));
+ assert.ok(catalog.includes('href: "/games/play/kotak-ilmu-racing-v1?launch='));
  assert.match(catalog,/id: "kotak-ilmu-racing-v1"[\s\S]*?playMode: "solo"/);
  assert.match(catalog,/id: "kotak-ilmu-racing-v1"[\s\S]*?launchMode: "standalone"/);
- assert.match(catalog,/id: "kotak-ilmu-racing-v1"[\s\S]*?resultPolicy: "local-only"/);
+ assert.match(catalog,/id: "kotak-ilmu-racing-v1"[\s\S]*?resultPolicy: "record-on-finish"/);
  assert.match(catalog,/id: "kotak-ilmu-racing-v2"/);
  const entry=catalog.slice(catalog.indexOf('id: "kotak-ilmu-racing-v1"'),catalog.indexOf('id: "kotak-ilmu-racing-v2"'));
  assert.doesNotMatch(entry,/roomHref/);

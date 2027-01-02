@@ -62,6 +62,42 @@ test("native adapter reports Legenda Pecahan match end and requests a fresh plat
   assert.ok(calls.some((call) => call[0] === "next"));
 });
 
+test("external adapters record final results for the remaining standalone games without changing their source files", () => {
+  const cases = [
+    ["tarik-tambang-3d", { finish: { classList: { contains: (name) => name === "hidden" } }, winnerText: { textContent: "Skor tarikan akhir: Merah 2 — Biru 3." } }, 5],
+    ["tarik-tambang-3d-v2", { "win-screen": { classList: { contains: (name) => name === "hidden" } }, "win-score-blue": { textContent: "4" }, "win-score-red": { textContent: "3" } }, 7],
+    ["kotak-ilmu-racing-v1", { "result-screen": { classList: { contains: (name) => name === "hidden" } }, "res-score": { textContent: "1.250" } }, 1250],
+    ["kotak-ilmu-racing-v2", { "result-screen": { classList: { contains: (name) => name === "hidden" } }, "res-score": { textContent: "980" } }, 980],
+    ["monopoli-edukasi-3d", { "end-modal": { classList: { contains: (name) => name === "hidden" } }, "winner-subtitle": { textContent: "Juara: Pemain dengan Total Kekayaan 1.200 Koin!" } }, 1200],
+    ["ular-pecahan-fraction-io", { gameOverScreen: { classList: { contains: (name) => name === "hidden" } }, finalScore: { textContent: "345" } }, 345],
+    ["serpentine-3d", { end: { classList: { contains: (name) => name === "hidden" } }, finalScore: { textContent: "270" } }, 270],
+    ["tantangan-ingatan", { finish: { classList: { contains: (name) => name === "hidden" } }, pairs: { textContent: "6/6" } }, 6],
+  ];
+  for (const [slug, elements, score] of cases) {
+    const { observers, calls } = runAdapter(slug, elements);
+    const modal = Object.values(elements)[0];
+    modal.classList.contains = (name) => false;
+    observers[0].callback();
+    assert.equal(calls[0][0], "submit", slug + " submits only after the final overlay appears");
+    assert.equal(calls[0][1].slug, slug);
+    assert.equal(calls[0][1].score, score, slug + " preserves the native score separately");
+    assert.deepEqual(Array.from(calls[0][1].answers), [0]);
+  }
+});
+
+test("Aethelgard 2D reports the existing mission completion text while retaining its question-bank flow", () => {
+  const dialog = { textContent: "Misi belum selesai." };
+  const { observers, calls } = runAdapter("aethelgard-edu-rpg", {
+    npcModalText: dialog,
+    hudGold: { textContent: "85" },
+  });
+  assert.equal(calls.length, 0);
+  dialog.textContent = "Luar biasa! Kamu sangat cerdas dan pemberani! Ini hadiahmu.";
+  observers[0].callback();
+  assert.equal(calls[0][0], "submit");
+  assert.equal(calls[0][1].score, 85);
+});
+
 test("catalog launches both untouched source files through the external adapter", async () => {
   const catalog = await read("../app/games/catalog.ts");
   const player = await read("../app/games/play/[slug]/page.tsx");
@@ -81,9 +117,18 @@ test("server registry seeds one fixed completion event per native game; source r
   assert.match(migration, /points_per_correct/);
   assert.match(migration, /native_score integer/);
   assert.match(migration, /on conflict \(slug\) do update/);
+  const remainingMigration = await read("../supabase/migrations/20270102020000_register_remaining_native_game_result_sessions.sql");
+  for (const slug of [
+    "aethelgard-edu-rpg", "tarik-tambang-3d", "tarik-tambang-3d-v2",
+    "kotak-ilmu-racing-v1", "kotak-ilmu-racing-v2", "monopoli-edukasi-3d",
+    "ular-pecahan-fraction-io", "serpentine-3d", "tantangan-ingatan",
+  ]) assert.ok(remainingMigration.includes("'" + slug + "'"), "missing server result registry entry: " + slug);
+  assert.match(remainingMigration, /points_per_correct/);
+  assert.match(remainingMigration, /on conflict \(slug\) do update/);
   const parity = await read("../scripts/aethelgard-legenda-3d.test.mjs");
   assert.match(parity, /byte-for-byte/);
   const edge = await read("../supabase/functions/universe-games/index.ts");
   assert.ok(edge.includes("body.score"));
   assert.ok(edge.includes("native_score: nativeScore"));
+  assert.match(edge, /if \(session\?\.game_slug\)/);
 });

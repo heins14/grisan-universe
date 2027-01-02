@@ -22,6 +22,42 @@ test("all existing standalone and mixed-mode games are discoverable in the share
   assert.match(catalog, /id: "misi-pulau"[\s\S]*?href: "\/games\/misi-pulau\?solo=1"[\s\S]*?roomHref: "\/lounge\?game=misi-pulau"/);
 });
 
+test("native-result standalone games use the Hub session wrapper and remain solo/local where originally designed", async () => {
+  const catalog = await read("../app/games/catalog.ts");
+  const player = await read("../app/games/play/[slug]/page.tsx");
+  const slugs = [
+    "aethelgard-edu-rpg",
+    "tarik-tambang-3d",
+    "kotak-ilmu-racing-v1",
+    "kotak-ilmu-racing-v2",
+    "tarik-tambang-3d-v2",
+    "monopoli-edukasi-3d",
+    "ular-pecahan-fraction-io",
+    "serpentine-3d",
+    "tantangan-ingatan",
+  ];
+  for (const slug of slugs) {
+    assert.match(catalog, new RegExp('id: "' + slug + '"[\\s\\S]*?href: "/games/play/' + slug + '\\?launch='));
+    assert.match(catalog, new RegExp('id: "' + slug + '"[\\s\\S]*?resultPolicy: "record-on-finish"'));
+    assert.match(player, new RegExp('"' + slug + '": "/games/'));
+  }
+  assert.match(player, /const isAdapterGame = isNative3DGame/);
+  assert.match(player, /native-game-result-adapter\.js\?slug=/);
+  assert.match(player, /body: \{ action: "start", slug \}/);
+});
+
+test("overall Hall of Fame aggregates result events from every existing game lifecycle", async () => {
+  const leaderboard = await read("../supabase/functions/leaderboard/index.ts");
+  const racing = await read("../supabase/migrations/20261224015819_add_universe_seasons_and_season_scoped_points.sql");
+  const mission = await read("../supabase/migrations/20261227020830_misi_pulau_run_lifecycle_consistency.sql");
+  const native = await read("../supabase/functions/universe-games/index.ts");
+  assert.match(leaderboard, /mode=body\.mode==="racing"\?"racing":body\.mode==="mission"\?"mission":"overall"/);
+  assert.match(leaderboard, /admin\.from\("player_point_events"\)/);
+  assert.match(racing, /complete_racing_attempt[\s\S]*?insert into public\.player_point_events/i);
+  assert.match(mission, /record_misi_pulau_result[\s\S]*?insert into public\.player_point_events/i);
+  assert.match(native, /complete_universe_game_session|complete_universe_game/i);
+});
+
 test("every shared catalogue room shortcut exists in the room game picker", async () => {
   const catalog = await read("../app/games/catalog.ts");
   const rooms = JSON.parse(await read("../lib/games/room-catalog.json"));
