@@ -45,7 +45,7 @@ test("school metadata is hidden from player manager and class API projections", 
 
 
 test("selected player reset uses the existing targeted PIN endpoint and supports up to 100 selected codes", () => {
-  assert.ok(source.includes("selectedUsernames=useState<string[]>([])"));
+  assert.ok(source.includes("selectedUsernames,setSelectedUsernames]=useState<string[]>([])"));
   assert.ok(source.includes("Pilih semua di halaman ini"));
   assert.ok(source.includes("Reset PIN peserta terpilih"));
   assert.ok(source.includes('action:"reset-passwords",players:selectedUsernames.map(username=>({username}))'));
