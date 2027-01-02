@@ -24,7 +24,7 @@ test("Aethelgard remains a solo standalone local-result game but launches throug
   assert.match(catalog, /id: "aethelgard-edu-rpg"[\s\S]*?href: "\/games\/play\/aethelgard-edu-rpg\?launch=%2Fgames%2Faethelgard-edu-rpg\.html"/);
   assert.match(catalog, /id: "aethelgard-edu-rpg"[\s\S]*?playMode: "solo"/);
   assert.match(catalog, /id: "aethelgard-edu-rpg"[\s\S]*?launchMode: "standalone"/);
-  assert.match(catalog, /id: "aethelgard-edu-rpg"[\s\S]*?resultPolicy: "record-on-finish"/);
+  assert.match(catalog, /id: "aethelgard-edu-rpg"[\s\S]*?resultPolicy: "local-only"/);
   assert.match(catalog, /id: "aethelgard-edu-rpg"[\s\S]*?enabled: true/);
 });
 
