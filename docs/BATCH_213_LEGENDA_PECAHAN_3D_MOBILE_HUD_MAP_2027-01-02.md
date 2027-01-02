@@ -23,6 +23,6 @@ Menata HUD, minimap, status hero, skor/timer, pause, speaker, joystick, dan tomb
 - Source Aethelgard tetap tidak disentuh.
 
 ## Verifikasi otomatis
-Tes preservation diperbarui untuk mengizinkan blok CSS mobile, markup tombol fullscreen, dan handler fullscreen yang disetujui; source lainnya tetap dibandingkan byte/struktur secara ketat. Tes memeriksa breakpoint, ukuran minimap, posisi joystick/cluster aksi, tombol attack, API fullscreen, dan aturan layar pendek. CI lengkap masih harus dijalankan setelah perubahan terakhir.
+Tes preservation diperbarui untuk mengizinkan blok CSS mobile, markup tombol fullscreen, dan handler fullscreen yang disetujui; source lainnya tetap dibandingkan byte/struktur secara ketat. Tes memeriksa breakpoint, ukuran minimap, posisi joystick/cluster aksi, tombol attack, API fullscreen, aturan layar pendek, serta kondisi sembunyikan widget pengumuman khusus slug Legenda Pecahan 3D. CI lengkap masih harus dijalankan setelah perubahan terakhir.
 
 Status saat penulisan: menunggu CI lengkap untuk commit akhir, merge, deployment Production, dan arsip final.
