@@ -262,7 +262,7 @@ test("Kotak Ilmu Racing V2 shares score, coins, quiz progress and lifecycle with
     kind: "runner-progress", score: 123, coins: 8, progress: 2, lives: null, status: "ready",
   });
 
-  nodes["select-screen"].classList.contains = (name) => name !== "hidden";
+  nodes["select-screen"].classList.contains = () => true;
   result.tick();
   assert.equal(result.sent.at(-1).data.status, "playing");
   nodes["hud-score"].textContent = "000245";
