@@ -8,7 +8,7 @@
   const configs = {
     "dikejar-macan": {
       progressId: "hud-quiz-progress",
-      progressPattern: /(?:Pos Kuis:\\s*)?(\\d+)\\s*\\/\\s*5/i,
+      progressPattern: /(?:Pos Kuis:\s*)?(\d+)\s*\/\s*5/i,
       scoreId: "hud-score",
       coinsId: "hud-coins",
       livesId: "hud-lives",
