@@ -55,3 +55,47 @@ test("voxel hands retain the animated arm groups and each arm has its own hand g
     assert.ok(arm.children.length >= 7, "each arm contains sleeve, cuff, palm, four pixel fingers and thumb");
   }
 });
+
+
+test("every papercraft hairstyle has joined rear and left/right side panels", () => {
+  const styles = visualOptions.hairStyle;
+  for (const style of styles) {
+    const avatar = buildAvatarModel({ ...DEFAULT_AVATAR_CONFIG, hairStyle: style });
+    const named = new Map();
+    avatar.traverse((object) => {
+      if (object.isMesh && object.name) named.set(object.name, object);
+    });
+    assert.ok(named.has("avatar-hair-back-panel"), `${style}: missing rear hair panel`);
+    for (const side of [-1, 1]) {
+      const panel = named.get(`avatar-hair-side-panel-${side}`);
+      const front = named.get(`avatar-hair-side-front-${side}`);
+      assert.ok(panel, `${style}: missing side panel ${side}`);
+      assert.ok(front, `${style}: missing front side seam ${side}`);
+      assert.ok(panel.position.y + panel.geometry.parameters.height / 2 >= 2.33,
+        `${style}: side panel must overlap the crown edge`);
+    }
+    const rear = named.get("avatar-hair-back-panel");
+    assert.ok(rear.position.z + rear.geometry.parameters.depth / 2 > -0.36,
+      `${style}: rear panel must overlap the back of the head`);
+  }
+});
+
+test("shoe color is applied to the front, side, heel/back and sole as one consistent set", () => {
+  const shoeColor = "#ff875c";
+  const avatar = buildAvatarModel({ ...DEFAULT_AVATAR_CONFIG, shoeColor });
+  const shoes = [];
+  avatar.traverse((object) => {
+    if (object.isMesh && object.name.startsWith("avatar-shoe-")) shoes.push(object);
+  });
+  assert.deepEqual(
+    shoes.map((shoe) => shoe.name).sort(),
+    ["avatar-shoe-heel-back", "avatar-shoe-main", "avatar-shoe-sole", "avatar-shoe-toe"].sort(),
+  );
+  for (const shoe of shoes) {
+    assert.equal(shoe.material.color.getHexString(), "ff875c", `${shoe.name} must use the selected shoe color`);
+  }
+  const heel = shoes.find((shoe) => shoe.name === "avatar-shoe-heel-back");
+  const toe = shoes.find((shoe) => shoe.name === "avatar-shoe-toe");
+  assert.ok(heel.position.z < 0, "heel/back piece must face the rear");
+  assert.ok(toe.position.z > 0, "toe piece must face the front");
+});
