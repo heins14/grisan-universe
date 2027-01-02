@@ -3,6 +3,8 @@
 
   const slug = new URLSearchParams(document.currentScript?.src.split("?")[1] || "").get("slug");
   const configs = {
+    "dikejar-macan": { kind: "multi-overlay", ids: ["gameover-screen", "victory-screen"], successId: "victory-screen", successScoreId: "vic-score", failureScoreId: "go-score" },
+    "charlie-sirkus-3d": { kind: "multi-overlay", ids: ["gameover-screen", "victory-screen"], successId: "victory-screen", successScoreId: "vic-score", failureScoreId: "go-score" },
     "aethelgard-edu-rpg-3d": { kind: "mission", completionText: "Kamu sudah menyelesaikan misi utama!", scoreId: "hudGold" },
     "aethelgard-edu-rpg": { kind: "mission", completionText: "Luar biasa! Kamu sangat cerdas dan pemberani!", scoreId: "hudGold" },
     "legenda-pecahan-3d": { kind: "overlay", id: "gameover-modal", scoreId: "mvp-score", objectiveId: "go-title", objectivePattern: /KEMENANGAN|MENANG/i },
@@ -100,6 +102,24 @@
     check();
   };
 
+  const observeMultipleOverlays = () => {
+    const modals = config.ids.map((id) => document.getElementById(id)).filter(Boolean);
+    if (!modals.length) return;
+    const check = () => {
+      const visible = modals.some((modal) => !modal.classList.contains("hidden"));
+      if (visible && !matchWasVisible) {
+        const objective = !document.getElementById(config.successId)?.classList.contains("hidden");
+        const scoreId = objective ? config.successScoreId : config.failureScoreId;
+        const score = Number(document.getElementById(scoreId)?.textContent || 0);
+        submit(score, objective);
+      }
+      if (!visible && matchWasVisible) requestNext();
+      matchWasVisible = visible;
+    };
+    modals.forEach((modal) => new MutationObserver(check).observe(modal, { attributes: true, attributeFilter: ["class"] }));
+    check();
+  };
+
   const observeMission = () => {
     const dialog = document.getElementById("npcModalText");
     if (!dialog) return;
@@ -113,5 +133,6 @@
   };
 
   if (config.kind === "mission") observeMission();
+  else if (config.kind === "multi-overlay") observeMultipleOverlays();
   else observeOverlay();
 })();
