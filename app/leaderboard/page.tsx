@@ -16,6 +16,7 @@ type Entry = {
   elapsedSeconds?: number;
 };
 type Result = {
+  season?: { id: string; name: string; startsAt: string };
   scopeLabel: string;
   entries: Entry[];
   myRank: number | null;
@@ -74,13 +75,14 @@ export default function LeaderboardPage() {
           <span className="eyebrow">🏆 EXPLORER HALL OF FAME</span>
           <h1>Papan <em>Peringkat</em></h1>
           <p>Setiap permainan memiliki ukuran prestasi yang sesuai dengan tantangannya.</p>
+          <p className="leaderboard-season">Musim aktif: <strong>{result?.season?.name ?? (loading ? "Memuat…" : "Belum tersedia")}</strong></p>
         </div>
         <nav className="leaderboard-tabs" aria-label="Kategori permainan">
           <button className={mode === "overall" ? "active" : ""} onClick={() => setMode("overall")}>Total Poin</button>
           <button className={mode === "racing" ? "active" : ""} onClick={() => setMode("racing")}>👹 Dikejar Buto Ijo</button>
         </nav>
         <div className="leaderboard-summary">
-          <div><small>{mode === "racing" ? "POIN BALAP TERBAIK" : "TOTAL POIN AKUN"}</small><strong>{result?.myPoints ?? "—"}</strong></div>
+          <div><small>{mode === "racing" ? "POIN BALAP TERBAIK" : "TOTAL POIN MUSIM"}</small><strong>{result?.myPoints ?? "—"}</strong></div>
           <div><small>PERINGKATMU</small><strong>{result?.myRank ? "#" + result.myRank : "—"}</strong></div>
           <div><small>{mode === "racing" ? "PEMAIN DENGAN HASIL" : "PESERTA DI DAFTAR"}</small><strong>{result?.totalPlayers ?? "—"}</strong></div>
         </div>
@@ -109,8 +111,8 @@ export default function LeaderboardPage() {
             </div> : <div className="leaderboard-empty">{result?.message || (mode === "racing" ? "Belum ada balapan yang selesai." : "Belum ada poin yang tercatat. Selesaikan permainan untuk mulai mengisi papan peringkat.")}</div>}
         </section>
         <p className="leaderboard-note">{mode === "racing"
-          ? "Dikejar Buto Ijo mengutamakan jumlah jawaban benar, lalu poin BOOST dari kecepatan, kemudian total waktu balapan. Yang dihitung adalah hasil terbaik tiap akun."
-          : "Total poin dijumlahkan dari riwayat hadiah resmi seluruh permainan. Papan peringkat khusus game tersedia terpisah."} PIN dan informasi login tidak pernah ditampilkan.</p>
+          ? "Dikejar Buto Ijo mengutamakan jumlah jawaban benar, lalu poin BOOST dari kecepatan, kemudian total waktu balapan. Yang dihitung adalah hasil terbaik tiap akun pada musim aktif."
+          : "Total Poin Universe dijumlahkan dari ledger hadiah resmi seluruh permainan pada musim aktif. Skor asli tiap game tetap disimpan terpisah; papan peringkat khusus game tersedia terpisah."} PIN dan informasi login tidak pernah ditampilkan.</p>
       </section>
     </main>
   );
