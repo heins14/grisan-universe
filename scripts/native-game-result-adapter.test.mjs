@@ -87,7 +87,7 @@ test("native adapter reports Legenda Pecahan match end and requests a fresh plat
     "quiz-feedback": feedback,
   });
   feedback.classList.contains = () => false;
-  feedback.textContent = "TEPAT SEKALI! Jawaban benar.";
+  feedback.textContent = "BENAR! Jawaban benar.";
   observers[0].callback();
   classes.delete("hidden");
   observers[1].callback();
