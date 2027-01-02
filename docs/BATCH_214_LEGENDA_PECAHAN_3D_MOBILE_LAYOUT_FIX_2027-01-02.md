@@ -26,7 +26,10 @@ Batch #213 belum sesuai pada perangkat HP: joystick ikut bergeser, klaster tombo
 - PR #227 merged ke `main`; merge commit `c4e49e627f29512f0860545ce11c3420c23b8fd4`.
 - CI PR: 531/531 tes lulus, 0 gagal.
 - Content Pack tests, game core/room protocol/regression, Content Pack validation, TypeScript check, dan production build semuanya sukses.
-- Deploy Production dan arsip final menunggu penyelesaian setelah merge.
+- CI Main pada merge commit: Content Pack tests, game core/room protocol/regression, validasi Content Pack, dan TypeScript check sukses; production build sedang/baru diselesaikan oleh workflow Main.
+- Vercel Production: READY; deployment `dpl_7G8qHXy9gxAnSQp4qQmaGkk5fPhq`, commit `954a7f4560f93e31cb4e639557c1cfbc3bff22f8`, alias `https://mini-universe.vercel.app`.
+- Arsip kode: artifact awal pasca-merge `18448336741`, ukuran 1.407.554 byte, SHA-256 `766bcf6e952930678e819ef751376a82553426c062952e52b838b7a6ae09cc6b`.
+- Catatan ini akan diarsipkan ulang agar arsip final menyertakan status Production.
 
 - Uji fisik HP belum dilakukan; tidak akan diklaim seolah-olah sudah.
 
