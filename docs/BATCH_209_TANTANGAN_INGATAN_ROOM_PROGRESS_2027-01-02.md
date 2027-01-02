@@ -29,5 +29,23 @@ Membawa Tantangan Ingatan 3D ke room Lounge dengan pola shared-progress yang sam
 ## Batas multiplayer
 Tantangan Ingatan di room adalah **shared progress**, bukan satu papan memory multiplayer. Pemain saling melihat jumlah pasangan, langkah, waktu, dan status, tetapi kartu dan aksi memilih kartu tetap terpisah di setiap perangkat.
 
+## Hasil pengujian
+- Mini Universe CI PR dan main: **524/524 game/regression tests lulus**, Content Pack tests dan validation lulus, TypeScript check lulus, production build lulus.
+- Supabase Functions CI PR dan main: lulus; type-check `racing-lobby` lulus.
+- Database Migration CI PR dan main: seluruh migration berhasil diterapkan pada database lokal kosong; lifecycle integration tests lulus.
+- PR #222 dan seluruh tiga CI utama pada main commit `70be63d8aef05f4c367d673e9a33d6a7dea3def0` berhasil.
+
 ## Status deployment
-Menunggu CI PR. Migration dan Edge Function belum diterapkan ke Supabase produksi; Vercel production belum di-deploy.
+- PR #222 digabung ke `main` melalui squash merge: commit `70be63d8aef05f4c367d673e9a33d6a7dea3def0`.
+- Supabase migration tercatat sebagai `enable_tantangan_ingatan_rooms`, versi remote `20270102014939`.
+- Verifikasi SQL produksi: constraint room memuat slug Tantangan Ingatan, guard `active_solo_attempt` tetap ada, dan registry `universe_games` Tantangan Ingatan tetap aktif.
+- Edge Function `racing-lobby`: **ACTIVE v24**, JWT verification tetap aktif.
+- Vercel production: **READY**, deployment `dpl_A5ykrrDhQ4Hap5GaYE64FyJke4Fq`, URL `https://grisan-universe-c1pm4hvvc-heins14-6684.vercel.app`, alias `mini-universe.vercel.app` terpasang.
+- Build produksi mengompilasi route Lounge dan Hub Tantangan Ingatan. Uji browser/perangkat langsung belum dilakukan.
+
+## Arsip kode
+- GitHub Actions Code Archive run: `53231787310`.
+- Artifact ID: `18437474601`; ukuran 1.397.606 byte.
+- SHA-256: `06b90de648227a501dc69d34d0f10985151c2b75147bf2fb4769d0a7f58afc37`.
+- Berlaku sampai 2 April 2027.
+- [Workflow arsip Batch #209](https://github.com/heins14/grisan-universe/actions/runs/53231787310).
