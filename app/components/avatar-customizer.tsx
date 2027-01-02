@@ -7,6 +7,12 @@ import { buildAvatarModel, DEFAULT_AVATAR_CONFIG, type AvatarConfig } from "./av
 const groups = {
   genderStyle: { label: "Gaya karakter", items: [["masculine", "🧑", "Maskulin"], ["feminine", "👧", "Feminin"]] },
   hairStyle: { label: "Model rambut", items: [["short", "✂️", "Pendek"], ["curly", "🌀", "Keriting"], ["long", "💇", "Panjang"], ["bob", "🌸", "Bob"], ["ponytail", "🎀", "Kuncir"], ["bun", "🍡", "Sanggul"], ["afro", "☁️", "Afro"], ["mohawk", "⚡", "Mohawk"], ["sidepart", "💈", "Belah samping"], ["twinbun", "🎀", "Dua sanggul"], ["braids", "🪢", "Kepang"], ["undercut", "💈", "Undercut"], ["wavy", "🌊", "Bergelombang"]] },
+  eyeStyle: { label: "Model mata", items: [["round", "👀", "Bulat"], ["wide", "😳", "Lebar"], ["sleepy", "😌", "Sayu"], ["anime", "✨", "Anime"]] },
+  eyebrowStyle: { label: "Model alis", items: [["soft", "〰️", "Lembut"], ["straight", "➖", "Lurus"], ["arched", "⌒", "Melengkung"], ["thick", "▬", "Tebal"]] },
+  noseStyle: { label: "Bentuk hidung", items: [["small", "·", "Kecil"], ["button", "●", "Bulat"], ["wide", "◉", "Lebar"]] },
+  mouthStyle: { label: "Model mulut", items: [["smile", "☺️", "Senyum"], ["grin", "😁", "Lebar"], ["neutral", "😐", "Datar"], ["open", "😮", "Terbuka"]] },
+  expression: { label: "Ekspresi wajah", items: [["happy", "😊", "Senang"], ["calm", "😌", "Tenang"], ["excited", "🤩", "Antusias"], ["curious", "🤔", "Penasaran"], ["serious", "😐", "Serius"], ["surprised", "😮", "Terkejut"]] },
+  faceShape: { label: "Bentuk kepala & wajah", items: [["oval", "🙂", "Oval"], ["round", "😊", "Bulat"], ["square", "😎", "Kotak"], ["heart", "💗", "Hati"]] },
   bottomStyle: { label: "Model pakaian bawahan", items: [["pants", "👖", "Celana panjang"], ["joggers", "🏃", "Jogger"], ["shorts", "🩳", "Celana pendek"], ["skirt", "👗", "Rok"], ["leggings", "🧘", "Legging"], ["cargo", "🧰", "Cargo"]] },
   outfitStyle: { label: "Model pakaian atasan", items: [["tee", "👕", "Kaos"], ["hoodie", "🧥", "Hoodie"], ["jacket", "🥼", "Jaket"], ["overalls", "👖", "Overall"], ["varsity", "🏫", "Varsity"], ["dress", "👗", "Gaun"], ["spacesuit", "🚀", "Baju astronot"], ["robe", "🧙", "Jubah"]] },
   accessory: { label: "Aksesori kepala & wajah", items: [["none", "🙂", "Tanpa"], ["cap", "🧢", "Topi"], ["beanie", "🎿", "Kupluk"], ["headphones", "🎧", "Headphone"], ["glasses", "👓", "Kacamata"], ["bow", "🎀", "Pita"], ["crown", "👑", "Mahkota"], ["comet", "☄️", "Komet"], ["leaf", "🍃", "Daun"], ["star", "⭐", "Bintang"]] },
@@ -24,9 +30,10 @@ const colors = {
 
 type GroupKey = keyof typeof groups;
 type ColorKey = keyof typeof colors;
-type TabKey = "character" | "clothing" | "accessories";
+type TabKey = "character" | "face" | "clothing" | "accessories";
 const tabs: { id: TabKey; label: string; groups: GroupKey[]; colors: ColorKey[] }[] = [
-  { id: "character", label: "Karakter", groups: ["genderStyle", "hairStyle"], colors: ["skinColor", "hairColor", "eyeColor"] },
+  { id: "character", label: "Karakter", groups: ["genderStyle", "hairStyle"], colors: ["skinColor", "hairColor"] },
+  { id: "face", label: "Wajah", groups: ["faceShape", "eyeStyle", "eyebrowStyle", "noseStyle", "mouthStyle", "expression"], colors: ["eyeColor"] },
   { id: "clothing", label: "Pakaian", groups: ["outfitStyle", "bottomStyle"], colors: ["shirtColor", "pantsColor", "shoeColor"] },
   { id: "accessories", label: "Aksesori", groups: ["accessory", "wearable"], colors: ["accessoryColor"] },
 ];
@@ -145,7 +152,7 @@ export default function AvatarCustomizer({ initialConfig }: { initialConfig: Ava
         <button type="button" onClick={randomize}>🎲 Acak gaya</button>
         <button type="button" onClick={() => setConfig({ ...DEFAULT_AVATAR_CONFIG })}>↺ Mulai ulang</button>
       </div>
-      <p className="avatar-studio-hint">Pilih tab untuk mengubah karakter, pakaian, atau aksesori.</p>
+      <p className="avatar-studio-hint">Pilih tab untuk mengubah karakter, detail wajah, pakaian, atau aksesori.</p>
       <div className="avatar-studio-tabs" role="tablist" aria-label="Kategori kustomisasi avatar">
         {tabs.map((tab) => (
           <button key={tab.id} type="button" role="tab" aria-selected={activeTab === tab.id} className={activeTab === tab.id ? "active" : ""} onClick={() => setActiveTab(tab.id)}>{tab.label}</button>
