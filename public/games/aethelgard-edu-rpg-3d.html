@@ -132,9 +132,6 @@
             transform: scale(0.95);
         }
     
-/* Batch #220 safe-area: keep the movement and action clusters inside the usable viewport. */
-#joystickContainer{bottom:max(12px,env(safe-area-inset-bottom))!important;left:max(12px,env(safe-area-inset-left))!important}
-#actionButtons{bottom:max(12px,env(safe-area-inset-bottom))!important;right:max(12px,env(safe-area-inset-right))!important}
     </style>
 </head>
 <body class="text-white">
@@ -1532,7 +1529,6 @@
         function checkAnswer(selected, correct, btn) {
             if (quizLocked || !currentEnemy) return;
             quizLocked = true;
-            window.dispatchEvent(new CustomEvent('grisan-native-answer', { detail: { correct: selected === correct } }));
             const fb = document.getElementById('quizFeedback');
             fb.classList.remove('hidden');
 
