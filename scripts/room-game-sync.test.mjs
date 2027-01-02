@@ -40,7 +40,7 @@ test("iframe sync bridge accepts parent context and emits bounded sequenced mess
   const sent = [];
   const parent = { postMessage: (value, origin) => sent.push({ value, origin }) };
   const window = {
-    parent: {}, location: { origin: "https://grisan.test" },
+    parent, location: { origin: "https://grisan.test" },
     crypto: { randomUUID: () => eventId },
     addEventListener: (name, callback) => handlers.set(name, callback),
     postMessage: () => {},
@@ -67,7 +67,7 @@ test("iframe sync bridge accepts parent context and emits bounded sequenced mess
 test("iframe sync bridge dispatches only events for the active room and match", async () => {
   const source = await read("../public/games/room-game-sync-bridge.js");
   const handlers = new Map();
-  const parent = {};
+  const parent = { postMessage() {} };
   const window = {
     parent, location: { origin: "https://grisan.test" }, crypto: { randomUUID: () => eventId },
     addEventListener: (name, callback) => handlers.set(name, callback), postMessage() {},
