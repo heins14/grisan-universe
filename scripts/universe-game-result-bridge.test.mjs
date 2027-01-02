@@ -105,3 +105,10 @@ test("partial HTML game results are accepted and completed idempotently", async 
   assert.match(migration, /'totalQuestions', target\.total_questions/);
   assert.match(migration, /for update/);
 });
+
+test("pending native result recovery preserves the original game score after reload", async () => {
+  const page = await read("../app/games/play/[slug]/page.tsx");
+  assert.match(page, /item\\.score !== undefined && \\(!Number\\.isInteger\\(item\\.score\\) \\|\\| Number\\(item\\.score\\) < 0 \\|\\| Number\\(item\\.score\\) > 1000000000\\)/);
+  assert.match(page, /score: Number\\.isInteger\\(item\\.score\\) \\? Number\\(item\\.score\\) : 0/);
+  assert.match(page, /score: result\\.score \\?\\? 0/);
+});
