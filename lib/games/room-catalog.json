@@ -40,5 +40,12 @@
     "subtitle": "Arena pecahan dan progres jawaban benar bersama",
     "emoji": "🐍",
     "enabled": true
+  },
+  {
+    "slug": "tantangan-ingatan",
+    "title": "Tantangan Ingatan 3D",
+    "subtitle": "Pasangkan kartu dan progres bersama",
+    "emoji": "🧠",
+    "enabled": true
   }
 ]
