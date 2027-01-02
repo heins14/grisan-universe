@@ -87,6 +87,6 @@ test("facial customization stays synchronized across editor, 3D model, server va
     }
   }
   for (const marker of ["c.eyeStyle", "c.eyebrowStyle", "c.noseStyle", "c.mouthStyle", "c.expression"]) assert.ok(model.includes(marker), `3D face missing ${marker}`);
-  for (const marker of ["c.eyeStyle", "c.eyebrowStyle", "c.noseStyle", "c.mouthStyle", "c.expression"]) assert.ok(thumbnail.includes(marker), `thumbnail missing ${marker}`);
+  for (const marker of ["c.eyeStyle", "c.eyebrowStyle", "c.noseStyle", "c.mouthStyle", "c.expression", "c.faceShape"]) assert.ok(thumbnail.includes(marker), `thumbnail missing ${marker}`);
   assert.match(editor, /id: "face", label: "Wajah"/);
 });
