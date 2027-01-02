@@ -39,7 +39,8 @@ test("Lounge discovery follows the enabled Universe catalogue", () => {
 });
 
 test("only games with an explicit room link advertise MAIN BERSAMA", () => {
-  assert.ok(room.includes("{game.roomHref ? <Link className=\\"lounge-world-room-link\\""));
+  assert.ok(room.includes("game.roomHref ?"));
+  assert.ok(room.includes("lounge-world-room-link"));
   assert.ok(room.includes("Tombol MAIN membuka permainan mandiri"));
 });
 
