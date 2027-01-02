@@ -11,6 +11,12 @@ type GameResult = {
   sessionId: string;
   answers: number[];
   score?: number;
+  metrics?: {
+    correctCount: number;
+    totalQuestions: number;
+    objectiveCompleted: boolean;
+    elapsedMs: number;
+  };
 };
 
 type SavedResult = {
@@ -262,7 +268,7 @@ export default function UniverseGamePlayerPage() {
         try {
           const supabase = createClient();
           const { data, error } = await supabase.functions.invoke("universe-games", {
-            body: { action: "complete", sessionId: result.sessionId, answers: result.answers, score: result.score ?? 0 },
+            body: { action: "complete", sessionId: result.sessionId, answers: result.answers, score: result.score ?? 0, ...(result.metrics ? { metrics: result.metrics } : {}) },
           });
           if (error || !data || data.error) throw new Error(data?.error || error?.message || "Hasil belum dapat disimpan.");
 
@@ -319,8 +325,12 @@ export default function UniverseGamePlayerPage() {
               typeof item.sessionId !== "string" || !uuidPattern.test(item.sessionId) ||
               !Array.isArray(item.answers) || item.answers.length > 5 ||
               item.answers.some((answer: unknown) => !Number.isInteger(answer) || Number(answer) < 0 || Number(answer) > 3) ||
+              (item.metrics !== undefined && (!item.metrics || !Number.isInteger(item.metrics.correctCount) || item.metrics.correctCount < 0 || item.metrics.correctCount > 20 ||
+                !Number.isInteger(item.metrics.totalQuestions) || item.metrics.totalQuestions < 0 || item.metrics.totalQuestions > 20 ||
+                item.metrics.correctCount > item.metrics.totalQuestions || typeof item.metrics.objectiveCompleted !== "boolean" ||
+                !Number.isInteger(item.metrics.elapsedMs) || item.metrics.elapsedMs < 1 || item.metrics.elapsedMs > 7200000)) ||
               queuedSessionsRef.current.has(item.sessionId) || handledSessionsRef.current.has(item.sessionId)) continue;
-          const result: GameResult = { type: "grisan-universe:game-complete", slug: item.slug, sessionId: item.sessionId, answers: item.answers };
+          const result: GameResult = { type: "grisan-universe:game-complete", slug: item.slug, sessionId: item.sessionId, answers: item.answers, ...(item.metrics ? { metrics: item.metrics } : {}) };
           queuedSessionsRef.current.add(result.sessionId);
           saveQueueRef.current.push(result);
         }
@@ -343,7 +353,7 @@ export default function UniverseGamePlayerPage() {
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
       if (event.source !== iframeRef.current?.contentWindow) return;
-      const value = event.data as { type?: string; slug?: string; sessionId?: string; answers?: unknown; score?: unknown; requestId?: string } | null;
+      const value = event.data as { type?: string; slug?: string; sessionId?: string; answers?: unknown; score?: unknown; metrics?: unknown; requestId?: string } | null;
       if (!value || typeof value !== "object") return;
 
       if (value.type === "grisan-universe:game-next-round") {
@@ -388,7 +398,14 @@ export default function UniverseGamePlayerPage() {
       if (value.slug !== slug || value.sessionId !== activeSessionIdRef.current) return;
       if (!Array.isArray(value.answers) || value.answers.length > 5 ||
           value.answers.some(answer => !Number.isInteger(answer) || answer < 0 || answer > 3)) return;
-      if (value.score !== undefined && !Number.isInteger(value.score)) return;
+      if (value.score !== undefined && (!Number.isInteger(value.score) || Number(value.score) < 0 || Number(value.score) > 1000000000)) return;
+      if (value.metrics !== undefined) {
+        const metrics = value.metrics as { correctCount?: unknown; totalQuestions?: unknown; objectiveCompleted?: unknown; elapsedMs?: unknown };
+        if (!metrics || !Number.isInteger(metrics.correctCount) || Number(metrics.correctCount) < 0 || Number(metrics.correctCount) > 20 ||
+            !Number.isInteger(metrics.totalQuestions) || Number(metrics.totalQuestions) < 0 || Number(metrics.totalQuestions) > 20 ||
+            Number(metrics.correctCount) > Number(metrics.totalQuestions) || typeof metrics.objectiveCompleted !== "boolean" ||
+            !Number.isInteger(metrics.elapsedMs) || Number(metrics.elapsedMs) < 1 || Number(metrics.elapsedMs) > 7200000) return;
+      }
       trackSave(value as GameResult);
     };
     window.addEventListener("message", onMessage);
