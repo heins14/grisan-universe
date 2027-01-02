@@ -290,6 +290,39 @@
       #minimap { width: 46px; height: 46px; }
       #hud > div:first-child ~ div.pointer-events-auto.fixed.bottom-2 { height: 116px; }
     }
+    /* Batch #216: keep mobile HUD above the game canvas and pin controls/radar independently. */
+    @media (max-width: 640px) {
+      #hud { z-index: 40 !important; isolation: isolate; overflow: visible !important; }
+      #hud > div:first-child > div:first-child { z-index: 52 !important; }
+      #hud > div:first-child > div:nth-child(2) { z-index: 52 !important; }
+      #hud > div:first-child > div:nth-child(3) > div:first-child {
+        position: fixed !important; top: max(8px, env(safe-area-inset-top)) !important;
+        right: max(8px, env(safe-area-inset-right)) !important; left: auto !important;
+        z-index: 82 !important; display: flex !important; flex-direction: row !important;
+        align-items: center !important; gap: 6px !important; visibility: visible !important; opacity: 1 !important;
+      }
+      #btn-focus, #btn-pause {
+        position: relative !important; inset: auto !important; display: flex !important;
+        visibility: visible !important; opacity: 1 !important; flex: 0 0 34px !important;
+        width: 34px !important; min-width: 34px !important; height: 34px !important;
+        min-height: 34px !important; z-index: auto !important; pointer-events: auto !important;
+      }
+      #hud > div:first-child > div:nth-child(3) > div:nth-child(2) {
+        position: fixed !important; top: max(49px, calc(env(safe-area-inset-top) + 42px)) !important;
+        right: max(8px, env(safe-area-inset-right)) !important; left: auto !important;
+        z-index: 76 !important; display: block !important; visibility: visible !important;
+        opacity: 1 !important; width: fit-content !important; height: fit-content !important; overflow: visible !important;
+      }
+      #minimap { display: block !important; width: clamp(58px, 16vw, 68px) !important;
+        height: clamp(58px, 16vw, 68px) !important; max-width: none !important;
+        visibility: visible !important; opacity: 1 !important; }
+    }
+    @media (max-width: 640px) and (orientation: landscape) and (max-height: 500px) {
+      #hud > div:first-child > div:first-child { top: max(5px, env(safe-area-inset-top)); }
+      #hud > div:first-child > div:nth-child(2) { top: 66px; }
+      #hud > div:first-child > div:nth-child(3) > div:nth-child(2) { top: max(47px, calc(env(safe-area-inset-top) + 40px)) !important; }
+      #minimap { width: 54px !important; height: 54px !important; }
+    }
   </style>
 </head>
 <body>
