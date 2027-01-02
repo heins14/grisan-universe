@@ -46,7 +46,7 @@ test("native adapter reports Aethelgard mission completion without modifying the
   assert.equal(calls.length, 1);
   assert.equal(calls[0][0], "submit");
   assert.equal(calls[0][1].slug, "aethelgard-edu-rpg-3d");
-  assert.equal(calls[0][1].metrics.objectiveCompleted, true);
+  assert.equal(calls[0][1].metrics.objectiveCompleted, false);
   assert.deepEqual(Array.from(calls[0][1].answers), []);
   assert.equal(JSON.stringify(calls[0][1].metrics), JSON.stringify({
     correctCount: 0, totalQuestions: 0, objectiveCompleted: true, elapsedMs: 1,
@@ -82,6 +82,7 @@ test("native adapter reports Legenda Pecahan match end and requests a fresh plat
   observers[0].callback();
   assert.equal(calls[0][0], "submit");
   assert.equal(calls[0][1].score, 240);
+  assert.equal(calls[0][1].metrics.objectiveCompleted, false);
   classes.add("hidden");
   observers[0].callback();
   await Promise.resolve();
