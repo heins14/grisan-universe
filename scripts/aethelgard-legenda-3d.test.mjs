@@ -25,7 +25,18 @@ for (const game of games) {
       read(game.source),
       read(game.publicFile),
     ]);
-    if (game.name === "Legenda Pecahan 3D") {
+    if (game.name === "Aethelgard Edu-RPG 3D") {
+      const normalizeApprovedSource = (source) => source
+        .replace(/\/\* Batch #220 safe-area:[\s\S]*?#actionButtons\{bottom:max\(12px,env\(safe-area-inset-bottom\)\)!important;right:max\(12px,env\(safe-area-inset-right\)\)!important\}\n/, "__APPROVED_SAFE_AREA_CONTROLS__\n")
+        .replace(/\/\/ Virtual Joystick[\s\S]*?(?=\n\s*\/\/ Keyboard)/, "__APPROVED_POINTER_JOYSTICK__")
+        .replace(/\s*window\.dispatchEvent\(new CustomEvent\('grisan-native-answer', \{ detail: \{ correct: selected === correct \} \}\)\);/, "");
+      assert.equal(normalizeApprovedSource(integrated), normalizeApprovedSource(original),
+        "only safe-area, pointer lifecycle, and answer telemetry controls may differ");
+      assert.match(integrated, /joyPointerId/);
+      assert.match(integrated, /lostpointercapture/);
+      assert.match(integrated, /safe-area-inset-bottom/);
+      assert.match(integrated, /grisan-native-answer/);
+    } else if (game.name === "Legenda Pecahan 3D") {
       // This game has an explicitly approved mobile-HUD-only presentation adjustment.
       // Keep every byte outside the HUD unchanged and preserve all runtime scripts.
       const hudStart = '<div id="hud"';
@@ -41,6 +52,7 @@ for (const game of games) {
         .replace(/\/\/ Touch actions fire on their own pointer[\s\S]*?(?=\n\s*function setPaused)|document\.getElementById\('btn-atk'\)\.addEventListener\('click', doPlayerAttack\);[\s\S]*?document\.getElementById\('btn-recall'\)\.addEventListener\('click', doRecall\);/, "__APPROVED_MULTITOUCH_BUTTON_INPUT__")
         .replace(/\/\/ Input Virtual Joystick[\s\S]*?(?=\n\s*\/\/ Minimap Radar Canvas)/, "__APPROVED_MULTITOUCH_INPUT__")
         .replace(/const jungleDefs = \[[\s\S]*?\n\s*\];/, "__APPROVED_JUNGLE_POPULATION__")
+        .replace(/window\.dispatchEvent\(new CustomEvent\('grisan-native-answer', \{ detail: \{ correct: ok \} \}\)\);\n/, "")
         .replace(/const focusButton = document\.getElementById\('btn-focus'\);[\s\S]*?document\.getElementById\('btn-pause'\)\.addEventListener\('click', \(\) => setPaused\(!isPaused\)\);|document\.getElementById\('btn-pause'\)\.addEventListener\('click', \(\) => setPaused\(!isPaused\)\);/, "__APPROVED_FULLSCREEN_FOCUS_CONTROL__");
       assert.equal(normalizeApprovedSource(integrated), normalizeApprovedSource(original),
         "only approved mobile HUD CSS, HUD markup, joystick input, focus control, and jungle spawn definitions may differ");
@@ -48,6 +60,7 @@ for (const game of games) {
         .replace(/\/\/ Touch actions fire on their own pointer[\s\S]*?(?=\n\s*function setPaused)|document\.getElementById\('btn-atk'\)\.addEventListener\('click', doPlayerAttack\);[\s\S]*?document\.getElementById\('btn-recall'\)\.addEventListener\('click', doRecall\);/, "__APPROVED_MULTITOUCH_BUTTON_INPUT__")
         .replace(/\/\/ Input Virtual Joystick[\s\S]*?(?=\n\s*\/\/ Minimap Radar Canvas)/, "__APPROVED_MULTITOUCH_INPUT__")
         .replace(/const jungleDefs = \[[\s\S]*?\n\s*\];/, "__APPROVED_JUNGLE_POPULATION__")
+        .replace(/window\.dispatchEvent\(new CustomEvent\('grisan-native-answer', \{ detail: \{ correct: ok \} \}\)\);\n/, "")
         .replace(/const focusButton = document\.getElementById\('btn-focus'\);[\s\S]*?document\.getElementById\('btn-pause'\)\.addEventListener\('click', \(\) => setPaused\(!isPaused\)\);|document\.getElementById\('btn-pause'\)\.addEventListener\('click', \(\) => setPaused\(!isPaused\)\);/, "__APPROVED_FULLSCREEN_FOCUS_CONTROL__");
       const originalScripts = [...original.matchAll(/<script\b[\s\S]*?<\/script>/g)].map(x => normalizeApprovedGameplayChanges(x[0]));
       const integratedScripts = [...integrated.matchAll(/<script\b[\s\S]*?<\/script>/g)].map(x => normalizeApprovedGameplayChanges(x[0]));
