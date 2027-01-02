@@ -40,7 +40,9 @@ Pemulihan antrean `grisan-universe:pending-results:v1` memvalidasi lalu membangu
 
 ## Status verifikasi
 
-- Regression test baru ditambahkan; menunggu CI pada PR.
-- TypeScript dan build produksi menunggu CI pada PR.
+- PR #238 merged ke main pada commit `a58953219c3b39f0a685c7ef2da3f3c8c1927846`.
+- CI run `53274313070` sukses: Content Pack tests, regression suite game/room/website, validasi Content Packs, TypeScript, dan production build.
+- Code Archive run `53274313180` sukses. Artifact `18456645833`, ukuran 1.447.179 byte, SHA-256 `5867bbfbe234f7ef68c551eaa5f3c174952a5f2b606ff34b6cb6c00c4d6b6eba`.
+- Vercel production deployment `dpl_8MgFnvQTnvLUqvR66FKFUedPw1Ee` berstatus READY dan alias `mini-universe.vercel.app` aktif.
 - Belum dilakukan uji perangkat fisik, jaringan terputus nyata, atau multiplayer langsung.
 - Catatan ini menjadi acuan audit; audit berikutnya hanya mengulang tahap yang berubah atau yang belum terverifikasi, bukan mengulang semua pemeriksaan tanpa alasan.
