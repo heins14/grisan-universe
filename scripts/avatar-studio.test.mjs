@@ -78,9 +78,9 @@ test("facial customization stays synchronized across editor, 3D model, server va
     faceShape: ["round", "oval", "square", "heart"],
   };
   for (const [field, values] of Object.entries(options)) {
-    assert.match(model, new RegExp(field + `:\\\\s*"`));
-    assert.match(action, new RegExp(field + `:\\\\[`));
-    assert.match(editor, new RegExp(field + `:\\\\s*\\\\{ label:`));
+    assert.ok(model.includes(field + ":") , "model type/default missing " + field);
+    assert.ok(action.includes(field + ":["), "server allowlist missing " + field);
+    assert.ok(editor.includes(field + ": { label:"), "editor group missing " + field);
     for (const value of values) {
       assert.ok(editor.includes(`["${value}"`), `editor missing ${field}=${value}`);
       assert.ok(action.includes(`"${value}"`), `server allowlist missing ${field}=${value}`);
