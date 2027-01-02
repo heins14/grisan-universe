@@ -31,6 +31,7 @@ const visualOptions = {
   expression: ["happy", "calm", "excited", "curious", "serious", "surprised"],
   faceShape: ["oval", "round", "square", "heart"],
   handStyle: ["block", "mitten", "fingers", "glove"],
+  armStyle: ["classic", "slim"],
 };
 
 for (const [field, values] of Object.entries(visualOptions)) {
