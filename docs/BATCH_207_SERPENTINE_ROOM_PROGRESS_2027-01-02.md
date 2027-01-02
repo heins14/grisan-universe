@@ -37,3 +37,16 @@ Memperluas pola room-progress Batch #205/#206 ke Serpentine 3D agar pemain dalam
 
 ## Batas multiplayer
 Room Serpentine 3D adalah **shared live progress**, bukan dunia ular multiplayer. Setiap pemain tetap mengendalikan ular dan menyelesaikan soal pada perangkatnya sendiri. Tidak ada klaim bahwa posisi, arah, atau tabrakan ular tersinkron.
+
+
+## Hasil verifikasi dan deployment
+- PR #220 merged ke `main`; commit produksi `4ab680394b563a5d51ae0832f008b24fb9cb8a65`.
+- PR CI seluruhnya sukses: Mini Universe CI, Supabase Functions CI, dan Database Migration CI. Database migration CI menerapkan seluruh migration pada database lokal kosong dan menjalankan transaksi lifecycle Circuit/Misi Pulau.
+- Main push CI sukses: Mini Universe CI run `53229066503`, Supabase Functions CI run `53229066559`, Database Migration CI run `53229066573`.
+- Migration diterapkan ke Supabase produksi. Versi tercatat `20270102012351`, nama `enable_serpentine_3d_rooms`.
+- Verifikasi SQL produksi memastikan constraint room menerima `serpentine-3d`, fungsi `create_racing_room` tetap menolak `active_solo_attempt`, dan registry `universe_games` untuk Serpentine tetap aktif.
+- Edge Function `racing-lobby` aktif versi **22**, JWT verification tetap aktif.
+- Vercel production deployment `dpl_DrksD8H1ETxqfRNUNLN3tRLAUKqU` berstatus **READY**, commit sesuai main. Alias `mini-universe.vercel.app` terpasang.
+- URL deployment langsung: https://grisan-universe-n6shtujmv-heins14-6684.vercel.app
+- Pemeriksaan produksi: Lounge mengembalikan HTTP 200 dan menampilkan Serpentine 3D pada pilihan room serta tautan MAIN BERSAMA; file adapter room mengembalikan HTTP 200; file HTML game asli tetap dilayani terpisah.
+- Workflow Code Archive otomatis berjalan setelah merge; arsip final tersedia pada workflow archive terbaru untuk commit main ini.
