@@ -81,7 +81,7 @@ test("Hall of Fame and Lounge explain the current XP rules", async () => {
   const lounge = await read("../app/lounge/leaderboard.tsx");
   for (const source of [page, lounge]) {
     assert.match(source, /10 XP partisipasi/);
-    assert.match(source, /10 per jawaban benar/);
+    assert.match(source, /10(?: XP)? per jawaban benar/);
     assert.match(source, /juara 1 \+15, juara 2 \+10, juara 3 \+5/);
   }
 });
