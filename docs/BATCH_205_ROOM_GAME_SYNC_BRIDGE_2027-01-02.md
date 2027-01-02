@@ -38,5 +38,14 @@ Setiap event membawa roomId, matchId, gameSlug, senderId, eventId, sequence, dan
 - Result bridge test: completion also emits a room finish event.
 - Full regression, TypeScript, content-pack validation, production build, Supabase function CI, and database migration CI are required before merge.
 
-## Produksi dan arsip
-Belum dianggap selesai sampai PR CI lulus, Edge Function versi baru aktif, production deployment READY, dan code archive artifact terverifikasi. Jangan mengklaim multiplayer lintas perangkat untuk game yang belum memakai adapter gameplay.
+## Hasil verifikasi produksi
+- PR #218 merged ke main.
+- Merge commit: f846da5a7f842f747e78c6d474908dbfcfb9441c.
+- Mini Universe CI: sukses; 507/507 tests lulus, 0 gagal; Content Pack tests, Content Pack validation, TypeScript, dan production build lulus.
+- Supabase Functions CI: sukses; type-check racing lobby dan fungsi lain lulus.
+- Supabase Edge Function racing-lobby: ACTIVE, version 21, JWT verification aktif.
+- Vercel production deployment: dpl_2QYW1xCimP7WV2fcHUX5HF5jSBxK, READY, commit sesuai merge commit, alias mini-universe.vercel.app terpasang.
+- Code archive artifact: 18435585209, ukuran 1.386.624 byte, SHA-256 0854f7a295359a8e065c04306f277afcd616d8ec4f4e6f6f19ab2e32a96b7b6c, tersedia sampai 2 April 2027.
+- Archive workflow: https://github.com/heins14/grisan-universe/actions/runs/53223646384.
+
+Jangan mengklaim multiplayer lintas perangkat penuh untuk game yang belum memakai adapter gameplay. Batch ini menyediakan jalur relay dan sinyal kesiapan/selesai; adapter state/aksi per game tetap menjadi pekerjaan berikutnya.
